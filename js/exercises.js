@@ -1,5 +1,5 @@
 // ===== Biblioteca de ejercicios + motor biomecánico =====
-import { LM, angle, angleFromVertical, midpoint, vis, clamp } from './utils.js?v=58';
+import { LM, angle, angleFromVertical, midpoint, vis, clamp } from './utils.js?v=59';
 
 // --- helpers de ángulos sobre landmarks ---
 function tri(lm, a, b, c){
@@ -110,7 +110,20 @@ export const EQUIPMENT_DETAIL = [
   { id:'plates',     label:'Discos',               ic:'🟠', caps:[],               weight:true, unit:'lb', wl:'Discos por par (lb)', ph:'ej. 5, 10, 25, 45' },
   { id:'hex_bar',    label:'Barra hexagonal',      ic:'⬡',  caps:['bar','dumbbell'], weight:true, unit:'kg', wl:'Peso de la barra (kg)', ph:'ej. 25' },
   { id:'pullup_bar', label:'Barra de dominadas',   ic:'🚪', caps:['bar'] },
+  // Gimnasios de condominio: máquinas guiadas y cardio
+  { id:'multigym',     label:'Máquina multifuncional', ic:'🏗️', caps:['machine','cable'], weight:true, unit:'lb', wl:'Placas del stack (lb)', ph:'ej. 10, 20, 30, 40, 50' },
+  { id:'cable_station',label:'Polea / estación de cables', ic:'🪢', caps:['cable'], weight:true, unit:'lb', wl:'Placas de la polea (lb)', ph:'ej. 5, 10, 15, 20' },
+  { id:'smith',        label:'Máquina Smith',         ic:'🏗️', caps:['smith'], weight:true, unit:'lb', wl:'Discos por par (lb)', ph:'ej. 10, 25, 45' },
+  { id:'leg_press',    label:'Prensa de piernas',     ic:'🦵', caps:['leg_press'], weight:true, unit:'lb', wl:'Discos por lado (lb)', ph:'ej. 25, 45' },
+  { id:'treadmill',    label:'Caminadora',            ic:'🏃', caps:['treadmill'] },
+  { id:'bike',         label:'Bicicleta estática',    ic:'🚴', caps:['bike'] },
+  { id:'elliptical',   label:'Elíptica',              ic:'🌀', caps:['elliptical'] },
+  { id:'rower',        label:'Remo ergómetro',        ic:'🚣', caps:['rower'] },
 ];
+// Equipo de cardio (máquinas): se usa en entrada en calor y en condición física
+export const CARDIO_MACHINE_CAPS = ['treadmill','bike','elliptical','rower'];
+// Equipo guiado con stack/discos propios (la escalera de pesos sale de su inventario)
+export const MACHINE_CAPS = { machine:'multigym', cable:'cable_station', smith:'smith', leg_press:'leg_press' };
 // Deriva las capacidades (bodyweight/dumbbell/band/bar) desde la selección detallada
 export function capsFromDetail(detailSet){
   const caps=new Set(['bodyweight']);          // el peso corporal siempre está disponible
@@ -955,22 +968,106 @@ const ELITE = [
 ELITE.forEach(e=>{ e.category='fuerza'; e.gauges=e.gauges||[]; if(!e.rep) e.rep=NOREP; if(!e.checks) e.checks=()=>[{level:'good',msg:'Técnica controlada, mantén la calidad'}]; });
 EXERCISES.push(...ELITE);
 
+// ================= GIMNASIO DE CONDOMINIO: MÁQUINAS, POLEAS Y CARDIO =================
+// Máquinas guiadas (multifuncional, poleas, Smith, prensa). Cuentan repeticiones con el
+// mismo ángulo articular que su equivalente libre; las que no tienen un ángulo fiable
+// (aperturas) se cuentan a mano con +/-.
+const MACHINES = [
+  { id:'press_pecho_maquina', name:'Press de pecho en máquina', emoji:'🏗️', group:'upper',
+    equipment:['machine'], muscles:'Pecho · hombro · tríceps', view:'De lado, medio cuerpo',
+    rep:{ measure:elbow, effort:'low', effortThresh:95, resetThresh:155 }, gauges:[{label:'Codo',get:elbow,min:60,max:180}],
+    cues:['Espalda pegada al respaldo','Agarres a la altura del pecho','Empuja sin bloquear de golpe','Vuelve controlando'] },
+  { id:'aperturas_maquina', name:'Aperturas en máquina (pec deck)', emoji:'🦋', group:'upper',
+    equipment:['machine'], muscles:'Pecho', view:'De frente, medio cuerpo', rep:NOREP,
+    gauges:[{label:'Hombro',get:lm=>bilateral(lm,SHLDR_L,SHLDR_R),min:40,max:110}],
+    cues:['Codos ligeramente flexionados','Junta los brazos al frente','Abre sin pasar la línea del hombro','Cuenta con +/-'] },
+  { id:'jalon_pecho', name:'Jalón al pecho', emoji:'⬇️', group:'upper',
+    equipment:['machine','cable'], muscles:'Dorsal · bíceps', view:'De frente, medio cuerpo',
+    rep:{ measure:elbow, effort:'low', effortThresh:80, resetThresh:160 }, gauges:[{label:'Codo',get:elbow,min:40,max:180}],
+    cues:['Pecho alto, ligera inclinación atrás','Baja la barra a la clavícula','Lleva los codos hacia los costados','Sube controlando'] },
+  { id:'remo_polea_baja', name:'Remo en polea baja', emoji:'🚣', group:'upper',
+    equipment:['machine','cable'], muscles:'Espalda · bíceps', view:'De lado, medio cuerpo',
+    rep:{ measure:elbow, effort:'low', effortThresh:75, resetThresh:150 }, gauges:[{label:'Codo',get:elbow,min:40,max:175}],
+    cues:['Espalda neutra, sin balancearte','Lleva los codos atrás','Junta las escápulas','Estira los brazos sin redondear'] },
+  { id:'extension_cuadriceps', name:'Extensión de cuádriceps', emoji:'🦵', group:'lower',
+    equipment:['machine'], muscles:'Cuádriceps', view:'De lado, cuerpo entero',
+    rep:{ measure:knee, effort:'high', effortThresh:160, resetThresh:100 }, gauges:[{label:'Rodilla',get:knee,min:80,max:180}],
+    cues:['Rodilla alineada con el eje de la máquina','Extiende del todo arriba','Baja lento','Sin despegar la cadera'] },
+  { id:'curl_femoral', name:'Curl femoral en máquina', emoji:'🦵', group:'lower',
+    equipment:['machine'], muscles:'Isquiosurales', view:'De lado, cuerpo entero',
+    rep:{ measure:knee, effort:'low', effortThresh:85, resetThresh:150 }, gauges:[{label:'Rodilla',get:knee,min:40,max:180}],
+    cues:['Cadera pegada al banco','Flexiona llevando el talón al glúteo','Baja controlando','Sin arquear la espalda'] },
+  { id:'prensa_piernas', name:'Prensa de piernas', emoji:'🦵', group:'lower',
+    equipment:['leg_press'], muscles:'Cuádriceps · glúteo', view:'De lado, cuerpo entero',
+    rep:{ measure:knee, effort:'low', effortThresh:100, resetThresh:155 }, gauges:[{label:'Rodilla',get:knee,min:60,max:180}],
+    cues:['Espalda y glúteo pegados al respaldo','Pies al ancho de cadera','Baja hasta ~90° de rodilla','No bloquees las rodillas arriba'] },
+  { id:'sentadilla_smith', name:'Sentadilla en Smith', emoji:'🏗️', group:'lower',
+    equipment:['smith'], muscles:'Cuádriceps · glúteo', view:'De lado, cuerpo entero',
+    rep:{ measure:knee, effort:'low', effortThresh:105, resetThresh:158 }, gauges:[{label:'Rodilla',get:knee,min:60,max:175}],
+    cues:['Barra sobre los trapecios','Pies algo adelantados','Baja a muslos paralelos','Empuja desde el medio pie'] },
+  { id:'press_banca_smith', name:'Press de banca en Smith', emoji:'🏗️', group:'upper',
+    equipment:['smith'], muscles:'Pecho · hombro · tríceps', view:'De lado, medio cuerpo',
+    rep:{ measure:elbow, effort:'low', effortThresh:95, resetThresh:155 }, gauges:[{label:'Codo',get:elbow,min:60,max:180}],
+    cues:['Barra sobre el pecho medio','Escápulas juntas','Codos ~45° del cuerpo','Empuja controlando'] },
+  { id:'pull_through_polea', name:'Pull-through en polea', emoji:'🍑', group:'lower',
+    equipment:['cable'], muscles:'Glúteo · isquios', view:'De lado, cuerpo entero',
+    rep:{ measure:hip, effort:'low', effortThresh:120, resetThresh:165 }, gauges:[{label:'Cadera',get:hip,min:60,max:185}],
+    cues:['Cuerda entre las piernas','Bisagra de cadera, espalda neutra','Extiende la cadera apretando glúteo','No tires con los brazos'] },
+  { id:'triceps_polea', name:'Extensión de tríceps en polea', emoji:'🔨', group:'upper',
+    equipment:['cable'], muscles:'Tríceps', view:'De lado, medio cuerpo',
+    rep:{ measure:elbow, effort:'high', effortThresh:160, resetThresh:85 }, gauges:[{label:'Codo',get:elbow,min:40,max:180}],
+    cues:['Codos pegados al cuerpo','Extiende del todo abajo','Sube hasta 90° sin mover el hombro','Sin balancear el tronco'] },
+  { id:'curl_polea', name:'Curl de bíceps en polea', emoji:'💪', group:'upper',
+    equipment:['cable'], muscles:'Bíceps', view:'De lado, medio cuerpo',
+    rep:{ measure:elbow, effort:'low', effortThresh:60, resetThresh:150 }, gauges:[{label:'Codo',get:elbow,min:30,max:175}],
+    cues:['Codos fijos al costado','Sube sin impulso','Aprieta arriba','Extiende del todo abajo'] },
+  { id:'face_pull_polea', name:'Face pull en polea', emoji:'🪢', group:'upper',
+    equipment:['cable'], muscles:'Deltoides posterior · escápula', view:'De frente, medio cuerpo',
+    rep:{ measure:elbow, effort:'low', effortThresh:85, resetThresh:150 }, gauges:[{label:'Codo',get:elbow,min:50,max:175}],
+    cues:['Polea a la altura de la cara','Tira separando la cuerda','Codos altos','Rota los hombros hacia fuera'] },
+  { id:'elevacion_lateral_polea', name:'Elevación lateral en polea', emoji:'🕊️', group:'upper', bilateral:true,
+    equipment:['cable'], muscles:'Deltoides medial', view:'De frente, medio cuerpo',
+    rep:{ measure:lm=>bilateral(lm,SHLDR_L,SHLDR_R), effort:'high', effortThresh:78, resetThresh:30 }, gauges:[{label:'Hombro',get:lm=>bilateral(lm,SHLDR_L,SHLDR_R),min:10,max:110}],
+    cues:['Polea baja, del lado contrario','Sube hasta la altura del hombro','Codo ligeramente flexionado','Baja lento'] },
+  { id:'cruce_poleas', name:'Cruce de poleas', emoji:'🦋', group:'upper',
+    equipment:['cable'], muscles:'Pecho', view:'De frente, medio cuerpo', rep:NOREP,
+    gauges:[{label:'Hombro',get:lm=>bilateral(lm,SHLDR_L,SHLDR_R),min:40,max:110}],
+    cues:['Un pie adelante, tronco algo inclinado','Junta las manos al frente','Codos ligeramente flexionados','Cuenta con +/-'] },
+  { id:'pallof_press', name:'Pallof press', emoji:'🧱', group:'core', bilateral:true,
+    equipment:['cable','band'], muscles:'Core · oblicuos (anti-rotación)', view:'De frente, cuerpo entero',
+    rep:{ measure:elbow, effort:'high', effortThresh:160, resetThresh:100 }, gauges:[{label:'Codo',get:elbow,min:60,max:180}],
+    cues:['De lado a la polea','Empuja las manos al frente','No dejes que el tronco gire','Vuelve al pecho controlando'] },
+];
+EXERCISES.push(...MACHINES);
+
+// Máquinas de cardio: trabajo por tiempo, sin cámara (entrada en calor y condición física).
+const CARDIO_MACHINES = [
+  { id:'caminadora',  name:'Caminadora',         emoji:'🏃', equipment:['treadmill'],  muscles:'Cardio · tren inferior' },
+  { id:'bici_estatica',name:'Bicicleta estática', emoji:'🚴', equipment:['bike'],       muscles:'Cardio · cuádriceps' },
+  { id:'eliptica',    name:'Elíptica',           emoji:'🌀', equipment:['elliptical'], muscles:'Cardio · cuerpo completo' },
+  { id:'remo_ergometro',name:'Remo ergómetro',   emoji:'🚣', equipment:['rower'],      muscles:'Cardio · espalda · piernas' },
+].map(c=>({ ...c, group:'cardio', category:'cardio', type:'hold', camOptional:true, holdDefault:60, lowImpact:c.id!=='caminadora',
+  view:'Cámara opcional', gauges:[], cues:['Ritmo que te permita hablar en la entrada en calor','En intervalos: intensidad alta en el trabajo','Recupera en la pausa','Postura erguida'] }));
+EXERCISES.push(...CARDIO_MACHINES);
+
 // --- Grupo muscular, categoría, atributos y enlace de vídeo por ejercicio ---
 const GROUP_MAP = {
   squat:'lower', pushup:'upper', lunge:'lower', plank:'core', curl:'upper',
   ohp:'upper', row:'upper', rdl:'lower', swing:'full', facepull:'upper',
   lateral:'upper', pullup:'upper', dip:'upper', bench:'upper',
 };
-const A_EXPLOSIVE = new Set(['swing','jump_squat','thruster','push_press']);
-const A_CARDIO    = new Set(['mountain_climber','bicycle','marching','jump_squat','thruster']);
+const A_EXPLOSIVE = new Set(['swing','jump_squat','thruster','push_press','bulgarian_jump']);
+const A_CARDIO    = new Set(['mountain_climber','bicycle','marching','jump_squat','thruster','caminadora','bici_estatica','eliptica','remo_ergometro']);
 const A_ISOLATION = new Set(['curl','lateral','triceps_ext','facepull','upright_row',
   'aperturas_mancuernas','pullover_mancuerna','encogimientos_hexagonal','elevaciones_frontales','pajaros',
   'extension_tras_nuca','patada_triceps','curl_alterno_mancuernas','curl_martillo','curl_arana','curl_concentrado',
-  'crunch_peso','russian_twists_disco','side_bends']);
+  'crunch_peso','russian_twists_disco','side_bends',
+  'aperturas_maquina','extension_cuadriceps','curl_femoral','triceps_polea','curl_polea','face_pull_polea','elevacion_lateral_polea','cruce_poleas']);
 const A_COMPOUND  = new Set(['squat','lunge','rdl','bulgarian','glute_bridge','pushup','ohp','row','pullup','dip','bench','thruster','push_press','chair_squat','wall_pushup','jump_squat',
   'sentadilla_trasera','buenos_dias','peso_muerto_convencional','peso_muerto_hexagonal','sentadilla_copa','step_ups_peso','paseo_granjero',
   'press_banca_inclinado','press_banca_declinado','press_banca_cerrado','press_mancuernas',
-  'remo_pendlay','remo_barra_hexagonal','remo_una_mano','remo_soporte_pecho','press_hombros_sentado']);
+  'remo_pendlay','remo_barra_hexagonal','remo_una_mano','remo_soporte_pecho','press_hombros_sentado',
+  'press_pecho_maquina','jalon_pecho','remo_polea_baja','prensa_piernas','sentadilla_smith','press_banca_smith','pull_through_polea']);
 // Ejercicios unilaterales: se ejecutan y cuentan por cada lado (izquierdo y derecho).
 const A_BILATERAL = new Set([
   'lunge','bulgarian','seated_knee','side_plank',
@@ -979,7 +1076,7 @@ const A_BILATERAL = new Set([
 EXERCISES.forEach(e=>{
   e.group = e.group || GROUP_MAP[e.id] || 'full';
   e.category = e.category || 'fuerza';
-  e.weighted = e.equipment.includes('dumbbell') || e.equipment.includes('bar');  // admite registrar kg
+  e.weighted = ['dumbbell','bar','machine','cable','smith','leg_press'].some(k=>e.equipment.includes(k));  // admite registrar peso
   e.lowImpact = !!e.lowImpact;
   e.explosive = A_EXPLOSIVE.has(e.id);
   e.cardio    = A_CARDIO.has(e.id);
@@ -1042,7 +1139,7 @@ export function getGoal(id){ return TRAIN_GOALS[resolveGoalId(id)]; }
 // series efectivas pesadas; 60-90 s en ejercicios sencillos (estrés metabólico).
 export function exerciseDosing(ex){
   if(ex.isolation) return { cat:'Aislamiento', reps:[12,20], rir:'0-1', rest:75 };
-  if(ex.compound && ex.weighted && (ex.equipment||[]).includes('bar'))
+  if(ex.type!=='hold' && ex.compound && ex.weighted && (ex.equipment||[]).includes('bar') && !(ex.equipment||[]).includes('bodyweight'))
     return { cat:'Básico', reps:[6,8], rir:'2-3', rest:150 };
   return { cat:'Accesorio', reps:[8,15], rir:'1-2', rest:120 };
 }
@@ -1093,7 +1190,7 @@ function selectMain(pool, n, bias){
   let p = pool.slice();
   if(bias==='compound')  p = p.filter(e=>e.compound).length>=3 ? p.filter(e=>e.compound) : p;
   if(bias==='explosive'){ const ex=p.filter(e=>e.explosive||e.compound); if(ex.length>=3) p=ex; p=p.filter(e=>!e.isolation); }
-  const lower=shuffle(p.filter(e=>e.group==='lower'));
+  const lower=prefer(p.filter(e=>e.group==='lower'));
   const push =shuffle(p.filter(e=>PUSH_IDS.includes(e.id)));
   const pull =shuffle(p.filter(e=>PULL_IDS.includes(e.id)));
   const core =shuffle(p.filter(e=>e.group==='core'));
@@ -1122,22 +1219,29 @@ function selectMain(pool, n, bias){
 // tren_superior → 1 pecho, 1 espalda, 1 hombro, 1 bíceps, 1 tríceps (repite ciclo).
 // fullbody      → 1 rodilla, 1 bisagra, 1 empuje, 1 tracción, 1 core (repite ciclo).
 const M = {
-  chest:   new Set(['pushup','wall_pushup','bench','press_mancuernas','aperturas_mancuernas','pullover_mancuerna','press_banca_inclinado','press_banca_declinado','press_banca_cerrado']),
-  back:    new Set(['row','pullup','facepull','trx_row','upright_row','remo_pendlay','remo_barra_hexagonal','remo_una_mano','remo_soporte_pecho','encogimientos_hexagonal','scap_dips']),
-  shoulder:new Set(['ohp','lateral','push_press','thruster','press_hombros_sentado','elevaciones_frontales','pajaros','band_pull_apart']),
-  biceps:  new Set(['curl','curl_alterno_mancuernas','curl_martillo','curl_arana','curl_concentrado']),
-  triceps: new Set(['triceps_ext','extension_tras_nuca','patada_triceps','press_banca_cerrado','dip']),
-  knee:    new Set(['squat','lunge','bulgarian','bulgarian_end','bulgarian_jump','deep_squat','front_squat','sentadilla_trasera','sentadilla_copa','trx_squat','single_leg_press','step_ups_peso','chair_squat','jump_squat','cossack']),
-  hinge:   new Set(['rdl','hip_thrust','glute_bridge','single_leg_bridge','single_leg_dl','swing','kb_swing_end','peso_muerto_convencional','peso_muerto_hexagonal','buenos_dias']),
-  push:    new Set(['pushup','wall_pushup','bench','ohp','dip','press_mancuernas','press_banca_inclinado','press_banca_declinado','press_banca_cerrado','press_hombros_sentado','thruster','push_press','scap_dips']),
-  pull:    new Set(['row','pullup','facepull','trx_row','upright_row','remo_pendlay','remo_barra_hexagonal','remo_una_mano','remo_soporte_pecho','encogimientos_hexagonal']),
-  core:    new Set(['plank','crunch','leg_raise','mountain_climber','bicycle','side_plank','bird_dog','superman','dead_bug','bird_dog_adv','side_plank_rotation','plank_static','plank_dynamic','russian_twists_disco','crunch_peso','side_bends']),
+  chest:   new Set(['pushup','wall_pushup','bench','press_mancuernas','aperturas_mancuernas','pullover_mancuerna','press_banca_inclinado','press_banca_declinado','press_banca_cerrado','press_pecho_maquina','aperturas_maquina','press_banca_smith','cruce_poleas']),
+  back:    new Set(['row','pullup','facepull','trx_row','upright_row','remo_pendlay','remo_barra_hexagonal','remo_una_mano','remo_soporte_pecho','encogimientos_hexagonal','scap_dips','jalon_pecho','remo_polea_baja','face_pull_polea']),
+  shoulder:new Set(['ohp','lateral','push_press','thruster','press_hombros_sentado','elevaciones_frontales','pajaros','band_pull_apart','elevacion_lateral_polea']),
+  biceps:  new Set(['curl','curl_alterno_mancuernas','curl_martillo','curl_arana','curl_concentrado','curl_polea']),
+  triceps: new Set(['triceps_ext','extension_tras_nuca','patada_triceps','press_banca_cerrado','dip','triceps_polea']),
+  knee:    new Set(['squat','lunge','bulgarian','bulgarian_end','bulgarian_jump','deep_squat','front_squat','sentadilla_trasera','sentadilla_copa','trx_squat','single_leg_press','step_ups_peso','chair_squat','jump_squat','cossack','prensa_piernas','sentadilla_smith','extension_cuadriceps']),
+  hinge:   new Set(['rdl','hip_thrust','glute_bridge','single_leg_bridge','single_leg_dl','swing','kb_swing_end','peso_muerto_convencional','peso_muerto_hexagonal','buenos_dias','curl_femoral','pull_through_polea']),
+  push:    new Set(['pushup','wall_pushup','bench','ohp','dip','press_mancuernas','press_banca_inclinado','press_banca_declinado','press_banca_cerrado','press_hombros_sentado','thruster','push_press','scap_dips','press_pecho_maquina','press_banca_smith']),
+  pull:    new Set(['row','pullup','facepull','trx_row','upright_row','remo_pendlay','remo_barra_hexagonal','remo_una_mano','remo_soporte_pecho','encogimientos_hexagonal','jalon_pecho','remo_polea_baja','face_pull_polea']),
+  core:    new Set(['plank','crunch','leg_raise','mountain_climber','bicycle','side_plank','bird_dog','superman','dead_bug','bird_dog_adv','side_plank_rotation','plank_static','plank_dynamic','russian_twists_disco','crunch_peso','side_bends','pallof_press']),
 };
+// Orden de preferencia dentro de un patrón: primero los compuestos y, si el cliente tiene
+// equipo (mancuernas, barra, máquinas), los que lo aprovechan antes que el peso corporal.
+const usesGear = e => !e.equipment.includes('bodyweight');
+function prefer(list, compoundFirst=true){
+  const key = e => (compoundFirst && e.compound ? 0 : 2) + (usesGear(e) ? 0 : 1);
+  return shuffle(list.slice()).sort((a,b)=>key(a)-key(b));
+}
 function selectRotating(pool, g, n, bias){
   const seq = g==='upper' ? ['chest','back','shoulder','biceps','triceps']
             : g==='full'  ? ['knee','hinge','push','pull','core'] : null;
   if(!seq) return selectMain(pool, n, bias);
-  const buckets={}; for(const k of seq) buckets[k]=shuffle(pool.filter(e=>M[k].has(e.id)));
+  const buckets={}; for(const k of seq) buckets[k]=prefer(pool.filter(e=>M[k].has(e.id)), ['chest','back','knee','hinge','push','pull'].includes(k));
   const out=[]; let guard=0;
   while(out.length<n && guard++<400){
     let progressed=false;
@@ -1150,6 +1254,69 @@ function selectRotating(pool, g, n, bias){
   }
   for(const e of shuffle(pool)){ if(out.length>=n) break; if(!out.includes(e)) out.push(e); }  // relleno si falta stock
   return out.slice(0,n);
+}
+
+// ===== Objetivo del cliente (qué busca) =====
+// No cambia los rangos de repeticiones (los fija el tipo de ejercicio): cambia la
+// selección, el orden de la parte central y los bloques que se añaden.
+export const OBJECTIVES = {
+  salud:        { label:'Salud y bienestar', info:'Patrones básicos, core y movilidad; constancia antes que intensidad.', zone:'base' },
+  estetica:     { label:'Estética / recomposición', info:'Volumen bien repartido por grupo y trabajo de aislamiento en zonas prioritarias.', zone:'progreso' },
+  hipertrofia:  { label:'Hipertrofia / culturismo', info:'Series efectivas en zona MAV, con compuestos y aislamiento.', zone:'progreso' },
+  fuerza:       { label:'Fuerza / powerlifting', info:'Básicos (sentadilla, press, peso muerto) primero y con descanso completo.', zone:'progreso' },
+  rendimiento:  { label:'Rendimiento deportivo', info:'Bloque de potencia y velocidad al inicio, fuerza general y condición física.', zone:'progreso' },
+  perdida_grasa:{ label:'Pérdida de grasa', info:'Fuerza para conservar músculo y un bloque final de condición física.', zone:'progreso', finisher:'hiit' },
+};
+export const DEFAULT_OBJECTIVE = 'salud';
+
+// ===== Poblaciones especiales (patológicas y no patológicas) =====
+// Reglas conservadoras y orientativas. Siempre con autorización médica cuando aplique.
+const FLEXION_CORE = ['crunch','crunch_peso','leg_raise','bicycle','russian_twists_disco','side_bends'];
+const SUPINE = ['dead_bug','glute_bridge','single_leg_bridge','bench','press_mancuernas','aperturas_mancuernas','pullover_mancuerna','press_banca_inclinado','press_banca_declinado','press_banca_cerrado','press_banca_smith'];
+export const POPULATIONS = {
+  adulto_mayor: { label:'Adulto mayor (65+)', lowImpact:true, rirPlus:1,
+    note:'Prioriza fuerza funcional, equilibrio y prevención de caídas. Sin saltos; progresa despacio.' },
+  adolescente:  { label:'Adolescente', rirPlus:1,
+    note:'Técnica antes que carga; sin máximos ni fallo. Variedad de patrones.' },
+  embarazo:     { label:'Embarazo', lowImpact:true, rirPlus:1, maxZone:'base', minRir:2,
+    exclude:[...FLEXION_CORE,...SUPINE,'superman','cobra','plank','plank_static','plank_dynamic','mountain_climber','sentadilla_trasera','peso_muerto_convencional','buenos_dias','nordic_curl'],
+    note:'Requiere autorización médica. Sin fallo ni apnea (Valsalva), sin impacto y evita estar boca arriba mucho tiempo desde el segundo trimestre.' },
+  posparto:     { label:'Posparto', lowImpact:true, rirPlus:1, maxZone:'base',
+    exclude:[...FLEXION_CORE,'mountain_climber','plank_dynamic'],
+    note:'Con alta médica. Reintroduce el core desde la respiración y el suelo pélvico; valora diástasis antes de cargar.' },
+  hipertension: { label:'Hipertensión', rirPlus:1, minRir:2, longRest:true,
+    note:'Evita el fallo y la apnea (Valsalva). Mide la presión antes de entrenar; no entrenes si está descontrolada.' },
+  diabetes:     { label:'Diabetes', rirPlus:0,
+    note:'Controla la glucosa antes y después; ten a mano un carbohidrato rápido. Revisa los pies si hay neuropatía.' },
+  obesidad:     { label:'Sobrepeso / obesidad', lowImpact:true, rirPlus:1,
+    note:'Bajo impacto articular, ejercicios estables y progresión gradual. Suma pasos diarios (NEAT).' },
+  osteoporosis: { label:'Osteoporosis / osteopenia', lowImpact:true, rirPlus:1, exclude:[...FLEXION_CORE,'swing','kb_swing_end'],
+    note:'Fuerza con carga progresiva, sin flexión ni rotación de columna con peso. Trabaja el equilibrio.' },
+  lumbalgia:    { label:'Dolor lumbar', rirPlus:1, exclude:['crunch','crunch_peso','leg_raise','russian_twists_disco','side_bends','buenos_dias','peso_muerto_convencional','sentadilla_trasera','remo_pendlay'],
+    note:'Core por funciones (anti-extensión, anti-rotación). Sin dolor durante ni después; deriva si hay síntomas neurológicos.' },
+};
+const ZONE_ORDER = ['mantenimiento','base','progreso'];
+function shiftRir(rir, by, min=0){
+  if(!rir || !by && !min) return rir;
+  const [a,b] = String(rir).split('-').map(Number);
+  const lo = Math.max(min, a+by), hi = Math.max(lo, (isFinite(b)?b:a)+by);
+  return lo===hi ? String(lo) : `${lo}-${hi}`;
+}
+// Combina las reglas de las poblaciones marcadas
+export function populationRules(ids=[]){
+  const r = { exclude:new Set(), lowImpact:false, rirPlus:0, minRir:0, maxZone:null, longRest:false, notes:[], labels:[] };
+  for(const id of ids){
+    const p = POPULATIONS[id]; if(!p) continue;
+    (p.exclude||[]).forEach(x=>r.exclude.add(x));
+    r.lowImpact = r.lowImpact || !!p.lowImpact;
+    r.rirPlus = Math.max(r.rirPlus, p.rirPlus||0);
+    r.minRir = Math.max(r.minRir, p.minRir||0);
+    r.longRest = r.longRest || !!p.longRest;
+    if(p.maxZone && (!r.maxZone || ZONE_ORDER.indexOf(p.maxZone) < ZONE_ORDER.indexOf(r.maxZone))) r.maxZone = p.maxZone;
+    r.notes.push(`${p.label}: ${p.note}`); r.labels.push(p.label);
+  }
+  if(r.lowImpact) EXERCISES.forEach(e=>{ if(e.explosive || (e.cardio && !e.lowImpact && e.group!=='cardio')) r.exclude.add(e.id); });
+  return r;
 }
 
 // ===== Entrenamiento funcional (módulo IPT) =====
@@ -1171,7 +1338,7 @@ function warmupFor(g, equip, exclude, n){
 // Core por funciones: su trabajo principal es RESISTIR el movimiento.
 export const CORE_FUNCTIONS = [
   ['Anti-extensión',       ['plank','plank_static','dead_bug']],
-  ['Anti-rotación',        ['bird_dog','bird_dog_adv']],
+  ['Anti-rotación',        ['pallof_press','bird_dog','bird_dog_adv']],
   ['Anti-lateralización',  ['side_plank','side_plank_rotation']],
   ['Estabilidad dinámica', ['plank_dynamic','mountain_climber']],
 ];
@@ -1188,30 +1355,73 @@ function buildCoreBlock(equip, exclude, n, mk){
   return out;
 }
 // Bloque de condición física por intervalos (Tabata 20/10 · HIIT 30/30) con ejercicios cardio.
+// Bloque de condición física por intervalos (módulo IPT). Todos los ejercicios del bloque
+// comparten el mismo formato (step.fmt) y el ejecutor lo arma con su propio reloj.
+//  tabata/hiit: intervalos fijos alternando 2 ejercicios (máximas reps o tiempo).
+//  amrap: máximas rondas en el tiempo · rft: rondas fijas lo antes posible (con tope).
+//  emom: cada minuto N reps y se descansa lo que sobra · edt: 2 ejercicios alternos, 5 reps.
 export const FINISHERS = {
-  tabata: { label:'Tabata', work:20, rest:10, rounds:4, info:'8 intervalos de 20 s de trabajo y 10 s de pausa (4 min)' },
-  hiit:   { label:'HIIT',   work:30, rest:30, rounds:3, info:'6 intervalos de 30 s intensos y 30 s de pausa (6 min)' },
+  tabata: { label:'Tabata', info:'8 intervalos de 20 s de trabajo y 10 s de pausa (4 min)' },
+  hiit:   { label:'HIIT',   info:'6 intervalos de 30 s intensos y 30 s de pausa (6 min)' },
+  amrap:  { label:'AMRAP',  info:'Tantas rondas como puedas en el tiempo indicado' },
+  rft:    { label:'Rondas por tiempo', info:'3 rondas lo antes posible, con tiempo límite' },
+  emom:   { label:'EMOM',   info:'Cada minuto: las reps indicadas y descansas lo que sobre' },
+  edt:    { label:'EDT',    info:'Dos ejercicios alternos de 5 reps con tu 10 RM, el máximo de series' },
 };
-function buildConditioning(kind, equip, exclude, age, mk, used=new Set()){
-  const f = FINISHERS[kind]; if(!f) return [];
-  const pool = shuffle(EXERCISES.filter(e=>e.cardio && !exclude.has(e.id) && !used.has(e.id) && e.equipment.some(k=>equip.has(k)) && !(age>=60 && e.explosive)));
-  return pool.slice(0, 2).map(ex=>{
-    const st = mk(ex,'hold',f.rounds,0,f.work,'cond');
-    st.rest = f.rest; st.est = f.rounds*(f.work+f.rest); st.fn = f.label;
-    return st;
-  });
+const METCON_GEAR_OK = e => !e.equipment.every(k=>['bar','smith','leg_press','machine'].includes(k));
+function buildConditioning(kind, equip, exclude, age, mk, used=new Set(), minutes=45){
+  if(!FINISHERS[kind]) return [];
+  const has = e => !exclude.has(e.id) && !used.has(e.id) && e.equipment.some(k=>equip.has(k)) && !(age>=60 && e.explosive) && !e.bilateral;
+  const size = {30:0, 45:1, 60:2}[minutes] ?? 1;           // escala la duración al tiempo de sesión
+  const label = FINISHERS[kind].label;
+  const out = [];
+  const add = (ex, mode, reps, secs, fmt) => {
+    const st = mk(ex, mode, 1, reps, secs, 'cond', mode==='reps' ? String(reps) : null);
+    st.fmt = { type:kind, label, ...fmt }; st.fn = label; st.rest = fmt.rest || 0;
+    out.push(st); return st;
+  };
+  if(kind==='tabata' || kind==='hiit'){
+    const f = kind==='tabata' ? { work:20, rest:10, intervals:8 } : { work:30, rest:30, intervals:6 };
+    const pool = shuffle(EXERCISES.filter(e=>e.cardio && has(e)));
+    pool.slice(0,2).forEach(ex=>add(ex, 'hold', 0, f.work, f));
+  }else if(kind==='edt'){
+    const minEdt = [8,10,15][size];
+    const gear = EXERCISES.filter(e=>has(e) && e.compound && e.type!=='hold' && e.group!=='cardio' && e.equipment.some(k=>k!=='bodyweight'));
+    const pool = gear.length>=2 ? gear : EXERCISES.filter(e=>has(e) && e.compound && e.type!=='hold' && e.group!=='cardio');
+    const lower = shuffle(pool.filter(e=>e.group==='lower'))[0], upper = shuffle(pool.filter(e=>e.group==='upper'))[0];
+    [lower, upper].filter(Boolean).forEach(ex=>add(ex, 'reps', 5, 0, { minutes:minEdt, rest:0 }));
+  }else{
+    const pool = EXERCISES.filter(e=>has(e) && e.type!=='hold' && e.group!=='cardio' && e.group!=='stretch' && e.group!=='prevencion' && (e.compound || e.cardio) && METCON_GEAR_OK(e));
+    const pick = n => { const lo=shuffle(pool.filter(e=>e.group==='lower')), up=shuffle(pool.filter(e=>e.group==='upper')), ca=shuffle(pool.filter(e=>e.cardio||e.group==='full'||e.group==='core'));
+      return [lo[0], up[0], ca.find(e=>e!==lo[0]&&e!==up[0])].filter(Boolean).slice(0,n); };
+    if(kind==='amrap'){ const m=[6,8,10][size]; pick(3).forEach((ex,i)=>add(ex,'reps',[15,12,10][i],0,{ minutes:m, rest:0 })); }
+    if(kind==='rft'){ const cap=[8,10,12][size]; pick(3).forEach((ex,i)=>add(ex,'reps',[12,10,8][i],0,{ rounds:3, minutes:cap, rest:0 })); }
+    if(kind==='emom'){ const m=[6,8,10][size]; pick(2).forEach(ex=>add(ex,'reps',8,0,{ minutes:m, rest:0 })); }
+  }
+  // Tiempo estimado del bloque (reparte entre sus pasos para el presupuesto de la sesión)
+  const f0 = out[0]?.fmt; if(!f0) return out;
+  const blockSecs = f0.intervals ? f0.intervals*(f0.work+f0.rest) : (f0.minutes||8)*60;
+  out.forEach(st=>{ st.est = Math.round(blockSecs/out.length); });
+  return out;
 }
 
 // Devuelve {steps:[{id,ex,name,emoji,type,mode,sets,reps,repsLabel,secs,phase,est}], estMin, minutes, goal}
 export function buildGuidedPlan(group, equip, minutes, opts={}){
   const level = opts.level || 'intermedio';
-  const goal = getGoal(opts.goal);
+  const pop = populationRules(opts.populations || []);
+  // La población puede limitar la zona de volumen (p.ej. embarazo → como máximo MEV)
+  let goalId = resolveGoalId(opts.goal);
+  if(pop.maxZone && ZONE_ORDER.indexOf(goalId) > ZONE_ORDER.indexOf(pop.maxZone)) goalId = pop.maxZone;
+  const goal = getGoal(goalId);
+  const objective = OBJECTIVES[opts.objective] ? opts.objective : null;
+  const obj = objective ? OBJECTIVES[objective] : null;
+  const finisher = opts.finisher !== undefined ? opts.finisher : (obj && obj.finisher) || '';
   // Descanso completo entre series efectivas (la tensión mecánica manda sobre el estrés metabólico)
   const restMain = goal.rest;
   const trans = 20;
   const g = (group==='all') ? 'full' : group;
   // Exclusión por lesiones (ids contraindicados que envía el generador experto)
-  const exclude = opts.exclude instanceof Set ? opts.exclude : new Set(opts.exclude||[]);
+  const exclude = new Set([...(opts.exclude instanceof Set ? opts.exclude : (opts.exclude||[])), ...pop.exclude]);
   const stretchPool = exercisesForGroup('stretch', equip).filter(e=>!exclude.has(e.id));
   const byId = id => stretchPool.find(e=>e.id===id);
   const sidesOf = ex => ex.bilateral ? 2 : 1;   // unilaterales = dos lados
@@ -1222,14 +1432,14 @@ export function buildGuidedPlan(group, equip, minutes, opts={}){
   // deja que la sesión empaque más ejercicios hasta llenar el tiempo real.
   const estOf = (mode,sets,reps,secs,phase,sides=1)=> phase==='main' ? sets*workOf(mode,reps,secs,sides)+Math.max(0,sets-1)*restMain+trans : (workOf(mode,reps,secs,sides)+15);
   const mk = (ex,mode,sets,reps,secs,phase,repsLabel)=>{ const sides=sidesOf(ex); return { id:ex.id, ex, name:ex.name, emoji:ex.emoji, type:ex.type, mode, sets, reps, secs, phase, repsLabel, bilateral:ex.bilateral, sides, est:estOf(mode,sets,reps,secs,phase,sides) }; };
-  const meta = { key: opts.goal||'general', ...goal };
+  const meta = { key: goalId, ...goal };
   const steps=[];
 
   // Sesión de estiramiento/movilidad (ignora el objetivo de fuerza)
   if(g==='stretch'){
     const target = {30:6,45:9,60:12}[minutes] || 8;
     for(const ex of shuffle(stretchPool.slice())){ if(steps.length>=target) break; steps.push(mk(ex,'hold',1,0,ex.holdDefault||30,'main')); }
-    return { steps, estMin:Math.round(steps.reduce((s,x)=>s+x.est,0)/60), minutes, goal:meta };
+    return { steps, estMin:Math.round(steps.reduce((s,x)=>s+x.est,0)/60), minutes, goal:meta, objective, notes:pop.notes };
   }
 
   // Sesión de prevención de lesiones / prehab (holds + reps controladas, sin objetivo de fuerza)
@@ -1245,7 +1455,7 @@ export function buildGuidedPlan(group, equip, minutes, opts={}){
                                   : mk(ex,'reps',setsP,15,0,'main','12-15');
       if(mainCount<3 || totP()+st.est <= budgetP*1.05) steps.push(st);
     }
-    return { steps, estMin:Math.round(totP()/60), minutes, goal:{...meta, label:'Prevención de lesiones', load:'Ligero y controlado', tempo:'Lento, sin dolor'} };
+    return { steps, estMin:Math.round(totP()/60), minutes, goal:{...meta, label:'Prevención de lesiones', load:'Ligero y controlado', tempo:'Lento, sin dolor'}, objective, notes:pop.notes };
   }
 
   const cfgBase = {30:{warm:0,cool:1}, 45:{warm:1,cool:2}, 60:{warm:2,cool:3}}[minutes] || {warm:1,cool:2};
@@ -1264,7 +1474,7 @@ export function buildGuidedPlan(group, equip, minutes, opts={}){
   const nPatterns = {full:5, upper:5, lower:3, core:1}[g] || 3;
   const maxMainSets = perPattern * nPatterns;
   // El core va en su propio bloque (por funciones), salvo en una sesión de core
-  let pool = exercisesForGroup(g, equip).filter(e=>e.group!=='stretch' && e.group!=='prevencion' && (g==='core' || e.group!=='core') && !exclude.has(e.id));
+  let pool = exercisesForGroup(g, equip).filter(e=>e.group!=='stretch' && e.group!=='prevencion' && e.group!=='cardio' && (g==='core' || e.group!=='core') && !exclude.has(e.id));
   if(age>=60) pool = pool.filter(e=>!e.explosive) .length ? pool.filter(e=>!e.explosive) : pool;  // mayores: evita explosivos si hay alternativa
   const coolIds=['hamstring','quad','chest_open','forward_fold','child_pose','glute_fig4'];
 
@@ -1272,20 +1482,35 @@ export function buildGuidedPlan(group, equip, minutes, opts={}){
   const total=()=>steps.reduce((s,x)=>s+x.est,0);
   // Bloques posteriores a la parte central: core por funciones y condición física opcional.
   const coreBlock = g==='core' ? [] : buildCoreBlock(equip, exclude, {30:1,45:2,60:2}[minutes] || 2, mk);
-  const condBlock = buildConditioning(opts.finisher, equip, exclude, age, mk, new Set(coreBlock.map(x=>x.id)));
+  const condBlock = buildConditioning(finisher, equip, exclude, age, mk, new Set(coreBlock.map(x=>x.id)), minutes);
   const coolReserve = cfgBase.cool*(30+15) + [...coreBlock, ...condBlock].reduce((a,x)=>a+x.est,0);
   // Volumen dinámico REAL: el nº de ejercicios lo limita el TIEMPO disponible
   // (TUT + descansos ≤ minutos). Con más descanso/series → menos ejercicios.
   const MAX_MAIN = 16;   // tope alto; el límite efectivo es el presupuesto de tiempo
   const MIN_MAIN = 4;    // mínimo razonable de la fase principal
 
+  // Entrada en calor en máquina de cardio (si hay en el gimnasio del cliente)
+  const cardioWarm = EXERCISES.find(e=>e.group==='cardio' && !exclude.has(e.id) && e.equipment.some(k=>equip.has(k)));
+  if(cardioWarm && minutes>=45) steps.push(mk(cardioWarm,'hold',1,0,180,'warmup'));
   // Calentamiento dirigido a los patrones de la sesión: activación + movilidad específicas
   for(const ex of warmupFor(g, equip, exclude, {30:2,45:3,60:4}[minutes] || 3)){
     steps.push(ex.type==='hold' ? mk(ex,'hold',1,0,Math.min(ex.holdDefault||30,30),'warmup') : mk(ex,'reps',1,10,0,'warmup','10'));
   }
 
   // Selección por aislamiento rotativo (upper/full) o balanceada; ajuste fino por tiempo.
-  const mainList = selectRotating(pool, g, MAX_MAIN, bias);
+  let mainList = selectRotating(pool, g, MAX_MAIN, bias);
+  // Fuerza / powerlifting: los básicos primero (sentadilla, press, peso muerto con barra)
+  if(objective==='fuerza') mainList = [...mainList].sort((a,b)=>(exerciseDosing(b).cat==='Básico')-(exerciseDosing(a).cat==='Básico'));
+  // Rendimiento: bloque de potencia y velocidad al inicio (si la población lo permite)
+  if(objective==='rendimiento' && g!=='core'){
+    const power = shuffle(pool.filter(e=>e.explosive && (g==='full' || e.group===g || e.group==='full')))[0];
+    if(power){
+      const st = mk(power,'reps',3,5,0,'main','3-5');
+      st.cat='Potencia'; st.rir='3-4'; st.rest=120;
+      steps.push(st);
+      mainList = mainList.filter(e=>e.id!==power.id);
+    }
+  }
   // Nudge suave por sexo (no restrictivo): asegura una zona a menudo infra-entrenada.
   // Solo aplica en full body, donde hay margen para equilibrar.
   if(g==='full' && sex){
@@ -1303,7 +1528,7 @@ export function buildGuidedPlan(group, equip, minutes, opts={}){
       const [lo,hi] = dose.reps;
       st = mk(ex,'reps',sets,hi,0,'main', `${lo}-${hi}`);  // el contador usa el extremo alto
     }
-    st.cat = dose.cat; st.rir = dose.rir; st.rest = dose.rest;
+    st.cat = dose.cat; st.rir = shiftRir(dose.rir, pop.rirPlus, pop.minRir); st.rest = pop.longRest ? Math.max(dose.rest, 120) : dose.rest;
     const mainCount = steps.filter(s=>s.phase==='main').length;
     const mainSets = steps.filter(s=>s.phase==='main').reduce((a,s)=>a+s.sets,0);
     if(mainCount>=MAX_MAIN) break;
@@ -1326,7 +1551,7 @@ export function buildGuidedPlan(group, equip, minutes, opts={}){
   // en bloques de 3, quita el último para dejar bloques limpios (3 o 3+2).
   const mainIdx = () => steps.map((s,i)=>s.phase==='main'?i:-1).filter(i=>i>=0);
   if(mainIdx().length % 3 === 1 && mainIdx().length > MIN_MAIN) steps.splice(mainIdx().pop(),1);
-  return { steps, estMin:Math.round(total()/60), minutes, goal:meta };
+  return { steps, estMin:Math.round(total()/60), minutes, goal:meta, objective, notes:pop.notes };
 }
 
 // Filtra por equipamiento seleccionado (set de claves) y texto de búsqueda

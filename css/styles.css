@@ -907,3 +907,5 @@ main{ padding-block:28px 72px; }
 .stat b{ color:var(--txt); font-family:var(--font-head); letter-spacing:-.03em; }
 .cam-status{ flex-wrap:wrap; align-content:center; column-gap:.28em; color:var(--dark-muted); }
 #panel-session .controls .btn{ padding:11px 12px; font-size:14px; }
+
+.gp-note{ background:var(--accent-soft); border-color:var(--accent-soft-line); color:#8A2E26; }

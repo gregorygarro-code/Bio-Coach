@@ -3,8 +3,8 @@
 // ejecuta el filtrado/selección según los parámetros del usuario. La parte
 // biomecánica (funciones de medición/checks) sigue viviendo en exercises.js;
 // aquí trabajamos solo con la parte declarativa + el historial (sobrecarga).
-import { buildGuidedPlan, getExercise } from './exercises.js?v=58';
-import { lastResultFor, loadPlans } from './storage.js?v=58';
+import { buildGuidedPlan, getExercise } from './exercises.js?v=59';
+import { lastResultFor, loadPlans } from './storage.js?v=59';
 
 // Semana del mesociclo (1..4+) a partir del primer día auto-planificado en el calendario
 function mesoWeek(){
@@ -29,7 +29,7 @@ let _catalog = null, _loading = null;
 export async function loadCatalog(){
   if(_catalog) return _catalog;
   if(_loading) return _loading;
-  _loading = fetch('data/exercises.json?v=58')
+  _loading = fetch('data/exercises.json?v=59')
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
     .then(j=>{ _catalog = j.exercises || []; return _catalog; })
     .catch(err=>{ console.warn('[generator] no se pudo cargar el catálogo JSON:', err.message); _catalog = []; return _catalog; });
@@ -252,6 +252,7 @@ export async function generateRoutine(params){
   const plan = buildGuidedPlan(params.group, params.equip, params.minutes, {
     goal: params.goal, level: params.level, age: params.age, sex: params.sex,
     rest: params.rest, exclude, finisher: params.finisher,
+    objective: params.objective, populations: params.populations || [],
   });
 
   // Sustitución inteligente: si hay lesión lumbar, garantiza patrones seguros.

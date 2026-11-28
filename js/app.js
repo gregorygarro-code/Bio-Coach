@@ -1,16 +1,16 @@
 // ===== FitCoach Casa · app principal =====
-import { FINISHERS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=58';
-import { createDemoPlayer, resolveDemo } from './demos.js?v=58';
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=58';
-import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=58';
-import { createPoseLandmarker } from './pose.js?v=58';
-import * as generator from './generator.js?v=58';
-import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=58';
-import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=58';
-import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=58';
-import * as api from './api.js?v=58';
-import * as store from './storage.js?v=58';
-import { detectDeviations, signatureOf, MovementMatcher } from './biomech.js?v=58';
+import { MACHINE_CAPS, FINISHERS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=59';
+import { createDemoPlayer, resolveDemo } from './demos.js?v=59';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=59';
+import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=59';
+import { createPoseLandmarker } from './pose.js?v=59';
+import * as generator from './generator.js?v=59';
+import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=59';
+import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=59';
+import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=59';
+import * as api from './api.js?v=59';
+import * as store from './storage.js?v=59';
+import { detectDeviations, signatureOf, MovementMatcher } from './biomech.js?v=59';
 
 const $  = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -113,11 +113,11 @@ const webmOk=()=> document.createElement('video').canPlayType('video/webm; codec
   const fig=document.querySelector('.hero-figure'), reps=document.getElementById('hero-reps');
   if(!fig) return;
   const base='media/3d/squat';
-  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=58`, alt:'', className:'hero-3d' });
+  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=59`, alt:'', className:'hero-3d' });
   img.onload=()=>fig.replaceWith(img);
   if(settings.reduceMotion) return;
   // Descarga completa como blob (igual que en la previsualización) para que el service worker la cachee
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=58`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=59`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       const v=Object.assign(document.createElement('video'), { src:URL.createObjectURL(blob), muted:true, loop:true, autoplay:true, playsInline:true, className:'hero-3d' });
@@ -376,8 +376,16 @@ function renderGuidedPreview(){
       `${coreB[0].sets} series · 45s de descanso`);
   }
   if(cond.length){
-    html += blockHTML(`Condición física · ${cond[0].fn}`, 'main', cond.map(s=>gpItemHTML({...s, rir:null})).join(''),
-      `${cond[0].secs}s de trabajo · ${cond[0].rest}s de pausa`);
+    const f = cond[0].fmt || { label:cond[0].fn, type:'legacy' };
+    const desc = {
+      tabata:`${f.intervals} intervalos · ${f.work}s de trabajo · ${f.rest}s de pausa, alternando`,
+      hiit:`${f.intervals} intervalos · ${f.work}s de trabajo · ${f.rest}s de pausa, alternando`,
+      amrap:`${f.minutes} min · tantas rondas como puedas, sin descanso`,
+      rft:`${f.rounds} rondas lo antes posible · tope de ${f.minutes} min`,
+      emom:`${f.minutes} min · al inicio de cada minuto haz las reps de un ejercicio (alternando) y descansa lo que sobre`,
+      edt:`${f.minutes} min · alterna 5 reps de cada uno con tu 10 RM; máximas series`,
+    }[f.type] || `${cond[0].secs}s de trabajo · ${cond[0].rest}s de pausa`;
+    html += blockHTML(`Condición física · ${f.label}`, 'main', cond.map(s=>gpItemHTML({...s, rir:null, sets:1})).join(''), desc);
   }
   if(cool.length){
     html += blockHTML('Vuelta a la calma', 'cool', cool.map(s=>gpItemHTML(s)).join(''), '');
@@ -385,6 +393,7 @@ function renderGuidedPreview(){
 
   const nBlocks = Math.ceil(main.length/BLOCK_SIZE);
   box.innerHTML = `<div class="gp-head"><span>${label} · <b>${G.label}</b> · ~${plan.estMin} min · ${main.length} ejercicios · ${nBlocks} bloques</span></div>
+    ${(plan.notes||[]).map(n=>`<div class="gp-scheme gp-note">${n}</div>`).join('')}
     <div class="gp-scheme">Series efectivas: cerca del fallo (RIR indicado) y con técnica estricta · Cadencia ${G.tempo} · Descanso completo entre rondas (≥2 min)</div>
     <p class="gp-hint muted small">Formato circuito: haz una serie de cada ejercicio del bloque y repite. RIR = repeticiones que te quedan en reserva al terminar la serie. Toca un ejercicio para ver su explicación.</p>
     ${html}`;
@@ -437,10 +446,83 @@ function buildSupersetQueue(steps, fullRest){
   }
 
   steps.filter(s=>s.phase==='core').forEach(s=>single(s,'Core',s.rest||45));
-  steps.filter(s=>s.phase==='cond').forEach(s=>single(s,'Condición física',s.rest||30));
+  const cond = steps.filter(s=>s.phase==='cond');
+  if(cond.length && cond[0].fmt) appendIntervalBlock(q, cond, ++blockNo);
+  else cond.forEach(s=>single(s,'Condición física',s.rest||30));
   cool.forEach(s=>single(s,'Vuelta a la calma',PHASE_REST));
   if(q.length) q[q.length-1].restAfter=0;   // sin descanso tras la última serie
   return q;
+}
+
+// ===== Formatos por intervalos (Tabata, HIIT, AMRAP, rondas por tiempo, EMOM, EDT) =====
+// Cada celda lleva fmt; el reloj del bloque (ivClock) controla el tiempo límite, las
+// rondas extra de AMRAP/EDT y el descanso restante del minuto en EMOM.
+function appendIntervalBlock(q, cond, blockNo){
+  const f = cond[0].fmt, n = cond.length;
+  const cell = (s, i, extra) => ({ step:s, ex:s.ex, blockNo, tipo:f.label, posInBlock:i%n, blockSize:n,
+    fmt:f, quick:q.length>0 && q[q.length-1].blockNo===blockNo, newExercise:!(q.length>0 && q[q.length-1].blockNo===blockNo), restAfter:0, ...extra });
+  if(f.type==='tabata' || f.type==='hiit'){
+    for(let i=0;i<f.intervals;i++) q.push(cell(cond[i%n], i, { setNum:i+1, totalSets:f.intervals, restAfter:f.rest }));
+  }else if(f.type==='emom'){
+    for(let i=0;i<f.minutes;i++) q.push(cell(cond[i%n], i, { setNum:i+1, totalSets:f.minutes }));
+  }else if(f.type==='rft'){
+    for(let r=1;r<=f.rounds;r++) cond.forEach((s,i)=>q.push(cell(s, i, { setNum:r, totalSets:f.rounds, round:r, roundEnd:i===n-1 })));
+  }else{   // amrap / edt: una ronda; el reloj añade más mientras quede tiempo
+    cond.forEach((s,i)=>q.push(cell(s, i, { setNum:1, totalSets:1, round:1, roundEnd:i===n-1 })));
+  }
+  q[q.length-1].restAfter = PHASE_REST;
+}
+let ivClock = null;
+function ivStart(c){
+  ivStop();
+  const f=c.fmt, cap = f.intervals ? null : (f.minutes||10)*60;
+  ivClock = { blockNo:c.blockNo, f, cap, elapsed:0, cellElapsed:0, rounds:0, expired:false, timer:null };
+  ivClock.timer = setInterval(ivTick, 1000);
+  speak(`${f.label}. ${FINISHERS[f.type]?.info||''}`, {force:true});
+}
+function ivStop(){ if(ivClock && ivClock.timer) clearInterval(ivClock.timer); ivClock=null; }
+function ivTick(){
+  if(!ivClock || paused) return;
+  const cur = guided.active && guided.queue && guided.queue[guided.qi];
+  if(!cur || cur.blockNo!==ivClock.blockNo){ ivStop(); return; }   // se saltó el bloque
+  ivClock.elapsed++; ivClock.cellElapsed++;
+  const t = ivClock.f.type;
+  if(ivClock.cap && ivClock.elapsed>=ivClock.cap && !ivClock.expired && t!=='emom'){
+    ivClock.expired = true; sfx.bell(); speak('Tiempo', {force:true});
+    if(setActive) endSet(true);
+  }
+  if(t==='emom' && ivClock.cellElapsed>=60 && setActive) endSet(true);
+  updateGuidedBar();
+}
+function ivTitle(c){
+  const f=c.fmt, k=ivClock && ivClock.blockNo===c.blockNo ? ivClock : { elapsed:0, cellElapsed:0, rounds:0 };
+  if(f.type==='tabata' || f.type==='hiit') return `${f.label} · intervalo ${c.setNum}/${c.totalSets}`;
+  if(f.type==='emom') return `EMOM · minuto ${c.setNum}/${c.totalSets} · ${fmtTime(Math.max(0,60-k.cellElapsed))}`;
+  if(f.type==='rft') return `${f.label} · ronda ${c.round}/${f.rounds} · ${fmtTime(k.elapsed)} (tope ${f.minutes} min)`;
+  return `${f.label} · ronda ${k.rounds+1} · quedan ${fmtTime(Math.max(0,(f.minutes||10)*60-k.elapsed))}`;
+}
+// Tras cada celda del bloque: cuenta rondas, añade otra ronda si queda tiempo, o cierra el bloque.
+function ivAfterCell(prev){
+  if(!ivClock || ivClock.blockNo!==prev.blockNo) return;
+  const q=guided.queue, f=prev.fmt;
+  if(prev.roundEnd) ivClock.rounds++;
+  if((f.type==='amrap'||f.type==='edt') && prev.roundEnd && !ivClock.expired){
+    const round = q.filter(c=>c.blockNo===prev.blockNo && c.round===1);
+    const again = round.map(c=>({ ...c, quick:true, newExercise:false, round:ivClock.rounds+1, restAfter:0 }));
+    q.splice(guided.qi+1, 0, ...again);
+  }
+}
+function ivFinish(prevCell){
+  if(!ivClock) return;
+  const f=ivClock.f, k=ivClock;
+  let res;
+  if(f.type==='amrap'||f.type==='edt') res = `${k.rounds} rondas completas`;
+  else if(f.type==='rft') res = k.expired ? `${k.rounds} de ${f.rounds} rondas (tope de ${f.minutes} min)` : `${f.rounds} rondas en ${fmtTime(k.elapsed)}`;
+  else if(f.type==='emom') res = `${prevCell?.setNum||f.minutes} minutos`;
+  else res = `${f.intervals} intervalos`;
+  (guided.results = guided.results || []).push(`${f.label}: ${res}`);
+  speak(`${f.label} terminado. ${res}`, {force:true});
+  ivStop();
 }
 
 function startGuided(){
@@ -460,7 +542,8 @@ function startGuided(){
 function loadGuidedCell(qi){
   const c=guided.queue[qi]; if(!c) return;
   openSession(c.ex);               // prepara la sesión (resetea contadores, demo, etc.)
-  if(c.step.mode==='hold'){ $('#in-secs').value=c.step.secs; }
+  if(c.step.mode==='hold' && c.ex.type!=='hold'){ $('#in-timed').checked=true; $('#obj-time').classList.remove('hidden'); $('#in-secs').value=c.step.secs; }
+  else if(c.step.mode==='hold'){ $('#in-secs').value=c.step.secs; }
   else { $('#in-timed').checked=false; $('#obj-time').classList.add('hidden'); $('#in-target').value=c.step.reps; }
   const sp=$('#session-plan');
   if(sp){ const g=c.step.mode==='hold'?`${c.step.secs}s`:`${c.step.repsLabel||c.step.reps} reps`; const w=c.ex.weighted?` · ${c.ex.suggestedWeight||0} ${c.ex.suggestedUnit||'kg'}`:''; sp.textContent=`${g}${w}${c.step.rir?` · RIR ${c.step.rir}`:''}`; }
@@ -478,7 +561,7 @@ function updateGuidedBar(){
   const dose = (c.step.mode==='hold' ? `${c.step.secs}s` : `${c.step.repsLabel||c.step.reps} reps`) + perSide;
   const station = String.fromCharCode(65 + (c.posInBlock||0));   // A, B, C…
   const tag = c.blockSize>=2 ? `${c.tipo} ${station}` : c.tipo;
-  $('#gb-title').textContent=`Bloque ${c.blockNo}/${totalBlocks} · ${tag} · Ronda ${c.setNum}/${c.totalSets}`;
+  $('#gb-title').textContent = c.fmt ? ivTitle(c) : `Bloque ${c.blockNo}/${totalBlocks} · ${tag} · Ronda ${c.setNum}/${c.totalSets}`;
   $('#gb-fill').style.width=`${(guided.qi/q.length)*100}%`;
   const next=q[guided.qi+1];
   $('#gb-next').innerHTML = next
@@ -489,12 +572,25 @@ function updateGuidedBar(){
 // Llamado desde endSet cuando el modo guiado está activo y se guardó una serie/celda
 function guidedAfterCell(){
   const prev=guided.queue[guided.qi];
+  if(prev.fmt) ivAfterCell(prev);
   guided.done++;
   guided.qi++;
+  // Bloque por intervalos: si se acabó el tiempo, salta lo que quede del bloque
+  if(prev.fmt && ivClock && ivClock.expired){
+    while(guided.qi<guided.queue.length && guided.queue[guided.qi].blockNo===prev.blockNo) guided.qi++;
+  }
+  if(prev.fmt && (guided.qi>=guided.queue.length || guided.queue[guided.qi].blockNo!==prev.blockNo)) ivFinish(prev);
   if(guided.qi>=guided.queue.length){ guidedFinish(); return; }
-  const rest=prev.restAfter||0;
+  let rest=prev.restAfter||0;
+  if(prev.fmt && prev.fmt.type==='emom' && ivClock) rest = Math.max(0, 60 - ivClock.cellElapsed);
   const next=guided.queue[guided.qi];
   updateGuidedBar();
+  if(next.quick){
+    // siguiente intervalo del mismo bloque: sin demo ni cuenta atrás
+    const go=()=>{ if(guided.active) loadGuidedCell(guided.qi); };
+    if(rest>0) startRest(go, rest); else go();
+    return;
+  }
   if(next.newExercise){
     // cambia de estación (otro ejercicio del par o del siguiente bloque): muestra su demo
     guidedPreview=true;
@@ -510,13 +606,15 @@ function guidedAfterCell(){
 const guidedAfterSet = guidedAfterCell;   // alias (compatibilidad con endSet)
 
 function guidedFinish(){
+  ivStop();
   const total=guided.done;
   guided.active=false;
   $('#guided-bar').classList.add('hidden');
   clearInterval(restInterval); $('#rest-timer').classList.add('hidden');
   paused=false; updatePauseBtn(); updateSideBadge();
   speak('Rutina completada, buen trabajo',{force:true});
-  const sub=`¡Rutina completada! · ${total} series · ${GROUPS[currentGroup]?.label||'Full body'} · ${getGoal(currentGoal).label} · ${sessionMinutes} min`;
+  const sub=`¡Rutina completada! · ${total} series · ${GROUPS[currentGroup]?.label||'Full body'} · ${getGoal(currentGoal).label} · ${sessionMinutes} min`
+    + ((guided.results||[]).length ? ` · ${guided.results.join(' · ')}` : '');
   $('#panel-session').classList.add('hidden');
   $('#panel-setup').classList.remove('hidden');
   // Primero el feedback de esfuerzo (Likert 1-5), luego el informe de técnica.
@@ -542,7 +640,7 @@ $('#gb-quit').addEventListener('click', ()=>{ if(setActive) endSet(false); guide
 let previewEx=null, previewDemo=null, previewToken=0, previewBlobUrl=null;
 // Demos 3D pregrabadas (visor-3d → media/3d/<id>.webm|mp4|jpg); index.json lista los ids disponibles.
 let video3d=null;
-const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=58')
+const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=59')
   .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(a=>new Set(a))
   .catch(()=>{ video3d=null; return new Set(); });   // sin memorizar el fallo: se reintenta en la siguiente demo
 
@@ -562,11 +660,11 @@ function renderPreviewVideo(ex){
 function renderPreview3d(box, ex, token){
   const base=`media/3d/${ex.id}`;
   const img=document.createElement('img');
-  img.className='demo-video'; img.src=`${base}.jpg?v=58`; img.alt=`Demostración 3D: ${ex.name}`;
+  img.className='demo-video'; img.src=`${base}.jpg?v=59`; img.alt=`Demostración 3D: ${ex.name}`;
   box.appendChild(img);                         // póster inmediato (y único fotograma con movimiento reducido)
   if(settings.reduceMotion) return;
   // Se descarga entero como blob: <video> pide rangos (206) que el service worker no puede cachear
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=58`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=59`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       if(token!==previewToken) return;
@@ -692,8 +790,15 @@ function configureObjective(ex){
   }
 }
 // Unidad de peso sugerida: barra → kg; mancuernas/discos → lb
+// Máquina guiada que usa el ejercicio y que el cliente tiene (multifuncional, polea, Smith, prensa)
+function machineOf(ex){
+  for(const [cap, id] of Object.entries(MACHINE_CAPS)) if((ex?.equipment||[]).includes(cap) && equipDetail.has(id)) return id;
+  if((ex?.equipment||[]).includes('cable') && equipDetail.has('multigym')) return 'multigym';
+  return null;
+}
 function defaultWeightUnit(ex){
   const eq = ex?.equipment || [];
+  if(machineOf(ex)) return 'lb';                      // stacks y discos de máquina en lb
   const hasBarbell = equipDetail.has('barbell') || equipDetail.has('hex_bar');
   if(eq.includes('bar') && hasBarbell) return 'kg';   // usando barra → kg
   if(eq.includes('dumbbell')) return 'lb';            // mancuernas / discos → lb
@@ -712,6 +817,8 @@ function availableWeights(unit){
 // Escalera de cargas para un ejercicio, según el implemento y el inventario.
 function loadLadder(ex){
   const unit = defaultWeightUnit(ex);
+  const mach = machineOf(ex);
+  if(mach) return { unit:'lb', ladder: parseWeightList(equipWeights[mach]) };
   if(unit==='kg'){   // barra: peso de la barra (kg) + pares de discos (lb→kg)
     const barId = equipDetail.has('barbell') ? 'barbell' : (equipDetail.has('hex_bar') ? 'hex_bar' : null);
     const barKg = barId ? (parseWeightList(equipWeights[barId])[0] || 20) : 20;
@@ -1145,8 +1252,9 @@ function startSet(){
   continuingSide=false;
   updatePauseBtn();
   $('#rest-timer').classList.add('hidden');
-  // cuenta atrás de preparación
-  runPrep(beginSet);
+  // cuenta atrás de preparación (no entre intervalos de un mismo bloque)
+  const cell = guided.active && guided.queue && guided.queue[guided.qi];
+  if(cell && cell.fmt && cell.quick) beginSet(); else runPrep(beginSet);
 }
 
 function runPrep(done){
@@ -1164,6 +1272,8 @@ function runPrep(done){
 
 function beginSet(){
   setActive=true; paused=false; updatePauseBtn();
+  { const cell = guided.active && guided.queue && guided.queue[guided.qi];
+    if(cell && cell.fmt){ if(!ivClock || ivClock.blockNo!==cell.blockNo) ivStart(cell); ivClock.cellElapsed=0; } }
   counter.reset(); smoother.reset(); lastPhase='reset';
   // Clasificador de movimiento de la serie (identifica si coincide con el ejercicio)
   try{ matcher = currentEx ? new MovementMatcher(signatureOf(currentEx)) : null; }catch{ matcher=null; }
@@ -1255,6 +1365,8 @@ function endSet(save){
       sidePhase = bilateralEx?1:0; sideAccum=0;   // preparar la siguiente serie
       if(guided.active){ guidedAfterSet(); }
       else { if(!askRPE()) startRest(); }   // en modo manual pregunta el esfuerzo antes del descanso
+    }else if(guided.active && guided.queue && guided.queue[guided.qi]?.fmt){
+      guidedAfterSet();   // intervalo sin reps registradas (p.ej. se acabó el minuto): sigue el bloque
     }
   }
 }
@@ -1627,7 +1739,7 @@ function adjustReps(d){
   counter.reps = Math.max(0, counter.reps + d);
   repsDone = counter.reps;
   $('#rep-count').textContent = counter.reps;
-  if(d>0) sfx.rep(counter.reps);
+  if(d>0){ sfx.rep(counter.reps); checkTarget(counter.reps); }   // el conteo manual también cierra la serie
 }
 $('#rep-plus').addEventListener('click', ()=>adjustReps(+1));
 $('#rep-minus').addEventListener('click', ()=>adjustReps(-1));

@@ -1,5 +1,5 @@
 // Fase 4 · Consulta del plan prescrito por el entrenador e inyección en el motor.
-import { getExercise } from './exercises.js?v=58';
+import { getExercise } from './exercises.js?v=59';
 
 const todayKey = () => new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD local
 
@@ -17,7 +17,7 @@ export function buildPlanFromPrescription(planDoc){
   const steps = (planDoc.steps || []).map(s => {
     const ex = getExercise(s.id);
     if(!ex) return null;
-    const mode = ex.type === 'hold' ? 'hold' : 'reps';
+    const mode = s.mode || (ex.type === 'hold' ? 'hold' : 'reps');
     return {
       id: ex.id, ex, name: ex.name, emoji: ex.emoji, type: ex.type, mode,
       sets: s.sets || 3,
@@ -26,7 +26,7 @@ export function buildPlanFromPrescription(planDoc){
       secs: mode === 'hold' ? (s.secs || ex.holdDefault || 40) : 0,
       phase: s.phase || 'main',
       bilateral: !!ex.bilateral, sides: ex.bilateral ? 2 : 1,
-      rest: s.rest, est: 0,
+      rest: s.rest, est: 0, rir: s.rir || null, cat: s.cat || null, fn: s.fn || null, fmt: s.fmt || null,
     };
   }).filter(Boolean);
 
