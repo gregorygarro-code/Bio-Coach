@@ -1,5 +1,5 @@
 // ===== FitCoach Casa · app principal =====
-import { MACHINE_CAPS, FINISHERS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=59';
+import { MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=59';
 import { createDemoPlayer, resolveDemo } from './demos.js?v=59';
 import { FIREBASE_ENABLED, fb } from './firebase.js?v=59';
 import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=59';
@@ -153,6 +153,7 @@ const EQUIP_PRESETS = {
   none: ['bodyweight','yoga_mat'],
   home: ['bodyweight','yoga_mat','dumbbells','bands'],
   full: ['bodyweight','yoga_mat','dumbbells','kettlebell','bands','bench','squat_rack','barbell','pullup_bar'],
+  condo:['bodyweight','yoga_mat','dumbbells','bench','multigym','cable_station','treadmill','bike'],
 };
 function applyEquipPreset(key){
   const ids=EQUIP_PRESETS[key]; if(!ids) return;
@@ -233,58 +234,97 @@ function renderTimeChips(){
 // Contexto personal (edad/sexo): del perfil si hay, si no del ajuste rápido de invitado
 function personalCtx(){
   const p = profileData || {};
-  return { age: (p.age ?? guestAge) || null, sex: p.sex || guestSex || '' };
+  const cp = coachProfile || {};
+  return { age: (p.age ?? cp.age ?? guestAge) || null, sex: p.sex || cp.sex || guestSex || '' };
 }
 
 // Genera (y guarda) un plan nuevo mediante el generador experto (carga JSON,
 // aplica lesiones y sobrecarga progresiva) y refresca la vista previa.
 let prescribedLock = false;
-// Modo de entrenamiento del atleta: 'autonomous' (app) | 'coach' (plan prescrito).
-let trainingMode = localStorage.getItem('fc_trainingMode') || 'autonomous';
-function setTrainingMode(mode){
-  trainingMode = mode;
-  try{ localStorage.setItem('fc_trainingMode', mode); }catch{}
-  prescribedLock = false;            // permite recargar el plan según el nuevo modo
-  renderModeCard();
+
+// ===== Programa del coach =====
+// Solo hay un coach (cuenta con rol coach/admin, asignado en la consola de Firebase).
+// Guarda en clients_dossier/{uid}.coachProfile el objetivo, las poblaciones especiales,
+// la zona de volumen, el equipo, etc. La app del cliente lo aplica a la generación
+// automática y, si hay plan asignado para hoy, lo carga tal cual.
+let coachProfile = null;      // clients_dossier/{uid}.coachProfile
+let coachPlanToday = null;    // plan asignado para hoy o null
+const COACH_ROLES = ['coach','admin'];
+const isCoachSession  = () => FIREBASE_ENABLED && auth.loggedIn && !!auth.user && COACH_ROLES.includes(auth.user.role);
+const isClientSession = () => FIREBASE_ENABLED && auth.loggedIn && !!auth.user && !COACH_ROLES.includes(auth.user.role);
+const escHTML = t => String(t??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+async function loadCoachProfile(uid){
+  coachProfile = null; coachPlanToday = null; prescribedLock = false;
+  try{
+    const m = await fb();
+    const s = await m.getDoc(m.doc(m.db,'clients_dossier',uid));
+    coachProfile = s.exists() ? (s.data().coachProfile || null) : null;
+  }catch{}
+  if(coachProfile) applyCoachProfile(coachProfile); else regenPlan();
+  renderCoachCard();
+}
+// Aplica el programa como valores por defecto (el cliente puede variarlos en la sesión).
+function applyCoachProfile(cp){
+  if(cp.zone && TRAIN_GOALS[cp.zone]) currentGoal = cp.zone;
+  else if(OBJECTIVES[cp.objective]) currentGoal = OBJECTIVES[cp.objective].zone;
+  if(cp.finisher==='' || FINISHERS[cp.finisher]) sessionFinisher = cp.finisher || '';
+  if([30,45,60].includes(+cp.minutes)) sessionMinutes = +cp.minutes;
+  if(cp.level){ settings.level = cp.level; persistSettings(); const sl=$('#sel-level'); if(sl) sl.value=cp.level; }
+  if(Array.isArray(cp.equipment) && cp.equipment.length){
+    const valid = cp.equipment.filter(id=>EQUIPMENT_DETAIL.some(e=>e.id===id));
+    if(valid.length){ equipDetail = new Set(['bodyweight', ...valid]); selectedEquip = capsFromDetail(equipDetail); }
+  }
+  if(cp.equipWeights) equipWeights = {...equipWeights, ...cp.equipWeights};
+  renderEquip(); renderProfileEquip(); renderGoals(); renderTimeChips(); renderFinisherChips();
   regenPlan();
 }
-// Muestra el selector de modo solo a atletas con sesión iniciada.
-function renderModeCard(){
-  const card = $('#mode-card'); if(!card) return;
-  const isAthlete = FIREBASE_ENABLED && auth.loggedIn && (!auth.user.role || auth.user.role==='client');
-  card.hidden = !isAthlete;
-  if(!isAthlete) return;
-  document.querySelectorAll('#mode-chips .chip[data-mode]').forEach(c=>c.classList.toggle('on', c.dataset.mode===trainingMode));
-  const hasCoach = !!(auth.user && auth.user.trainerId);
-  const hint = $('#mode-hint');
-  if(trainingMode==='coach'){
-    hint.textContent = hasCoach ? 'Cargarás la rutina que te prescriba tu entrenador (si hay plan para hoy).'
-                                : 'Vincúlate con tu entrenador usando su código para recibir sus rutinas.';
-  }else{
-    hint.textContent = 'La app genera tu rutina según tu objetivo, equipo y tiempo.';
+function renderCoachCard(){
+  const card = $('#coach-card'); if(!card) return;
+  if(isCoachSession()){
+    card.hidden = false;
+    $('#coach-card-tag').textContent = 'Coach';
+    $('#coach-card-plan').textContent = 'Estás en la app de clientes. Gestiona programas, planes y valoraciones desde tu panel.';
+    $('#coach-card-body').innerHTML = '<a class="btn accent" href="trainer_dashboard.html">Abrir el panel del coach</a>';
+    return;
   }
-  const connect = $('#mode-connect'); if(connect) connect.hidden = !(trainingMode==='coach' && !hasCoach);
+  card.hidden = !isClientSession();
+  if(card.hidden) return;
+  const cp = coachProfile;
+  $('#coach-card-tag').textContent = coachPlanToday ? 'Plan de hoy' : (cp ? 'Programa activo' : 'Pendiente');
+  $('#coach-card-plan').textContent = coachPlanToday
+    ? `Hoy toca «${coachPlanToday.title || 'plan de tu coach'}». Ya está cargado en Entrenar.`
+    : cp ? 'Hoy no tienes plan asignado: la app genera tu sesión con los parámetros de tu coach.'
+         : 'Tu coach aún no ha configurado tu programa. Mientras tanto, entrena en modo libre.';
+  if(!cp){ $('#coach-card-body').innerHTML = ''; return; }
+  const obj = OBJECTIVES[cp.objective], zone = TRAIN_GOALS[cp.zone];
+  const pops = (cp.populations||[]).map(id=>POPULATIONS[id] && POPULATIONS[id].label).filter(Boolean);
+  const fact = (k,v) => v ? `<div><span>${k}</span><b>${escHTML(v)}</b></div>` : '';
+  const n = cp.nutrition;
+  $('#coach-card-body').innerHTML = `
+    <div class="coach-facts">
+      ${fact('Objetivo', obj && obj.label)}${fact('Volumen', zone && zone.label)}
+      ${fact('Frecuencia', cp.daysPerWeek ? cp.daysPerWeek+' días/semana' : '')}${fact('Sesión', cp.minutes ? cp.minutes+' min' : '')}
+    </div>
+    ${pops.length ? `<p class="muted small">Se tiene en cuenta: ${pops.map(escHTML).join(' · ')}</p>` : ''}
+    ${cp.notes ? `<p class="coach-note">${escHTML(cp.notes)}</p>` : ''}
+    ${n && n.kcal ? `<p class="gp-cues-title">Tu guía de nutrición</p><div class="coach-macros">
+      <div><b>${n.kcal}</b><span>kcal/día</span></div><div><b>${n.protein} g</b><span>proteína</span></div>
+      <div><b>${n.carbs} g</b><span>carbohidratos</span></div><div><b>${n.fat} g</b><span>grasas</span></div>
+      ${n.waterMl ? `<div><b>${(n.waterMl/1000).toFixed(1)} L</b><span>agua</span></div>` : ''}</div>` : ''}`;
 }
-document.querySelectorAll('#mode-chips .chip[data-mode]').forEach(c=>c.addEventListener('click', ()=>setTrainingMode(c.dataset.mode)));
-$('#mode-coach-save')?.addEventListener('click', async ()=>{
-  const code = $('#mode-coach-code').value.trim(); if(!code) return;
-  try{
-    const m = await fb(); const u = m.auth.currentUser; if(!u) return;
-    await m.setDoc(m.doc(m.db,'users',u.uid), { trainerId: code }, { merge:true });
-    auth.user.trainerId = code;
-    $('#mode-hint').textContent = 'Vinculado. Tu entrenador ya puede asignarte planes.';
-    renderModeCard(); regenPlan();
-  }catch(err){ $('#mode-hint').textContent = err.message; }
-});
-// Fase 4: en modo coach, si el entrenador prescribió un plan para HOY, se carga
-// tal cual y se anula la generación automática/aleatoria (incluida "Otra variante").
+// Si el coach prescribió un plan para HOY, se carga tal cual y se anula la generación
+// automática (incluida "Otra variante").
 async function loadPrescribedForToday(){
-  if(!FIREBASE_ENABLED || trainingMode!=='coach') return null;
+  if(!isClientSession()) return null;
   try{
     const m = await fb();
     const u = m.auth.currentUser;
     if(!u) return null;
     const doc = await getTodaysPrescribedPlan(m, u.uid);
+    const changed = (coachPlanToday && coachPlanToday.date) !== (doc && doc.date);
+    coachPlanToday = doc || null;
+    if(changed) renderCoachCard();
     if(!doc) return null;
     const plan = buildPlanFromPrescription(doc);
     return plan.steps.length ? plan : null;
@@ -301,7 +341,9 @@ async function regenPlan(){
   currentGuidedPlan = await generator.generateRoutine({
     group: currentGroup, equip: selectedEquip, minutes: sessionMinutes,
     goal: currentGoal, level: settings.level, age: pc.age, sex: pc.sex,
-    rest: settings.rest, injuries: currentInjuries, finisher: sessionFinisher,
+    rest: settings.rest, injuries: [...currentInjuries, ...((coachProfile && coachProfile.injuries) || [])],
+    finisher: sessionFinisher,
+    objective: coachProfile && coachProfile.objective, populations: (coachProfile && coachProfile.populations) || [],
     feel: store.lastSessionRPE(currentGroup),   // RPE de la última sesión de este foco
     isBajoImpacto: !!(profileData && profileData.isBajoImpacto),   // filtro poblaciones especiales
   });
@@ -1918,24 +1960,16 @@ $('#btn-open-profile-form')?.addEventListener('click', ()=>{
   $('#profile-form')?.scrollIntoView({behavior:'smooth', block:'start'});
 });
 
-let authRole = 'client';   // rol elegido en el registro (Atleta/Coach)
 function updateAuthMode(){
   const reg = authMode!=='login';
-  $('#auth-title').textContent = reg ? 'Crear cuenta' : 'Iniciar sesión';
+  $('#auth-title').textContent = reg ? 'Crear cuenta de cliente' : 'Acceso de clientes';
   $('#auth-name-row').hidden = !reg;
-  const roleRow=$('#auth-role-row'); if(roleRow) roleRow.hidden = !reg;
-  const codeRow=$('#auth-code-row'); if(codeRow) codeRow.hidden = !(reg && authRole==='client');
   $('#auth-submit').textContent = reg ? 'Crear cuenta' : 'Entrar';
   $('#auth-toggle').textContent = reg ? '¿Ya tienes cuenta? Inicia sesión' : '¿No tienes cuenta? Crear una';
 }
-// Selector de rol Atleta/Coach
-document.querySelectorAll('#auth-role-row .chip[data-role]').forEach(c=>c.addEventListener('click', ()=>{
-  authRole = c.dataset.role;
-  document.querySelectorAll('#auth-role-row .chip[data-role]').forEach(x=>x.classList.toggle('on', x===c));
-  const codeRow=$('#auth-code-row'); if(codeRow) codeRow.hidden = !(authMode!=='login' && authRole==='client');
-}));
 
-// Acceso vía Firebase con diferenciación de rol + enrutado.
+// Acceso de clientes vía Firebase. Toda alta desde aquí es 'client': el rol de coach
+// solo existe en la consola de Firebase, y si el coach entra aquí se le lleva a su panel.
 async function firebaseAuth(email, pass, name){
   const m = await fb();
   let uid;
@@ -1946,19 +1980,13 @@ async function firebaseAuth(email, pass, name){
     const cred = await m.createUserWithEmailAndPassword(m.auth, email, pass);
     uid = cred.user.uid;
     await m.setDoc(m.doc(m.db,'users',uid), {
-      uid, email, name: name||'',
-      role: authRole,                                   // 'client' | 'trainer'
-      isApproved: authRole==='client',                  // el coach queda pendiente de aprobación
-      trainerId: authRole==='client' ? ($('#auth-trainer').value.trim()||null) : null,
-      createdAt: Date.now(),
+      uid, email, name: name||'', role:'client', isApproved:true, createdAt: Date.now(),
     }, { merge:true });
   }
-  // Lee el rol real y enruta.
-  let role = authRole, approved = authRole==='client';
-  try{ const s = await m.getDoc(m.doc(m.db,'users',uid)); if(s.exists()){ role=s.data().role; approved=s.data().isApproved; } }catch{}
-  if(role==='admin'){ location.href = 'admin.html'; return; }
-  if(role==='trainer'){ location.href = 'trainer_dashboard.html'; return; }
-  // Atleta: si no tiene expediente aún → onboarding; si ya lo tiene → a entrenar.
+  let role = 'client';
+  try{ const s = await m.getDoc(m.doc(m.db,'users',uid)); if(s.exists()) role = s.data().role || 'client'; }catch{}
+  if(COACH_ROLES.includes(role)){ location.href = 'trainer_dashboard.html'; return; }
+  // Cliente: si no tiene expediente aún → cuestionario; si ya lo tiene → a entrenar.
   let hasDossier=false;
   try{ hasDossier = (await m.getDoc(m.doc(m.db,'clients_dossier',uid))).exists(); }catch{}
   location.href = hasDossier ? 'index.html#entrenar' : 'onboarding.html';
@@ -2031,8 +2059,10 @@ async function initAccount(){
           let prof=null; try{ const s=await m.getDoc(m.doc(m.db,'users',u.uid)); prof=s.exists()?s.data():null; }catch{}
           auth.backend=true; auth.loggedIn=true;
           auth.user={ id:u.uid, email:u.email, name:(prof&&prof.name)||u.email, role:(prof&&prof.role)||'client', trainerId:(prof&&prof.trainerId)||null };
+          if(!COACH_ROLES.includes(auth.user.role)) loadCoachProfile(u.uid);
         }else{
           auth.backend=true; auth.loggedIn=false; auth.user=null;
+          coachProfile=null; coachPlanToday=null; prescribedLock=false;
         }
         profileData = store.loadProfile();
         renderHistory();
@@ -2072,7 +2102,7 @@ function updateAuthCTAs(){
 
 // Renderiza el dashboard "Hoy". Es también renderTodayDashboard() (alias abajo).
 function renderToday(){
-  renderModeCard();
+  renderCoachCard();
   const card=$('#today-card'); if(!card) return;
   const prof = profileData || {};
   const days = prof.days || 3;

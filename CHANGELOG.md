@@ -1,5 +1,26 @@
 # Registro de cambios — FitCoach Casa
 
+## Kinera como herramienta de coaching (un coach, clientes con login propio)
+- **Roles:** solo existe un coach (rol `coach` o `admin`, asignado a mano en la consola
+  de Firebase). Toda alta desde la app es de cliente. El login de clientes (app) y el del
+  coach (`trainer_dashboard.html`) están separados; el coach que entra por la app va a su
+  panel. Se retiran el selector Atleta/Coach, el código de entrenador y la aprobación de
+  entrenadores (`admin.html` redirige al panel del coach).
+- **Reglas de Firestore** (`firebase/firestore.rules`): el coach lee y gestiona todos los
+  clientes; el cliente solo ve lo suyo y no puede tocar su rol, su programa, sus planes ni
+  sus valoraciones.
+- **Panel del coach:** lista y búsqueda de clientes, alta de clientes y cinco pestañas:
+  Expediente, Programa (objetivo, zona de volumen, nivel, edad, sexo, días, minutos,
+  poblaciones especiales, lesiones, equipo con máquinas de condominio, gustos y mensaje),
+  Planes (genera con el programa, edita series/reps/descanso y asigna uno o varios días),
+  Valoración (PAR-Q+, antropometría, % de grasa por perímetros, PA, FC, pruebas físicas,
+  1RM estimado e historial con cambios) y Nutrición (TMB, gasto diario, fase, macros y agua).
+- **App del cliente:** tarjeta «Tu programa» con objetivo, mensaje del coach y guía de
+  nutrición; carga el plan asignado del día y, si no hay, genera la sesión con su programa.
+- **Poblaciones:** se añaden perimenopausia/menopausia y ajuste al ciclo menstrual.
+- **Equipo:** preset «Gimnasio de condominio»; HIIT/Tabata se hacen en la máquina de cardio
+  cuando hay una.
+
 ## Se retira Supabase (temporal)
 - Se quitó del código todo lo de Supabase: cliente, `js/config.js`,
   `supabase_schema.sql` y la carga del SDK. `js/api.js` queda como stub local.

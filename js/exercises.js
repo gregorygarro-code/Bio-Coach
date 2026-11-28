@@ -1292,6 +1292,10 @@ export const POPULATIONS = {
     note:'Bajo impacto articular, ejercicios estables y progresión gradual. Suma pasos diarios (NEAT).' },
   osteoporosis: { label:'Osteoporosis / osteopenia', lowImpact:true, rirPlus:1, exclude:[...FLEXION_CORE,'swing','kb_swing_end'],
     note:'Fuerza con carga progresiva, sin flexión ni rotación de columna con peso. Trabaja el equilibrio.' },
+  menopausia:   { label:'Perimenopausia / menopausia', rirPlus:0,
+    note:'Prioriza la fuerza con cargas progresivas (salud ósea y masa muscular) y algo de impacto controlado si no hay osteoporosis. Cuida hidratación y descanso.' },
+  ciclo:        { label:'Mujer · ajuste al ciclo menstrual', rirPlus:0,
+    note:'Fase folicular: buen momento para progresar cargas. Fase lútea tardía y menstruación: si hay fatiga, dolor o mal descanso, deja 1 repetición más en reserva y alarga el descanso.' },
   lumbalgia:    { label:'Dolor lumbar', rirPlus:1, exclude:['crunch','crunch_peso','leg_raise','russian_twists_disco','side_bends','buenos_dias','peso_muerto_convencional','sentadilla_trasera','remo_pendlay'],
     note:'Core por funciones (anti-extensión, anti-rotación). Sin dolor durante ni después; deriva si hay síntomas neurológicos.' },
 };
@@ -1383,7 +1387,10 @@ function buildConditioning(kind, equip, exclude, age, mk, used=new Set(), minute
   if(kind==='tabata' || kind==='hiit'){
     const f = kind==='tabata' ? { work:20, rest:10, intervals:8 } : { work:30, rest:30, intervals:6 };
     const pool = shuffle(EXERCISES.filter(e=>e.cardio && has(e)));
-    pool.slice(0,2).forEach(ex=>add(ex, 'hold', 0, f.work, f));
+    // Con bici, remo, elíptica o caminadora, todos los intervalos van en la máquina
+    // (alternar máquina y suelo cada 20-30 s no es práctico).
+    const machine = pool.find(e=>e.group==='cardio');
+    (machine ? [machine] : pool.slice(0,2)).forEach(ex=>add(ex, 'hold', 0, f.work, f));
   }else if(kind==='edt'){
     const minEdt = [8,10,15][size];
     const gear = EXERCISES.filter(e=>has(e) && e.compound && e.type!=='hold' && e.group!=='cardio' && e.equipment.some(k=>k!=='bodyweight'));

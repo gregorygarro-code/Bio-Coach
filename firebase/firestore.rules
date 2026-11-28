@@ -1,62 +1,59 @@
 rules_version = '2';
+// Kinera · un solo coach y clientes con login propio.
+//  - El coach es la cuenta cuyo users/{uid}.role es 'coach' (o 'admin').
+//    Ese rol SOLO se asigna a mano en la consola de Firebase: la app nunca lo escribe.
+//  - Cualquier alta desde la app es 'client'. El cliente ve y edita sus datos
+//    pero no su rol, ni el programa (coachProfile), ni los planes o valoraciones.
 service cloud.firestore {
   match /databases/{database}/documents {
 
     // ---- Helpers ----
     function signedIn() { return request.auth != null; }
     function uid() { return request.auth.uid; }
-    function userDoc(u) { return get(/databases/$(database)/documents/users/$(u)).data; }
-    function myRole() { return userDoc(uid()).role; }
-    function isAdmin() { return signedIn() && myRole() == 'admin'; }
-    function isApprovedTrainer() {
-      return signedIn() && myRole() == 'trainer' && userDoc(uid()).isApproved == true;
+    function myRole() { return get(/databases/$(database)/documents/users/$(uid())).data.role; }
+    function isCoach() {
+      return signedIn()
+          && exists(/databases/$(database)/documents/users/$(uid()))
+          && myRole() in ['coach', 'admin'];
     }
-    // Cambios que solo un admin puede hacer sobre users (rol / aprobación).
+    function isSelf(id) { return signedIn() && uid() == id; }
+    // El cliente no puede cambiarse el rol ni la aprobación.
     function immutablePrivilege() {
       return request.resource.data.role == resource.data.role
-          && request.resource.data.isApproved == resource.data.isApproved;
+          && request.resource.data.get('isApproved', null) == resource.data.get('isApproved', null);
+    }
+    // Campos que solo escribe el coach dentro del expediente.
+    function touchesCoachFields() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasAny(['coachProfile']);
     }
 
     // ---- users ----
     match /users/{userId} {
-      allow read: if signedIn() && (uid() == userId || isAdmin()
-                     || (isApprovedTrainer() && resource.data.trainerId == uid()));
-      // Alta propia: solo rol 'client' y sin auto-aprobarse ni auto-asignarse admin/trainer.
-      allow create: if signedIn() && uid() == userId
-                     && request.resource.data.role in ['client', 'trainer']
-                     && (request.resource.data.role == 'client'
-                         || request.resource.data.isApproved == false);
-      // El dueño edita su perfil pero NO su rol/aprobación; el admin puede todo.
-      allow update: if isAdmin()
-                     || (signedIn() && uid() == userId && immutablePrivilege());
-      allow delete: if isAdmin();
+      allow read: if isSelf(userId) || isCoach();
+      // Alta propia: siempre como cliente.
+      allow create: if isSelf(userId) && request.resource.data.role == 'client';
+      allow update: if isCoach() || (isSelf(userId) && immutablePrivilege());
+      allow delete: if isCoach();
     }
 
     // ---- clients_dossier ----
-    // Exclusividad: solo el propio cliente, su entrenador asignado (aprobado) o un admin.
     match /clients_dossier/{clientId} {
-      function dossierTrainer() { return resource.data.trainerId; }
-      allow read: if isAdmin()
-                   || (signedIn() && uid() == clientId)
-                   || (isApprovedTrainer() && dossierTrainer() == uid());
-      // El cliente crea/edita su propio expediente; el trainer NO reescribe la anamnesis.
-      allow create: if signedIn() && uid() == clientId
-                     && request.resource.data.uid == clientId;
-      allow update: if isAdmin() || (signedIn() && uid() == clientId);
-      allow delete: if isAdmin();
+      allow read: if isSelf(clientId) || isCoach();
+      allow create: if isCoach()
+                    || (isSelf(clientId) && request.resource.data.uid == clientId
+                        && !('coachProfile' in request.resource.data));
+      allow update: if isCoach() || (isSelf(clientId) && !touchesCoachFields());
+      allow delete: if isCoach();
 
-      // ---- assigned_plans (subcolección del cliente) ----
-      // El entrenador asignado escribe planes; el cliente solo los lee.
+      // Planes que prescribe el coach: el cliente solo los lee.
       match /assigned_plans/{planId} {
-        function parentTrainer() {
-          return get(/databases/$(database)/documents/clients_dossier/$(clientId)).data.trainerId;
-        }
-        allow read: if isAdmin()
-                     || (signedIn() && uid() == clientId)
-                     || (isApprovedTrainer() && parentTrainer() == uid());
-        allow create, update, delete: if isAdmin()
-                     || (isApprovedTrainer() && parentTrainer() == uid()
-                         && request.resource.data.trainerId == uid());
+        allow read: if isSelf(clientId) || isCoach();
+        allow create, update, delete: if isCoach();
+      }
+      // Valoraciones del estado físico (antropometría, pruebas, PAR-Q).
+      match /evaluations/{evalId} {
+        allow read: if isSelf(clientId) || isCoach();
+        allow create, update, delete: if isCoach();
       }
     }
   }

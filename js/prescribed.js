@@ -35,7 +35,8 @@ export function buildPlanFromPrescription(planDoc){
     steps,
     minutes: planDoc.minutes || 45,
     estMin: planDoc.estMin || null,
-    goal: { key: planDoc.goal || 'prescrito', label: planDoc.title || 'Plan del entrenador', rest },
+    goal: { key: planDoc.goal || 'prescrito', label: planDoc.title || 'Plan de tu coach', rest, tempo: '1-0-1' },
+    notes: planDoc.notes || [],
     prescribed: true,
   };
 }

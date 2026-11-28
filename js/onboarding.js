@@ -63,7 +63,6 @@ $('#ob-toggle').onclick = () => {
   $('#ob-submit').textContent = mode === 'register' ? 'Crear cuenta' : 'Entrar';
   $('#ob-toggle').textContent = mode === 'register' ? '¿Ya tienes cuenta? Iniciar sesión' : '¿No tienes cuenta? Crear una';
   $('#ob-name-row').hidden = mode === 'login';
-  $('#ob-code-row').hidden = mode === 'login';
 };
 $('#ob-submit').onclick = async () => {
   const email = $('#ob-email').value.trim(), pass = $('#ob-pass').value;
@@ -73,8 +72,7 @@ $('#ob-submit').onclick = async () => {
       const cred = await M.createUserWithEmailAndPassword(M.auth, email, pass);
       await M.setDoc(M.doc(M.db, 'users', cred.user.uid), {
         uid: cred.user.uid, email, name: $('#ob-name').value.trim(),
-        role: 'client', isApproved: true,
-        trainerId: $('#ob-trainer').value.trim() || null, createdAt: Date.now(),
+        role: 'client', isApproved: true, createdAt: Date.now(),
       });
     }else{
       await M.signInWithEmailAndPassword(M.auth, email, pass);
@@ -90,10 +88,8 @@ $('#ob-form').addEventListener('submit', async ev => {
   const msg = $('#ob-msg'); msg.textContent = 'Guardando…';
   const user = M.auth.currentUser; if(!user) return;
   const eq = collectEquip();
-  let trainerId = null;
-  try{ const u = await M.getDoc(M.doc(M.db, 'users', user.uid)); trainerId = u.exists() ? (u.data().trainerId||null) : null; }catch{}
   const dossier = {
-    uid: user.uid, trainerId, updatedAt: Date.now(),
+    uid: user.uid, updatedAt: Date.now(),
     fisico: {
       equipment: eq.equipment, weights: eq.weights,
       sports: $('#ob-sports').value.split(',').map(s=>s.trim()).filter(Boolean),
@@ -105,7 +101,7 @@ $('#ob-form').addEventListener('submit', async ev => {
   };
   try{
     await M.setDoc(M.doc(M.db, 'clients_dossier', user.uid), dossier, { merge: true });
-    msg.textContent = 'Cuestionario guardado. Tu entrenador ya puede verlo.';
+    msg.textContent = 'Cuestionario guardado. Tu coach ya puede verlo.';
   }catch(err){ msg.textContent = err.message; }
 });
 

@@ -197,17 +197,10 @@
           </div>
         </div>
 
-        <div id="mode-card" class="card" hidden>
-          <h2>¿Cómo quieres entrenar?</h2>
-          <div id="mode-chips" class="chips">
-            <button type="button" class="chip goal" data-mode="autonomous">Autónomo</button>
-            <button type="button" class="chip goal" data-mode="coach">Con mi coach</button>
-          </div>
-          <p id="mode-hint" class="muted small"></p>
-          <div id="mode-connect" class="ai-row" hidden>
-            <input id="mode-coach-code" type="text" placeholder="Código (ID) de tu entrenador" />
-            <button id="mode-coach-save" class="btn accent">Vincular</button>
-          </div>
+        <div id="coach-card" class="card coach-card" hidden>
+          <div class="row-between"><h2>Tu programa</h2><span id="coach-card-tag" class="pill"></span></div>
+          <p id="coach-card-plan" class="coach-plan"></p>
+          <div id="coach-card-body"></div>
         </div>
 
         <div id="ai-card" class="card ai-card" hidden>
@@ -228,6 +221,7 @@
             <button type="button" class="chip preset" data-preset="none">Sin equipo</button>
             <button type="button" class="chip preset" data-preset="home">Básico en casa</button>
             <button type="button" class="chip preset" data-preset="full">Completo</button>
+            <button type="button" class="chip preset" data-preset="condo">Gimnasio de condominio</button>
           </div>
           <div id="equip-chips" class="chips"></div>
           <input id="equip-other" class="equip-other" type="text" maxlength="120" placeholder="¿Otro equipo? Escríbelo (ej. TRX, step, disco…)" />
@@ -437,22 +431,11 @@
     <section id="view-perfil" class="view">
       <!-- Login / registro (solo si hay backend y no hay sesión) -->
       <div id="auth-card" class="card" hidden>
-        <h2 id="auth-title">Iniciar sesión</h2>
-        <p class="muted small">Crea tu cuenta para guardar tu perfil y tu progreso de forma individual.</p>
-        <div id="auth-role-row" class="setting col" hidden>
-          <label>¿Cómo entras?</label>
-          <div class="chips">
-            <button type="button" class="chip goal on" data-role="client">Atleta</button>
-            <button type="button" class="chip goal" data-role="trainer">Coach</button>
-          </div>
-        </div>
+        <h2 id="auth-title">Acceso de clientes</h2>
+        <p class="muted small">Entra con la cuenta que te dio tu coach para recibir tu programa, tus planes y tus valoraciones.</p>
         <div id="auth-name-row" class="setting" hidden>
           <label for="auth-name">Nombre</label>
           <input id="auth-name" type="text" autocomplete="name" />
-        </div>
-        <div id="auth-code-row" class="setting" hidden>
-          <label for="auth-trainer">Código de tu entrenador (ID) <span class="muted small">opcional</span></label>
-          <input id="auth-trainer" type="text" placeholder="si un coach te lo dio" />
         </div>
         <div class="setting"><label for="auth-email">Email</label><input id="auth-email" type="email" autocomplete="email" /></div>
         <div class="setting"><label for="auth-pass">Contraseña</label><input id="auth-pass" type="password" autocomplete="current-password" /></div>
@@ -461,6 +444,7 @@
           <button id="auth-toggle" class="link">¿No tienes cuenta? Crear una</button>
         </div>
         <p id="auth-msg" class="muted small"></p>
+        <p class="muted small auth-coach-link">¿Eres el coach? <a href="trainer_dashboard.html">Entra al panel del coach</a></p>
       </div>
 
       <!-- Perfil -->
