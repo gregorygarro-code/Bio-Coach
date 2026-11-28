@@ -1,13 +1,14 @@
 // Panel del coach · un solo coach (rol 'coach' o 'admin', asignado en la consola de Firebase).
 // Expediente del cliente, programa (lo que usa la app del cliente), planes asignados,
 // valoración del estado físico y guía de nutrición.
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=61';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=62';
 import { EQUIPMENT_DETAIL, capsFromDetail, buildGuidedPlan, OBJECTIVES, DEFAULT_OBJECTIVE, POPULATIONS,
-         TRAIN_GOALS, FINISHERS, GROUPS, getExercise } from './exercises.js?v=61';
-import { injuriesToExclude } from './generator.js?v=61';
-import * as C from './coach_calc.js?v=61';
-import * as IQ from './intake.js?v=61';
-import * as PP from './proposal.js?v=61';
+         TRAIN_GOALS, FINISHERS, GROUPS, getExercise } from './exercises.js?v=62';
+import { injuriesToExclude } from './generator.js?v=62';
+import * as C from './coach_calc.js?v=62';
+import * as IQ from './intake.js?v=62';
+import * as PP from './proposal.js?v=62';
+import * as HB from './habits.js?v=62';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -139,7 +140,7 @@ function renderList(){
 // ---------- Ficha del cliente ----------
 async function openClient(id){
   const user = clients.find(c => c.id === id) || { id };
-  cur = { id, user, dossier:null, cp:{}, intake:{}, evals:[], plans:[], proposals:[] };
+  cur = { id, user, dossier:null, cp:{}, intake:{}, evals:[], plans:[], proposals:[], habits:{} };
   draft = null; review = null;
   renderList();
   show('#td-empty', false); show('#td-client');
@@ -153,8 +154,8 @@ async function openClient(id){
   cur.cp = (cur.dossier && cur.dossier.coachProfile) || {};
   cur.intake = IQ.fromLegacy(cur.dossier || {});
   renderDossier(); fillProgram(); resetPlanTab();
-  await Promise.all([loadPlans(), loadEvals(), loadProposals()]);
-  renderTag();
+  await Promise.all([loadPlans(), loadEvals(), loadProposals(), loadHabitsCoach()]);
+  renderTag(); renderHabitsCoach();   // con los planes ya cargados (días programados)
   fillEvalForm(cur.evals[0] || null); fillNutrition();
   if(!$('[data-pane="plan"].td-pane').hidden) ensureSuggestion();
 }
@@ -602,6 +603,46 @@ async function loadProposals(){
     $('#pp-msg').textContent = '';
   });
 }
+
+// ---------- Hábitos del cliente ----------
+let hgRange = 30;
+const HG_FIELDS = { steps:'#hg-steps', sleep:'#hg-sleep', water:'#hg-water', mobility:'#hg-mobility', nutrition:'#hg-nutrition', target:'#hg-target' };
+const habitGoalsOf = () => HB.defaultGoals(cur.cp, cur.intake);
+async function loadHabitsCoach(){
+  cur.habits = {};
+  try{
+    const snap = await M.getDocs(M.query(M.collection(M.db, 'clients_dossier', cur.id, 'habits'), M.where('date', '>=', HB.rangeKeys(30)[0])));
+    snap.docs.forEach(d => { cur.habits[d.id] = d.data(); });
+  }catch{}
+  renderHabitsCoach();
+}
+function renderHabitsCoach(){
+  const g = habitGoalsOf();
+  for(const [k, id] of Object.entries(HG_FIELDS)) $(id).value = g[k];
+  const sched = new Set(cur.plans.map(p => p.date));
+  const S = HB.series(cur.habits, g, hgRange, k => ({ scheduled: sched.has(k), auto: !!cur.habits[k]?.trainedAuto }));
+  $('#hg-charts').innerHTML = S.logged ? HB.chartsHTML(S, g, hgRange)
+    : '<p class="muted small">El cliente aún no ha registrado hábitos en este periodo. Los registra desde su perfil en la app.</p>';
+  $$('#hg-range .chip').forEach(c => c.classList.toggle('on', +c.dataset.r === hgRange));
+  // Bienestar y notas: últimos registros, con alertas
+  const rows = Object.values(cur.habits).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 10)
+    .filter(l => ['energy', 'mood', 'stress', 'pain', 'sleepQ', 'weightKg', 'note'].some(k => l[k] != null && l[k] !== ''));
+  const flag = l => (l.pain >= 6 || l.stress >= 4 || (l.mood != null && l.mood <= 2) || (l.energy != null && l.energy <= 2));
+  const c = v => v == null || v === '' ? '—' : esc(v);
+  $('#hg-well').innerHTML = rows.length ? `<table class="td-table"><thead><tr><th>Día</th><th>Energía</th><th>Ánimo</th><th>Estrés</th><th>Dolor</th><th>Sueño</th><th>Peso</th><th>Nota</th></tr></thead><tbody>
+    ${rows.map(l => `<tr${flag(l) ? ' class="hg-flag"' : ''}><td><b>${esc(HB.parseKey(l.date).toLocaleDateString('es', { weekday:'short', day:'numeric', month:'short' }))}</b>${flag(l) ? ' <span class="pill">revisar</span>' : ''}</td>
+      <td>${c(l.energy)}</td><td>${c(l.mood)}</td><td>${c(l.stress)}</td><td>${c(l.pain)}</td><td>${c(l.sleepQ)}</td><td>${l.weightKg ? esc(l.weightKg) + ' kg' : '—'}</td>
+      <td style="white-space:normal;min-width:160px">${c(l.note)}</td></tr>`).join('')}</tbody></table>
+    <p class="td-hint">Escalas 1-5 (dolor 0-10). «Revisar»: dolor ≥ 6, estrés ≥ 4, o ánimo o energía ≤ 2.</p>`
+    : '<p class="muted small">Sin registros de bienestar todavía.</p>';
+}
+HB.bindTooltips($('#hg-charts'));
+$('#hg-range').addEventListener('click', e => { const ch = e.target.closest('[data-r]'); if(!ch || !cur) return; hgRange = +ch.dataset.r; renderHabitsCoach(); });
+$('#hg-save').onclick = async () => {
+  const goals = {};
+  for(const [k, id] of Object.entries(HG_FIELDS)){ const v = num(id); if(v != null) goals[k] = v; }
+  if(await saveCoachProfile({ habitGoals: goals }, $('#hg-msg'))) renderHabitsCoach();
+};
 
 // ---------- Valoración ----------
 const EV_FIELDS = { weightKg:'#ev-weight', heightCm:'#ev-height', waist:'#ev-waist', hip:'#ev-hip', neck:'#ev-neck',

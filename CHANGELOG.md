@@ -1,5 +1,20 @@
 # Registro de cambios — FitCoach Casa
 
+## Hábitos diarios y cumplimiento
+- **Mis hábitos** (perfil del cliente): registro diario de pasos, entrenamiento, sueño,
+  hidratación, alimentación según la guía y movilidad, más bienestar (energía, ánimo, estrés,
+  dolor, calidad del sueño, peso y nota para el coach). Se guarda solo; se pueden completar
+  hasta 6 días atrás. El entrenamiento hecho con la app se marca automáticamente y los días sin
+  sesión programada cuentan como descanso.
+- **Gráficos de cumplimiento** (7 o 30 días): cumplimiento medio, días registrados y racha en
+  meta; columnas de cumplimiento diario con la línea de meta; mapa de calor hábito × día con el
+  % de días cumplidos por hábito; tooltips con hover y teclado y vista de tabla. Rampa naranja
+  ordinal validada (#FF9F75 → #FF5A1F → #B43A0A).
+- **Panel · Hábitos:** el coach fija las metas (por defecto salen del cuestionario y de la
+  guía de nutrición), ve los mismos gráficos y una tabla de bienestar y notas con alertas
+  (dolor ≥ 6, estrés ≥ 4, ánimo o energía ≤ 2).
+- Reglas de Firestore: subcolección `habits` (cliente y coach).
+
 ## Cuestionario ampliado y programación aprobada por el coach
 - **Cuestionario del cliente por pasos** (10 secciones, 77 preguntas), generado desde un único
   esquema (`js/intake.js`): sobre ti, objetivos (meta, plazo, por qué ahora, cómo sabrá que lo

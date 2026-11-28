@@ -1,16 +1,17 @@
 // ===== FitCoach Casa · app principal =====
-import { MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=61';
-import { createDemoPlayer, resolveDemo } from './demos.js?v=61';
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=61';
-import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=61';
-import { createPoseLandmarker } from './pose.js?v=61';
-import * as generator from './generator.js?v=61';
-import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=61';
-import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=61';
-import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=61';
-import * as api from './api.js?v=61';
-import * as store from './storage.js?v=61';
-import { detectDeviations, signatureOf, MovementMatcher } from './biomech.js?v=61';
+import { MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=62';
+import { createDemoPlayer, resolveDemo } from './demos.js?v=62';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=62';
+import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=62';
+import { createPoseLandmarker } from './pose.js?v=62';
+import * as generator from './generator.js?v=62';
+import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=62';
+import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=62';
+import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=62';
+import * as api from './api.js?v=62';
+import * as store from './storage.js?v=62';
+import * as HB from './habits.js?v=62';
+import { detectDeviations, signatureOf, MovementMatcher } from './biomech.js?v=62';
 
 const $  = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -113,11 +114,11 @@ const webmOk=()=> document.createElement('video').canPlayType('video/webm; codec
   const fig=document.querySelector('.hero-figure'), reps=document.getElementById('hero-reps');
   if(!fig) return;
   const base='media/3d/squat';
-  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=61`, alt:'', className:'hero-3d' });
+  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=62`, alt:'', className:'hero-3d' });
   img.onload=()=>fig.replaceWith(img);
   if(settings.reduceMotion) return;
   // Descarga completa como blob (igual que en la previsualización) para que el service worker la cachee
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=61`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=62`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       const v=Object.assign(document.createElement('video'), { src:URL.createObjectURL(blob), muted:true, loop:true, autoplay:true, playsInline:true, className:'hero-3d' });
@@ -250,6 +251,7 @@ let prescribedLock = false;
 let coachProfile = null;      // clients_dossier/{uid}.coachProfile
 let coachPlanToday = null;    // plan asignado para hoy o null
 let coachUpcoming = [];       // próximas sesiones publicadas por el coach
+let clientIntake = {};        // cuestionario del cliente (para metas de hábitos por defecto)
 let intakeStatus = null;      // estado del cuestionario del cliente
 const COACH_ROLES = ['coach','admin'];
 const isCoachSession  = () => FIREBASE_ENABLED && auth.loggedIn && !!auth.user && COACH_ROLES.includes(auth.user.role);
@@ -287,11 +289,13 @@ async function loadCoachProfile(uid){
     const d = s.exists() ? s.data() : {};
     coachProfile = d.coachProfile || null;
     intakeStatus = d.intakeStatus || (d.fisico ? 'completo' : null);
+    clientIntake = d.intake || {};
   }catch{}
   await loadUpcoming(uid);
   setCoachClasses();
   if(coachProfile) applyCoachProfile(coachProfile); else regenPlan();
   updateTabsAccess(); renderToday();   // renderToday también pinta la tarjeta «Tu programa»
+  if($('#habits-card') && !$('#habits-card').hidden) renderHabits();   // metas del coach
 }
 const fmtDayShort = k => new Date(k+'T12:00:00').toLocaleDateString('es-ES',{weekday:'short', day:'numeric', month:'short'});
 const nextSession = () => coachUpcoming.find(p=>p.date > store.dateKey(new Date()));
@@ -727,7 +731,7 @@ $('#gb-quit').addEventListener('click', ()=>{ if(setActive) endSet(false); guide
 let previewEx=null, previewDemo=null, previewToken=0, previewBlobUrl=null;
 // Demos 3D pregrabadas (visor-3d → media/3d/<id>.webm|mp4|jpg); index.json lista los ids disponibles.
 let video3d=null;
-const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=61')
+const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=62')
   .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(a=>new Set(a))
   .catch(()=>{ video3d=null; return new Set(); });   // sin memorizar el fallo: se reintenta en la siguiente demo
 
@@ -747,11 +751,11 @@ function renderPreviewVideo(ex){
 function renderPreview3d(box, ex, token){
   const base=`media/3d/${ex.id}`;
   const img=document.createElement('img');
-  img.className='demo-video'; img.src=`${base}.jpg?v=61`; img.alt=`Demostración 3D: ${ex.name}`;
+  img.className='demo-video'; img.src=`${base}.jpg?v=62`; img.alt=`Demostración 3D: ${ex.name}`;
   box.appendChild(img);                         // póster inmediato (y único fotograma con movimiento reducido)
   if(settings.reduceMotion) return;
   // Se descarga entero como blob: <video> pide rangos (206) que el service worker no puede cachear
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=61`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=62`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       if(token!==previewToken) return;
@@ -1997,7 +2001,164 @@ function renderPerfil(){
 
   fillProfileForm(currentProfile());
   renderPlanStatus();   // FIX 5: botón inteligente Generar/Revisar
+  showHabits();
 }
+
+// ======================================================
+// Hábitos diarios: registro (pasos, entrenamiento, sueño, agua, comida, movilidad, bienestar)
+// y cumplimiento de metas. Cliente del coach → Firestore; resto de cuentas → este navegador.
+// ======================================================
+let habitDay = store.dateKey(new Date()), habitRange = 7, habitLogs = {}, habitSched = new Set();
+let habitsFor = null, habitSaveT = null, habitHist = {};
+const habitsLocalKey = () => 'gp.habits.v1.' + ((auth.user && auth.user.id) || 'guest');
+const habitGoals = () => HB.defaultGoals(coachProfile || {}, clientIntake || {});
+const habitCtx = k => ({ scheduled: habitSched.has(k), auto: !!habitHist[k] });
+const habitsVisible = () => auth.loggedIn && !isCoachSession();
+async function habitsRef(){ const m = await fb(); const u = m.auth.currentUser; return u ? { m, uid: u.uid } : null; }
+function showHabits(){
+  const card = $('#habits-card'); if(!card) return;
+  card.hidden = !habitsVisible();
+  if(card.hidden) return;
+  const who = (auth.user && auth.user.id) || 'guest';
+  if(habitsFor !== who){ habitsFor = who; loadHabits(); } else renderHabits();
+}
+async function loadHabits(){
+  const start = HB.rangeKeys(30)[0];
+  habitLogs = {}; habitSched = new Set();
+  if(isClientSession()){
+    try{
+      const r = await habitsRef();
+      if(r){
+        const { m, uid } = r;
+        const hs = await m.getDocs(m.query(m.collection(m.db,'clients_dossier',uid,'habits'), m.where('date','>=',start)));
+        hs.docs.forEach(d=>{ habitLogs[d.id] = d.data(); });
+        const ps = await m.getDocs(m.query(m.collection(m.db,'clients_dossier',uid,'assigned_plans'), m.where('date','>=',start)));
+        ps.docs.forEach(d=>habitSched.add(d.data().date || d.id));
+      }
+    }catch{}
+  }else{
+    try{ habitLogs = JSON.parse(localStorage.getItem(habitsLocalKey())) || {}; }catch{ habitLogs = {}; }
+    Object.entries(store.loadPlans()).forEach(([k,p])=>{ if(p && p.focus && p.focus!=='rest') habitSched.add(k); });
+  }
+  renderHabits();
+}
+function habitLog(k = habitDay){ return habitLogs[k] || (habitLogs[k] = { date:k }); }
+function habitNum(v){ const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) && n >= 0 ? n : null; }
+function queueHabitSave(k){
+  $('#hb-save').textContent = 'Guardando…';
+  clearTimeout(habitSaveT); habitSaveT = setTimeout(()=>saveHabit(k), 500);
+}
+async function saveHabit(k){
+  const log = JSON.parse(JSON.stringify({ ...habitLogs[k], date:k, updatedAt:Date.now() }));
+  try{
+    if(isClientSession()){
+      const r = await habitsRef(); if(!r) return;
+      await r.m.setDoc(r.m.doc(r.m.db,'clients_dossier',r.uid,'habits',k), log);
+    }else{
+      localStorage.setItem(habitsLocalKey(), JSON.stringify(habitLogs));
+    }
+    $('#hb-save').textContent = 'Guardado';
+  }catch(err){ $('#hb-save').textContent = 'No se pudo guardar: ' + err.message; }
+}
+const HB_DAY_BACK = 6;   // se puede completar hasta 6 días atrás
+function habitDayLabel(k){
+  const today = store.dateKey(new Date());
+  const y = new Date(); y.setDate(y.getDate()-1);
+  if(k === today) return 'Hoy';
+  if(k === store.dateKey(y)) return 'Ayer';
+  return HB.parseKey(k).toLocaleDateString('es-ES',{ weekday:'short', day:'numeric', month:'short' });
+}
+function habitRowsHTML(){
+  const g = habitGoals(), k = habitDay, L = habitLogs[k] || {}, ctx = habitCtx(k);
+  const val = v => v == null ? '' : String(v);
+  const chips = (field, min, max, cur) => Array.from({length:max-min+1},(_,i)=>min+i)
+    .map(n=>`<button type="button" class="chip${cur===n?' on':''}" data-set="${field}" data-v="${n}">${n}</button>`).join('');
+  const row = (id, ctrl, sub='') => `<div class="hb-row" data-row="${id}">
+      <div><span class="hb-name">${escHTML(HB.HABITS.find(h=>h.id===id).label)}</span><span class="hb-val" data-val="${id}">${escHTML(HB.valueText(id, L, g))}</span>${sub ? `<span class="hb-sub">${escHTML(sub)}</span>` : ''}</div>
+      <div class="hb-ctrl">${ctrl}</div>
+      <div class="hb-meterline" data-meter="${id}">${HB.meterHTML(id, L, g, ctx)}</div></div>`;
+  const trainedTxt = ctx.auto ? 'Registrado por la app' : L.trained ? 'Entrené' : 'Marcar como hecho';
+  return [
+    row('steps', `<input type="number" inputmode="numeric" min="0" step="500" data-field="steps" value="${val(L.steps)}" placeholder="pasos" aria-label="Pasos" />`,
+        'Del reloj o del teléfono'),
+    row('training', `<button type="button" class="chip${(L.trained||ctx.auto)?' on':''}" data-toggle="trained" ${ctx.auto?'disabled':''}>${escHTML(trainedTxt)}</button>`,
+        ctx.scheduled ? 'Tienes una sesión programada' : 'Día de descanso: si entrenas, márcalo'),
+    row('sleep', `<input type="number" inputmode="decimal" min="0" max="14" step="0.5" data-field="sleepH" value="${val(L.sleepH)}" placeholder="horas" aria-label="Horas de sueño" />`,
+        'Horas dormidas anoche'),
+    row('water', `<button type="button" class="hb-btn" data-water="-250" aria-label="Quitar 250 ml">−</button><button type="button" class="hb-btn" data-water="250">+250 ml</button><button type="button" class="hb-btn" data-water="500">+500 ml</button>`),
+    row('nutrition', chips('nutrition', 1, 5, L.nutrition), '1 = nada · 5 = totalmente según tu guía'),
+    row('mobility', `<input type="number" inputmode="numeric" min="0" step="5" data-field="mobilityMin" value="${val(L.mobilityMin)}" placeholder="min" aria-label="Minutos de movilidad" /><button type="button" class="hb-btn" data-add="mobilityMin" data-v="5">+5</button>`),
+  ].join('');
+}
+function habitWellHTML(){
+  const L = habitLogs[habitDay] || {};
+  const scale = (f, label, min, max, lo, hi) => `<div class="hb-row"><div><span class="hb-name">${escHTML(label)}</span><span class="hb-sub">${escHTML(lo)} · ${escHTML(hi)}</span></div>
+    <div class="hb-ctrl">${Array.from({length:max-min+1},(_,i)=>min+i).map(n=>`<button type="button" class="chip${L[f]===n?' on':''}" data-set="${f}" data-v="${n}">${n}</button>`).join('')}</div></div>`;
+  return HB.WELLBEING.map(w=>scale(w.id, w.label, w.min, w.max, `${w.min} ${w.lo}`, `${w.max} ${w.hi}`)).join('')
+    + scale('sleepQ', 'Calidad del sueño', 1, 5, '1 Muy mala', '5 Excelente')
+    + `<div class="hb-row"><div><span class="hb-name">Peso</span><span class="hb-sub">Opcional, una vez por semana basta</span></div>
+        <div class="hb-ctrl"><input type="number" inputmode="decimal" min="0" step="0.1" data-field="weightKg" value="${L.weightKg ?? ''}" placeholder="kg" aria-label="Peso en kg" /></div></div>
+      <div class="hb-row" style="grid-template-columns:1fr"><label class="hb-name" for="hb-note">Nota para tu coach</label>
+        <textarea id="hb-note" rows="2" data-field="note" data-text="1" placeholder="Cómo te fue, molestias, dudas…">${escHTML(L.note || '')}</textarea></div>`;
+}
+// Refresca puntuación, medidores y gráficos sin rehacer los campos (no se pierde el foco al escribir)
+function refreshHabitStatus(){
+  const g = habitGoals(), k = habitDay, L = habitLogs[k] || {}, ctx = habitCtx(k);
+  const d = HB.dayScore(habitLogs[k], g, ctx);
+  $('#hb-score').innerHTML = `<b>${d.met} de ${d.total}</b><span>hábitos cumplidos · ${d.pct ?? 0} % del día</span>`;
+  HB.HABITS.forEach(h=>{
+    const v = document.querySelector(`[data-val="${h.id}"]`); if(v) v.textContent = HB.valueText(h.id, L, g);
+    const m = document.querySelector(`[data-meter="${h.id}"]`); if(m) m.innerHTML = HB.meterHTML(h.id, L, g, ctx);
+  });
+  renderHabitCharts();
+}
+function renderHabitCharts(){
+  const g = habitGoals();
+  const S = HB.series(habitLogs, g, habitRange, habitCtx);
+  $('#hb-charts').innerHTML = HB.chartsHTML(S, g, habitRange);
+  $$('#hb-range .chip').forEach(c=>c.classList.toggle('on', +c.dataset.r === habitRange));
+}
+function renderHabits(){
+  if($('#habits-card').hidden) return;
+  habitHist = store.historyByDate();
+  // Lo que la app registró como entrenamiento (últimos 7 días) se guarda para que el coach lo vea
+  const since = new Date(); since.setDate(since.getDate() - HB_DAY_BACK);
+  Object.keys(habitHist).filter(k=>k >= store.dateKey(since) && !(habitLogs[k] && habitLogs[k].trainedAuto))
+    .forEach(k=>{ habitLog(k).trainedAuto = true; saveHabit(k); });
+  const today = store.dateKey(new Date());
+  const min = new Date(); min.setDate(min.getDate() - HB_DAY_BACK);
+  $('#hb-day').textContent = habitDayLabel(habitDay);
+  $('#hb-prev').disabled = habitDay <= store.dateKey(min);
+  $('#hb-next').disabled = habitDay >= today;
+  $('#hb-rows').innerHTML = habitRowsHTML();
+  $('#hb-wellbeing').innerHTML = habitWellHTML();
+  refreshHabitStatus();
+}
+function shiftHabitDay(n){
+  const d = HB.parseKey(habitDay); d.setDate(d.getDate() + n);
+  habitDay = store.dateKey(d); $('#hb-save').textContent = ''; renderHabits();
+}
+if($('#hb-charts')) HB.bindTooltips($('#hb-charts'));
+$('#hb-prev')?.addEventListener('click', ()=>shiftHabitDay(-1));
+$('#hb-next')?.addEventListener('click', ()=>shiftHabitDay(1));
+$('#hb-range')?.addEventListener('click', e=>{ const c = e.target.closest('[data-r]'); if(!c) return; habitRange = +c.dataset.r; renderHabitCharts(); });
+$('#habits-card')?.addEventListener('input', e=>{
+  const el = e.target.closest('[data-field]'); if(!el) return;
+  const L = habitLog(); L[el.dataset.field] = el.dataset.text ? el.value : habitNum(el.value);
+  refreshHabitStatus(); queueHabitSave(habitDay);
+});
+$('#habits-card')?.addEventListener('click', e=>{
+  const L = habitLog();
+  const set = e.target.closest('[data-set]');
+  if(set){ const f = set.dataset.set, v = +set.dataset.v; L[f] = L[f] === v ? null : v; }
+  else if(e.target.closest('[data-toggle]')){ L.trained = !L.trained; }
+  else if(e.target.closest('[data-water]')){ L.waterMl = Math.max(0, (L.waterMl || 0) + +e.target.closest('[data-water]').dataset.water); }
+  else if(e.target.closest('[data-add]')){ const b = e.target.closest('[data-add]'); L[b.dataset.add] = (L[b.dataset.add] || 0) + +b.dataset.v; }
+  else return;
+  const open = $('#hb-well').open;
+  renderHabits(); $('#hb-well').open = open;
+  queueHabitSave(habitDay);
+});
 // Revela el formulario de perfil desde el estado vacío
 $('#btn-open-profile-form')?.addEventListener('click', ()=>{
   profileFormRevealed = true;
@@ -2107,7 +2268,7 @@ async function initAccount(){
           if(!COACH_ROLES.includes(auth.user.role)) loadCoachProfile(u.uid);
         }else{
           auth.backend=true; auth.loggedIn=false; auth.user=null;
-          coachProfile=null; coachPlanToday=null; prescribedLock=false; coachUpcoming=[]; intakeStatus=null; setCoachClasses();
+          coachProfile=null; coachPlanToday=null; prescribedLock=false; coachUpcoming=[]; intakeStatus=null; clientIntake={}; habitsFor=null; setCoachClasses();
         }
         profileData = store.loadProfile();
         renderHistory();

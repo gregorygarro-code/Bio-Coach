@@ -56,6 +56,10 @@ service cloud.firestore {
       match /proposals/{proposalId} {
         allow read, write: if isCoach();
       }
+      // Hábitos diarios: los registra el cliente; el coach los lee (y puede corregirlos).
+      match /habits/{day} {
+        allow read, write: if isSelf(clientId) || isCoach();
+      }
       // Valoraciones del estado físico (antropometría, pruebas, PAR-Q).
       match /evaluations/{evalId} {
         allow read: if isSelf(clientId) || isCoach();
