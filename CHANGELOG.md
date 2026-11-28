@@ -1,5 +1,21 @@
 # Registro de cambios — FitCoach Casa
 
+## Rebrand: Grego Personal Coach
+- **Logo «Sobrecarga»:** una G cuadrada e inclinada cuyo brazo interior sube en escalones
+  (progresión de cargas), con un wordmark GREGO dibujado a medida en condensada pesada itálica
+  y el descriptor «PERSONAL COACH». Versiones horizontal, horizontal corta, apilada y wordmark,
+  en color, sobre oscuro, negro y blanco, más un isotipo pequeño para 16-48 px.
+- **Línea gráfica inspirada en el lenguaje deportivo de Nike** (sin usar sus marcas): negro y
+  blanco dominantes, un único acento naranja señal #FF5A1F, titulares en Barlow Condensed
+  ExtraBold itálica en mayúsculas, texto en Inter y botones píldora negros.
+- **App:** cabeceras con el logo en la app, el panel del coach y el cuestionario; favicon,
+  iconos PWA (incluido maskable), apple-touch-icon e imagen para redes en PNG; textos de la
+  portada en tono imperativo; fondo blanco para que el naranja cumpla contraste en titulares.
+- **Plan del coach en la tarjeta de hoy:** si hay plan asignado, la tarjeta lo muestra y
+  «Empezar el plan de hoy» lo inicia; el programa del coach cuenta como perfil del cliente.
+- Guía de marca en `brand/guia.html`; copias de seguridad renombradas a `grego_backup.json`
+  (las de Kinera se siguen pudiendo importar).
+
 ## Kinera como herramienta de coaching (un coach, clientes con login propio)
 - **Roles:** solo existe un coach (rol `coach` o `admin`, asignado a mano en la consola
   de Firebase). Toda alta desde la app es de cliente. El login de clientes (app) y el del

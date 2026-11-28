@@ -1,16 +1,16 @@
 // ===== FitCoach Casa · app principal =====
-import { MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=59';
-import { createDemoPlayer, resolveDemo } from './demos.js?v=59';
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=59';
-import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=59';
-import { createPoseLandmarker } from './pose.js?v=59';
-import * as generator from './generator.js?v=59';
-import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=59';
-import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=59';
-import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=59';
-import * as api from './api.js?v=59';
-import * as store from './storage.js?v=59';
-import { detectDeviations, signatureOf, MovementMatcher } from './biomech.js?v=59';
+import { MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=60';
+import { createDemoPlayer, resolveDemo } from './demos.js?v=60';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=60';
+import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=60';
+import { createPoseLandmarker } from './pose.js?v=60';
+import * as generator from './generator.js?v=60';
+import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=60';
+import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=60';
+import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=60';
+import * as api from './api.js?v=60';
+import * as store from './storage.js?v=60';
+import { detectDeviations, signatureOf, MovementMatcher } from './biomech.js?v=60';
 
 const $  = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -113,11 +113,11 @@ const webmOk=()=> document.createElement('video').canPlayType('video/webm; codec
   const fig=document.querySelector('.hero-figure'), reps=document.getElementById('hero-reps');
   if(!fig) return;
   const base='media/3d/squat';
-  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=59`, alt:'', className:'hero-3d' });
+  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=60`, alt:'', className:'hero-3d' });
   img.onload=()=>fig.replaceWith(img);
   if(settings.reduceMotion) return;
   // Descarga completa como blob (igual que en la previsualización) para que el service worker la cachee
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=59`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=60`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       const v=Object.assign(document.createElement('video'), { src:URL.createObjectURL(blob), muted:true, loop:true, autoplay:true, playsInline:true, className:'hero-3d' });
@@ -262,7 +262,7 @@ async function loadCoachProfile(uid){
     coachProfile = s.exists() ? (s.data().coachProfile || null) : null;
   }catch{}
   if(coachProfile) applyCoachProfile(coachProfile); else regenPlan();
-  renderCoachCard();
+  updateTabsAccess(); renderToday();   // renderToday también pinta la tarjeta «Tu programa»
 }
 // Aplica el programa como valores por defecto (el cliente puede variarlos en la sesión).
 function applyCoachProfile(cp){
@@ -324,7 +324,7 @@ async function loadPrescribedForToday(){
     const doc = await getTodaysPrescribedPlan(m, u.uid);
     const changed = (coachPlanToday && coachPlanToday.date) !== (doc && doc.date);
     coachPlanToday = doc || null;
-    if(changed) renderCoachCard();
+    if(changed) renderToday();
     if(!doc) return null;
     const plan = buildPlanFromPrescription(doc);
     return plan.steps.length ? plan : null;
@@ -682,7 +682,7 @@ $('#gb-quit').addEventListener('click', ()=>{ if(setActive) endSet(false); guide
 let previewEx=null, previewDemo=null, previewToken=0, previewBlobUrl=null;
 // Demos 3D pregrabadas (visor-3d → media/3d/<id>.webm|mp4|jpg); index.json lista los ids disponibles.
 let video3d=null;
-const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=59')
+const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=60')
   .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(a=>new Set(a))
   .catch(()=>{ video3d=null; return new Set(); });   // sin memorizar el fallo: se reintenta en la siguiente demo
 
@@ -702,11 +702,11 @@ function renderPreviewVideo(ex){
 function renderPreview3d(box, ex, token){
   const base=`media/3d/${ex.id}`;
   const img=document.createElement('img');
-  img.className='demo-video'; img.src=`${base}.jpg?v=59`; img.alt=`Demostración 3D: ${ex.name}`;
+  img.className='demo-video'; img.src=`${base}.jpg?v=60`; img.alt=`Demostración 3D: ${ex.name}`;
   box.appendChild(img);                         // póster inmediato (y único fotograma con movimiento reducido)
   if(settings.reduceMotion) return;
   // Se descarga entero como blob: <video> pide rangos (206) que el service worker no puede cachear
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=59`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=60`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       if(token!==previewToken) return;
@@ -1753,7 +1753,7 @@ $('#btn-tutorial').addEventListener('click', ()=>startOnboarding(true));
 // Onboarding (Fase 1)
 // ======================================================
 const ONB_STEPS = [
-  {emoji:'', h:'Bienvenido a Kinera', p:'Tu entrenador con cámara: cuenta series y repeticiones y te corrige la técnica en tiempo real. Todo se procesa en tu equipo.'},
+  {emoji:'', h:'Bienvenido a Grego Personal Coach', p:'Tu entrenador con cámara: cuenta series y repeticiones y te corrige la técnica en tiempo real. Todo se procesa en tu equipo.'},
   {emoji:'', h:'Elige objetivo y tiempo', p:'Marca tu equipamiento y objetivo, y usa la Rutina guiada (30/45/60 min): la app arma la sesión y avanza sola.'},
   {emoji:'', h:'Coloca bien la cámara', p:'Ponte a 2-3 m, de cuerpo entero y con buena luz. Cada ejercicio te dice si mirar de frente o de lado.'},
   {emoji:'', h:'Sonido y accesibilidad', p:'Activa pitidos y voz para no mirar la pantalla. En Ajustes puedes agrandar el texto, subir el contraste y elegir tu nivel.'},
@@ -2091,7 +2091,7 @@ let todaySession = null;   // {focus, goal, minutes} de la sesión de hoy (calen
 let profileFormRevealed = false;   // FIX 1: el invitado abrió el formulario de perfil
 
 // ¿El usuario tiene un perfil creado? (cloud o guardado en localStorage)
-function hasProfile(){ return !!profileData || store.hasSavedProfile(); }
+function hasProfile(){ return !!profileData || !!coachProfile || store.hasSavedProfile(); }   // el programa del coach cuenta como perfil
 
 // FIX 4 · Oculta CTAs de "crear cuenta/perfil" cuando ya existe usuario
 function updateAuthCTAs(){
@@ -2129,6 +2129,19 @@ function renderToday(){
     return;
   }
 
+  // --- Plan asignado por el coach para hoy: manda sobre el calendario local ---
+  if(coachPlanToday){
+    $('#today-has').hidden = false; $('#today-none').hidden = true;
+    todayFocus = null; todaySession = { coach:true };
+    $('#today-summary').textContent = coachPlanToday.title || 'Plan de tu coach';
+    const done = store.trainedToday();
+    $('#today-done').hidden = !done;
+    $('#btn-start-today').textContent = done ? 'Entrenar otra vez' : 'Empezar el plan de hoy';
+    $('#btn-modify-today').hidden = true;   // el plan del coach no se modifica desde aquí
+    return;
+  }
+
+  $('#btn-modify-today').hidden = false;
   // --- localStorage: sesión programada para hoy ---
   const plan = store.loadPlans()[store.dateKey(today)];
   const has = !!(plan && plan.focus && plan.focus!=='rest');
@@ -2155,6 +2168,7 @@ const renderTodayDashboard = renderToday;   // alias pedido en el requerimiento
 // (incluye cualquier ajuste hecho por la IA, no la sesión original).
 async function startTodaySession(){
   const s = todaySession; if(!s) return;
+  if(s.coach){ await regenPlan(); startGuided(); return; }   // plan prescrito tal cual
   currentGroup = s.focus;
   if(s.goal) currentGoal = resolveGoalId(s.goal);
   if(s.minutes && [30,45,60].includes(+s.minutes)) sessionMinutes = +s.minutes;
@@ -2302,7 +2316,7 @@ $('#ai-input')?.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventD
 // ======================================================
 // Copia de seguridad (export / import) — item 5
 // ======================================================
-$('#btn-export')?.addEventListener('click', ()=>{ store.exportUserData(); $('#backup-msg').textContent='Descargado kinera_backup.json'; });
+$('#btn-export')?.addEventListener('click', ()=>{ store.exportUserData(); $('#backup-msg').textContent='Descargado grego_backup.json'; });
 $('#btn-import')?.addEventListener('click', ()=> $('#import-file')?.click());
 $('#import-file')?.addEventListener('change', e=>{
   const f=e.target.files[0]; if(!f) return;

@@ -1,6 +1,10 @@
-# 🏋️ FitCoach Casa
+# Grego Personal Coach
 
-Coach de entrenamiento en casa con **webcam + análisis biomecánico en directo**.
+![Grego Personal Coach](brand/png/grego-og.png)
+
+App de clientes y panel del coach de **Grego Personal Coach**: planes personalizados,
+valoración, nutrición y entrenamiento guiado con **webcam + análisis biomecánico en directo**.
+Guía de marca y logos en [`brand/`](brand/guia.html).
 Detecta tu postura con IA (MediaPipe Pose), cuenta series y repeticiones,
 mide el rango de movimiento (ROM) y te **corrige la técnica en tiempo real**.
 Se adapta al **equipamiento** que tengas: peso corporal, mancuernas/kettlebell,

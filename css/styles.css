@@ -1,12 +1,12 @@
 :root{
-  /* Kinera — identidad teal + coral sobre neutro claro (movimiento inteligente). */
+  /* Base heredada; la identidad Grego Personal Coach se aplica en el bloque final. */
   --bg:#F6F7F7; --panel:#ffffff; --panel2:#EFF3F3; --line:#E1E7E7;
-  --txt:#0F1A1C; --muted:#5C6A6B; --accent:#F65B4E; --accent2:#0FA69C;
-  --ink:#0E1A1C;                 /* casi negro (verdoso) para estados activos/paneles oscuros */
+  --txt:#111111; --muted:#5C6A6B; --accent:#FF5A1F; --accent2:#111111;
+  --ink:#111111;                 /* casi negro (verdoso) para estados activos/paneles oscuros */
   --warn:#B8791F; --bad:#B3261E; --good:#0E9B7E;
-  --grad:linear-gradient(120deg,#F65B4E 0%,#0FA69C 100%);
-  --grad-soft:linear-gradient(120deg,rgba(15,166,156,.12),rgba(246,91,78,.06));
-  --glow:0 8px 22px rgba(15,166,156,.22);
+  --grad:linear-gradient(120deg,#FF5A1F 0%,#111111 100%);
+  --grad-soft:linear-gradient(120deg,rgba(17,17,17,.12),rgba(255,90,31,.06));
+  --glow:0 8px 22px rgba(17,17,17,.22);
   --font-body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-head:"Sora", var(--font-body);
   --radius:22px; --shadow:0 1px 3px rgba(18,21,26,.05);
@@ -26,7 +26,7 @@ html[data-motion="off"] *{animation:none!important;transition:none!important;scr
 html,body{margin:0;height:100%}
 body{
   background:
-    radial-gradient(900px 520px at 88% -10%, rgba(15,166,156,.06), transparent 60%),
+    radial-gradient(900px 520px at 88% -10%, rgba(17,17,17,.06), transparent 60%),
     var(--bg);
   color:var(--txt);
   font:15px/1.55 var(--font-body);
@@ -46,7 +46,7 @@ button{font:inherit;cursor:pointer}
 .topbar{
   display:flex;align-items:center;justify-content:space-between;
   padding:12px 22px;border-bottom:1px solid var(--line);
-  background:rgba(11,15,22,.72);backdrop-filter:blur(12px);position:sticky;top:0;z-index:20;
+  background:rgba(17,17,17,.72);backdrop-filter:blur(12px);position:sticky;top:0;z-index:20;
 }
 .brand{display:flex;align-items:center;gap:12px;cursor:pointer}
 .logo{width:44px;height:44px;display:block;border-radius:12px;object-fit:cover}
@@ -58,7 +58,7 @@ button{font:inherit;cursor:pointer}
   padding:8px 15px;border-radius:999px;transition:.15s;font-weight:600;
 }
 .tab:hover{color:var(--txt);background:rgba(255,255,255,.04)}
-.tab.active{color:#fff;border-color:transparent;background:var(--grad);box-shadow:0 4px 14px rgba(246,91,78,.32)}
+.tab.active{color:#fff;border-color:transparent;background:var(--grad);box-shadow:0 4px 14px rgba(255,90,31,.32)}
 .topbar h1{text-transform:uppercase;letter-spacing:.02em}
 
 main{max-width:1200px;margin:0 auto;padding:16px}
@@ -86,7 +86,7 @@ main{max-width:1200px;margin:0 auto;padding:16px}
   background:var(--panel2);border:1px solid var(--line);color:var(--muted);user-select:none;transition:.15s;
 }
 .chip .ic{font-size:18px}
-.chip.on{border-color:var(--accent);color:var(--txt);background:rgba(246,91,78,.16)}
+.chip.on{border-color:var(--accent);color:var(--txt);background:rgba(255,90,31,.16)}
 .chip.preset{background:var(--panel);border-style:dashed}
 .chip.preset.on{border-style:solid}
 
@@ -139,7 +139,7 @@ main{max-width:1200px;margin:0 auto;padding:16px}
 .gp-detail li{margin:3px 0}
 .gp-demo{margin-top:10px;font-size:13px}
 .guided-time{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0}
-.chip.time.on{border-color:var(--accent);background:rgba(246,91,78,.16)}
+.chip.time.on{border-color:var(--accent);background:rgba(255,90,31,.16)}
 .guided-preview{margin:6px 0 14px}
 .gp-head{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px;margin-bottom:8px}
 .gp-head b{color:var(--accent);font-size:15px}
@@ -257,7 +257,7 @@ main{max-width:1200px;margin:0 auto;padding:16px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .btn.primary{background:var(--accent2);border-color:var(--accent2);color:#04121f}
 .btn.accent{background:var(--grad);border:none;color:#fff;box-shadow:var(--glow)}
-.btn.accent:hover:not(:disabled){box-shadow:0 10px 26px rgba(246,91,78,.45)}
+.btn.accent:hover:not(:disabled){box-shadow:0 10px 26px rgba(255,90,31,.45)}
 .btn.ghost{background:rgba(255,255,255,.03)}
 .btn.lg{padding:14px 22px;font-size:16px;border-radius:12px}
 
@@ -328,7 +328,7 @@ main{max-width:1200px;margin:0 auto;padding:16px}
 .equip-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .equip-row .pf-w{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:6px 10px;font:inherit;min-width:180px;flex:1}
 .chip-check{display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--muted);cursor:pointer;user-select:none}
-.chip-check.on{border-color:var(--accent);color:var(--txt);background:rgba(246,91,78,.16)}
+.chip-check.on{border-color:var(--accent);color:var(--txt);background:rgba(255,90,31,.16)}
 .auth-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px}
 #profile-who{max-width:60%;text-align:right;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:640px){ .pf-grid{grid-template-columns:1fr} }
@@ -568,10 +568,10 @@ main{max-width:1200px;margin:0 auto;padding:16px}
 .ai-row #ai-go{white-space:nowrap}
 #ai-msg{margin-top:8px}
 .backup-actions{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0}
-.gp-phase.ov{color:#ffd9a8;border-color:var(--accent);background:rgba(246,91,78,.14)}
+.gp-phase.ov{color:#ffd9a8;border-color:var(--accent);background:rgba(255,90,31,.14)}
 
 /* ===== Dashboard de ejecución diaria (v21) ===== */
-.setup .today-card{grid-column:1 / -1;border-color:var(--accent);background:linear-gradient(180deg,rgba(246,91,78,.06),transparent 60%),var(--panel)}
+.setup .today-card{grid-column:1 / -1;border-color:var(--accent);background:linear-gradient(180deg,rgba(255,90,31,.06),transparent 60%),var(--panel)}
 .today-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
 .streak{font-size:15px;font-weight:600}
 .streak b{font-size:22px;color:var(--accent);font-family:var(--font-head)}
@@ -822,18 +822,18 @@ main{max-width:1200px;margin:0 auto;padding:16px}
   -webkit-mask-image:linear-gradient(to bottom,transparent,#000 12%,#000 88%,transparent); mask-image:linear-gradient(to bottom,transparent,#000 12%,#000 88%,transparent); }
 
 /* ==================================================================== */
-/* ===== Rediseño v56 · sistema "Strava claro" sobre la paleta Kinera ===== */
+/* ===== Rediseño v56 · sistema "Strava claro" (base del layout) ===== */
 /* Un solo acento (coral) + casi negro; teal solo como color de apoyo.   */
 /* Sin degradados ni emojis; píldoras, radios grandes y hairlines.       */
 /* ==================================================================== */
-:root{ --accent-hover:#E04A3E; --accent-soft:#FEECEA; --accent-soft-line:#F9D2CD; --teal-soft:#E2F4F2;
+:root{ --accent-hover:#E84A10; --accent-soft:#FFEDE5; --accent-soft-line:#FFCDB8; --teal-soft:#F2F2F0;
   --btn-line:#D3DCDC; --dark-muted:#A9B5B6; --radius-lg:32px; }
 body{ background:var(--bg); font-size:16px; line-height:1.6; }
 h1,h2,h3{ letter-spacing:-.025em; }
 input[type=checkbox],input[type=radio],input[type=range]{ accent-color:var(--accent); }
 main{ padding-block:28px 72px; }
 
-/* Botones y chips con la paleta Kinera */
+/* Botones y chips */
 .btn.primary,.btn.ghost{ border-color:var(--btn-line); }
 .btn.accent:hover:not(:disabled){ background:var(--accent-hover); }
 .btn{ padding:13px 22px; transform:none !important; filter:none !important; }
@@ -858,14 +858,14 @@ main{ padding-block:28px 72px; }
 .guia-type,.guia-vs .vs-col{ background:#fff; }
 .onb-emoji,.pe-emoji{ display:none; }
 
-/* Tintes cálidos heredados → coral suave de Kinera */
-.gp-phase.ov{ color:#B3392F; border-color:var(--accent-soft-line); background:var(--accent-soft); }
-.cue.warn{ background:var(--accent-soft); border-color:var(--accent-soft-line); color:#B3392F; }
+/* Tintes cálidos heredados → acento suave */
+.gp-phase.ov{ color:#B83A0A; border-color:var(--accent-soft-line); background:var(--accent-soft); }
+.cue.warn{ background:var(--accent-soft); border-color:var(--accent-soft-line); color:#B83A0A; }
 .rest{ background:#fff; border-color:var(--line); border-radius:20px; }
 .cal-cell{ border-radius:16px; }
 .cal-cell.today{ outline:none; border-color:var(--accent); background:var(--accent-soft); }
 .preview-demo{ background:var(--teal-soft); border-color:var(--line); }
-.plan-full{ background:var(--accent-soft); color:#B3392F; border-color:var(--accent-soft-line); }
+.plan-full{ background:var(--accent-soft); color:#B83A0A; border-color:var(--accent-soft-line); }
 .loader{ background:rgba(246,247,247,.92); }
 
 /* Tarjeta "Hoy": entrada principal, ancho completo en casi negro */
@@ -877,13 +877,13 @@ main{ padding-block:28px 72px; }
 /* Sesión: la corrección de técnica va SOBRE el vídeo, en tarjeta translúcida */
 .video-wrap{ background:var(--ink); border:none; border-radius:28px; }
 #panel-session .feedback-bar,.feedback-bar{ position:absolute; left:14px; right:14px; bottom:14px; z-index:4; margin:0;
-  background:rgba(14,26,28,.72); backdrop-filter:blur(10px); border-radius:20px; padding:14px 18px; }
+  background:rgba(17,17,17,.72); backdrop-filter:blur(10px); border-radius:20px; padding:14px 18px; }
 .feedback-bar .cue,.feedback-bar .cue.good,.feedback-bar .cue.warn,.feedback-bar .cue.bad,.feedback-bar .cue.neutral{
   background:none; border:none; padding:0; color:#fff; font-family:var(--font-head); font-size:clamp(16px,2vw,21px); }
 .feedback-bar .cue.good{ color:#8FE3C9; }
 .feedback-bar .cue.bad{ color:#FFB4AC; }
 .feedback-bar .cue-sub{ color:var(--dark-muted); margin-top:2px; }
-.pause-overlay{ background:rgba(14,26,28,.55); text-transform:none; font-weight:700; }
+.pause-overlay{ background:rgba(17,17,17,.55); text-transform:none; font-weight:700; }
 
 /* Métricas en tira de cifras con hairlines */
 .counters{ display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line); padding:0 !important; overflow:hidden; border-radius:20px; }
@@ -908,7 +908,7 @@ main{ padding-block:28px 72px; }
 .cam-status{ flex-wrap:wrap; align-content:center; column-gap:.28em; color:var(--dark-muted); }
 #panel-session .controls .btn{ padding:11px 12px; font-size:14px; }
 
-.gp-note{ background:var(--accent-soft); border-color:var(--accent-soft-line); color:#8A2E26; }
+.gp-note{ background:var(--accent-soft); border-color:var(--accent-soft-line); color:#7A2A08; }
 
 /* ===== Tarjeta "Tu programa" (cliente con coach) ===== */
 .coach-plan{ margin:6px 0 10px; font-weight:600; }
@@ -921,3 +921,85 @@ main{ padding-block:28px 72px; }
 .coach-macros b{ font-size:18px; display:block; }
 .coach-macros span{ text-transform:none; letter-spacing:0; font-size:12px; }
 .auth-coach-link{ margin-top:10px; border-top:1px solid var(--line); padding-top:10px; }
+
+
+/* ==================================================================== */
+/* ===== Grego Personal Coach · línea gráfica (v60)                ===== */
+/* Negro y blanco dominantes, un único acento eléctrico (naranja señal), */
+/* titulares condensados en mayúsculas e itálica, botones píldora negros. */
+/* ==================================================================== */
+:root{
+  --bg:#FFFFFF; --panel:#FFFFFF; --panel2:#F2F2F0; --line:#E2E2DF;   /* fondo blanco: el naranja en titulares grandes cumple 3:1 */
+  --txt:#111111; --muted:#6B6B68; --ink:#111111;
+  --accent:#FF5A1F; --accent2:#C2410C; --accent-hover:#FF5A1F;
+  --accent-soft:#FFEDE5; --accent-soft-line:#FFCDB8; --teal-soft:#F2F2F0;
+  --btn-line:#D6D6D2; --dark-muted:#A3A3A0;
+  --grad:#111111; --grad-soft:none; --glow:none;
+  --font-display:"Barlow Condensed","Arial Narrow",var(--font-body);
+  --font-head:var(--font-body);
+  --shadow:none;
+}
+html[data-contrast="1"]{ --accent:#C2410C; --accent2:#9A3412; --accent-hover:#9A3412; }
+.sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+body{ background:var(--bg); }
+
+/* Tipografía: display condensada para titulares, Inter para todo lo demás */
+h1,h2{ font-family:var(--font-display); font-style:italic; font-weight:800; text-transform:uppercase;
+  letter-spacing:.005em; line-height:1; }
+h2{ font-size:clamp(23px,2.5vw,30px); }
+h3{ font-family:var(--font-body); font-weight:700; letter-spacing:-.01em; }
+.hero-title{ font-size:clamp(46px,7.4vw,92px); font-weight:800; line-height:.92; letter-spacing:0; }
+.sec-title{ font-size:clamp(32px,4.6vw,56px); }
+.final-cta h2{ font-size:clamp(34px,5vw,60px); }
+.grad{ color:var(--accent); }
+.pill{ font-family:var(--font-body); font-style:normal; text-transform:uppercase; letter-spacing:.08em; font-weight:700; font-size:11.5px;
+  color:var(--txt); background:#fff; border:1px solid var(--line); }
+
+/* Cabecera blanca con el logo */
+.topbar{ background:rgba(255,255,255,.94); border-bottom:1px solid var(--line); }
+.brand{ gap:14px; }
+.brand-logo{ height:38px; width:auto; display:block; }
+.brand-sub h1{ font-size:17px; margin:0; }
+.brand-sub .tagline{ font-size:12px; }
+@media(max-width:640px){ .brand-logo{ height:32px; } }
+
+/* Navegación y botones: píldoras negras; el naranja es el acento */
+.tab{ color:#4A4A48; }
+.tab:hover{ background:rgba(17,17,17,.05); color:var(--txt); }
+.tab.active{ background:var(--ink); color:#fff; box-shadow:none; }
+.btn{ border-radius:999px; font-family:var(--font-body); font-weight:700; }
+.btn.accent{ background:var(--ink); color:#fff; border:none; box-shadow:none; }
+.btn.accent:hover:not(:disabled){ background:var(--accent); color:var(--ink); }
+.btn.primary{ background:var(--accent); color:var(--ink); border-color:var(--accent); }
+.btn.ghost{ background:#fff; color:var(--txt); border:1.5px solid var(--btn-line); }
+.btn.ghost:hover:not(:disabled){ border-color:var(--ink); }
+.link{ color:var(--txt); text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:1px; }
+.link.danger{ color:var(--bad); }
+.chip,.chip-check{ font-family:var(--font-body); font-weight:600; color:#333331; background:#fff; border-color:var(--btn-line); }
+.chip:hover{ border-color:var(--ink); }
+.chip.on,.chip-check.on{ background:var(--ink); border-color:var(--ink); color:#fff; }
+
+/* Tarjetas: blancas, sin sombra; la tarjeta de hoy y el CTA final en negro con acento naranja */
+.card{ box-shadow:none; }
+.setup .today-card,.final-cta{ background:var(--ink); color:#fff; }
+.today-card #today-summary{ font-family:var(--font-display); font-style:italic; font-weight:800; text-transform:uppercase; letter-spacing:0; line-height:.95; }
+.today-card .btn.accent,.final-cta .btn.accent{ background:var(--accent); color:var(--ink); }
+.today-card .btn.accent:hover:not(:disabled),.final-cta .btn.accent:hover:not(:disabled){ background:#fff; color:var(--ink); }
+.step{ border-top-color:var(--ink); }
+.step-n{ color:var(--accent2); font-weight:800; }
+.feat-ic{ background:var(--accent); border-radius:2px; transform:skewX(-12deg); width:14px; height:6px; }
+.hero-card{ background:var(--panel2); border:none; }
+
+/* Cifras grandes en la condensada (contadores, temporizadores) */
+.counter span,#rep-count,#big-timer-val,.big-num{ font-family:var(--font-display); font-style:italic; font-weight:800; letter-spacing:0; }
+
+/* Tarjeta "Tu programa" del cliente */
+.coach-card{ border-top:4px solid var(--accent); }
+.coach-note{ background:var(--accent-soft); border-color:var(--accent-soft-line); }
+/* Títulos de tarjeta: la condensada necesita más cuerpo que Inter */
+.card h2{ font-size:24px; }
+@media(max-width:640px){ .card h2{ font-size:22px; } }
+.exercise-head h2,.preview-info h2,.onb-step h2{ font-size:30px; }
+.cal-header h2{ font-size:28px; }
+.rd-head h2{ text-transform:uppercase; }
+.td-head h2{ font-size:30px; }

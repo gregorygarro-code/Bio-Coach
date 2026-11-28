@@ -5,49 +5,52 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <!-- ===== SEO ===== -->
-  <title>Kinera · Entrenador con IA y análisis biomecánico en casa</title>
-  <meta name="description" content="Entrena en casa con un coach por webcam que corrige tu técnica en tiempo real con análisis biomecánico por IA. Rutinas guiadas según tu objetivo, grupo muscular, equipo y tiempo. Cuenta series y repeticiones y sigue tu progreso. Gratis y privado." />
+  <title>Grego Personal Coach · Entrenamiento personal con método</title>
+  <meta name="description" content="Grego Personal Coach: entrenamiento personal con método. Plan según tu objetivo, tu salud y tu equipo, valoración física, guía de nutrición y una app que corrige tu técnica por cámara." />
   <meta name="keywords" content="entrenar en casa, análisis biomecánico, corrección de técnica, coach con webcam, rutina guiada, IA fitness, contador de repeticiones, MediaPipe, fuerza, hipertrofia, potencia" />
-  <meta name="author" content="Kinera" />
+  <meta name="author" content="Grego Personal Coach" />
   <meta name="robots" content="index, follow" />
-  <meta name="theme-color" content="#0FA69C" />
+  <meta name="theme-color" content="#111111" />
   <link rel="canonical" href="https://bio-coach.vercel.app/" />
 
   <!-- ===== Open Graph / Twitter ===== -->
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Kinera" />
-  <meta property="og:title" content="Kinera · Entrenador con IA y análisis biomecánico en casa" />
-  <meta property="og:description" content="Coach por webcam que corrige tu técnica en tiempo real. Rutinas guiadas que se adaptan a tu objetivo, equipo y tiempo. Cuenta reps y sigue tu progreso." />
+  <meta property="og:site_name" content="Grego Personal Coach" />
+  <meta property="og:title" content="Grego Personal Coach · Entrena con método" />
+  <meta property="og:description" content="Plan a tu medida, valoración, nutrición y una app que te guía serie a serie y corrige tu técnica." />
   <meta property="og:url" content="https://bio-coach.vercel.app/" />
-  <meta property="og:image" content="https://bio-coach.vercel.app/og-image.svg" />
+  <meta property="og:image" content="https://bio-coach.vercel.app/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
   <meta property="og:locale" content="es_ES" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Kinera · Entrenador con IA en casa" />
-  <meta name="twitter:description" content="Corrige tu técnica en tiempo real con análisis biomecánico. Rutinas guiadas, conteo de reps y seguimiento del progreso." />
-  <meta name="twitter:image" content="https://bio-coach.vercel.app/og-image.svg" />
+  <meta name="twitter:title" content="Grego Personal Coach · Entrena con método" />
+  <meta name="twitter:description" content="Plan a tu medida, valoración, nutrición y una app que te guía serie a serie y corrige tu técnica." />
+  <meta name="twitter:image" content="https://bio-coach.vercel.app/og-image.png" />
 
   <!-- ===== Favicon / PWA ===== -->
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%8F%8B%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="favicon.ico" sizes="48x48" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="Kinera" />
+  <meta name="apple-mobile-web-app-title" content="Grego" />
 
   <!-- ===== Tipografías ===== -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <!-- ===== Datos estructurados ===== -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "Kinera",
+    "name": "Grego Personal Coach",
     "url": "https://bio-coach.vercel.app/",
     "applicationCategory": "HealthApplication",
     "operatingSystem": "Web",
-    "description": "Entrenador en casa con webcam y análisis biomecánico por IA: corrige la técnica en tiempo real, genera rutinas guiadas según objetivo, equipo y tiempo, cuenta series y repeticiones y sigue el progreso.",
+    "description": "Entrenamiento personal con método: plan según objetivo, salud y equipo, valoración física, guía de nutrición y app que corrige la técnica por cámara y cuenta series y repeticiones.",
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
     "inLanguage": "es"
   }
@@ -60,21 +63,18 @@
       { "@type": "Question", "name": "¿Qué es el análisis biomecánico por webcam?", "acceptedAnswer": { "@type": "Answer", "text": "La app detecta tu postura con IA (visión por computador), mide los ángulos de tus articulaciones y te corrige la técnica en tiempo real mientras entrenas, sin sensores ni ropa especial." } },
       { "@type": "Question", "name": "¿Necesito equipo de gimnasio?", "acceptedAnswer": { "@type": "Answer", "text": "No. Puedes entrenar solo con tu peso corporal, y la rutina se adapta automáticamente al equipo que indiques: mancuernas, bandas, barra, banca, etc." } },
       { "@type": "Question", "name": "¿Es privado? ¿Se guarda mi vídeo?", "acceptedAnswer": { "@type": "Answer", "text": "El vídeo se procesa localmente en tu navegador y nunca sale de tu equipo. Solo tu perfil y tu progreso se guardan en tu cuenta." } },
-      { "@type": "Question", "name": "¿Cuánto cuesta?", "acceptedAnswer": { "@type": "Answer", "text": "Es gratis. Creas tu cuenta y empiezas a entrenar." } }
+      { "@type": "Question", "name": "¿Cómo empiezo con Grego?", "acceptedAnswer": { "@type": "Answer", "text": "Escríbele a tu coach para la entrevista inicial. Te dará tu acceso de cliente y tu programa. Mientras tanto, puedes probar una rutina libre sin cuenta." } }
     ]
   }
   </script>
 
-  <link rel="stylesheet" href="css/styles.css?v=59" />
+  <link rel="stylesheet" href="css/styles.css?v=60" />
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <img class="logo" src="icon.svg?v=59" alt="Kinera" width="40" height="40" />
-      <div>
-        <h1>Kinera</h1>
-        <p class="tagline">Movimiento inteligente · corrección de técnica por cámara</p>
-      </div>
+      <img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=60" alt="Grego Personal Coach" width="160" height="50" />
+      <h1 class="sr-only">Grego Personal Coach</h1>
     </div>
     <nav class="tabs">
       <button class="tab active" data-view="inicio">Inicio</button>
@@ -92,15 +92,15 @@
     <section id="view-inicio" class="view active">
       <div class="hero">
         <div class="hero-copy">
-          <span class="pill">Análisis biomecánico por IA · en tu navegador</span>
-          <h1 class="hero-title">Tu <span class="grad">entrenador personal</span> con visión por computador, en casa.</h1>
-          <p class="hero-sub">Enciende la webcam y recibe <b>corrección de técnica en tiempo real</b>. La app diseña tu rutina según tu objetivo, tu equipo y tu tiempo, cuenta tus repeticiones y sigue tu progreso. Sin sensores, sin cuotas.</p>
+          <span class="pill">Grego Personal Coach</span>
+          <h1 class="hero-title">Entrena con <span class="grad">método.</span> Progresa de verdad.</h1>
+          <p class="hero-sub">Tu plan lo diseña tu coach según tu objetivo, tu salud y el equipo que tienes, en casa o en el gimnasio del condominio. La app te guía serie a serie, <b>corrige tu técnica por cámara</b> y mide tu progreso.</p>
           <div class="hero-cta">
-            <button class="btn accent lg" data-goto="entrenar">Empezar a entrenar</button>
-            <button id="cta-create-account" class="btn ghost lg" data-goto="perfil">Crear cuenta gratis</button>
+            <button class="btn accent lg" data-goto="entrenar">Entrenar ahora</button>
+            <button id="cta-create-account" class="btn ghost lg" data-goto="perfil">Acceso de clientes</button>
           </div>
           <div class="hero-trust">
-            <span>Gratis</span><span>Privado (el vídeo no sale de tu equipo)</span><span>Sin instalar nada</span>
+            <span>Plan a tu medida</span><span>Privado (el vídeo no sale de tu equipo)</span><span>Sin instalar nada</span>
           </div>
         </div>
         <div class="hero-visual">
@@ -116,15 +116,15 @@
 
       <!-- Beneficios -->
       <section class="landing-sec">
-        <h2 class="sec-title">¿Por qué entrenar en casa con acompañamiento biomecánico?</h2>
-        <p class="sec-lead">Entrenar solo en casa suele significar dudas sobre la técnica y falta de constancia. Un coach que <b>ve cómo te mueves</b> cambia las reglas del juego.</p>
+        <h2 class="sec-title">Un coach. Tu plan. Cada serie cuenta.</h2>
+        <p class="sec-lead">Entrenar sin guía suele traer dudas sobre la técnica y falta de constancia. Con Grego tienes un plan pensado para ti y una app que <b>ve cómo te mueves</b> entre sesión y sesión.</p>
         <div class="feat-grid">
           <div class="feat"><div class="feat-ic"></div><h3>Corrige tu técnica</h3><p>Mide los ángulos de tus articulaciones y te avisa de errores (profundidad, rodillas, espalda…) mientras entrenas.</p></div>
           <div class="feat"><div class="feat-ic"></div><h3>Menos riesgo de lesión</h3><p>La buena ejecución protege articulaciones y columna. Recibes señales para parar o ajustar si algo no va bien.</p></div>
-          <div class="feat"><div class="feat-ic"></div><h3>Rutinas inteligentes</h3><p>Elige tu zona de volumen y la app reparte las series efectivas por grupo muscular, con el RIR y el descanso adecuados a cada ejercicio.</p></div>
-          <div class="feat"><div class="feat-ic"></div><h3>Adaptado a tu casa</h3><p>Desde solo peso corporal hasta barra y banca: usa lo que tengas. La sesión se arma con tu equipo real.</p></div>
+          <div class="feat"><div class="feat-ic"></div><h3>Programación con método</h3><p>Series efectivas, RIR y descansos según el tipo de ejercicio. Tu coach ajusta el volumen a tu objetivo y a tu momento.</p></div>
+          <div class="feat"><div class="feat-ic"></div><h3>Con lo que tienes</h3><p>Peso corporal, mancuernas, bandas o las máquinas del gimnasio de tu condominio: la sesión se arma con tu equipo real.</p></div>
           <div class="feat"><div class="feat-ic"></div><h3>Progreso medible</h3><p>Historial, récords y volumen semanal. Ver avances es la mejor motivación para no abandonar.</p></div>
-          <div class="feat"><div class="feat-ic"></div><h3>Privado y sin coste</h3><p>Todo el análisis ocurre en tu navegador; el vídeo nunca se sube. Y es gratis.</p></div>
+          <div class="feat"><div class="feat-ic"></div><h3>Acompañamiento real</h3><p>Valoración inicial, guía de nutrición y planes que tu coach revisa contigo. El vídeo se analiza en tu navegador y nunca se sube.</p></div>
         </div>
       </section>
 
@@ -132,9 +132,9 @@
       <section class="landing-sec" id="como-funciona">
         <h2 class="sec-title">Cómo funciona</h2>
         <div class="steps">
-          <div class="step"><span class="step-n">1</span><h3>Dinos tu contexto</h3><p>Marca tu equipo, el grupo muscular, el objetivo y el tiempo del que dispones.</p></div>
-          <div class="step"><span class="step-n">2</span><h3>Recibe tu rutina</h3><p>La app combina ejercicios variados con series y repeticiones a tu medida. Cambia de variante con un toque.</p></div>
-          <div class="step"><span class="step-n">3</span><h3>Entrena con feedback</h3><p>Enciende la cámara: cuenta tus reps, corrige tu técnica y te lleva sola de un ejercicio al siguiente.</p></div>
+          <div class="step"><span class="step-n">1</span><h3>Valoración</h3><p>Entrevista, cribado de salud y pruebas físicas para saber de dónde partes y adónde vas.</p></div>
+          <div class="step"><span class="step-n">2</span><h3>Tu plan</h3><p>Tu coach configura tu programa y te asigna sesiones. Si un día no hay plan, la app genera una con tus parámetros.</p></div>
+          <div class="step"><span class="step-n">3</span><h3>Entrena con feedback</h3><p>Enciende la cámara: la app cuenta tus repeticiones, corrige tu técnica y te lleva de un ejercicio al siguiente.</p></div>
         </div>
         <div class="mid-cta"><button class="btn accent lg" data-goto="entrenar">Probar una rutina ahora</button></div>
       </section>
@@ -147,19 +147,19 @@
           <details class="faq-item"><summary>¿Necesito equipo de gimnasio?</summary><p>No. Puedes entrenar solo con tu peso corporal, y la rutina se adapta al equipo que indiques: mancuernas, bandas, barra, banca, etc.</p></details>
           <details class="faq-item"><summary>¿Es privado? ¿Se guarda mi vídeo?</summary><p>El vídeo se procesa localmente en tu navegador y nunca sale de tu equipo. Solo tu perfil y tu progreso se guardan en tu cuenta.</p></details>
           <details class="faq-item"><summary>¿En qué dispositivos funciona?</summary><p>En el navegador de tu PC o portátil con webcam (Chrome o Edge recomendados). No hay que instalar nada.</p></details>
-          <details class="faq-item"><summary>¿Cuánto cuesta?</summary><p>Es gratis. Creas tu cuenta y empiezas a entrenar.</p></details>
+          <details class="faq-item"><summary>¿Cómo empiezo con Grego?</summary><p>Escríbele a tu coach para la entrevista inicial. Te dará tu acceso de cliente y tu programa. Mientras tanto, puedes probar una rutina libre sin cuenta.</p></details>
         </div>
       </section>
 
       <!-- CTA final -->
       <section class="final-cta">
-        <h2>Tu gimnasio en casa, con un coach que te ve.</h2>
-        <p>Empieza hoy: elige tu objetivo y entrena con técnica correcta desde la primera serie.</p>
-        <button class="btn accent lg" data-goto="entrenar">Empezar gratis</button>
+        <h2>La próxima serie empieza hoy.</h2>
+        <p>Elige tu objetivo y entrena con técnica correcta desde la primera repetición.</p>
+        <button class="btn accent lg" data-goto="entrenar">Entrenar ahora</button>
       </section>
 
       <footer class="site-footer">
-        <span>Kinera — entrenamiento en casa con análisis biomecánico.</span>
+        <span>Grego Personal Coach — entrenamiento personal con método.</span>
         <span class="muted small">El vídeo se procesa en tu navegador. Herramienta de apoyo; no sustituye a un profesional de la salud.</span>
       </footer>
     </section>
@@ -827,8 +827,8 @@
 
   <div id="loader" class="loader hidden"><div class="spinner"></div><p id="loader-msg">Cargando modelo de pose…</p></div>
 
-  <script src="js/config.js?v=59"></script>
-  <script type="module" src="js/app.js?v=59"></script>
+  <script src="js/config.js?v=60"></script>
+  <script type="module" src="js/app.js?v=60"></script>
 
   <!-- Registro del Service Worker (PWA / offline) -->
   <script>
