@@ -1,16 +1,16 @@
 // ===== FitCoach Casa · app principal =====
-import { EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=57';
-import { createDemoPlayer, resolveDemo } from './demos.js?v=57';
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=57';
-import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=57';
-import { createPoseLandmarker } from './pose.js?v=57';
-import * as generator from './generator.js?v=57';
-import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=57';
-import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=57';
-import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=57';
-import * as api from './api.js?v=57';
-import * as store from './storage.js?v=57';
-import { detectDeviations, signatureOf, MovementMatcher } from './biomech.js?v=57';
+import { FINISHERS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=58';
+import { createDemoPlayer, resolveDemo } from './demos.js?v=58';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=58';
+import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=58';
+import { createPoseLandmarker } from './pose.js?v=58';
+import * as generator from './generator.js?v=58';
+import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=58';
+import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=58';
+import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=58';
+import * as api from './api.js?v=58';
+import * as store from './storage.js?v=58';
+import { detectDeviations, signatureOf, MovementMatcher } from './biomech.js?v=58';
 
 const $  = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -45,7 +45,8 @@ let prepInterval = null;
 let lastPhase = 'reset';
 let targetReached = false;
 let sessionMinutes = 45;                 // tiempo elegido para la rutina guiada
-let currentGoal = DEFAULT_GOAL;             // objetivo de entrenamiento
+let currentGoal = DEFAULT_GOAL;
+let sessionFinisher = '';              // bloque de condición física opcional (tabata | hiit)             // objetivo de entrenamiento
 let guestSex = '';                        // ajuste rápido para invitados (sexo)
 let guestAge = null;                      // ajuste rápido para invitados (edad)
 let currentInjuries = [];                 // lesiones activas (de la IA o del perfil) para excluir ejercicios
@@ -112,11 +113,11 @@ const webmOk=()=> document.createElement('video').canPlayType('video/webm; codec
   const fig=document.querySelector('.hero-figure'), reps=document.getElementById('hero-reps');
   if(!fig) return;
   const base='media/3d/squat';
-  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=57`, alt:'', className:'hero-3d' });
+  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=58`, alt:'', className:'hero-3d' });
   img.onload=()=>fig.replaceWith(img);
   if(settings.reduceMotion) return;
   // Descarga completa como blob (igual que en la previsualización) para que el service worker la cachee
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=57`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=58`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       const v=Object.assign(document.createElement('video'), { src:URL.createObjectURL(blob), muted:true, loop:true, autoplay:true, playsInline:true, className:'hero-3d' });
@@ -207,6 +208,17 @@ function renderGoals(){
 // ======================================================
 const PHASE_LABEL = { warmup:'Calentamiento', main:'Principal', cooldown:'Vuelta a la calma' };
 
+function renderFinisherChips(){
+  const wrap=$('#finisher-chips'); if(!wrap) return; wrap.innerHTML='';
+  for(const [key,label] of [['','Ninguno'], ...Object.entries(FINISHERS).map(([k,f])=>[k,f.label])]){
+    const el=document.createElement('button');
+    el.className='chip time'+(sessionFinisher===key?' on':'');
+    el.textContent=label;
+    el.title = key ? FINISHERS[key].info : 'Sin bloque de condición física';
+    el.onclick=()=>{ sessionFinisher=key; renderFinisherChips(); regenPlan(); };
+    wrap.appendChild(el);
+  }
+}
 function renderTimeChips(){
   const wrap=$('#time-chips'); wrap.innerHTML='';
   for(const min of [30,45,60]){
@@ -289,7 +301,7 @@ async function regenPlan(){
   currentGuidedPlan = await generator.generateRoutine({
     group: currentGroup, equip: selectedEquip, minutes: sessionMinutes,
     goal: currentGoal, level: settings.level, age: pc.age, sex: pc.sex,
-    rest: settings.rest, injuries: currentInjuries,
+    rest: settings.rest, injuries: currentInjuries, finisher: sessionFinisher,
     feel: store.lastSessionRPE(currentGroup),   // RPE de la última sesión de este foco
     isBajoImpacto: !!(profileData && profileData.isBajoImpacto),   // filtro poblaciones especiales
   });
@@ -330,6 +342,8 @@ function renderGuidedPreview(){
   const warm = plan.steps.filter(s=>s.phase==='warmup');
   const main = plan.steps.filter(s=>s.phase==='main');
   const cool = plan.steps.filter(s=>s.phase==='cooldown');
+  const coreB = plan.steps.filter(s=>s.phase==='core');
+  const cond = plan.steps.filter(s=>s.phase==='cond');
   const TIPO = {1:'Serie', 2:'Superserie', 3:'Circuito'};
   const STATION = i => String.fromCharCode(65+i);   // A, B, C…
 
@@ -356,6 +370,14 @@ function renderGuidedPreview(){
       ? `${rounds} rondas · ${INTRA_REST}s entre ejercicios · ${roundRest}s entre rondas`
       : `${rounds} series · ${roundRest}s de descanso`;
     html += blockHTML(`Bloque ${b} · ${tipo}`, 'main', items, rest);
+  }
+  if(coreB.length){
+    html += blockHTML('Core · estabilidad', 'main', coreB.map(s=>gpItemHTML({...s, rir:null, overload:s.fn?{note:s.fn}:null})).join(''),
+      `${coreB[0].sets} series · 45s de descanso`);
+  }
+  if(cond.length){
+    html += blockHTML(`Condición física · ${cond[0].fn}`, 'main', cond.map(s=>gpItemHTML({...s, rir:null})).join(''),
+      `${cond[0].secs}s de trabajo · ${cond[0].rest}s de pausa`);
   }
   if(cool.length){
     html += blockHTML('Vuelta a la calma', 'cool', cool.map(s=>gpItemHTML(s)).join(''), '');
@@ -414,6 +436,8 @@ function buildSupersetQueue(steps, fullRest){
     }
   }
 
+  steps.filter(s=>s.phase==='core').forEach(s=>single(s,'Core',s.rest||45));
+  steps.filter(s=>s.phase==='cond').forEach(s=>single(s,'Condición física',s.rest||30));
   cool.forEach(s=>single(s,'Vuelta a la calma',PHASE_REST));
   if(q.length) q[q.length-1].restAfter=0;   // sin descanso tras la última serie
   return q;
@@ -518,7 +542,7 @@ $('#gb-quit').addEventListener('click', ()=>{ if(setActive) endSet(false); guide
 let previewEx=null, previewDemo=null, previewToken=0, previewBlobUrl=null;
 // Demos 3D pregrabadas (visor-3d → media/3d/<id>.webm|mp4|jpg); index.json lista los ids disponibles.
 let video3d=null;
-const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=57')
+const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=58')
   .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(a=>new Set(a))
   .catch(()=>{ video3d=null; return new Set(); });   // sin memorizar el fallo: se reintenta en la siguiente demo
 
@@ -538,11 +562,11 @@ function renderPreviewVideo(ex){
 function renderPreview3d(box, ex, token){
   const base=`media/3d/${ex.id}`;
   const img=document.createElement('img');
-  img.className='demo-video'; img.src=`${base}.jpg?v=57`; img.alt=`Demostración 3D: ${ex.name}`;
+  img.className='demo-video'; img.src=`${base}.jpg?v=58`; img.alt=`Demostración 3D: ${ex.name}`;
   box.appendChild(img);                         // póster inmediato (y único fotograma con movimiento reducido)
   if(settings.reduceMotion) return;
   // Se descarga entero como blob: <video> pide rangos (206) que el service worker no puede cachear
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=57`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=58`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       if(token!==previewToken) return;
@@ -2160,6 +2184,7 @@ renderEquip();
 renderGroups();
 renderGoals();
 renderTimeChips();
+renderFinisherChips();
 regenPlan();
 applyMirror();
 initAccount();            // detecta backend/sesión, carga perfil y progreso

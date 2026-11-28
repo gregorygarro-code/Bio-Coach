@@ -1,5 +1,5 @@
 // ===== Biblioteca de ejercicios + motor biomecánico =====
-import { LM, angle, angleFromVertical, midpoint, vis, clamp } from './utils.js?v=57';
+import { LM, angle, angleFromVertical, midpoint, vis, clamp } from './utils.js?v=58';
 
 // --- helpers de ángulos sobre landmarks ---
 function tri(lm, a, b, c){
@@ -1152,6 +1152,56 @@ function selectRotating(pool, g, n, bias){
   return out.slice(0,n);
 }
 
+// ===== Entrenamiento funcional (módulo IPT) =====
+// Calentamiento: activación (escápula, cadera, core) y movilidad (tobillo, cadera, tórax, hombro)
+// según los patrones que se van a usar en la parte central.
+const WARMUP_BY_GROUP = {
+  lower: ['ankle_mob','hip_9090','clamshell','worlds_greatest'],
+  upper: ['thoracic_rot','scapular_pushup','shoulder_circles','cat_cow'],
+  full:  ['worlds_greatest','scapular_pushup','hip_9090','thoracic_rot'],
+  core:  ['cat_cow','dead_bug','hip_9090','thoracic_rot'],
+};
+function usable(id, equip, exclude){
+  const e = getExercise(id);
+  return e && !exclude.has(id) && e.equipment.some(k=>equip.has(k)) ? e : null;
+}
+function warmupFor(g, equip, exclude, n){
+  return (WARMUP_BY_GROUP[g] || WARMUP_BY_GROUP.full).map(id=>usable(id, equip, exclude)).filter(Boolean).slice(0, n);
+}
+// Core por funciones: su trabajo principal es RESISTIR el movimiento.
+export const CORE_FUNCTIONS = [
+  ['Anti-extensión',       ['plank','plank_static','dead_bug']],
+  ['Anti-rotación',        ['bird_dog','bird_dog_adv']],
+  ['Anti-lateralización',  ['side_plank','side_plank_rotation']],
+  ['Estabilidad dinámica', ['plank_dynamic','mountain_climber']],
+];
+function buildCoreBlock(equip, exclude, n, mk){
+  const out = [];
+  for(const [fn, ids] of shuffle(CORE_FUNCTIONS.slice())){
+    if(out.length >= n) break;
+    const ex = shuffle(ids.slice()).map(id=>usable(id, equip, exclude)).find(Boolean);
+    if(!ex) continue;
+    const st = ex.type==='hold' ? mk(ex,'hold',2,0,ex.holdDefault||30,'core') : mk(ex,'reps',2,12,0,'core','12');
+    st.fn = fn; st.rest = 45;
+    out.push(st);
+  }
+  return out;
+}
+// Bloque de condición física por intervalos (Tabata 20/10 · HIIT 30/30) con ejercicios cardio.
+export const FINISHERS = {
+  tabata: { label:'Tabata', work:20, rest:10, rounds:4, info:'8 intervalos de 20 s de trabajo y 10 s de pausa (4 min)' },
+  hiit:   { label:'HIIT',   work:30, rest:30, rounds:3, info:'6 intervalos de 30 s intensos y 30 s de pausa (6 min)' },
+};
+function buildConditioning(kind, equip, exclude, age, mk, used=new Set()){
+  const f = FINISHERS[kind]; if(!f) return [];
+  const pool = shuffle(EXERCISES.filter(e=>e.cardio && !exclude.has(e.id) && !used.has(e.id) && e.equipment.some(k=>equip.has(k)) && !(age>=60 && e.explosive)));
+  return pool.slice(0, 2).map(ex=>{
+    const st = mk(ex,'hold',f.rounds,0,f.work,'cond');
+    st.rest = f.rest; st.est = f.rounds*(f.work+f.rest); st.fn = f.label;
+    return st;
+  });
+}
+
 // Devuelve {steps:[{id,ex,name,emoji,type,mode,sets,reps,repsLabel,secs,phase,est}], estMin, minutes, goal}
 export function buildGuidedPlan(group, equip, minutes, opts={}){
   const level = opts.level || 'intermedio';
@@ -1213,20 +1263,26 @@ export function buildGuidedPlan(group, equip, minutes, opts={}){
   const perPattern = Math.max(sets, Math.round(goal.weekly / freq));
   const nPatterns = {full:5, upper:5, lower:3, core:1}[g] || 3;
   const maxMainSets = perPattern * nPatterns;
-  let pool = exercisesForGroup(g, equip).filter(e=>e.group!=='stretch' && e.group!=='prevencion' && !exclude.has(e.id));
+  // El core va en su propio bloque (por funciones), salvo en una sesión de core
+  let pool = exercisesForGroup(g, equip).filter(e=>e.group!=='stretch' && e.group!=='prevencion' && (g==='core' || e.group!=='core') && !exclude.has(e.id));
   if(age>=60) pool = pool.filter(e=>!e.explosive) .length ? pool.filter(e=>!e.explosive) : pool;  // mayores: evita explosivos si hay alternativa
-  const warmIds=['worlds_greatest','hip_9090','cat_cow','thoracic_rot','shoulder_circles','hip_flexor'];  // movilidad (FRC) primero
   const coolIds=['hamstring','quad','chest_open','forward_fold','child_pose','glute_fig4'];
 
   const budget=minutes*60;
   const total=()=>steps.reduce((s,x)=>s+x.est,0);
-  const coolReserve = cfgBase.cool*(30+15);          // reserva realista de la vuelta a la calma
+  // Bloques posteriores a la parte central: core por funciones y condición física opcional.
+  const coreBlock = g==='core' ? [] : buildCoreBlock(equip, exclude, {30:1,45:2,60:2}[minutes] || 2, mk);
+  const condBlock = buildConditioning(opts.finisher, equip, exclude, age, mk, new Set(coreBlock.map(x=>x.id)));
+  const coolReserve = cfgBase.cool*(30+15) + [...coreBlock, ...condBlock].reduce((a,x)=>a+x.est,0);
   // Volumen dinámico REAL: el nº de ejercicios lo limita el TIEMPO disponible
   // (TUT + descansos ≤ minutos). Con más descanso/series → menos ejercicios.
   const MAX_MAIN = 16;   // tope alto; el límite efectivo es el presupuesto de tiempo
   const MIN_MAIN = 4;    // mínimo razonable de la fase principal
 
-  for(let k=0;k<cfgBase.warm;k++){ const ex=byId(warmIds[k]); if(ex) steps.push(mk(ex,'hold',1,0,Math.min(ex.holdDefault||30,30),'warmup')); }
+  // Calentamiento dirigido a los patrones de la sesión: activación + movilidad específicas
+  for(const ex of warmupFor(g, equip, exclude, {30:2,45:3,60:4}[minutes] || 3)){
+    steps.push(ex.type==='hold' ? mk(ex,'hold',1,0,Math.min(ex.holdDefault||30,30),'warmup') : mk(ex,'reps',1,10,0,'warmup','10'));
+  }
 
   // Selección por aislamiento rotativo (upper/full) o balanceada; ajuste fino por tiempo.
   const mainList = selectRotating(pool, g, MAX_MAIN, bias);
@@ -1257,6 +1313,7 @@ export function buildGuidedPlan(group, equip, minutes, opts={}){
     else break;
   }
 
+  steps.push(...coreBlock, ...condBlock);
   for(let k=0;k<cfgBase.cool;k++){ const ex=byId(coolIds[k]); if(ex) steps.push(mk(ex,'hold',1,0,ex.holdDefault||30,'cooldown')); }
 
   // Recorta si se pasó del tiempo (respeta el rango; nunca baja de MIN_MAIN).

@@ -65,12 +65,12 @@
   }
   </script>
 
-  <link rel="stylesheet" href="css/styles.css?v=57" />
+  <link rel="stylesheet" href="css/styles.css?v=58" />
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <img class="logo" src="icon.svg?v=57" alt="Kinera" width="40" height="40" />
+      <img class="logo" src="icon.svg?v=58" alt="Kinera" width="40" height="40" />
       <div>
         <h1>Kinera</h1>
         <p class="tagline">Movimiento inteligente · corrección de técnica por cámara</p>
@@ -265,6 +265,10 @@
           <div class="guided-time">
             <span>Tiempo disponible:</span>
             <div id="time-chips" class="chips"></div>
+          </div>
+          <div class="guided-time">
+            <span>Condición física al final:</span>
+            <div id="finisher-chips" class="chips"></div>
           </div>
           <div id="guided-preview" class="guided-preview"></div>
           <div class="guided-buttons">
@@ -585,6 +589,18 @@
         <p class="muted small guia-note"><b>Progresión de cargas:</b> cuando completas el rango de repeticiones, primero sube el peso; si no puedes, más repeticiones, luego una serie más y, por último, menos descanso.</p>
       </div>
 
+      <div class="card">
+        <h2>Entrenamiento funcional: cómo se arma tu sesión</h2>
+        <p class="muted small">No se trata de hacer sentadillas en un Bosu, sino de saber cómo debe funcionar la sentadilla. Cada sesión se construye por <b>patrones de movimiento</b>: empuje, jalón, dominante de rodilla, dominante de cadera y core.</p>
+        <div class="guia-grid">
+          <article class="guia-type"><h3>1 · Calentamiento</h3><p>Activación de escápula, cadera y core, y movilidad de tobillo, cadera, tórax y hombro, según los patrones que vas a usar.</p></article>
+          <article class="guia-type"><h3>2 · Parte central</h3><p>Fuerza con series efectivas y, después, un bloque de core y (si lo eliges) uno de condición física.</p></article>
+          <article class="guia-type"><h3>3 · Vuelta a la calma</h3><p>Estiramientos y movilidad para relajar y recuperar.</p></article>
+        </div>
+        <p class="muted small guia-note"><b>El core resiste el movimiento.</b> Lo entrenamos por funciones: anti-extensión (plancha, dead bug), anti-rotación (bird dog, pallof), anti-lateralización (plancha lateral, farmer walk) y estabilidad dinámica (mountain climber).</p>
+        <p class="muted small guia-note"><b>Condición física por intervalos.</b> Tabata: 8 × 20 s de trabajo / 10 s de pausa. HIIT: series de 30 s intensas / 30 s de pausa. Otros formatos: AMRAP, EMOM, rondas por tiempo y EDT.</p>
+      </div>
+
       <!-- Grupos musculares -->
       <div class="card">
         <h2>Grupos musculares</h2>
@@ -827,8 +843,8 @@
 
   <div id="loader" class="loader hidden"><div class="spinner"></div><p id="loader-msg">Cargando modelo de pose…</p></div>
 
-  <script src="js/config.js?v=57"></script>
-  <script type="module" src="js/app.js?v=57"></script>
+  <script src="js/config.js?v=58"></script>
+  <script type="module" src="js/app.js?v=58"></script>
 
   <!-- Registro del Service Worker (PWA / offline) -->
   <script>
