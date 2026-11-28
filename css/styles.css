@@ -1003,3 +1003,70 @@ h3{ font-family:var(--font-body); font-weight:700; letter-spacing:-.01em; }
 .cal-header h2{ font-size:28px; }
 .rd-head h2{ text-transform:uppercase; }
 .td-head h2{ font-size:30px; }
+
+/* ===== Cliente gestionado por el coach: solo ve lo que el coach publica ===== */
+body.coach-managed:not(.coach-free) .free-only,
+body.coach-today .free-only{ display:none !important; }
+body.coach-managed:not(.coach-free):not(.coach-today) .guided-card{ display:none !important; }
+.today-next{ color:#fff; font-weight:600; margin:4px 0 12px; }
+.coach-next{ list-style:none; padding:0; margin:8px 0 0; }
+.coach-next li{ display:flex; gap:12px; align-items:baseline; padding:8px 0; border-top:1px solid var(--line); font-size:14px; }
+.coach-next li b{ min-width:92px; text-transform:uppercase; font-size:12px; letter-spacing:.04em; }
+.coach-cta{ margin-top:12px; }
+
+/* ===== Cuestionario del cliente (intake) ===== */
+.iq-progress{ padding:14px 16px; }
+.iq-step-lbl{ font-weight:700; font-size:14px; }
+.iq-bar{ height:6px; background:var(--panel2); border-radius:999px; overflow:hidden; margin:10px 0; }
+.iq-bar i{ display:block; height:100%; width:0; background:var(--accent); border-radius:999px; transition:width .3s; }
+.iq-dots{ display:flex; gap:6px; flex-wrap:wrap; }
+.iq-dot{ width:30px; height:30px; border-radius:50%; border:1.5px solid var(--btn-line); background:#fff; font-weight:700; font-size:12.5px; color:var(--muted); padding:0; }
+.iq-dot.seen{ border-color:var(--ink); color:var(--ink); }
+.iq-dot.on{ background:var(--ink); color:#fff; border-color:var(--ink); }
+.iq-dot:disabled{ opacity:.4; cursor:default; }
+.iq-lead{ color:var(--muted); margin:0 0 6px; }
+.iq-field{ padding:14px 0; border-top:1px solid var(--line); }
+.iq-field:first-of-type{ border-top:none; }
+.iq-label{ display:block; font-weight:700; margin-bottom:8px; }
+.iq-hint{ color:var(--muted); font-size:13px; margin:-4px 0 8px; }
+.iq-req{ color:var(--accent2); }
+.iq-lock{ display:inline-block; font-size:10.5px; text-transform:uppercase; letter-spacing:.06em; font-weight:700; background:var(--panel2); border-radius:999px; padding:2px 8px; margin-left:6px; color:var(--muted); vertical-align:middle; }
+.iq-field input[type=text],.iq-field textarea,.iq-other{ width:100%; }
+.iq-num{ display:inline-flex; align-items:center; gap:8px; }
+.iq-num input{ width:120px; }
+.iq-chips{ margin-top:0; gap:8px; }
+.iq-chips .chip,.iq-scale .chip{ padding:8px 14px; font-size:14px; }
+.iq-other{ margin-top:8px; }
+.iq-scale{ display:flex; gap:6px; flex-wrap:wrap; }
+.iq-scale .chip{ min-width:42px; text-align:center; }
+.iq-scale-lbl{ display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-top:4px; max-width:520px; }
+.iq-check{ display:flex; gap:10px; align-items:flex-start; font-weight:600; }
+.iq-check input{ margin-top:4px; width:18px; height:18px; flex:none; }
+.iq-msg{ color:var(--bad); font-weight:600; min-height:1.2em; margin:8px 0 0; }
+.iq-nav{ display:flex; gap:10px; margin-top:12px; }
+.iq-nav .btn.accent{ margin-left:auto; }
+.iq-foot{ text-align:center; margin-top:10px; }
+.iq-done{ border-top:4px solid var(--accent); }
+/* Lectura del coach */
+.iq-keys{ display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:10px; margin-top:8px; align-items:start; }
+.iq-key{ background:var(--panel2); border-radius:16px; padding:12px 14px; }
+.iq-key h4{ margin:0 0 6px; font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+.iq-key div{ font-size:13.5px; margin:6px 0; }
+.iq-key span{ color:var(--muted); display:block; font-size:12px; }
+.iq-health{ margin:8px 0; }
+.iq-ans{ border-top:1px solid var(--line); padding:10px 0; }
+.iq-ans summary{ cursor:pointer; font-weight:700; }
+.iq-ans dl{ display:grid; grid-template-columns:minmax(140px,260px) 1fr; gap:6px 14px; margin:10px 0 0; font-size:13.5px; }
+.iq-ans dt{ color:var(--muted); }
+.iq-ans dd{ margin:0; }
+.iq-editor h3{ margin:18px 0 0; font-family:var(--font-display); font-style:italic; text-transform:uppercase; font-size:24px; }
+@media(max-width:560px){ .iq-ans dl{ grid-template-columns:1fr; } .iq-ans dd{ margin-bottom:6px; } }
+
+/* Campos de formulario con la línea Grego (app, panel y cuestionario) */
+input[type=text],input[type=email],input[type=password],input[type=number],input[type=date],input[type=search],textarea,select{
+  font:inherit; font-size:15px; color:var(--txt); background:#fff; border:1.5px solid var(--btn-line); border-radius:12px; padding:10px 12px; }
+input[type=text]:focus,input[type=email]:focus,input[type=password]:focus,input[type=number]:focus,input[type=date]:focus,input[type=search]:focus,textarea:focus,select:focus{
+  outline:none; border-color:var(--ink); box-shadow:0 0 0 3px rgba(17,17,17,.08); }
+textarea{ resize:vertical; line-height:1.45; }
+.iq-scale-wrap{ display:inline-block; max-width:100%; }
+.iq-scale-lbl{ max-width:none; }

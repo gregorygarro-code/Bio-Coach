@@ -1,16 +1,16 @@
 // ===== FitCoach Casa · app principal =====
-import { MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=60';
-import { createDemoPlayer, resolveDemo } from './demos.js?v=60';
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=60';
-import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=60';
-import { createPoseLandmarker } from './pose.js?v=60';
-import * as generator from './generator.js?v=60';
-import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=60';
-import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=60';
-import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=60';
-import * as api from './api.js?v=60';
-import * as store from './storage.js?v=60';
-import { detectDeviations, signatureOf, MovementMatcher } from './biomech.js?v=60';
+import { MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=61';
+import { createDemoPlayer, resolveDemo } from './demos.js?v=61';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=61';
+import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=61';
+import { createPoseLandmarker } from './pose.js?v=61';
+import * as generator from './generator.js?v=61';
+import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=61';
+import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=61';
+import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=61';
+import * as api from './api.js?v=61';
+import * as store from './storage.js?v=61';
+import { detectDeviations, signatureOf, MovementMatcher } from './biomech.js?v=61';
 
 const $  = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -113,11 +113,11 @@ const webmOk=()=> document.createElement('video').canPlayType('video/webm; codec
   const fig=document.querySelector('.hero-figure'), reps=document.getElementById('hero-reps');
   if(!fig) return;
   const base='media/3d/squat';
-  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=60`, alt:'', className:'hero-3d' });
+  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=61`, alt:'', className:'hero-3d' });
   img.onload=()=>fig.replaceWith(img);
   if(settings.reduceMotion) return;
   // Descarga completa como blob (igual que en la previsualización) para que el service worker la cachee
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=60`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=61`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       const v=Object.assign(document.createElement('video'), { src:URL.createObjectURL(blob), muted:true, loop:true, autoplay:true, playsInline:true, className:'hero-3d' });
@@ -249,21 +249,52 @@ let prescribedLock = false;
 // automática y, si hay plan asignado para hoy, lo carga tal cual.
 let coachProfile = null;      // clients_dossier/{uid}.coachProfile
 let coachPlanToday = null;    // plan asignado para hoy o null
+let coachUpcoming = [];       // próximas sesiones publicadas por el coach
+let intakeStatus = null;      // estado del cuestionario del cliente
 const COACH_ROLES = ['coach','admin'];
 const isCoachSession  = () => FIREBASE_ENABLED && auth.loggedIn && !!auth.user && COACH_ROLES.includes(auth.user.role);
 const isClientSession = () => FIREBASE_ENABLED && auth.loggedIn && !!auth.user && !COACH_ROLES.includes(auth.user.role);
 const escHTML = t => String(t??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+// El coach programa: el cliente solo entrena lo que él publica (y sesiones libres si las habilita).
+function setCoachClasses(){
+  const managed = isClientSession();
+  document.body.classList.toggle('coach-managed', managed);
+  document.body.classList.toggle('coach-free', managed && !!(coachProfile && coachProfile.allowFree));
+  document.body.classList.toggle('coach-today', managed && !!coachPlanToday);
+  const t = $('#guided-title'), sub = $('#guided-sub');
+  if(t && sub){
+    t.textContent = managed && coachPlanToday ? 'Tu sesión de hoy' : 'Rutina guiada del día';
+    sub.textContent = managed && coachPlanToday ? 'Programada por tu coach. La app te guía serie a serie y corrige tu técnica.'
+      : managed ? 'Sesión libre habilitada por tu coach con los parámetros de tu programa.'
+      : 'Sesión automática: combina ejercicios del grupo y objetivo elegidos, avanza sola de una serie/ejercicio al siguiente y se ajusta a tu tiempo.';
+  }
+}
+async function loadUpcoming(uid){
+  coachUpcoming = [];
+  try{
+    const m = await fb();
+    const ref = m.collection(m.db,'clients_dossier',uid,'assigned_plans');
+    const snap = await m.getDocs(m.query(ref, m.where('date','>=',store.dateKey(new Date())), m.orderBy('date'), m.limit(8)));
+    coachUpcoming = snap.docs.map(d=>d.data()).sort((a,b)=>a.date.localeCompare(b.date));
+  }catch{}
+}
 async function loadCoachProfile(uid){
-  coachProfile = null; coachPlanToday = null; prescribedLock = false;
+  coachProfile = null; coachPlanToday = null; prescribedLock = false; intakeStatus = null;
   try{
     const m = await fb();
     const s = await m.getDoc(m.doc(m.db,'clients_dossier',uid));
-    coachProfile = s.exists() ? (s.data().coachProfile || null) : null;
+    const d = s.exists() ? s.data() : {};
+    coachProfile = d.coachProfile || null;
+    intakeStatus = d.intakeStatus || (d.fisico ? 'completo' : null);
   }catch{}
+  await loadUpcoming(uid);
+  setCoachClasses();
   if(coachProfile) applyCoachProfile(coachProfile); else regenPlan();
   updateTabsAccess(); renderToday();   // renderToday también pinta la tarjeta «Tu programa»
 }
+const fmtDayShort = k => new Date(k+'T12:00:00').toLocaleDateString('es-ES',{weekday:'short', day:'numeric', month:'short'});
+const nextSession = () => coachUpcoming.find(p=>p.date > store.dateKey(new Date()));
 // Aplica el programa como valores por defecto (el cliente puede variarlos en la sesión).
 function applyCoachProfile(cp){
   if(cp.zone && TRAIN_GOALS[cp.zone]) currentGoal = cp.zone;
@@ -291,12 +322,18 @@ function renderCoachCard(){
   card.hidden = !isClientSession();
   if(card.hidden) return;
   const cp = coachProfile;
-  $('#coach-card-tag').textContent = coachPlanToday ? 'Plan de hoy' : (cp ? 'Programa activo' : 'Pendiente');
+  const next = nextSession();
+  const intakeCta = intakeStatus !== 'completo'
+    ? `<div class="coach-cta"><p class="muted small">Tu coach necesita conocerte para programar tu entrenamiento.</p><a class="btn accent" href="onboarding.html">${intakeStatus ? 'Continuar mi cuestionario' : 'Completar mi cuestionario'}</a></div>` : '';
+  const upcoming = coachUpcoming.filter(p=>p.date >= store.dateKey(new Date())).slice(0,5);
+  const list = upcoming.length ? `<p class="gp-cues-title">Tu programación</p><ul class="coach-next">${upcoming.map(p=>`<li><b>${escHTML(fmtDayShort(p.date))}</b><span>${escHTML(p.title || 'Sesión')}</span></li>`).join('')}</ul>` : '';
+  $('#coach-card-tag').textContent = coachPlanToday ? 'Sesión de hoy' : upcoming.length ? 'Programación activa' : 'En preparación';
   $('#coach-card-plan').textContent = coachPlanToday
-    ? `Hoy toca «${coachPlanToday.title || 'plan de tu coach'}». Ya está cargado en Entrenar.`
-    : cp ? 'Hoy no tienes plan asignado: la app genera tu sesión con los parámetros de tu coach.'
-         : 'Tu coach aún no ha configurado tu programa. Mientras tanto, entrena en modo libre.';
-  if(!cp){ $('#coach-card-body').innerHTML = ''; return; }
+    ? `Hoy toca «${coachPlanToday.title || 'sesión de tu coach'}». Ya está cargada en Entrenar.`
+    : next ? `Hoy no tienes sesión. La próxima es el ${fmtDayShort(next.date)}.`
+    : intakeStatus !== 'completo' ? 'Completa tu cuestionario para que tu coach prepare tu programación.'
+    : 'Tu coach está preparando tu programación. Aparecerá aquí cuando la publique.';
+  if(!cp){ $('#coach-card-body').innerHTML = intakeCta + list; return; }
   const obj = OBJECTIVES[cp.objective], zone = TRAIN_GOALS[cp.zone];
   const pops = (cp.populations||[]).map(id=>POPULATIONS[id] && POPULATIONS[id].label).filter(Boolean);
   const fact = (k,v) => v ? `<div><span>${k}</span><b>${escHTML(v)}</b></div>` : '';
@@ -311,7 +348,8 @@ function renderCoachCard(){
     ${n && n.kcal ? `<p class="gp-cues-title">Tu guía de nutrición</p><div class="coach-macros">
       <div><b>${n.kcal}</b><span>kcal/día</span></div><div><b>${n.protein} g</b><span>proteína</span></div>
       <div><b>${n.carbs} g</b><span>carbohidratos</span></div><div><b>${n.fat} g</b><span>grasas</span></div>
-      ${n.waterMl ? `<div><b>${(n.waterMl/1000).toFixed(1)} L</b><span>agua</span></div>` : ''}</div>` : ''}`;
+      ${n.waterMl ? `<div><b>${(n.waterMl/1000).toFixed(1)} L</b><span>agua</span></div>` : ''}</div>` : ''}
+    ${list}${intakeCta}`;
 }
 // Si el coach prescribió un plan para HOY, se carga tal cual y se anula la generación
 // automática (incluida "Otra variante").
@@ -324,6 +362,7 @@ async function loadPrescribedForToday(){
     const doc = await getTodaysPrescribedPlan(m, u.uid);
     const changed = (coachPlanToday && coachPlanToday.date) !== (doc && doc.date);
     coachPlanToday = doc || null;
+    setCoachClasses();
     if(changed) renderToday();
     if(!doc) return null;
     const plan = buildPlanFromPrescription(doc);
@@ -331,14 +370,18 @@ async function loadPrescribedForToday(){
   }catch{ return null; }
 }
 
+let regenSeq = 0;   // solo la última llamada escribe el plan (evita que una generación lenta pise la sesión del coach)
 async function regenPlan(){
+  const my = ++regenSeq;
   // Prioridad estricta al plan prescrito por el entrenador.
   if(prescribedLock && currentGuidedPlan){ renderGuidedPreview(); return; }
   const pres = await loadPrescribedForToday();
+  if(my !== regenSeq) return;
   if(pres){ currentGuidedPlan = pres; prescribedLock = true; renderGuidedPreview(); return; }
+  if(isClientSession() && !(coachProfile && coachProfile.allowFree)){ currentGuidedPlan = null; return; }   // programa el coach
 
   const pc = personalCtx();
-  currentGuidedPlan = await generator.generateRoutine({
+  const plan = await generator.generateRoutine({
     group: currentGroup, equip: selectedEquip, minutes: sessionMinutes,
     goal: currentGoal, level: settings.level, age: pc.age, sex: pc.sex,
     rest: settings.rest, injuries: [...currentInjuries, ...((coachProfile && coachProfile.injuries) || [])],
@@ -347,6 +390,8 @@ async function regenPlan(){
     feel: store.lastSessionRPE(currentGroup),   // RPE de la última sesión de este foco
     isBajoImpacto: !!(profileData && profileData.isBajoImpacto),   // filtro poblaciones especiales
   });
+  if(my !== regenSeq || prescribedLock) return;
+  currentGuidedPlan = plan;
   renderGuidedPreview();
 }
 
@@ -377,7 +422,7 @@ function renderGuidedPreview(){
   const box=$('#guided-preview');
   const plan=currentGuidedPlan;
   if(!plan || !plan.steps.length){ box.innerHTML='<p class="muted small">No hay ejercicios para esta combinación. Prueba con otro equipamiento u objetivo.</p>'; return; }
-  const label = GROUPS[currentGroup]?.label || 'Full body';
+  const label = plan.prescribed ? 'Tu coach' : (GROUPS[currentGroup]?.label || 'Full body');
   const G = plan.goal;
   const fullRest = (G && G.rest) || settings.rest;
 
@@ -682,7 +727,7 @@ $('#gb-quit').addEventListener('click', ()=>{ if(setActive) endSet(false); guide
 let previewEx=null, previewDemo=null, previewToken=0, previewBlobUrl=null;
 // Demos 3D pregrabadas (visor-3d → media/3d/<id>.webm|mp4|jpg); index.json lista los ids disponibles.
 let video3d=null;
-const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=60')
+const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=61')
   .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(a=>new Set(a))
   .catch(()=>{ video3d=null; return new Set(); });   // sin memorizar el fallo: se reintenta en la siguiente demo
 
@@ -702,11 +747,11 @@ function renderPreviewVideo(ex){
 function renderPreview3d(box, ex, token){
   const base=`media/3d/${ex.id}`;
   const img=document.createElement('img');
-  img.className='demo-video'; img.src=`${base}.jpg?v=60`; img.alt=`Demostración 3D: ${ex.name}`;
+  img.className='demo-video'; img.src=`${base}.jpg?v=61`; img.alt=`Demostración 3D: ${ex.name}`;
   box.appendChild(img);                         // póster inmediato (y único fotograma con movimiento reducido)
   if(settings.reduceMotion) return;
   // Se descarga entero como blob: <video> pide rangos (206) que el service worker no puede cachear
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=60`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=61`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       if(token!==previewToken) return;
@@ -2062,7 +2107,7 @@ async function initAccount(){
           if(!COACH_ROLES.includes(auth.user.role)) loadCoachProfile(u.uid);
         }else{
           auth.backend=true; auth.loggedIn=false; auth.user=null;
-          coachProfile=null; coachPlanToday=null; prescribedLock=false;
+          coachProfile=null; coachPlanToday=null; prescribedLock=false; coachUpcoming=[]; intakeStatus=null; setCoachClasses();
         }
         profileData = store.loadProfile();
         renderHistory();
@@ -2106,7 +2151,7 @@ function renderToday(){
   const card=$('#today-card'); if(!card) return;
   const prof = profileData || {};
   const days = prof.days || 3;
-  const profileReady = hasProfile();
+  const profileReady = hasProfile() || isClientSession();   // el cliente del coach no necesita perfil propio
 
   // FIX 2 · La racha (🔥) solo tiene sentido con perfil → se oculta a invitados.
   const streakEl = card.querySelector('.streak');
@@ -2142,6 +2187,15 @@ function renderToday(){
   }
 
   $('#btn-modify-today').hidden = false;
+  const managed = isClientSession();
+  const free = !managed || !!(coachProfile && coachProfile.allowFree);
+  $('#btn-plan-month').hidden = managed;            // la programación la hace el coach
+  $('#btn-freestyle').hidden = !free;
+  $('#today-none-lbl').textContent = managed ? 'Hoy no tienes sesión programada' : 'No tienes una sesión programada hoy';
+  const nx = managed ? nextSession() : null;
+  $('#today-next').hidden = !nx;
+  if(nx) $('#today-next').textContent = `Próxima sesión: ${fmtDayShort(nx.date)} · ${nx.title || ''}`;
+  if(managed){ $('#today-has').hidden = true; $('#today-none').hidden = false; todayFocus = null; todaySession = null; return; }
   // --- localStorage: sesión programada para hoy ---
   const plan = store.loadPlans()[store.dateKey(today)];
   const has = !!(plan && plan.focus && plan.focus!=='rest');

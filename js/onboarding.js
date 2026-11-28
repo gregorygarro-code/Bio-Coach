@@ -1,62 +1,87 @@
-// Fase 2 · Captura de anamnesis del cliente → clients_dossier/{uid}
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=60';
-import { EQUIPMENT_DETAIL } from './exercises.js?v=60';
+// Cuestionario del cliente por pasos → clients_dossier/{uid}.intake
+// Se guarda en cada paso (se puede retomar) y al final se marca como completo.
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=61';
+import { INTAKE, sectionHTML, bind, readSection, refreshVisibility, missing, legacyMirror, fromLegacy } from './intake.js?v=61';
 
 const $ = s => document.querySelector(s);
-let M = null, mode = 'register';
-
-const EQUIP = EQUIPMENT_DETAIL.filter(e => e.id !== 'bodyweight' && e.id !== 'yoga_mat');
-
-function renderEquip(sel = {}, weights = {}){
-  $('#ob-equip').innerHTML = EQUIP.map(it => {
-    const on = !!sel[it.id];
-    const w = it.weight ? `<input class="pf-w" data-w="${it.id}" type="text" placeholder="${it.wl||'peso'}" value="${(weights[it.id]||'').replace(/"/g,'&quot;')}" ${on?'':'hidden'} />` : '';
-    return `<div class="equip-row"><button type="button" class="chip-check${on?' on':''}" data-k="${it.id}"><span>${it.ic}</span>${it.label}</button>${w}</div>`;
-  }).join('');
-  $('#ob-equip').querySelectorAll('.chip-check').forEach(b => b.onclick = () => {
-    b.classList.toggle('on');
-    const wi = $('#ob-equip').querySelector(`[data-w="${b.dataset.k}"]`);
-    if(wi) wi.hidden = !b.classList.contains('on');
-  });
-}
-function collectEquip(){
-  const equipment = [], weights = {};
-  $('#ob-equip').querySelectorAll('.chip-check.on').forEach(b => {
-    equipment.push(b.dataset.k);
-    const wi = $('#ob-equip').querySelector(`[data-w="${b.dataset.k}"]`);
-    if(wi && wi.value.trim()) weights[b.dataset.k] = wi.value.trim();
-  });
-  return { equipment, weights };
-}
+let M = null, mode = 'register', uid = null;
+let intake = {}, step = 0, maxSeen = 0, status = 'en_progreso';
 
 async function boot(){
   if(!FIREBASE_ENABLED){ $('#ob-disabled').hidden = false; return; }
   M = await fb();
-  renderEquip();
   M.onAuthStateChanged(M.auth, async user => {
-    if(!user){ $('#ob-auth').hidden = false; $('#ob-form').hidden = true; return; }
-    $('#ob-auth').hidden = true; $('#ob-form').hidden = false;
+    if(!user){ $('#ob-auth').hidden = false; $('#ob-wizard').hidden = true; return; }
+    uid = user.uid;
+    $('#ob-auth').hidden = true; $('#ob-wizard').hidden = false;
     $('#ob-who').textContent = user.email || '';
-    // Precarga expediente existente
     try{
-      const snap = await M.getDoc(M.doc(M.db, 'clients_dossier', user.uid));
-      if(snap.exists()) fill(snap.data());
-    }catch{}
+      const snap = await M.getDoc(M.doc(M.db, 'clients_dossier', uid));
+      const d = snap.exists() ? snap.data() : {};
+      intake = d.intake || fromLegacy(d);
+      status = d.intakeStatus || 'en_progreso';
+      maxSeen = status === 'completo' ? INTAKE.length - 1 : Math.min(INTAKE.length - 1, d.intakeStep || 0);
+      step = status === 'completo' ? 0 : maxSeen;
+    }catch{ intake = {}; }
+    if(status === 'completo'){ $('#ob-done').hidden = false; $('#ob-card').hidden = true; }
+    render();
   });
 }
 
-function fill(d){
-  const f = d.fisico||{}, h = d.habitos||{}, e = d.estiloVida||{}, p = d.psicologia||{};
-  const sel = {}; (f.equipment||[]).forEach(id => sel[id] = true);
-  renderEquip(sel, f.weights||{});
-  $('#ob-sports').value = (f.sports||[]).join(', ');
-  $('#ob-injuries').value = (f.injuries||[]).join(', ');
-  $('#ob-diet').value = h.diet||''; $('#ob-sleep').value = h.sleepHours||''; $('#ob-stress').value = h.stress||'medio';
-  $('#ob-work').value = e.workRoutine||'mixto'; $('#ob-hours').value = e.hoursAvailable||'';
-  $('#ob-motiv').value = p.motivation||'salud'; $('#ob-motiv-text').value = p.motivationText||''; $('#ob-barriers').value = p.barriers||'';
+function render(){
+  const sec = INTAKE[step];
+  $('#ob-step-lbl').textContent = `Paso ${step + 1} de ${INTAKE.length} · ${sec.title}`;
+  $('#ob-bar').style.width = `${Math.round((step + 1) / INTAKE.length * 100)}%`;
+  $('#ob-dots').innerHTML = INTAKE.map((s, i) => `<button type="button" class="iq-dot${i === step ? ' on' : ''}${i <= maxSeen ? ' seen' : ''}" data-i="${i}" ${i <= maxSeen ? '' : 'disabled'} title="${s.title}">${i + 1}</button>`).join('');
+  $('#ob-sec-title').textContent = sec.title;
+  $('#ob-sec').innerHTML = sectionHTML(sec, intake);
+  $('#ob-prev').hidden = step === 0;
+  $('#ob-next').textContent = step === INTAKE.length - 1 ? 'Enviar a mi coach' : 'Guardar y seguir';
+  $('#ob-msg').textContent = '';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-// ---- Auth ----
+function collect(){
+  const sec = INTAKE[step];
+  intake = { ...intake, [sec.id]: readSection(sec, $('#ob-sec')) };
+  return sec;
+}
+
+async function save(extra = {}){
+  const ref = M.doc(M.db, 'clients_dossier', uid);
+  const data = { uid, intake, intakeStatus: status, intakeStep: maxSeen, intakeUpdatedAt: Date.now(), ...legacyMirror(intake), ...extra };
+  await M.setDoc(ref, data, { mergeFields: Object.keys(data) });   // reemplaza estos campos, conserva el resto (programa del coach)
+}
+
+bind($('#ob-sec'), () => { collect(); refreshVisibility($('#ob-sec'), intake); });
+
+$('#ob-dots').addEventListener('click', async e => {
+  const b = e.target.closest('.iq-dot'); if(!b || b.disabled) return;
+  collect(); step = +b.dataset.i; render();
+});
+$('#ob-prev').onclick = () => { collect(); step = Math.max(0, step - 1); render(); };
+$('#ob-next').onclick = async () => {
+  const sec = collect();
+  const miss = missing(sec, intake[sec.id], intake);
+  if(miss.length){ $('#ob-msg').textContent = 'Falta responder: ' + miss.join(', '); return; }
+  const last = step === INTAKE.length - 1;
+  if(!last){ step++; maxSeen = Math.max(maxSeen, step); }
+  $('#ob-msg').textContent = 'Guardando…';
+  try{
+    if(last){
+      status = 'completo';
+      await save({ intakeCompletedAt: Date.now() });
+      $('#ob-done').hidden = false; $('#ob-card').hidden = true;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    await save();
+    render();
+  }catch(err){ $('#ob-msg').textContent = err.message; if(!last) step--; }
+};
+$('#ob-review').onclick = () => { $('#ob-done').hidden = true; $('#ob-card').hidden = false; step = 0; render(); };
+
+// ---- Acceso ----
 $('#ob-toggle').onclick = () => {
   mode = mode === 'register' ? 'login' : 'register';
   $('#ob-auth-title').textContent = mode === 'register' ? 'Crear cuenta de cliente' : 'Iniciar sesión';
@@ -71,38 +96,14 @@ $('#ob-submit').onclick = async () => {
     if(mode === 'register'){
       const cred = await M.createUserWithEmailAndPassword(M.auth, email, pass);
       await M.setDoc(M.doc(M.db, 'users', cred.user.uid), {
-        uid: cred.user.uid, email, name: $('#ob-name').value.trim(),
-        role: 'client', isApproved: true, createdAt: Date.now(),
+        uid: cred.user.uid, email, name: $('#ob-name').value.trim(), role: 'client', isApproved: true, createdAt: Date.now(),
       });
     }else{
       await M.signInWithEmailAndPassword(M.auth, email, pass);
     }
     msg.textContent = '';
-  }catch(err){ msg.textContent = err.message; }
+  }catch(err){ msg.textContent = err.code === 'auth/invalid-credential' ? 'Email o contraseña incorrectos.' : err.message; }
 };
 $('#ob-logout').onclick = () => M.signOut(M.auth);
-
-// ---- Guardar anamnesis ----
-$('#ob-form').addEventListener('submit', async ev => {
-  ev.preventDefault();
-  const msg = $('#ob-msg'); msg.textContent = 'Guardando…';
-  const user = M.auth.currentUser; if(!user) return;
-  const eq = collectEquip();
-  const dossier = {
-    uid: user.uid, updatedAt: Date.now(),
-    fisico: {
-      equipment: eq.equipment, weights: eq.weights,
-      sports: $('#ob-sports').value.split(',').map(s=>s.trim()).filter(Boolean),
-      injuries: $('#ob-injuries').value.split(',').map(s=>s.trim()).filter(Boolean),
-    },
-    habitos: { diet: $('#ob-diet').value.trim(), sleepHours: +$('#ob-sleep').value||null, stress: $('#ob-stress').value },
-    estiloVida: { workRoutine: $('#ob-work').value, hoursAvailable: +$('#ob-hours').value||null },
-    psicologia: { motivation: $('#ob-motiv').value, motivationText: $('#ob-motiv-text').value.trim(), barriers: $('#ob-barriers').value.trim() },
-  };
-  try{
-    await M.setDoc(M.doc(M.db, 'clients_dossier', user.uid), dossier, { merge: true });
-    msg.textContent = 'Cuestionario guardado. Tu coach ya puede verlo.';
-  }catch(err){ msg.textContent = err.message; }
-});
 
 boot();

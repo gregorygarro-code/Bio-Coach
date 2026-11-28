@@ -8,10 +8,10 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=60" />
+  <link rel="stylesheet" href="css/styles.css?v=61" />
 </head>
 <body>
-  <header class="topbar"><div class="brand"><img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=60" alt="Grego Personal Coach" width="160" height="50" /><div class="brand-sub"><h1>Cuestionario del cliente</h1><p class="tagline">Con tus respuestas, tu coach diseña tu plan</p></div></div></header>
+  <header class="topbar"><div class="brand"><img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=61" alt="Grego Personal Coach" width="160" height="50" /><div class="brand-sub"><h1>Cuestionario del cliente</h1><p class="tagline">Con tus respuestas, tu coach diseña tu plan</p></div></div></header>
 
   <main>
     <section class="view active" style="max-width:820px;margin:0 auto">
@@ -19,7 +19,7 @@
       <!-- Autenticación -->
       <div id="ob-auth" class="card" hidden>
         <h2 id="ob-auth-title">Crear cuenta de cliente</h2>
-        <p class="muted small">Regístrate para guardar tu cuestionario y recibir el plan de tu entrenador.</p>
+        <p class="muted small">Regístrate o entra con la cuenta que te dio tu coach para completar tu cuestionario.</p>
         <div class="setting" id="ob-name-row"><label for="ob-name">Nombre</label><input id="ob-name" type="text" autocomplete="name" /></div>
         <div class="setting"><label for="ob-email">Email</label><input id="ob-email" type="email" autocomplete="email" /></div>
         <div class="setting"><label for="ob-pass">Contraseña</label><input id="ob-pass" type="password" autocomplete="current-password" /></div>
@@ -30,57 +30,29 @@
         <p id="ob-auth-msg" class="muted small"></p>
       </div>
 
-      <!-- Formulario de anamnesis -->
-      <form id="ob-form" hidden>
-        <div class="card">
-          <div class="row-between"><h2>1 · Físico y deportivo</h2><span id="ob-who" class="muted small"></span></div>
-          <div class="setting col"><label>Equipamiento disponible (marca y anota los pesos)</label>
-            <div id="ob-equip" class="chips-check"></div>
-          </div>
-          <div class="setting col"><label for="ob-sports">Otros deportes que practicas</label>
-            <input id="ob-sports" type="text" placeholder="ej. ciclismo, natación, escalada" /></div>
-          <div class="setting col"><label for="ob-injuries">Historial de lesiones</label>
-            <textarea id="ob-injuries" rows="2" placeholder="ej. molestia lumbar, hombro derecho operado…"></textarea></div>
+      <!-- Cuestionario por pasos (se genera desde js/intake.js) -->
+      <div id="ob-wizard" hidden>
+        <div class="iq-progress card">
+          <div class="row-between"><span id="ob-step-lbl" class="iq-step-lbl"></span><span id="ob-who" class="muted small"></span></div>
+          <div class="iq-bar"><i id="ob-bar"></i></div>
+          <div id="ob-dots" class="iq-dots"></div>
         </div>
-
-        <div class="card">
-          <h2>2 · Hábitos</h2>
-          <div class="setting col"><label for="ob-diet">Patrones de alimentación</label>
-            <textarea id="ob-diet" rows="2" placeholder="nº de comidas, tipo de dieta, restricciones…"></textarea></div>
-          <div class="pf-grid">
-            <div class="setting"><label for="ob-sleep">Horas de sueño (media)</label><input id="ob-sleep" type="number" min="3" max="14" step="0.5" /></div>
-            <div class="setting"><label for="ob-stress">Nivel de estrés</label>
-              <select id="ob-stress"><option value="bajo">Bajo</option><option value="medio" selected>Medio</option><option value="alto">Alto</option></select></div>
+        <div id="ob-done" class="card iq-done" hidden>
+          <h2>Cuestionario enviado</h2>
+          <p>Tu coach revisará tus respuestas y preparará tu programación. Te avisará cuando esté publicada en tu app.</p>
+          <div class="auth-actions"><a class="btn accent" href="index.html#entrenar">Ir a mi app</a><button id="ob-review" type="button" class="btn ghost">Revisar mis respuestas</button></div>
+        </div>
+        <div id="ob-card" class="card">
+          <h2 id="ob-sec-title"></h2>
+          <div id="ob-sec"></div>
+          <p id="ob-msg" class="iq-msg" role="status"></p>
+          <div class="iq-nav">
+            <button id="ob-prev" type="button" class="btn ghost">Anterior</button>
+            <button id="ob-next" type="button" class="btn accent">Guardar y seguir</button>
           </div>
         </div>
-
-        <div class="card">
-          <h2>3 · Estilo de vida</h2>
-          <div class="pf-grid">
-            <div class="setting"><label for="ob-work">Rutina de trabajo</label>
-              <select id="ob-work"><option value="sedentario">Sedentario</option><option value="mixto" selected>Mixto</option><option value="activo">Activo</option></select></div>
-            <div class="setting"><label for="ob-hours">Horas reales disponibles / semana</label><input id="ob-hours" type="number" min="1" max="30" /></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <h2>4 · Psicología</h2>
-          <div class="setting"><label for="ob-motiv">Fuente de motivación</label>
-            <select id="ob-motiv"><option value="salud">Salud</option><option value="estetica">Estética</option><option value="rendimiento">Rendimiento deportivo</option><option value="otro">Otro</option></select></div>
-          <div class="setting col"><label for="ob-motiv-text">Cuéntalo con tus palabras</label>
-            <input id="ob-motiv-text" type="text" placeholder="¿qué te mueve a entrenar?" /></div>
-          <div class="setting col"><label for="ob-barriers">Barreras pasadas para entrenar</label>
-            <textarea id="ob-barriers" rows="2" placeholder="ej. falta de tiempo, lesiones, falta de constancia…"></textarea></div>
-        </div>
-
-        <div class="card">
-          <div class="auth-actions">
-            <button id="ob-save" type="submit" class="btn accent">Guardar cuestionario</button>
-            <button id="ob-logout" type="button" class="btn ghost">Cerrar sesión</button>
-          </div>
-          <p id="ob-msg" class="muted small"></p>
-        </div>
-      </form>
+        <p class="muted small iq-foot">Tus respuestas se guardan en cada paso y solo las ve tu coach. <button id="ob-logout" type="button" class="link">Cerrar sesión</button></p>
+      </div>
 
       <div id="ob-disabled" class="card" hidden>
         <h2>Backend no configurado</h2>
@@ -89,6 +61,6 @@
     </section>
   </main>
 
-  <script type="module" src="js/onboarding.js?v=60"></script>
+  <script type="module" src="js/onboarding.js?v=61"></script>
 </body>
 </html>

@@ -1,5 +1,29 @@
 # Registro de cambios — FitCoach Casa
 
+## Cuestionario ampliado y programación aprobada por el coach
+- **Cuestionario del cliente por pasos** (10 secciones, 77 preguntas), generado desde un único
+  esquema (`js/intake.js`): sobre ti, objetivos (meta, plazo, por qué ahora, cómo sabrá que lo
+  logró), salud (condiciones, medicación, lesiones por zona, dolor, autorización médica, ciclo),
+  experiencia y condición, agenda/lugar/equipo, hábitos y nutrición, estilo de vida,
+  **mentalidad** (inspiración deportiva y por qué, fuentes de inspiración, qué le mueve,
+  fortalezas y debilidades emocionales, inseguridades, imagen corporal, reacción ante un
+  fallo, estilo de coaching preferido, confianza y compromiso), gustos y confirmación con
+  consentimiento. Se guarda en cada paso y se puede retomar.
+- **Panel · Expediente:** «Claves para programar» (objetivo, agenda, mentalidad, punto de
+  partida y alertas de salud) y respuestas completas; el coach puede rellenar o corregir el
+  cuestionario en la entrevista. El alta de cliente ahora solo crea la cuenta.
+- **Panel · Programa:** se prellena desde el cuestionario (objetivo, nivel, edad, días, minutos,
+  equipo, lesiones y poblaciones especiales sugeridas) y añade «Sesiones libres» (apagado por
+  defecto).
+- **Panel · Programación:** el sistema sugiere un bloque (1-6 semanas) con plantilla fija por
+  día y progresión Base → Progreso → Descarga. El coach edita series, repeticiones y descansos,
+  regenera un día en todas las semanas o quita sesiones, guarda el borrador y **aprueba**: solo
+  entonces se publican las sesiones en la agenda del cliente. Las propuestas son privadas del coach.
+- **App del cliente:** sabe que programa el coach. Muestra la sesión de hoy y las próximas
+  publicadas; sin sesión publicada no genera rutinas salvo que el coach habilite las sesiones
+  libres. Aviso para completar el cuestionario.
+- Campos de formulario con el estilo de la marca en toda la app.
+
 ## Rebrand: Grego Personal Coach
 - **Logo «Sobrecarga»:** una G cuadrada e inclinada cuyo brazo interior sube en escalones
   (progresión de cargas), con un wordmark GREGO dibujado a medida en condensada pesada itálica

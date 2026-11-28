@@ -1,11 +1,13 @@
 // Panel del coach · un solo coach (rol 'coach' o 'admin', asignado en la consola de Firebase).
 // Expediente del cliente, programa (lo que usa la app del cliente), planes asignados,
 // valoración del estado físico y guía de nutrición.
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=60';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=61';
 import { EQUIPMENT_DETAIL, capsFromDetail, buildGuidedPlan, OBJECTIVES, DEFAULT_OBJECTIVE, POPULATIONS,
-         TRAIN_GOALS, FINISHERS, GROUPS, getExercise } from './exercises.js?v=60';
-import { injuriesToExclude } from './generator.js?v=60';
-import * as C from './coach_calc.js?v=60';
+         TRAIN_GOALS, FINISHERS, GROUPS, getExercise } from './exercises.js?v=61';
+import { injuriesToExclude } from './generator.js?v=61';
+import * as C from './coach_calc.js?v=61';
+import * as IQ from './intake.js?v=61';
+import * as PP from './proposal.js?v=61';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -20,6 +22,7 @@ const COACH_ROLES = ['coach', 'admin'];
 let M = null, meUid = null, clients = [];
 let cur = null;      // { id, user, dossier, cp, evals:[], plans:[] }
 let draft = null;    // plan generado/en edición { steps, notes, estMin, goal }
+let review = null;   // propuesta de programación en revisión (guardada o solo sugerida)
 
 // ---------- Arranque y acceso ----------
 async function boot(){
@@ -97,7 +100,9 @@ function initStatic(){
     const weights = k === 'dossier' ? ((cur && cur.dossier && cur.dossier.fisico && cur.dossier.fisico.weights) || {}) : collectEquip().weights;
     renderEquip(ids, weights);
   });
-  $$('.td-tabs .tab').forEach(t => t.onclick = () => selectPane(t.dataset.pane));
+  $$('.td-tabs .tab').forEach(t => t.onclick = () => { selectPane(t.dataset.pane); if(t.dataset.pane === 'plan') ensureSuggestion(); });
+  $('#pp-days').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => `<button type="button" class="chip" data-wd="${d}">${PP.WEEKDAY[d]}</button>`).join('');
+  $$('#pp-days [data-wd]').forEach(b => b.onclick = () => b.classList.toggle('on'));
   $('#td-search').oninput = renderList;
   $$('[data-pane="eval"] input, [data-pane="eval"] textarea').forEach(el => el.addEventListener('input', renderEvalOut));
   $$('[data-pane="nut"] input, [data-pane="nut"] select').forEach(el => el.addEventListener('input', renderNutOut));
@@ -134,8 +139,8 @@ function renderList(){
 // ---------- Ficha del cliente ----------
 async function openClient(id){
   const user = clients.find(c => c.id === id) || { id };
-  cur = { id, user, dossier:null, cp:{}, evals:[], plans:[] };
-  draft = null;
+  cur = { id, user, dossier:null, cp:{}, intake:{}, evals:[], plans:[], proposals:[] };
+  draft = null; review = null;
   renderList();
   show('#td-empty', false); show('#td-client');
   $('#td-c-name').textContent = user.name || '(sin nombre)';
@@ -146,36 +151,58 @@ async function openClient(id){
     cur.dossier = s.exists() ? s.data() : null;
   }catch(err){ $('#td-dossier').innerHTML = `<p class="muted small">${esc(err.message)}</p>`; }
   cur.cp = (cur.dossier && cur.dossier.coachProfile) || {};
-  renderTag(); renderDossier(); fillProgram(); resetPlanTab();
-  await Promise.all([loadPlans(), loadEvals()]);
+  cur.intake = IQ.fromLegacy(cur.dossier || {});
+  renderDossier(); fillProgram(); resetPlanTab();
+  await Promise.all([loadPlans(), loadEvals(), loadProposals()]);
+  renderTag();
   fillEvalForm(cur.evals[0] || null); fillNutrition();
+  if(!$('[data-pane="plan"].td-pane').hidden) ensureSuggestion();
 }
 function renderTag(){
   const o = OBJECTIVES[cur.cp.objective];
-  $('#td-c-tag').textContent = o ? o.label : 'Sin programa';
+  const pending = (cur.proposals || []).some(p => p.status === 'pendiente');
+  $('#td-c-tag').textContent = pending ? 'Propuesta por revisar' : o ? o.label : 'Sin programa';
 }
 function tags(arr){ return (arr && arr.length) ? `<div class="td-tags">${arr.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : '<span class="muted small">—</span>'; }
 function renderDossier(){
-  const d = cur.dossier, box = $('#td-dossier');
-  if(!d || !d.fisico){ box.innerHTML = '<p class="muted">El cliente aún no ha completado su cuestionario de alta. Puedes configurar su programa igualmente.</p>'; return; }
-  const f = d.fisico || {}, h = d.habitos || {}, e = d.estiloVida || {}, p = d.psicologia || {};
-  const eqLabel = id => (EQUIPMENT_DETAIL.find(x => x.id === id) || {}).label || id;
-  const w = Object.entries(f.weights || {}).map(([k, v]) => `${eqLabel(k)}: ${v}`).join(' · ') || '—';
-  box.innerHTML = `
-    <h3>Físico y deportivo</h3>
-    <p class="td-field"><b>Equipo:</b></p>${tags((f.equipment || []).map(eqLabel))}
-    <p class="td-field"><b>Pesos:</b> ${esc(w)}</p>
-    <p class="td-field"><b>Deportes:</b></p>${tags(f.sports)}
-    <p class="td-field"><b>Lesiones:</b></p>${tags(f.injuries)}
-    <h3>Hábitos</h3>
-    <p class="td-field"><b>Alimentación:</b> ${esc(h.diet || '—')}</p>
-    <p class="td-field"><b>Sueño:</b> ${esc(h.sleepHours ?? '—')} h · <b>Estrés:</b> ${esc(h.stress || '—')}</p>
-    <h3>Estilo de vida</h3>
-    <p class="td-field"><b>Trabajo:</b> ${esc(e.workRoutine || '—')} · <b>Horas/semana:</b> ${esc(e.hoursAvailable ?? '—')}</p>
-    <h3>Psicología</h3>
-    <p class="td-field"><b>Motivación:</b> ${esc(p.motivation || '—')}${p.motivationText ? ' — ' + esc(p.motivationText) : ''}</p>
-    <p class="td-field"><b>Barreras:</b> ${esc(p.barriers || '—')}</p>`;
+  const d = cur.dossier || {}, box = $('#td-dossier');
+  const pct = IQ.completion(cur.intake);
+  const st = d.intakeStatus === 'completo' ? 'Completo' : pct ? `En progreso · ${pct} %` : 'Sin responder';
+  $('#td-iq-status').textContent = st;
+  if(!pct){ box.innerHTML = '<p class="muted">El cliente aún no ha respondido su cuestionario. Puede hacerlo desde su app, o puedes rellenarlo tú en la entrevista con «Editar cuestionario».</p>'; return; }
+  box.innerHTML = `<h3 style="margin-top:6px">Claves para programar</h3>${IQ.keysHTML(cur.intake)}
+    <h3 style="margin-top:18px">Respuestas completas</h3>${IQ.answersHTML(cur.intake)}`;
 }
+
+// ---------- Editor del cuestionario (el coach lo rellena o corrige) ----------
+function openIntakeEditor(){
+  $('#iq-name').textContent = cur.user.name || cur.user.email || '';
+  $('#iq-editor').innerHTML = IQ.INTAKE.map(sec => `<h3>${esc(sec.title)}</h3>${IQ.sectionHTML(sec, cur.intake)}`).join('');
+  $('#iq-msg').textContent = '';
+  $('#iq-modal').classList.remove('hidden');
+}
+function readIntakeEditor(){
+  const out = {};
+  for(const sec of IQ.INTAKE) out[sec.id] = IQ.readSection(sec, $('#iq-editor'));
+  return out;
+}
+IQ.bind($('#iq-editor'), () => IQ.refreshVisibility($('#iq-editor'), readIntakeEditor()));
+$('#td-iq-edit').onclick = openIntakeEditor;
+const iqClose = () => $('#iq-modal').classList.add('hidden');
+$('#iq-close').onclick = iqClose; $('#iq-cancel').onclick = iqClose;
+$('#iq-save').onclick = async () => {
+  const intake = readIntakeEditor();
+  const status = intake.cierre?.consent ? 'completo' : ((cur.dossier || {}).intakeStatus || 'en_progreso');
+  const data = { uid: cur.id, intake, intakeStatus: status, intakeUpdatedAt: Date.now(), intakeEditedByCoachAt: Date.now(), ...IQ.legacyMirror(intake) };
+  $('#iq-msg').textContent = 'Guardando…';
+  try{
+    await M.setDoc(M.doc(M.db, 'clients_dossier', cur.id), data, { mergeFields: Object.keys(data) });
+    cur.dossier = { ...(cur.dossier || {}), ...data }; cur.intake = intake;
+    renderDossier();
+    if(!cur.cp.updatedAt) fillProgram();          // programa aún sin guardar: vuelve a prellenarlo
+    iqClose();
+  }catch(err){ $('#iq-msg').textContent = err.message; }
+};
 
 // ---------- Programa (coachProfile) ----------
 function renderEquip(ids = [], weights = {}){
@@ -204,8 +231,20 @@ function renderPopNotes(){
   $('#cp-pop-notes').innerHTML = ids.map(id => `<p class="td-flag"><b>${esc(POPULATIONS[id].label)}:</b> ${esc(POPULATIONS[id].note)}</p>`).join('');
 }
 function fillProgram(){
-  const cp = cur.cp, d = cur.dossier || {}, f = d.fisico || {}, ps = d.psicologia || {};
+  const saved = !!cur.cp.updatedAt;
+  const dv = IQ.derive(cur.intake);
+  // Programa sin guardar: se prellena con lo que dijo el cliente en su cuestionario
+  const cp = saved ? cur.cp : { ...cur.cp, ...Object.fromEntries(Object.entries({
+    objective: dv.objective, level: dv.level, age: dv.age, sex: dv.sex, daysPerWeek: dv.daysPerWeek, minutes: dv.minutes,
+    populations: dv.populations, injuries: dv.injuries, equipment: dv.equipment.length ? dv.equipment : null,
+    equipWeights: dv.equipment.length ? dv.equipWeights : null, likes: dv.likes, weekdays: dv.weekdays,
+  }).filter(([, v]) => v != null && v !== '' && !(Array.isArray(v) && !v.length))) };
+  const d = cur.dossier || {}, f = d.fisico || {}, ps = d.psicologia || {};
   const guessObj = { salud:'salud', estetica:'estetica', rendimiento:'rendimiento' }[ps.motivation] || DEFAULT_OBJECTIVE;
+  $('#cp-prefill').innerHTML = !saved && IQ.completion(cur.intake)
+    ? '<p class="td-ok">Prellenado con el cuestionario del cliente. Revísalo y guarda el programa.</p>' + dv.flags.map(x => `<p class="td-flag">${esc(x)}</p>`).join('')
+    : '';
+  $('#cp-free').checked = !!cp.allowFree;
   $('#cp-objective').value = cp.objective || guessObj;
   $('#cp-objective-info').textContent = (OBJECTIVES[$('#cp-objective').value] || {}).info || '';
   $('#cp-zone').value = cp.zone || '';
@@ -236,13 +275,15 @@ function readProgram(){
     injuries: $('#cp-injuries').value.split(',').map(s => s.trim()).filter(Boolean),
     equipment: eq.equipment, equipWeights: eq.weights,
     likes, likesText: $('#cp-likes-text').value.trim(), notes: $('#cp-notes').value.trim(),
+    allowFree: $('#cp-free').checked,
+    weekdays: cur.cp.weekdays || IQ.derive(cur.intake).weekdays,
   };
 }
 async function saveCoachProfile(patch, msgEl){
   const cp = { ...cur.cp, ...patch, updatedAt: Date.now() };
   msgEl.textContent = 'Guardando…';
   try{
-    await M.setDoc(M.doc(M.db, 'clients_dossier', cur.id), clean({ uid: cur.id, coachProfile: cp }), { merge: true });
+    await M.setDoc(M.doc(M.db, 'clients_dossier', cur.id), clean({ uid: cur.id, coachProfile: cp }), { mergeFields: ['uid', 'coachProfile'] });
     cur.cp = cp; renderTag();
     msgEl.textContent = 'Guardado. El cliente lo verá la próxima vez que abra la app.';
     return true;
@@ -255,8 +296,12 @@ $('#cp-save').onclick = async () => {
     const like = p.likes.find(l => LIKE_FINISHER[l]);
     if(like) p.finisher = LIKE_FINISHER[like];
   }
-  if(await saveCoachProfile(p, $('#cp-msg'))) resetPlanTab();
+  if(await saveCoachProfile(p, $('#cp-msg'))){
+    resetPlanTab();
+    if(review && review.status === 'sugerida') review = null;     // la sugerencia se rehace con el programa nuevo
+  }
 };
+$('#cp-to-prop').onclick = () => { selectPane('plan'); ensureSuggestion(); };
 $('#cp-finisher').addEventListener('change', e => { e.target.dataset.touched = '1'; });
 
 // ---------- Planes ----------
@@ -339,7 +384,7 @@ async function assignPlan(steps, { title, dates, estMin, goal, notes }){
       await M.setDoc(M.doc(M.db, 'clients_dossier', cur.id, 'assigned_plans', date), clean({
         planId: date, date, clientId: cur.id, trainerId: meUid, title: title || 'Plan de tu coach',
         goal: goal || 'progreso', objective: cur.cp.objective, minutes: +$('#pl-minutes').value, estMin,
-        steps, notes: notes || [], createdAt: Date.now(),
+        steps, notes: notes || [], status: 'publicado', createdAt: Date.now(),
       }));
     }
     msg.textContent = `Plan asignado: ${dates.join(', ')}.`;
@@ -358,7 +403,7 @@ async function loadPlans(){
     const snap = await M.getDocs(M.collection(M.db, 'clients_dossier', cur.id, 'assigned_plans'));
     cur.plans = snap.docs.map(d => ({ id:d.id, ...d.data() })).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   }catch(err){ box.innerHTML = `<p class="muted small">${esc(err.message)}</p>`; return; }
-  if(!cur.plans.length){ box.innerHTML = '<p class="muted small">Sin planes asignados. Si no hay plan para un día, la app genera la sesión con su programa.</p>'; return; }
+  if(!cur.plans.length){ box.innerHTML = '<p class="muted small">Aún no hay sesiones publicadas. El cliente solo ve lo que apruebas aquí' + (cur.cp.allowFree ? ' (y puede generar sesiones libres porque las tienes habilitadas).' : '.') + '</p>'; return; }
   const today = todayKey();
   box.innerHTML = cur.plans.slice(0, 20).map(p => `<div class="row">
       <span><b>${esc(p.date)}</b>${p.date === today ? ' · <span class="pill">hoy</span>' : p.date < today ? ' <span class="muted small">(pasado)</span>' : ''}<br><span class="muted small">${esc(p.title || '')} · ${(p.steps || []).length} ejercicios</span></span>
@@ -391,6 +436,172 @@ $('#td-plan-send').onclick = () => {
   if(unknown.length){ $('#pl-msg').textContent = 'Ejercicios desconocidos: ' + unknown.join(', '); return; }
   assignPlan(steps, { title: $('#pl-title').value.trim() || 'Plan del coach', dates: [$('#pl-date').value || todayKey()] });
 };
+
+// ---------- Propuesta de programación: sugerir → revisar → aprobar y publicar ----------
+const fmtDay = k => { const d = new Date(k + 'T12:00:00'); return d.toLocaleDateString('es', { weekday:'short', day:'numeric', month:'short' }); };
+const STATUS_LABEL = { sugerida:'Sugerida · sin guardar', pendiente:'Pendiente de aprobación', aprobada:'Aprobada y publicada', descartada:'Descartada' };
+function effectiveProgram(){
+  const dv = IQ.derive(cur.intake);
+  return { level: dv.level, age: dv.age, sex: dv.sex, objective: dv.objective || DEFAULT_OBJECTIVE, daysPerWeek: dv.daysPerWeek || 3,
+    minutes: dv.minutes || 45, populations: dv.populations, equipment: dv.equipment, weekdays: dv.weekdays, ...cur.cp };
+}
+function setPropControls(p){
+  $('#pp-start').value = p ? p.start : PP.nextMonday();
+  $('#pp-weeks').value = String(p ? p.weeks : 4);
+  const cp = effectiveProgram();
+  const days = p ? p.weekdays : PP.pickWeekdays(Math.min(6, Math.max(1, +cp.daysPerWeek || 3)), cp.weekdays || []);
+  $$('#pp-days [data-wd]').forEach(b => b.classList.toggle('on', days.includes(+b.dataset.wd)));
+}
+function buildFromControls(){
+  const cp = effectiveProgram();
+  const weekdays = $$('#pp-days .chip.on').map(b => +b.dataset.wd);
+  if(!weekdays.length){ $('#pp-msg').textContent = 'Elige al menos un día.'; return null; }
+  return PP.buildProposal(cp, { start: $('#pp-start').value || PP.nextMonday(), weeks: +$('#pp-weeks').value,
+    weekdays, exclude: injuriesToExclude(cp.injuries || []) });
+}
+// Al abrir Programación: muestra la propuesta pendiente o genera una sugerencia sin guardar
+function ensureSuggestion(){
+  if(!cur) return;
+  if(review){ renderReview(); return; }
+  const pending = (cur.proposals || []).find(p => p.status === 'pendiente');
+  if(pending){ review = structuredClone(pending); setPropControls(review); renderReview(); return; }
+  setPropControls(null);
+  review = buildFromControls();
+  if(review) renderReview();
+  $('#pp-msg').textContent = cur.cp.updatedAt ? 'Sugerencia generada con su programa. Revísala, ajústala y apruébala.'
+    : 'Sugerencia generada con el cuestionario. Te conviene guardar antes el programa en la pestaña «Programa».';
+}
+$('#pp-gen').onclick = () => {
+  if(review && review.status === 'pendiente' && !confirm('Ya hay una propuesta pendiente. ¿Generar una nueva sugerencia (la pendiente se conserva)?')) return;
+  const p = buildFromControls(); if(!p) return;
+  review = p; renderReview(); $('#pp-msg').textContent = 'Nueva sugerencia generada (aún sin guardar).';
+};
+function sessionStepsHTML(s, si){
+  let html = '<div class="td-step-head"><span>Ejercicio</span><span>Series</span><span>Reps / seg</span><span>Desc. (s)</span><span></span></div>', last = '';
+  s.steps.forEach((st, k) => {
+    const ex = getExercise(st.id) || { name: st.id, emoji: '' };
+    if(st.phase !== last){ html += `<div class="td-phase">${esc(PHASE_LABEL[st.phase] || st.phase)}</div>`; last = st.phase; }
+    const hold = st.mode === 'hold';
+    const meta = [st.fmt && st.fmt.label, st.cat, st.rir && 'RIR ' + st.rir, !st.fmt && st.fn].filter(Boolean).join(' · ');
+    html += `<div class="td-step" data-s="${si}" data-k="${k}">
+      <span class="nm">${ex.emoji || ''} ${esc(ex.name)}<small>${esc(meta)}</small></span>
+      <input type="number" min="1" max="10" data-f="sets" value="${st.sets || 1}" aria-label="Series" />
+      <input type="text" data-f="${hold ? 'secs' : 'reps'}" value="${esc(hold ? st.secs : st.reps)}" aria-label="${hold ? 'Segundos' : 'Repeticiones'}" />
+      <input type="number" min="0" max="600" step="5" data-f="rest" value="${st.rest ?? ''}" placeholder="—" aria-label="Descanso" />
+      <button class="x" title="Quitar" data-del="${si}:${k}">✕</button></div>`;
+  });
+  return html;
+}
+function renderReview(){
+  const p = review, box = $('#pp-weeks-box');
+  show('#pp-review', !!p);
+  if(!p){ return; }
+  $('#pp-title').value = p.title || '';
+  $('#pp-status').textContent = STATUS_LABEL[p.status] || p.status;
+  const ro = p.status === 'aprobada' || p.status === 'descartada';
+  const dates = p.sessions.map(s => s.date).sort();
+  $('#pp-summary').textContent = p.sessions.length
+    ? `${p.sessions.length} sesiones · ${p.weekdays.map(d => PP.WEEKDAY[d]).join(', ')} · del ${fmtDay(dates[0])} al ${fmtDay(dates[dates.length - 1])}`
+    : 'Sin sesiones.';
+  const weeks = [...new Set(p.sessions.map(s => s.week))].sort((a, b) => a - b);
+  box.innerHTML = weeks.map(w => {
+    const ss = p.sessions.map((s, i) => [s, i]).filter(([s]) => s.week === w);
+    return `<details class="td-week" ${w === weeks[0] ? 'open' : ''}><summary>Semana ${w} · ${esc(ss[0][0].phaseLabel)}<small>${ss.length} sesiones</small></summary>
+      ${ss.map(([s, i]) => `<details class="td-sess"><summary><b>${esc(fmtDay(s.date))}</b><span>${esc(GROUPS[s.group]?.label || s.group)}</span>
+        <span class="muted small">${s.steps.length} ejercicios${s.estMin ? ' · ~' + s.estMin + ' min' : ''}</span></summary>
+        <div class="td-sess-body">${(s.notes || []).map(n => `<p class="td-hint">${esc(n)}</p>`).join('')}
+          <div class="td-steps">${sessionStepsHTML(s, i)}</div>
+          ${ro ? '' : `<div class="td-sess-actions"><button class="link" data-regen="${s.slot}">Regenerar este día en todas las semanas</button><button class="link danger" data-rmsess="${i}">Quitar esta sesión</button></div>`}
+        </div></details>`).join('')}</details>`;
+  }).join('');
+  box.querySelectorAll('input').forEach(inp => { inp.disabled = ro; });
+  $('#pp-approve').hidden = ro; $('#pp-save').hidden = ro; $('#pp-discard').hidden = p.status === 'descartada';
+  $('#pp-title').disabled = ro;
+}
+// Edición en línea de la propuesta
+$('#pp-weeks-box').addEventListener('change', e => {
+  const inp = e.target.closest('input[data-f]'); if(!inp || !review) return;
+  const row = inp.closest('.td-step'), st = review.sessions[+row.dataset.s].steps[+row.dataset.k], v = inp.value.trim();
+  if(inp.dataset.f === 'reps') st.reps = v || st.reps;
+  else if(inp.dataset.f === 'rest'){ if(v === '') delete st.rest; else st.rest = Math.max(0, +v || 0); }
+  else st[inp.dataset.f] = Math.max(1, parseInt(v, 10) || 1);
+});
+$('#pp-weeks-box').addEventListener('click', e => {
+  if(!review) return;
+  const del = e.target.closest('[data-del]');
+  if(del){ const [si, k] = del.dataset.del.split(':').map(Number); review.sessions[si].steps.splice(k, 1); renderReview(); reopen(si); return; }
+  const rg = e.target.closest('[data-regen]');
+  if(rg){
+    const cp = effectiveProgram();
+    PP.regenerateSlot(review, +rg.dataset.regen, cp, injuriesToExclude(cp.injuries || []));
+    renderReview(); $('#pp-msg').textContent = 'Día regenerado en todas las semanas.'; return;
+  }
+  const rm = e.target.closest('[data-rmsess]');
+  if(rm){ review.sessions.splice(+rm.dataset.rmsess, 1); renderReview(); }
+});
+function reopen(si){   // mantiene abierta la sesión editada tras re-renderizar
+  const el = $(`#pp-weeks-box .td-step[data-s="${si}"]`); if(!el) return;
+  el.closest('.td-sess').open = true; el.closest('.td-week').open = true;
+}
+$('#pp-title').oninput = () => { if(review) review.title = $('#pp-title').value; };
+
+async function saveProposal(status){
+  const p = review; p.status = status; p.updatedAt = Date.now();
+  if(!p.id) p.id = 'prop-' + Date.now();
+  await M.setDoc(M.doc(M.db, 'clients_dossier', cur.id, 'proposals', p.id), clean(p));
+  await loadProposals();
+}
+$('#pp-save').onclick = async () => {
+  if(!review) return;
+  $('#pp-msg').textContent = 'Guardando…';
+  try{ await saveProposal('pendiente'); renderReview(); renderTag(); $('#pp-msg').textContent = 'Borrador guardado. Queda pendiente de tu aprobación.'; }
+  catch(err){ $('#pp-msg').textContent = err.message; }
+};
+$('#pp-approve').onclick = async () => {
+  const p = review; if(!p || !p.sessions.length) return;
+  const taken = new Set(cur.plans.map(x => x.date));
+  const clash = p.sessions.filter(s => taken.has(s.date)).length;
+  if(!confirm(`Se publicarán ${p.sessions.length} sesiones en la agenda del cliente.${clash ? `\n${clash} fecha(s) ya tienen sesión publicada y se reemplazarán.` : ''}\n¿Aprobar?`)) return;
+  $('#pp-msg').textContent = 'Publicando…';
+  try{
+    if(!p.id) p.id = 'prop-' + Date.now();
+    for(const s of p.sessions){
+      await M.setDoc(M.doc(M.db, 'clients_dossier', cur.id, 'assigned_plans', s.date), clean({
+        planId: s.date, date: s.date, clientId: cur.id, trainerId: meUid, title: s.title, goal: p.zone || (OBJECTIVES[p.objective] || {}).zone || 'progreso',
+        objective: p.objective, minutes: s.minutes, estMin: s.estMin, steps: s.steps, notes: s.notes, week: s.week, phaseLabel: s.phaseLabel,
+        proposalId: p.id, status: 'publicado', createdAt: Date.now(),
+      }));
+    }
+    p.approvedAt = Date.now();
+    await saveProposal('aprobada');
+    await saveCoachProfile({ weekdays: p.weekdays }, $('#cp-msg'));
+    await loadPlans(); renderReview(); renderTag();
+    $('#pp-msg').textContent = `Aprobada: ${p.sessions.length} sesiones publicadas. El cliente ya las ve en su app.`;
+  }catch(err){ $('#pp-msg').textContent = err.message; }
+};
+$('#pp-discard').onclick = async () => {
+  if(!review) return;
+  if(review.id && !confirm('¿Descartar esta propuesta?')) return;
+  try{
+    if(review.id) await saveProposal('descartada');
+    review = null; renderReview(); renderTag();
+    $('#pp-msg').textContent = 'Propuesta descartada. Pulsa «Generar propuesta» para crear otra.';
+  }catch(err){ $('#pp-msg').textContent = err.message; }
+};
+async function loadProposals(){
+  try{
+    const snap = await M.getDocs(M.collection(M.db, 'clients_dossier', cur.id, 'proposals'));
+    cur.proposals = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  }catch{ cur.proposals = []; }
+  const box = $('#pp-list');
+  box.innerHTML = cur.proposals.length ? '<p class="td-hint" style="margin-top:12px">Propuestas guardadas</p>' + cur.proposals.slice(0, 8).map(p => `<div class="row">
+      <span><b>${esc(p.title || 'Propuesta')}</b><br><span class="muted small">${esc(STATUS_LABEL[p.status] || p.status)} · desde ${esc(fmtDay(p.start))} · ${(p.sessions || []).length} sesiones</span></span>
+      <button class="link" data-open="${esc(p.id)}">Abrir</button></div>`).join('') : '';
+  box.querySelectorAll('[data-open]').forEach(b => b.onclick = () => {
+    review = structuredClone(cur.proposals.find(x => x.id === b.dataset.open)); setPropControls(review); renderReview();
+    $('#pp-msg').textContent = '';
+  });
+}
 
 // ---------- Valoración ----------
 const EV_FIELDS = { weightKg:'#ev-weight', heightCm:'#ev-height', waist:'#ev-waist', hip:'#ev-hip', neck:'#ev-neck',
@@ -535,22 +746,7 @@ $('#nu-save').onclick = async () => {
 };
 
 // ---------- Alta de cliente (cuenta + expediente) sin perder la sesión del coach ----------
-function renderNcEquip(){
-  const box = $('#nc-equip'); if(!box) return;
-  box.innerHTML = EQUIP.map(it => {
-    const w = it.weight ? `<input class="pf-w" data-w="${it.id}" type="text" placeholder="${esc(it.ph || it.wl || 'peso')}" hidden />` : '';
-    return `<div class="equip-row"><button type="button" class="chip-check" data-k="${it.id}"><span>${it.ic}</span>${esc(it.label)}</button>${w}</div>`;
-  }).join('');
-  box.querySelectorAll('.chip-check').forEach(b => b.onclick = () => { b.classList.toggle('on');
-    const wi = box.querySelector(`[data-w="${b.dataset.k}"]`); if(wi) wi.hidden = !b.classList.contains('on'); });
-}
-function ncCollectEquip(){
-  const box = $('#nc-equip'), equipment = [], weights = {};
-  box.querySelectorAll('.chip-check.on').forEach(b => { equipment.push(b.dataset.k);
-    const wi = box.querySelector(`[data-w="${b.dataset.k}"]`); if(wi && wi.value.trim()) weights[b.dataset.k] = wi.value.trim(); });
-  return { equipment, weights };
-}
-const ncOpen  = () => { renderNcEquip(); $('#nc-msg').textContent = ''; $('#nc-modal').classList.remove('hidden'); };
+const ncOpen  = () => { $('#nc-msg').textContent = ''; $('#nc-modal').classList.remove('hidden'); };
 const ncClose = () => $('#nc-modal').classList.add('hidden');
 $('#td-add-client').addEventListener('click', ncOpen);
 $('#nc-close').addEventListener('click', ncClose);
@@ -569,21 +765,13 @@ $('#nc-save').addEventListener('click', async () => {
     const cred = await M.createUserWithEmailAndPassword(secAuth, email, pass);
     const cid = cred.user.uid;
     await M.setDoc(M.doc(secDb, 'users', cid), { uid:cid, email, name, role:'client', isApproved:true, createdAt:Date.now() });
-    const eq = ncCollectEquip();
-    await M.setDoc(M.doc(secDb, 'clients_dossier', cid), {
-      uid:cid, updatedAt:Date.now(),
-      fisico:{ equipment:eq.equipment, weights:eq.weights,
-        sports: $('#nc-sports').value.split(',').map(s => s.trim()).filter(Boolean),
-        injuries: $('#nc-injuries').value.split(',').map(s => s.trim()).filter(Boolean) },
-      habitos:{ diet:$('#nc-diet').value.trim(), sleepHours:+$('#nc-sleep').value || null, stress:$('#nc-stress').value },
-      estiloVida:{ workRoutine:$('#nc-work').value, hoursAvailable:+$('#nc-hours').value || null },
-      psicologia:{ motivation:$('#nc-motiv').value, motivationText:$('#nc-motiv-text').value.trim(), barriers:$('#nc-barriers').value.trim() },
-    });
+    await M.setDoc(M.doc(secDb, 'clients_dossier', cid), { uid:cid, updatedAt:Date.now(), intakeStatus:'en_progreso' });
     await M.signOut(secAuth);
     await M.deleteApp(sec);
-    msg.textContent = 'Cliente creado. Ahora configura su programa.';
-    ['nc-name','nc-email','nc-pass','nc-sports','nc-injuries','nc-diet','nc-sleep','nc-hours','nc-motiv-text','nc-barriers'].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
-    setTimeout(async () => { ncClose(); await loadClients(cid); selectPane('prog'); }, 700);
+    msg.textContent = 'Cliente creado.';
+    const fill = $('#nc-fill').checked;
+    ['nc-name','nc-email','nc-pass'].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
+    setTimeout(async () => { ncClose(); await loadClients(cid); selectPane('exp'); if(fill) openIntakeEditor(); }, 700);
   }catch(err){
     try{ await M.deleteApp(sec); }catch{}
     msg.textContent = err.code === 'auth/email-already-in-use' ? 'Ese email ya tiene cuenta.' : err.message;

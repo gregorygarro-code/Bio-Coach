@@ -1,9 +1,10 @@
 rules_version = '2';
-// Kinera · un solo coach y clientes con login propio.
+// Grego Personal Coach · un solo coach y clientes con login propio.
 //  - El coach es la cuenta cuyo users/{uid}.role es 'coach' (o 'admin').
 //    Ese rol SOLO se asigna a mano en la consola de Firebase: la app nunca lo escribe.
 //  - Cualquier alta desde la app es 'client'. El cliente ve y edita sus datos
 //    pero no su rol, ni el programa (coachProfile), ni los planes o valoraciones.
+//  - La programación la decide el coach: el cliente solo lee lo publicado (assigned_plans).
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -49,6 +50,11 @@ service cloud.firestore {
       match /assigned_plans/{planId} {
         allow read: if isSelf(clientId) || isCoach();
         allow create, update, delete: if isCoach();
+      }
+      // Propuestas de programación: borradores del coach. El cliente NO las ve;
+      // al aprobarlas, el coach publica cada sesión en assigned_plans.
+      match /proposals/{proposalId} {
+        allow read, write: if isCoach();
       }
       // Valoraciones del estado físico (antropometría, pruebas, PAR-Q).
       match /evaluations/{evalId} {
