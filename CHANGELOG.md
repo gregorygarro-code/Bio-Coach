@@ -1,5 +1,21 @@
 # Registro de cambios — FitCoach Casa
 
+## Seguimiento y feedback del coach + caso simulado
+- **Panel · Seguimiento** (pantalla inicial): todos los clientes con cumplimiento de 7 días,
+  último registro, racha, último feedback y marca «revisar» (dolor ≥ 6, cumplimiento < 60 % o
+  más de 7 días sin registrar); también en la lista lateral.
+- **Panel · Hábitos → Seguimiento y feedback:** puntos para el feedback calculados (hábito más
+  sólido, el que flojea, tendencia, sueño y pasos medios, entrenamientos hechos y perdidos,
+  estrés, energía y dolor), detalle completo del día al tocarlo en los gráficos y envío de
+  feedback del día o resumen de la semana, con historial y estado «Visto / Sin leer».
+- **App del cliente:** el feedback aparece en «Mis hábitos» y como aviso en Entrenar; se marca
+  como visto cuando el cliente lo tiene delante.
+- **Modo demostración** (`?demo=1`): Firebase simulado en la pestaña con un caso completo
+  (Laura: pérdida de grasa con hipertensión, semana de cierre laboral con caída de hábitos y
+  recuperación, molestia de rodilla, valoraciones y mensajes; Carlos constante; Marta sin
+  registrar). Barra para ver como coach o como cliente, restablecer o salir (`?demo=0`).
+- Reglas de Firestore: subcolección `feedback` (el cliente solo puede marcar «visto»).
+
 ## Hábitos diarios y cumplimiento
 - **Mis hábitos** (perfil del cliente): registro diario de pasos, entrenamiento, sueño,
   hidratación, alimentación según la guía y movilidad, más bienestar (energía, ánimo, estrés,

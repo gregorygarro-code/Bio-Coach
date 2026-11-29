@@ -100,7 +100,7 @@ y cuidar el permiso de cámara y la guía 4.2. El código de la app no cambia en
 ## Coach y clientes (Firebase)
 1. **Publica las reglas:** Firebase Console → Firestore Database → Reglas → pega el
    contenido de `firebase/firestore.rules` → Publicar. Vuelve a hacerlo cada vez que cambien
-   (la última versión añade los hábitos diarios del cliente y las propuestas de programación).
+   (la última versión añade el feedback del coach, los hábitos diarios y las propuestas de programación).
 2. **Crea tu cuenta de coach:** regístrate una vez en la app (queda como cliente). Luego,
    en Firestore → colección `users` → tu documento, cambia `role` a `"coach"`.
    Ese rol solo se puede asignar desde la consola; la app nunca lo escribe.
@@ -108,3 +108,7 @@ y cuidar el permiso de cámara y la guía 4.2. El código de la app no cambia en
    redirige solo). Desde ahí das de alta a tus clientes y les entregas sus credenciales.
 4. **Clientes:** entran por la app (Perfil → Acceso de clientes) y completan su cuestionario
    (`onboarding.html`). Ven en Entrenar solo las sesiones que apruebes en «Programación».
+
+## Demostración
+Abre `trainer_dashboard.html?demo=1` (o `index.html?demo=1`) para ver un caso simulado completo
+sin tocar Firebase. Los datos viven en esa pestaña; «Salir» o `?demo=0` vuelve al modo normal.

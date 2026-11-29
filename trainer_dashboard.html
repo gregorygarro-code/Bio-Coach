@@ -9,7 +9,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=62" />
+  <link rel="stylesheet" href="css/styles.css?v=63" />
   <style>
     .td-wrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;max-width:1240px;margin:0 auto}
     @media(max-width:860px){ .td-wrap{grid-template-columns:minmax(0,1fr)} }
@@ -69,10 +69,39 @@
     .iq-modal-box{max-width:860px;max-height:92vh;overflow:auto}
     #nc-modal .modal-box{max-height:92vh;overflow:auto}
     .hg-flag td{background:var(--accent-soft)}
+    .hg-insights{display:grid;gap:6px;margin:6px 0 8px}
+    .hg-insights p{margin:0;padding:8px 12px;border-radius:12px;font-size:13.5px;background:var(--panel2)}
+    .hg-insights p.good{background:#E6F4EA;color:#14532D}
+    .hg-insights p.warn{background:var(--accent-soft);color:#7A2A08}
+    .hg-insights p.alert{background:#FDE2E1;color:#7F1D1D;font-weight:600}
+    .hg-day{border:1px solid var(--line);border-radius:16px;padding:14px;margin:8px 0;background:#fff}
+    .hb-day-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+    .hb-day-head b::first-letter{text-transform:uppercase}
+    .hb-day-head b{display:inline-block}
+    .hb-day-head span{color:var(--muted);font-size:13px}
+    .hb-day-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+    .hb-day-grid div{background:var(--panel2);border-radius:12px;padding:8px 10px}
+    .hb-day-grid span,.hb-day-grid em{display:block;font-size:12px;color:var(--muted);font-style:normal}
+    .hb-day-grid b{font-size:14.5px}
+    .hb-day-well{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:10px 0 0}
+    .hb-day-well b{color:var(--txt)}
+    .hb-day-note{margin:10px 0 0;font-style:italic}
+    .hg-fb-form textarea{width:100%;margin-top:8px}
+    .hg-fb-list .row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+    .hg-fb-list .row p{margin:4px 0 0;white-space:pre-line}
+    .hb-col.sel i{background:#B43A0A}
+    .hb-cell.sel{outline:2px solid var(--ink);outline-offset:1px}
+    .td-ov{width:100%;border-collapse:collapse;font-size:14px}
+    .td-ov th,.td-ov td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+    .td-ov tr[data-id]{cursor:pointer}
+    .td-ov tr[data-id]:hover td{background:var(--panel2)}
+    .td-ov .bar{display:inline-block;width:70px;height:8px;border-radius:999px;background:#FFE3D6;vertical-align:middle;margin-right:8px;overflow:hidden}
+    .td-ov .bar i{display:block;height:100%;background:var(--accent)}
+    .td-client .td-badge{display:inline-block;font-size:11px;font-weight:700;background:var(--accent);color:#111;border-radius:999px;padding:1px 7px;margin-left:6px}
   </style>
 </head>
 <body>
-  <header class="topbar"><div class="brand"><img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=62" alt="Grego Personal Coach" width="160" height="50" /><div class="brand-sub"><h1>Panel del coach</h1><p class="tagline" id="td-me"></p></div></div>
+  <header class="topbar"><div class="brand"><img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=63" alt="Grego Personal Coach" width="160" height="50" /><div class="brand-sub"><h1>Panel del coach</h1><p class="tagline" id="td-me"></p></div></div>
     <nav class="tabs"><a class="link" href="index.html">App de clientes</a><button id="td-logout" class="link" hidden>Cerrar sesión</button></nav>
   </header>
 
@@ -107,7 +136,11 @@
         </aside>
 
         <div>
-          <div id="td-empty" class="card"><p class="muted">Selecciona un cliente para ver su expediente, configurar su programa, crearle planes y registrar sus valoraciones.</p></div>
+          <div id="td-empty" class="card">
+            <h2>Seguimiento</h2>
+            <p class="muted small">Cumplimiento de hábitos de los últimos 7 días, último registro y alertas. Pulsa un cliente para abrir su ficha.</p>
+            <div id="td-overview" class="td-table-wrap"><p class="muted small">Cargando…</p></div>
+          </div>
 
           <div id="td-client" class="card" hidden>
             <div class="td-head">
@@ -306,6 +339,19 @@
                 <div id="hg-range" class="chips"><button type="button" class="chip" data-r="7">7 días</button><button type="button" class="chip on" data-r="30">30 días</button></div>
               </div>
               <div id="hg-charts" class="hb-charts"></div>
+              <div class="td-sec hg-follow">
+                <h3>Seguimiento y feedback</h3>
+                <div class="hg-insights" id="hg-insights"></div>
+                <p class="td-hint">Toca un día en los gráficos para ver su registro completo y dejarle feedback.</p>
+                <div id="hg-day" class="hg-day"></div>
+                <div class="hg-fb-form">
+                  <div class="chips" id="hg-fb-kind"><button type="button" class="chip on" data-k="dia">Sobre este día</button><button type="button" class="chip" data-k="semana">Resumen de la semana</button></div>
+                  <textarea id="hg-fb-text" rows="3" placeholder="Escribe tu feedback: reconoce lo que va bien y propone un ajuste concreto."></textarea>
+                  <div class="td-actions" style="margin-top:8px"><button id="hg-fb-send" class="btn accent">Enviar feedback</button><span id="hg-fb-msg" class="muted small"></span></div>
+                </div>
+                <h3 style="margin-top:16px">Feedback enviado</h3>
+                <div id="hg-fb-list" class="hg-fb-list"><p class="muted small">—</p></div>
+              </div>
               <div class="td-sec"><h3>Bienestar y notas recientes</h3><div id="hg-well" class="td-table-wrap"><p class="muted small">—</p></div></div>
             </div>
           </div>
@@ -354,6 +400,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/trainer_dashboard.js?v=62"></script>
+  <script type="module" src="js/trainer_dashboard.js?v=63"></script>
 </body>
 </html>

@@ -1,14 +1,25 @@
 // Inicialización perezosa de Firebase (Auth + Firestore) vía CDN modular v10.
 // Solo carga el SDK cuando FIREBASE_ENABLED === true y se solicita.
-import { FIREBASE_CONFIG, FIREBASE_ENABLED } from './firebase-config.js?v=62';
+import { FIREBASE_CONFIG, FIREBASE_ENABLED as CONFIG_ENABLED } from './firebase-config.js?v=63';
 
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.2';
 let _mods = null, _loading = null;
 
-export { FIREBASE_ENABLED };
+// Modo demostración: ?demo=1 activa un Firebase simulado con un caso de ejemplo (js/demo.js);
+// ?demo=0 lo apaga. Se recuerda en esta pestaña para poder navegar entre la app y el panel.
+export const DEMO_MODE = (() => {
+  try{
+    const q = new URLSearchParams(location.search);
+    if(q.get('demo') === '0'){ ['gp_demo', 'gp_demo_fs', 'gp_demo_user'].forEach(k => sessionStorage.removeItem(k)); return false; }
+    if(q.has('demo')) sessionStorage.setItem('gp_demo', '1');
+    return sessionStorage.getItem('gp_demo') === '1';
+  }catch{ return false; }
+})();
+export const FIREBASE_ENABLED = CONFIG_ENABLED || DEMO_MODE;
 
 // Devuelve { app, auth, db, ...funciones de auth y firestore } o lanza si está deshabilitado.
 export async function fb(){
+  if(DEMO_MODE){ const d = await import('./demo.js?v=63'); return d.demoFb(); }
   if(!FIREBASE_ENABLED) throw new Error('Firebase deshabilitado (configura js/firebase-config.js)');
   if(_mods) return _mods;
   if(_loading) return _loading;

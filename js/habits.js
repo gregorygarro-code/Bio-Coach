@@ -122,7 +122,7 @@ export function chartsHTML(S, g, days){
     const h = r.pct ?? 0;
     const v = r.pct != null ? `${r.pct} %` : 'Sin registro';
     const tip = `${dayLbl(r.date)}${r.pct != null ? ` · ${r.met} de ${r.total} hábitos cumplidos` : ''}`;
-    return `<div class="hb-col" tabindex="0" data-v="${esc(v)}" data-tip="${esc(tip)}" aria-label="${esc(v + ', ' + tip)}">
+    return `<div class="hb-col" tabindex="0" data-date="${r.date}" data-v="${esc(v)}" data-tip="${esc(tip)}" aria-label="${esc(v + ', ' + tip)}">
       <i class="${r.pct == null ? 'empty' : ''}" style="height:${r.pct == null ? 0 : Math.max(2, h)}%"></i>
       <small>${showLbl(i) ? esc(days <= 7 ? parseKey(r.date).toLocaleDateString('es', { weekday:'narrow' }) : parseKey(r.date).getDate()) : ''}</small></div>`;
   }).join('');
@@ -141,7 +141,7 @@ export function chartsHTML(S, g, days){
         const v = r.per[h.id], lv = levelOf(v);
         const val = pctTxt(v) + (r.log && typeof v === 'number' ? ' · ' + valueText(h.id, r.log, g) : '');
         const tip = `${h.label} · ${dayLbl(r.date)}`;
-        return `<span class="hb-cell ${lv}" tabindex="0" data-v="${esc(val)}" data-tip="${esc(tip)}" aria-label="${esc(val + ', ' + tip)}"></span>`;
+        return `<span class="hb-cell ${lv}" tabindex="0" data-date="${r.date}" data-v="${esc(val)}" data-tip="${esc(tip)}" aria-label="${esc(val + ', ' + tip)}"></span>`;
       }).join('')}<span class="hb-hp">${S.habitPct[h.id] != null ? S.habitPct[h.id] + ' %' : '—'}</span>`).join('')}
     </div>
     <div class="hb-legend">${['l3', 'l2', 'l1', 'none', 'na'].map(l => `<span><i class="hb-cell ${l}"></i>${LEVEL_TXT[l]}</span>`).join('')}</div>
@@ -184,4 +184,50 @@ export function meterHTML(id, log, g, ctx){
   const state = na ? 'Día de descanso' : r != null && r >= 1 ? 'Cumplido' : r == null ? 'Sin registrar' : `${pct} %`;
   return `<div class="hb-meter${r >= 1 ? ' met' : ''}${na ? ' na' : ''}" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="${esc(state)}">
     <i style="width:${na ? 0 : pct}%"></i></div><span class="hb-state${r >= 1 ? ' met' : ''}">${r >= 1 ? '<b aria-hidden="true">✓</b> ' : ''}${esc(state)}</span>`;
+}
+
+// ---------- Seguimiento del coach ----------
+const avgOf = (rows, f) => { const v = rows.map(r => r.log && r.log[f]).filter(x => typeof x === 'number'); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+const r1 = v => Math.round(v * 10) / 10;
+// Puntos para el feedback: lo mejor, lo que flojea, tendencia y alertas (sobre una serie)
+export function insights(S, g){
+  const out = [];
+  const ranked = HABITS.map(h => [h, S.habitPct[h.id]]).filter(([, v]) => v != null).sort((a, b) => b[1] - a[1]);
+  if(ranked.length){
+    const [best, bv] = ranked[0], [worst, wv] = ranked[ranked.length - 1];
+    out.push({ kind:'good', text:`Su hábito más sólido: ${best.label.toLowerCase()} (${bv} % de los días).` });
+    if(wv < 60 && worst !== best) out.push({ kind:'warn', text:`A reforzar: ${worst.label.toLowerCase()} (solo ${wv} % de los días).` });
+  }
+  const rows = S.rows.filter(r => r.pct != null);
+  if(rows.length >= 6){
+    const half = Math.floor(rows.length / 2);
+    const a = rows.slice(0, half).reduce((x, r) => x + r.pct, 0) / half, b = rows.slice(half).reduce((x, r) => x + r.pct, 0) / (rows.length - half);
+    if(b - a >= 8) out.push({ kind:'good', text:`Va de menos a más: ${Math.round(a)} % → ${Math.round(b)} % de cumplimiento.` });
+    else if(a - b >= 8) out.push({ kind:'warn', text:`Bajando: de ${Math.round(a)} % a ${Math.round(b)} %. Pregunta qué cambió.` });
+  }
+  const sleep = avgOf(S.rows, 'sleepH'), steps = avgOf(S.rows, 'steps'), stress = avgOf(S.rows, 'stress'), energy = avgOf(S.rows, 'energy');
+  if(sleep != null) out.push({ kind: sleep < g.sleep - 0.5 ? 'warn' : 'info', text:`Duerme ${String(r1(sleep)).replace('.', ',')} h de media (meta ${String(g.sleep).replace('.', ',')} h).` });
+  if(steps != null) out.push({ kind: steps < g.steps * 0.8 ? 'warn' : 'info', text:`${nf.format(Math.round(steps / 100) * 100)} pasos de media (meta ${nf.format(g.steps)}).` });
+  const missed = S.rows.filter(r => r.per.training === 0).length, done = S.rows.filter(r => r.per.training === 1).length;
+  if(missed + done) out.push({ kind: missed ? 'warn' : 'good', text:`Entrenamientos: ${done} hechos${missed ? `, ${missed} sin hacer` : ''}.` });
+  if(stress != null && stress >= 3.5) out.push({ kind:'warn', text:`Estrés alto de media (${String(r1(stress)).replace('.', ',')}/5): ajusta volumen o RIR si hace falta.` });
+  if(energy != null && energy <= 2.5) out.push({ kind:'warn', text:`Energía baja (${String(r1(energy)).replace('.', ',')}/5): revisa sueño y alimentación.` });
+  const pain = S.rows.filter(r => r.log && r.log.pain >= 6);
+  if(pain.length) out.push({ kind:'alert', text:`Dolor ≥ 6 en ${pain.length} ${pain.length === 1 ? 'día' : 'días'}${pain[0].log.note ? `: «${pain[pain.length - 1].log.note.replace(/[.\s]+$/, '')}»` : ''}.` });
+  return out;
+}
+// Detalle de un día para el coach
+export function dayDetailHTML(date, log, g, ctx){
+  const d = dayScore(log, g, ctx);
+  const L = log || {};
+  const well = [['Energía', L.energy, 5], ['Ánimo', L.mood, 5], ['Estrés', L.stress, 5], ['Dolor', L.pain, 10], ['Calidad del sueño', L.sleepQ, 5]]
+    .filter(([, v]) => v != null).map(([k, v, m]) => `<span><b>${v}/${m}</b> ${esc(k)}</span>`).join('');
+  return `<div class="hb-day-head"><b>${esc(parseKey(date).toLocaleDateString('es', { weekday:'long', day:'numeric', month:'long' }))}</b>
+      <span>${d.pct != null ? `${d.pct} % · ${d.met} de ${d.total} hábitos` : 'Sin registro'}</span></div>
+    <div class="hb-day-grid">${HABITS.map(h => {
+      const v = d.per[h.id];
+      return `<div><span>${esc(h.label)}</span><b>${esc(v === 'na' ? 'Descanso' : valueText(h.id, L, g))}</b><em>${esc(v === 'na' ? 'no aplica' : v == null ? 'sin registro' : Math.round(v * 100) + ' %')}</em></div>`;
+    }).join('')}</div>
+    ${well ? `<p class="hb-day-well">${well}${L.weightKg ? `<span><b>${esc(L.weightKg)} kg</b> peso</span>` : ''}</p>` : ''}
+    ${L.note ? `<p class="hb-day-note">«${esc(L.note)}»</p>` : ''}`;
 }

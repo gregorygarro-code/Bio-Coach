@@ -1,17 +1,17 @@
 // ===== FitCoach Casa · app principal =====
-import { MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=62';
-import { createDemoPlayer, resolveDemo } from './demos.js?v=62';
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=62';
-import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=62';
-import { createPoseLandmarker } from './pose.js?v=62';
-import * as generator from './generator.js?v=62';
-import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=62';
-import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=62';
-import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=62';
-import * as api from './api.js?v=62';
-import * as store from './storage.js?v=62';
-import * as HB from './habits.js?v=62';
-import { detectDeviations, signatureOf, MovementMatcher } from './biomech.js?v=62';
+import { MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=63';
+import { createDemoPlayer, resolveDemo } from './demos.js?v=63';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=63';
+import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=63';
+import { createPoseLandmarker } from './pose.js?v=63';
+import * as generator from './generator.js?v=63';
+import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=63';
+import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=63';
+import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=63';
+import * as api from './api.js?v=63';
+import * as store from './storage.js?v=63';
+import * as HB from './habits.js?v=63';
+import { detectDeviations, signatureOf, MovementMatcher } from './biomech.js?v=63';
 
 const $  = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -114,11 +114,11 @@ const webmOk=()=> document.createElement('video').canPlayType('video/webm; codec
   const fig=document.querySelector('.hero-figure'), reps=document.getElementById('hero-reps');
   if(!fig) return;
   const base='media/3d/squat';
-  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=62`, alt:'', className:'hero-3d' });
+  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=63`, alt:'', className:'hero-3d' });
   img.onload=()=>fig.replaceWith(img);
   if(settings.reduceMotion) return;
   // Descarga completa como blob (igual que en la previsualización) para que el service worker la cachee
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=62`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=63`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       const v=Object.assign(document.createElement('video'), { src:URL.createObjectURL(blob), muted:true, loop:true, autoplay:true, playsInline:true, className:'hero-3d' });
@@ -252,6 +252,7 @@ let coachProfile = null;      // clients_dossier/{uid}.coachProfile
 let coachPlanToday = null;    // plan asignado para hoy o null
 let coachUpcoming = [];       // próximas sesiones publicadas por el coach
 let clientIntake = {};        // cuestionario del cliente (para metas de hábitos por defecto)
+let coachFeedback = [];       // feedback del coach (más reciente primero)
 let intakeStatus = null;      // estado del cuestionario del cliente
 const COACH_ROLES = ['coach','admin'];
 const isCoachSession  = () => FIREBASE_ENABLED && auth.loggedIn && !!auth.user && COACH_ROLES.includes(auth.user.role);
@@ -292,11 +293,28 @@ async function loadCoachProfile(uid){
     clientIntake = d.intake || {};
   }catch{}
   await loadUpcoming(uid);
+  await loadFeedbackClient(uid);
   setCoachClasses();
   if(coachProfile) applyCoachProfile(coachProfile); else regenPlan();
   updateTabsAccess(); renderToday();   // renderToday también pinta la tarjeta «Tu programa»
   if($('#habits-card') && !$('#habits-card').hidden) renderHabits();   // metas del coach
 }
+async function loadFeedbackClient(uid){
+  coachFeedback = [];
+  try{
+    const m = await fb();
+    const snap = await m.getDocs(m.collection(m.db,'clients_dossier',uid,'feedback'));
+    coachFeedback = snap.docs.map(d=>({ id:d.id, ...d.data() })).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  }catch{}
+}
+async function markFeedbackRead(list){
+  const unread = list.filter(f=>!f.readAt); if(!unread.length) return;
+  try{
+    const m = await fb(); const u = m.auth.currentUser; if(!u) return;
+    for(const f of unread){ f.readAt = Date.now(); await m.updateDoc(m.doc(m.db,'clients_dossier',u.uid,'feedback',f.id), { readAt:f.readAt }); }
+  }catch{}
+}
+const fbHTML = (f, cls) => `<div class="${cls}"><span>${f.kind==='semana' ? 'Tu coach · resumen de la semana' : 'Tu coach · ' + escHTML(HB.parseKey(f.date).toLocaleDateString('es-ES',{ weekday:'long', day:'numeric' }))}</span><p>${escHTML(f.text)}</p></div>`;
 const fmtDayShort = k => new Date(k+'T12:00:00').toLocaleDateString('es-ES',{weekday:'short', day:'numeric', month:'short'});
 const nextSession = () => coachUpcoming.find(p=>p.date > store.dateKey(new Date()));
 // Aplica el programa como valores por defecto (el cliente puede variarlos en la sesión).
@@ -354,6 +372,8 @@ function renderCoachCard(){
       <div><b>${n.carbs} g</b><span>carbohidratos</span></div><div><b>${n.fat} g</b><span>grasas</span></div>
       ${n.waterMl ? `<div><b>${(n.waterMl/1000).toFixed(1)} L</b><span>agua</span></div>` : ''}</div>` : ''}
     ${list}${intakeCta}`;
+  const unread = coachFeedback.find(f=>!f.readAt);
+  if(unread) $('#coach-card-body').insertAdjacentHTML('afterbegin', fbHTML(unread, 'coach-msg').replace('</p></div>', '</p><a href="#" data-goto-habits>Ver en Mis hábitos</a></div>'));
 }
 // Si el coach prescribió un plan para HOY, se carga tal cual y se anula la generación
 // automática (incluida "Otra variante").
@@ -731,7 +751,7 @@ $('#gb-quit').addEventListener('click', ()=>{ if(setActive) endSet(false); guide
 let previewEx=null, previewDemo=null, previewToken=0, previewBlobUrl=null;
 // Demos 3D pregrabadas (visor-3d → media/3d/<id>.webm|mp4|jpg); index.json lista los ids disponibles.
 let video3d=null;
-const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=62')
+const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=63')
   .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(a=>new Set(a))
   .catch(()=>{ video3d=null; return new Set(); });   // sin memorizar el fallo: se reintenta en la siguiente demo
 
@@ -751,11 +771,11 @@ function renderPreviewVideo(ex){
 function renderPreview3d(box, ex, token){
   const base=`media/3d/${ex.id}`;
   const img=document.createElement('img');
-  img.className='demo-video'; img.src=`${base}.jpg?v=62`; img.alt=`Demostración 3D: ${ex.name}`;
+  img.className='demo-video'; img.src=`${base}.jpg?v=63`; img.alt=`Demostración 3D: ${ex.name}`;
   box.appendChild(img);                         // póster inmediato (y único fotograma con movimiento reducido)
   if(settings.reduceMotion) return;
   // Se descarga entero como blob: <video> pide rangos (206) que el service worker no puede cachear
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=62`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=63`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       if(token!==previewToken) return;
@@ -2130,6 +2150,13 @@ function renderHabits(){
   $('#hb-day').textContent = habitDayLabel(habitDay);
   $('#hb-prev').disabled = habitDay <= store.dateKey(min);
   $('#hb-next').disabled = habitDay >= today;
+  // Hoy: lo no leído + el resumen semanal reciente; otros días: el feedback de ese día
+  const isToday = habitDay === store.dateKey(new Date()), weekAgo = Date.now() - 7*864e5;
+  const fbs = coachFeedback.filter(f=> isToday
+    ? (!f.readAt || f.date === habitDay || (f.kind==='semana' && f.createdAt >= weekAgo && f === coachFeedback.find(x=>x.kind==='semana')))
+    : (f.kind==='dia' && f.date===habitDay));
+  $('#hb-feedback').innerHTML = fbs.map(f=>fbHTML(f, 'hb-fb')).join('');
+  if($('#view-perfil')?.classList.contains('active')) markFeedbackRead(fbs);   // visto solo si el cliente lo tiene delante
   $('#hb-rows').innerHTML = habitRowsHTML();
   $('#hb-wellbeing').innerHTML = habitWellHTML();
   refreshHabitStatus();
@@ -2139,6 +2166,8 @@ function shiftHabitDay(n){
   habitDay = store.dateKey(d); $('#hb-save').textContent = ''; renderHabits();
 }
 if($('#hb-charts')) HB.bindTooltips($('#hb-charts'));
+document.addEventListener('click', e=>{ if(!e.target.closest('[data-goto-habits]')) return; e.preventDefault();
+  document.querySelector('button[data-view="perfil"]')?.click(); setTimeout(()=>$('#habits-card')?.scrollIntoView({ behavior:'smooth' }), 100); });
 $('#hb-prev')?.addEventListener('click', ()=>shiftHabitDay(-1));
 $('#hb-next')?.addEventListener('click', ()=>shiftHabitDay(1));
 $('#hb-range')?.addEventListener('click', e=>{ const c = e.target.closest('[data-r]'); if(!c) return; habitRange = +c.dataset.r; renderHabitCharts(); });
@@ -2559,3 +2588,6 @@ renderFinisherChips();
 regenPlan();
 applyMirror();
 initAccount();            // detecta backend/sesión, carga perfil y progreso
+
+// Abre la vista indicada en el enlace (p. ej. index.html#perfil)
+setTimeout(()=>{ const v = (location.hash || '').slice(1); if(v) document.querySelector(`.tab[data-view="${CSS.escape(v)}"]:not([hidden])`)?.click(); }, 600);

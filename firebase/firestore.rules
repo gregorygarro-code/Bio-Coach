@@ -60,6 +60,13 @@ service cloud.firestore {
       match /habits/{day} {
         allow read, write: if isSelf(clientId) || isCoach();
       }
+      // Feedback del coach: lo escribe el coach; el cliente lo lee y solo puede marcarlo como visto.
+      match /feedback/{fbId} {
+        allow read: if isSelf(clientId) || isCoach();
+        allow create, delete: if isCoach();
+        allow update: if isCoach()
+                      || (isSelf(clientId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readAt']));
+      }
       // Valoraciones del estado físico (antropometría, pruebas, PAR-Q).
       match /evaluations/{evalId} {
         allow read: if isSelf(clientId) || isCoach();

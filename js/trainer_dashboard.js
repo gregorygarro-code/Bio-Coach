@@ -1,14 +1,14 @@
 // Panel del coach · un solo coach (rol 'coach' o 'admin', asignado en la consola de Firebase).
 // Expediente del cliente, programa (lo que usa la app del cliente), planes asignados,
 // valoración del estado físico y guía de nutrición.
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=62';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=63';
 import { EQUIPMENT_DETAIL, capsFromDetail, buildGuidedPlan, OBJECTIVES, DEFAULT_OBJECTIVE, POPULATIONS,
-         TRAIN_GOALS, FINISHERS, GROUPS, getExercise } from './exercises.js?v=62';
-import { injuriesToExclude } from './generator.js?v=62';
-import * as C from './coach_calc.js?v=62';
-import * as IQ from './intake.js?v=62';
-import * as PP from './proposal.js?v=62';
-import * as HB from './habits.js?v=62';
+         TRAIN_GOALS, FINISHERS, GROUPS, getExercise } from './exercises.js?v=63';
+import { injuriesToExclude } from './generator.js?v=63';
+import * as C from './coach_calc.js?v=63';
+import * as IQ from './intake.js?v=63';
+import * as PP from './proposal.js?v=63';
+import * as HB from './habits.js?v=63';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -123,6 +123,7 @@ async function loadClients(selectId){
     clients = snap.docs.map(d => ({ id:d.id, ...d.data() }))
       .sort((a, b) => (a.name || a.email || '').localeCompare(b.name || b.email || '', 'es'));
     renderList();
+    loadOverview();
     if(selectId) openClient(selectId);
   }catch(err){ box.innerHTML = `<p class="muted small">${esc(err.message)}</p>`; }
 }
@@ -140,7 +141,8 @@ function renderList(){
 // ---------- Ficha del cliente ----------
 async function openClient(id){
   const user = clients.find(c => c.id === id) || { id };
-  cur = { id, user, dossier:null, cp:{}, intake:{}, evals:[], plans:[], proposals:[], habits:{} };
+  cur = { id, user, dossier:null, cp:{}, intake:{}, evals:[], plans:[], proposals:[], habits:{}, feedback:[] };
+  hgDay = null;
   draft = null; review = null;
   renderList();
   show('#td-empty', false); show('#td-client');
@@ -154,7 +156,7 @@ async function openClient(id){
   cur.cp = (cur.dossier && cur.dossier.coachProfile) || {};
   cur.intake = IQ.fromLegacy(cur.dossier || {});
   renderDossier(); fillProgram(); resetPlanTab();
-  await Promise.all([loadPlans(), loadEvals(), loadProposals(), loadHabitsCoach()]);
+  await Promise.all([loadPlans(), loadEvals(), loadProposals(), loadHabitsCoach(), loadFeedback()]);
   renderTag(); renderHabitsCoach();   // con los planes ya cargados (días programados)
   fillEvalForm(cur.evals[0] || null); fillNutrition();
   if(!$('[data-pane="plan"].td-pane').hidden) ensureSuggestion();
@@ -624,6 +626,9 @@ function renderHabitsCoach(){
   $('#hg-charts').innerHTML = S.logged ? HB.chartsHTML(S, g, hgRange)
     : '<p class="muted small">El cliente aún no ha registrado hábitos en este periodo. Los registra desde su perfil en la app.</p>';
   $$('#hg-range .chip').forEach(c => c.classList.toggle('on', +c.dataset.r === hgRange));
+  $('#hg-insights').innerHTML = S.logged ? HB.insights(S, g).map(i => `<p class="${i.kind}">${esc(i.text)}</p>`).join('') : '';
+  if(!hgDay){ const last = S.rows.slice().reverse().find(r => r.pct != null); hgDay = last ? last.date : HB.rangeKeys(1)[0]; }
+  renderHgDay();
   // Bienestar y notas: últimos registros, con alertas
   const rows = Object.values(cur.habits).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 10)
     .filter(l => ['energy', 'mood', 'stress', 'pain', 'sleepQ', 'weightKg', 'note'].some(k => l[k] != null && l[k] !== ''));
@@ -636,6 +641,82 @@ function renderHabitsCoach(){
     <p class="td-hint">Escalas 1-5 (dolor 0-10). «Revisar»: dolor ≥ 6, estrés ≥ 4, o ánimo o energía ≤ 2.</p>`
     : '<p class="muted small">Sin registros de bienestar todavía.</p>';
 }
+let hgDay = null, hgKind = 'dia';
+function renderHgDay(){
+  if(!cur) return;
+  const g = habitGoalsOf(), sched = new Set(cur.plans.map(p => p.date));
+  $('#hg-day').innerHTML = HB.dayDetailHTML(hgDay, cur.habits[hgDay], g, { scheduled: sched.has(hgDay), auto: !!cur.habits[hgDay]?.trainedAuto });
+  $$('#hg-charts [data-date]').forEach(el => el.classList.toggle('sel', el.dataset.date === hgDay));
+  $('#hg-fb-text').placeholder = hgKind === 'dia'
+    ? `Feedback para el ${HB.parseKey(hgDay).toLocaleDateString('es', { weekday:'long', day:'numeric' })}: reconoce lo que va bien y propone un ajuste concreto.`
+    : 'Resumen de la semana: lo que mejoró, lo que toca reforzar y el foco de la próxima semana.';
+}
+$('#hg-charts').addEventListener('click', e => { const el = e.target.closest('[data-date]'); if(!el) return; hgDay = el.dataset.date; renderHgDay(); });
+$('#hg-charts').addEventListener('keydown', e => { if(e.key !== 'Enter') return; const el = e.target.closest('[data-date]'); if(el){ hgDay = el.dataset.date; renderHgDay(); } });
+$('#hg-fb-kind').addEventListener('click', e => { const c = e.target.closest('[data-k]'); if(!c) return; hgKind = c.dataset.k;
+  $$('#hg-fb-kind .chip').forEach(x => x.classList.toggle('on', x === c)); renderHgDay(); });
+async function loadFeedback(){
+  cur.feedback = [];
+  try{
+    const snap = await M.getDocs(M.collection(M.db, 'clients_dossier', cur.id, 'feedback'));
+    cur.feedback = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  }catch{}
+  renderFeedbackList();
+}
+function renderFeedbackList(){
+  $('#hg-fb-list').innerHTML = cur.feedback.length ? cur.feedback.slice(0, 15).map(f => `<div class="row"><div>
+      <b>${f.kind === 'semana' ? 'Resumen de la semana' : 'Día ' + esc(HB.parseKey(f.date).toLocaleDateString('es', { weekday:'short', day:'numeric', month:'short' }))}</b>
+      <span class="muted small"> · ${esc(new Date(f.createdAt).toLocaleDateString('es'))}</span><p>${esc(f.text)}</p></div>
+      <span class="muted small">${f.readAt ? 'Visto' : 'Sin leer'}</span></div>`).join('')
+    : '<p class="muted small">Aún no has enviado feedback a este cliente.</p>';
+}
+$('#hg-fb-send').onclick = async () => {
+  const text = $('#hg-fb-text').value.trim(); if(!text || !cur) return;
+  const f = { kind: hgKind, date: hgKind === 'dia' ? hgDay : HB.rangeKeys(1)[0], text, createdAt: Date.now(), coachId: meUid };
+  const id = 'fb-' + Date.now();
+  $('#hg-fb-msg').textContent = 'Enviando…';
+  try{
+    await M.setDoc(M.doc(M.db, 'clients_dossier', cur.id, 'feedback', id), f);
+    cur.feedback.unshift({ id, ...f }); renderFeedbackList();
+    $('#hg-fb-text').value = ''; $('#hg-fb-msg').textContent = 'Enviado. El cliente lo verá en su app.';
+  }catch(err){ $('#hg-fb-msg').textContent = err.message; }
+};
+
+// ---------- Vista general: seguimiento de todos los clientes ----------
+async function loadOverview(){
+  const box = $('#td-overview'); if(!box) return;
+  if(!clients.length){ box.innerHTML = '<p class="muted small">Aún no hay clientes.</p>'; return; }
+  const start = HB.rangeKeys(7)[0];
+  const data = await Promise.all(clients.map(async c => {
+    const habits = {}, plans = new Set(); let fb = [];
+    try{
+      const [h, p, f] = await Promise.all([
+        M.getDocs(M.query(M.collection(M.db, 'clients_dossier', c.id, 'habits'), M.where('date', '>=', HB.rangeKeys(30)[0]))),
+        M.getDocs(M.query(M.collection(M.db, 'clients_dossier', c.id, 'assigned_plans'), M.where('date', '>=', start))),
+        M.getDocs(M.collection(M.db, 'clients_dossier', c.id, 'feedback')),
+      ]);
+      h.docs.forEach(d => { habits[d.id] = d.data(); }); p.docs.forEach(d => plans.add(d.data().date || d.id)); fb = f.docs.map(d => d.data());
+    }catch{}
+    let goals = HB.defaultGoals();
+    try{ const d = await M.getDoc(M.doc(M.db, 'clients_dossier', c.id)); if(d.exists()) goals = HB.defaultGoals(d.data().coachProfile || {}, d.data().intake || {}); }catch{}
+    const S = HB.series(habits, goals, 7, k => ({ scheduled: plans.has(k), auto: !!habits[k]?.trainedAuto }));
+    const last = Object.keys(habits).sort().pop();
+    const alerts = HB.insights(S, goals).filter(i => i.kind === 'alert').length + (S.avg != null && S.avg < 60 ? 1 : 0) + (!last || last < start ? 1 : 0);
+    const lastFb = fb.map(x => x.createdAt).sort().pop();
+    return { c, S, last, alerts, lastFb };
+  }));
+  data.sort((a, b) => b.alerts - a.alerts || (a.S.avg ?? -1) - (b.S.avg ?? -1));
+  const ago = k => { if(!k) return 'nunca'; const d = Math.round((HB.parseKey(HB.rangeKeys(1)[0]) - HB.parseKey(k)) / 864e5); return d === 0 ? 'hoy' : d === 1 ? 'ayer' : `hace ${d} días`; };
+  box.innerHTML = `<table class="td-ov"><thead><tr><th>Cliente</th><th>Cumplimiento 7 días</th><th>Último registro</th><th>Racha</th><th>Último feedback</th><th></th></tr></thead><tbody>
+    ${data.map(({ c, S, last, alerts, lastFb }) => `<tr data-id="${esc(c.id)}"><td><b>${esc(c.name || c.email)}</b></td>
+      <td>${S.avg != null ? `<span class="bar"><i style="width:${S.avg}%"></i></span>${S.avg} %` : '—'}</td>
+      <td>${esc(ago(last))}</td><td>${S.streak} d</td><td>${lastFb ? esc(new Date(lastFb).toLocaleDateString('es')) : '—'}</td>
+      <td>${alerts ? `<span class="pill">revisar</span>` : ''}</td></tr>`).join('')}</tbody></table>`;
+  box.querySelectorAll('tr[data-id]').forEach(tr => tr.onclick = () => { openClient(tr.dataset.id); selectPane('hab'); });
+  // Marca en la lista lateral
+  data.forEach(({ c, alerts }) => { const b = document.querySelector(`.td-client[data-id="${CSS.escape(c.id)}"] b`); if(b && alerts && !b.querySelector('.td-badge')) b.insertAdjacentHTML('beforeend', '<span class="td-badge">revisar</span>'); });
+}
+
 HB.bindTooltips($('#hg-charts'));
 $('#hg-range').addEventListener('click', e => { const ch = e.target.closest('[data-r]'); if(!ch || !cur) return; hgRange = +ch.dataset.r; renderHabitsCoach(); });
 $('#hg-save').onclick = async () => {
