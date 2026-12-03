@@ -1,5 +1,15 @@
 # Registro de cambios — FitCoach Casa
 
+## Animaciones 3D de los ejercicios nuevos
+- 18 vídeos 3D nuevos con el mismo estilo que los existentes (maniquí, fondo claro, 3 s en bucle):
+  balanceos de pierna, círculos de cadera, inchworm, pases de hombro con banda, sentadilla profunda
+  con apertura, pasos laterales con banda, Y-T-W, burpee, saltos de tijera, rodillas arriba, saltos
+  de patinador, saltar la cuerda (con cuerda), boxeo de sombra, gateo de oso, arrancada con mancuerna,
+  cargada y press, remo renegado (con mancuernas) y sit-up. Ya hay 123 ejercicios con vídeo 3D.
+- Animación 2D de respaldo propia para 8 de ellos; el motor 2D admite ahora secuencias de varias
+  posturas, brazos/piernas independientes y material (banda, cuerda, mancuerna).
+- Generador en `tools/visor-3d` para animar ejercicios futuros (no se publica en la web).
+
 ## Nueva estructura de sesión y catálogo por métodos (funcional, WOD)
 - **Calentamiento sin cardio:** primero movilidad de las articulaciones que se van a usar y después
   activación de los músculos del grupo que se entrena (tren inferior: tobillo/cadera + glúteo;

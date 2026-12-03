@@ -1,0 +1,213 @@
+// Maniquí procedural (estilo media/3d) + render por fotogramas.
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js';
+
+const D = Math.PI / 180;
+const BG = 0xf9f8f4;
+const SKIN = 0xdcdcd9;
+
+// ---------- escena ----------
+const W = 480, H = 480;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(BG);
+const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 50);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8e8e8a, 1.5));
+const sun = new THREE.DirectionalLight(0xffffff, 1.7);
+sun.position.set(1.4, 6, -1.6); sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 6; sun.shadow.bias = -0.0005;
+Object.assign(sun.shadow.camera, { left: -2.5, right: 2.5, top: 2.5, bottom: -2.5, near: 0.5, far: 15 });
+scene.add(sun);
+const fill = new THREE.DirectionalLight(0xffffff, 1.15); fill.position.set(-2, 3, 4); scene.add(fill);   // luz frontal (sin sombra)
+const rim = new THREE.DirectionalLight(0xffffff, 0.5); rim.position.set(3, 2, 1); scene.add(rim);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.ShadowMaterial({ opacity: 0.2 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+
+const mat = new THREE.MeshStandardMaterial({ color: SKIN, roughness: 0.62, metalness: 0 });
+const black = new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.45, metalness: 0.1 });
+const sphereG = new THREE.SphereGeometry(1, 40, 28);
+function blob(parent, sx, sy, sz, x = 0, y = 0, z = 0, m = mat){
+  const me = new THREE.Mesh(sphereG, m); me.scale.set(sx, sy, sz); me.position.set(x, y, z);
+  me.castShadow = true; me.receiveShadow = true; parent.add(me); return me;
+}
+const node = (parent, x = 0, y = 0, z = 0) => { const n = new THREE.Object3D(); n.position.set(x, y, z); parent.add(n); return n; };
+
+// ---------- esqueleto ----------
+// Mira hacia +Z; su izquierda es +X. Las extremidades cuelgan hacia −Y.
+const L = { spine: 0.24, chest: 0.27, neck: 0.07, uarm: 0.29, farm: 0.26, thigh: 0.44, shin: 0.43 };
+const root = node(scene);                 // pelvis
+const body = {};
+body.root = root;
+blob(root, 0.165, 0.12, 0.11, 0, -0.01, 0);                  // pelvis
+body.spine = node(root, 0, 0.04, 0);
+blob(body.spine, 0.14, 0.14, 0.1, 0, 0.12, 0.005);         // abdomen
+body.chest = node(body.spine, 0, L.spine, 0);
+blob(body.chest, 0.195, 0.175, 0.125, 0, 0.12, 0.01);
+blob(body.chest, 0.16, 0.09, 0.1, 0, 0.0, 0.0);          // tórax
+blob(body.chest, 0.09, 0.065, 0.055, 0.08, 0.16, 0.08);       // pectorales
+blob(body.chest, 0.09, 0.065, 0.055, -0.08, 0.16, 0.08);
+body.neck = node(body.chest, 0, L.chest, 0);
+blob(body.neck, 0.055, 0.065, 0.055, 0, 0.03, 0);
+body.head = node(body.neck, 0, L.neck, 0);
+blob(body.head, 0.092, 0.122, 0.104, 0, 0.1, 0.012);
+for(const s of [1, -1]){
+  const k = s > 0 ? 'L' : 'R';
+  const sh = body['sh' + k] = node(body.chest, s * 0.185, L.chest - 0.035, 0);
+  blob(sh, 0.078, 0.075, 0.078, 0, -0.015, 0);                // deltoides
+  blob(sh, 0.062, 0.155, 0.066, 0, -0.15, 0);                 // brazo
+  const el = body['el' + k] = node(sh, 0, -L.uarm, 0);
+  blob(el, 0.036, 0.036, 0.036);
+  blob(el, 0.052, 0.135, 0.054, 0, -0.12, 0);                // antebrazo
+  const ha = body['ha' + k] = node(el, 0, -L.farm, 0);
+  blob(ha, 0.055, 0.058, 0.055, 0, -0.04, 0);               // puño (esfera)
+  const hip = body['hip' + k] = node(root, s * 0.088, -0.03, 0);
+  blob(hip, 0.092, 0.235, 0.096, 0, -0.2, 0.008);               // muslo
+  const kn = body['kn' + k] = node(hip, 0, -L.thigh, 0);
+  blob(kn, 0.05, 0.05, 0.05);
+  blob(kn, 0.066, 0.21, 0.07, 0, -0.2, -0.012);
+  blob(kn, 0.042, 0.042, 0.042, 0, -L.shin + 0.01, 0);   // tobillo                // pierna
+  const an = body['an' + k] = node(kn, 0, -L.shin, 0);
+  blob(an, 0.05, 0.038, 0.115, 0, -0.035, 0.06);              // pie
+}
+
+// ---------- material ----------
+const props = new THREE.Group(); scene.add(props);
+function dumbbell(hand){
+  const g = new THREE.Group();
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.2, 14), black); bar.rotation.z = Math.PI / 2; g.add(bar);
+  for(const x of [-0.085, 0.085]){ const p = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.06, 24), black); p.rotation.z = Math.PI / 2; p.position.x = x; p.castShadow = true; g.add(p); }
+  g.position.set(0, -0.035, 0); hand.add(g); return g;
+}
+const bandMat = new THREE.LineBasicMaterial({ color: 0xd93025 });
+const bandLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), bandMat);
+bandLine.visible = false; scene.add(bandLine);
+let rope = null;
+
+// ---------- poses ----------
+// Ángulos en grados. flex>0 = hacia delante; abd>0 = hacia fuera; rot = giro sobre el eje del hueso.
+// Hombro/cadera: primero abducción (plano frontal), luego flexión (plano sagital); hz = giro
+// horizontal alrededor del eje vertical del tronco (>0 hacia atrás); rot = rotación sobre el hueso.
+const QX = new THREE.Vector3(1, 0, 0), QY = new THREE.Vector3(0, 1, 0), QZ = new THREE.Vector3(0, 0, 1);
+const qa = new THREE.Quaternion(), qb = new THREE.Quaternion();
+function limbRot(n, flex, abd, rot, hz, s){
+  n.quaternion.setFromAxisAngle(QY, s * hz * D)
+    .multiply(qa.setFromAxisAngle(QX, -flex * D))
+    .multiply(qb.setFromAxisAngle(QZ, s * abd * D))
+    .multiply(qa.setFromAxisAngle(QY, s * rot * D));
+}
+const JOINTS = ['root', 'spine', 'chest', 'neck', 'shL', 'shR', 'elL', 'elR', 'hipL', 'hipR', 'knL', 'knR', 'anL', 'anR'];
+function setPose(P){
+  const g = (k, f) => (P[k] && P[k][f]) || 0;
+  // cuerpo entero: pitch (inclinar hacia delante), yaw (girar), roll (de lado)
+  root.rotation.set(g('root', 'pitch') * D, g('root', 'yaw') * D, -g('root', 'roll') * D, 'YXZ');
+  root.position.set(g('root', 'x'), 0.95, g('root', 'z'));
+  body.spine.rotation.set(g('spine', 'flex') * D, g('spine', 'twist') * D, g('spine', 'side') * D);
+  body.chest.rotation.set(g('chest', 'flex') * D, g('chest', 'twist') * D, g('chest', 'side') * D);
+  body.neck.rotation.set(g('neck', 'flex') * D, g('neck', 'twist') * D, 0);
+  for(const [k, s] of [['L', 1], ['R', -1]]){
+    limbRot(body['sh' + k], g('sh' + k, 'flex'), g('sh' + k, 'abd'), g('sh' + k, 'rot'), g('sh' + k, 'hz'), s);
+    body['el' + k].rotation.set(-g('el' + k, 'flex') * D, 0, 0);
+    limbRot(body['hip' + k], g('hip' + k, 'flex'), g('hip' + k, 'abd'), g('hip' + k, 'rot'), g('hip' + k, 'hz'), s);
+    body['kn' + k].rotation.set(g('kn' + k, 'flex') * D, 0, 0);
+    body['an' + k].rotation.set(-g('an' + k, 'flex') * D, 0, 0);
+  }
+  scene.updateMatrixWorld(true);
+  // apoyo en el suelo: el punto más bajo toca y = 0 (+ salto)
+  const pts = contactPoints();
+  const minY = Math.min(...pts.map(p => p.y));
+  root.position.y += -minY + (g('root', 'air') || 0);
+  scene.updateMatrixWorld(true);
+}
+const tmp = new THREE.Vector3();
+function wp(n, x = 0, y = 0, z = 0){ return n.localToWorld(new THREE.Vector3(x, y, z)); }
+function contactPoints(){
+  const out = [];
+  for(const k of ['L', 'R']){
+    out.push(wp(body['an' + k], 0, -0.07, 0.15), wp(body['an' + k], 0, -0.07, -0.04));   // punta y talón
+    out.push(wp(body['ha' + k], 0, -0.085, 0), wp(body['kn' + k], 0, 0, 0.05).add(new THREE.Vector3(0, -0.05, 0)));
+    out.push(wp(body['el' + k], 0, -0.04, 0));
+  }
+  out.push(wp(root, 0, -0.1, 0), wp(root, 0, 0, -0.1), wp(body.chest, 0, 0.12, -0.115), wp(body.chest, 0, 0.12, 0.125),
+           wp(body.head, 0, 0.1, -0.1), wp(body.head, 0, 0.1, 0.11), wp(body.head, 0, 0.22, 0));
+  return out;
+}
+function bodyPoints(){
+  const out = contactPoints();
+  out.push(wp(body.head, 0, 0.23, 0));
+  for(const k of ['L', 'R']) out.push(wp(body['ha' + k], 0, -0.1, 0), wp(body['sh' + k]), wp(body['el' + k]));
+  return out;
+}
+
+// Interpolación entre fotogramas clave (suavizada) en un bucle
+function lerpPose(A, B, t){
+  const o = {};
+  for(const j of new Set([...Object.keys(A), ...Object.keys(B)])){
+    o[j] = {}; const a = A[j] || {}, b = B[j] || {};
+    for(const f of new Set([...Object.keys(a), ...Object.keys(b)])) o[j][f] = (a[f] || 0) + ((b[f] || 0) - (a[f] || 0)) * t;
+  }
+  return o;
+}
+function poseAt(ex, time){
+  const keys = ex.keys, dur = ex.dur || 3, t = ((time % dur) + dur) % dur;
+  for(let i = 0; i < keys.length; i++){
+    const a = keys[i], b = keys[i + 1] || { ...keys[0], t: dur };
+    if(t >= a.t && t <= b.t){ const u = (t - a.t) / Math.max(1e-6, b.t - a.t); const s = ex.linear ? u : (1 - Math.cos(u * Math.PI)) / 2;
+      return lerpPose(a.p, b.p, s); }
+  }
+  return keys[0].p;
+}
+
+// ---------- cámara: encuadre fijo que abarca toda la animación ----------
+function frameCamera(ex){
+  const box = new THREE.Box3();
+  for(let i = 0; i < 24; i++){ setPose(poseAt(ex, i / 24 * (ex.dur || 3))); propsUpdate(ex, i / 24 * (ex.dur || 3)); bodyPoints().forEach(p => box.expandByPoint(p)); }
+  box.expandByPoint(new THREE.Vector3(box.min.x, 0, box.min.z));
+  const c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
+  const az = (ex.cam?.az ?? -35) * D, el = (ex.cam?.el ?? 12) * D;
+  const dirv = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
+  const radius = Math.max(size.x, size.y, size.z) * 0.5 + 0.12;
+  const dist = radius / Math.sin(camera.fov * D / 2) * (ex.cam?.zoom ?? 1.3);
+  camera.position.copy(c).addScaledVector(dirv, dist);
+  camera.lookAt(c.x, c.y - size.y * 0.04, c.z);
+}
+
+function propsUpdate(ex, time){
+  bandLine.visible = ex.prop === 'band' || ex.prop === 'legband';
+  if(bandLine.visible){
+    const a = ex.prop === 'band' ? wp(body.haL, 0, -0.035, 0) : wp(body.knL, 0, -0.1, 0);
+    const b = ex.prop === 'band' ? wp(body.haR, 0, -0.035, 0) : wp(body.knR, 0, -0.1, 0);
+    bandLine.geometry.setFromPoints([a, b]);
+  }
+  if(ex.prop === 'rope'){
+    if(rope){ scene.remove(rope); rope.geometry.dispose(); }
+    const a = wp(body.haL, 0, -0.035, 0), b = wp(body.haR, 0, -0.035, 0);
+    const ang = (time / (ex.ropePeriod || 0.5)) * Math.PI * 2;
+    const mid = a.clone().add(b).multiplyScalar(0.5), axis = b.clone().sub(a).normalize();
+    // arco que gira alrededor del eje entre las manos, pasando bajo los pies
+    const pts = [];
+    for(let i = 0; i <= 24; i++){
+      const u = i / 24, along = a.clone().lerp(b, u);
+      const r = Math.pow(Math.sin(u * Math.PI), 0.55) * 0.97;
+      const v = new THREE.Vector3(0, -r, 0).applyAxisAngle(axis, ang);
+      pts.push(along.add(v));
+    }
+    rope = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.008, 6), black);
+    scene.add(rope);
+    void mid;
+  }
+}
+
+const dbs = [];
+export function setup(ex){
+  dbs.forEach(g => g.parent.remove(g)); dbs.length = 0;
+  if(ex.prop === 'db' || ex.prop === 'db2'){ dbs.push(dumbbell(body.haR)); if(ex.prop === 'db2') dbs.push(dumbbell(body.haL)); }
+  if(rope){ scene.remove(rope); rope = null; }
+  frameCamera(ex);
+}
+export function draw(ex, time){
+  setPose(poseAt(ex, time)); propsUpdate(ex, time);
+  renderer.render(scene, camera);
+  return renderer.domElement.toDataURL('image/png');
+}

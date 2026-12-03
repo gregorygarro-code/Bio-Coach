@@ -7,19 +7,33 @@ const DEF = { hipX:100, hipY:120, torso:-90, uarm:90, farm:90, thigh:90, shin:90
 
 const dir = d => { const r=d*Math.PI/180; return [Math.cos(r), Math.sin(r)]; };
 
+// Extremidades del lado lejano (opcionales): uarm2, farm2, thigh2, shin2. Si no se dan,
+// copian al lado cercano (movimiento simétrico visto de perfil).
+const FAR = { uarm2:'uarm', farm2:'farm', thigh2:'thigh', shin2:'shin' };
+const seg = (from, len, ang) => { const [x,y]=dir(ang); return [from[0]+len*x, from[1]+len*y]; };
 function build(p){
   const P={...DEF,...p};
+  for(const [k2,k] of Object.entries(FAR)) if(P[k2]==null) P[k2]=P[k];
   const hip=[P.hipX,P.hipY];
-  const [tx,ty]=dir(P.torso); const sh=[hip[0]+LEN.torso*tx, hip[1]+LEN.torso*ty];
-  const head=[sh[0]+LEN.head*tx, sh[1]+LEN.head*ty];
-  const [ux,uy]=dir(P.uarm); const el=[sh[0]+LEN.uarm*ux, sh[1]+LEN.uarm*uy];
-  const [fx,fy]=dir(P.farm); const ha=[el[0]+LEN.farm*fx, el[1]+LEN.farm*fy];
-  const [ax,ay]=dir(P.thigh); const kn=[hip[0]+LEN.thigh*ax, hip[1]+LEN.thigh*ay];
-  const [bx,by]=dir(P.shin);  const an=[kn[0]+LEN.shin*bx, kn[1]+LEN.shin*by];
-  return {hip,sh,head,el,ha,kn,an};
+  const sh=seg(hip, LEN.torso, P.torso), head=seg(sh, LEN.head, P.torso);
+  const el=seg(sh, LEN.uarm, P.uarm), ha=seg(el, LEN.farm, P.farm);
+  const kn=seg(hip, LEN.thigh, P.thigh), an=seg(kn, LEN.shin, P.shin);
+  const el2=seg(sh, LEN.uarm, P.uarm2), ha2=seg(el2, LEN.farm, P.farm2);
+  const kn2=seg(hip, LEN.thigh, P.thigh2), an2=seg(kn2, LEN.shin, P.shin2);
+  return {hip,sh,head,el,ha,kn,an,el2,ha2,kn2,an2};
 }
 const lerp=(a,b,t)=>a+(b-a)*t;
-function lerpPose(A,B,t){ const o={}; for(const k in DEF) o[k]=lerp(A[k]??DEF[k], B[k]??DEF[k], t); return o; }
+const KEYS=[...Object.keys(DEF), ...Object.keys(FAR)];
+const val=(P,k)=> P[k] ?? (FAR[k] ? (P[FAR[k]] ?? DEF[FAR[k]]) : DEF[k]);
+function lerpPose(A,B,t){ const o={}; for(const k of KEYS) o[k]=lerp(val(A,k), val(B,k), t); return o; }
+// Secuencia de posturas: {frames:[p0,p1,…]} recorre p0→p1→…→p0 en bucle (varias fases);
+// {a,b} va y vuelve entre dos posturas.
+function poseAt(d, phase){
+  if(!d.frames){ const t=(1-Math.cos(phase*2*Math.PI))/2; return lerpPose(d.a, d.b, t); }
+  const n=d.frames.length, x=phase*n, i=Math.floor(x)%n, f=x-Math.floor(x);
+  const t=(1-Math.cos(f*Math.PI))/2;   // suave en cada tramo
+  return lerpPose(d.frames[i], d.frames[(i+1)%n], t);
+}
 
 // Definición de fases por ejercicio {a, b, speed?}
 export const DEMOS = {
@@ -144,6 +158,40 @@ export const DEMOS = {
   // Core con peso
   side_bends:{ a:{torso:-90,uarm:90,farm:90}, b:{torso:-66,uarm:96,farm:96}, speed:0.7 },
   russian_twists_disco:{ a:{hipX:96,hipY:150,torso:-52,uarm:20,farm:-30,thigh:-30,shin:40}, b:{hipX:96,hipY:150,torso:-52,uarm:60,farm:10,thigh:-30,shin:40}, speed:1.2 },
+
+  // ===== Calentamiento y funcional/WOD (respaldo 2D de los vídeos 3D) =====
+  leg_swings:{ a:{uarm2:0,farm2:0,thigh:28,shin:40,thigh2:90,shin2:90}, b:{uarm2:0,farm2:0,thigh:128,shin:118,thigh2:90,shin2:90} },
+  hip_circles:{ frames:[
+    {hipX:104,torso:-86,uarm:125,farm:40,thigh:88,shin:92},
+    {hipX:100,hipY:118,torso:-96,uarm:125,farm:40,thigh:92,shin:90},
+    {hipX:96,torso:-94,uarm:125,farm:40,thigh:94,shin:88},
+    {hipX:100,hipY:122,torso:-84,uarm:125,farm:40,thigh:90,shin:92} ], speed:1.2 },
+  inchworm:{ frames:[
+    {},
+    {torso:70,uarm:90,farm:90},
+    {hipX:92,hipY:116,torso:30,uarm:78,farm:78,thigh:122,shin:122},
+    {hipX:96,hipY:122,torso:-12,uarm:92,farm:92,thigh:192,shin:192},
+    {hipX:92,hipY:116,torso:30,uarm:78,farm:78,thigh:122,shin:122},
+    {torso:70,uarm:90,farm:90} ], speed:0.9 },
+  monster_walk:{ a:{hipY:134,torso:-72,uarm:40,farm:-20,thigh:52,shin:118,thigh2:72,shin2:106},
+                 b:{hipY:134,torso:-72,uarm:40,farm:-20,thigh:72,shin:106,thigh2:52,shin2:118}, prop:'legband', speed:1.1 },
+  burpee:{ frames:[
+    {uarm:90,farm:90},
+    {hipX:96,hipY:150,torso:-62,uarm:80,farm:80,thigh:40,shin:128},
+    {hipX:96,hipY:122,torso:-12,uarm:92,farm:92,thigh:192,shin:192},
+    {hipX:96,hipY:132,torso:-12,uarm:120,farm:62,thigh:192,shin:192},
+    {hipX:96,hipY:122,torso:-12,uarm:92,farm:92,thigh:192,shin:192},
+    {hipX:96,hipY:150,torso:-62,uarm:80,farm:80,thigh:40,shin:128},
+    {hipY:100,uarm:-92,farm:-92,thigh:92,shin:98} ], speed:1.3 },
+  jumping_jacks:{ a:{uarm:82,farm:84,uarm2:98,farm2:96,thigh:88,shin:89,thigh2:92,shin2:91},
+                  b:{hipY:112,uarm:-58,farm:-62,uarm2:-122,farm2:-118,thigh:76,shin:76,thigh2:104,shin2:104}, speed:1.6 },
+  jump_rope:{ a:{hipY:114,uarm:100,farm:20,uarm2:100,farm2:20,thigh:94,shin:100,thigh2:94,shin2:100},
+              b:{hipY:122,uarm:100,farm:20,uarm2:100,farm2:20,thigh:78,shin:104,thigh2:78,shin2:104}, prop:'rope', speed:2 },
+  shadow_boxing:{ frames:[
+    {uarm:62,farm:-100,uarm2:72,farm2:-108,thigh:80,shin:96,thigh2:102,shin2:90},
+    {uarm:2,farm:0,uarm2:72,farm2:-108,thigh:80,shin:96,thigh2:102,shin2:90,torso:-94},
+    {uarm:62,farm:-100,uarm2:72,farm2:-108,thigh:80,shin:96,thigh2:102,shin2:90},
+    {uarm:62,farm:-100,uarm2:-2,farm2:0,thigh:80,shin:96,thigh2:104,shin2:92,torso:-82} ], speed:1.6 },
 };
 
 const BONES=[['head','sh'],['sh','hip'],['sh','el'],['el','ha'],['hip','kn'],['kn','an']];
@@ -195,11 +243,9 @@ export function createDemoPlayer(canvas){
 
   function frame(now){
     if(!ex){ return; }
-    const speed=DEMOS[ex]?.speed || 1;
-    const period=2200/speed;
-    const phase=((now-start)%period)/period;
-    const t=(1-Math.cos(phase*2*Math.PI))/2; // 0→1→0 suave
-    render(t);
+    const d=DEMOS[ex], speed=d?.speed || 1;
+    const period=(d?.frames ? 1100*d.frames.length : 2200)/speed;   // ~1,1 s por fase
+    render(((now-start)%period)/period);
     raf=requestAnimationFrame(frame);
   }
 
@@ -209,10 +255,9 @@ export function createDemoPlayer(canvas){
     ctx.moveTo(X(a),Y(a)); ctx.lineTo(X(b),Y(b)); ctx.stroke();
   }
 
-  function render(t){
+  function render(phase){
     const d=DEMOS[ex]; if(!d) return;
-    const P=lerpPose(d.a, d.b, t);
-    const pts=build(P);
+    const pts=build(poseAt(d, phase));
     const W=canvas.width, H=canvas.height;
     ctx.clearRect(0,0,W,H);
     const sx=W/200, sy=H/220, s=(sx+sy)/2;
@@ -229,9 +274,27 @@ export function createDemoPlayer(canvas){
     const off=7*sx;
     ctx.save(); ctx.translate(off,0); ctx.globalAlpha=0.35;
     ctx.strokeStyle=col.accent;
-    limb(X,Y,pts.sh,pts.el,9*s); limb(X,Y,pts.el,pts.ha,7*s);
-    limb(X,Y,pts.hip,pts.kn,11*s); limb(X,Y,pts.kn,pts.an,9*s);
+    limb(X,Y,pts.sh,pts.el2,9*s); limb(X,Y,pts.el2,pts.ha2,7*s);
+    limb(X,Y,pts.hip,pts.kn2,11*s); limb(X,Y,pts.kn2,pts.an2,9*s);
+    if(d.prop==='db' && d.both) dumbbell(X(pts.ha2), Y(pts.ha2), s);
     ctx.restore();
+
+    // --- material: banda entre las manos o cuerda que pasa bajo los pies ---
+    if(d.prop==='band'){
+      ctx.strokeStyle=col.skin; ctx.globalAlpha=.85; ctx.lineWidth=3*s;
+      ctx.beginPath(); ctx.moveTo(X(pts.ha),Y(pts.ha)); ctx.lineTo(X(pts.ha2)+off,Y(pts.ha2)); ctx.stroke(); ctx.globalAlpha=1;
+    }
+    if(d.prop==='legband'){
+      ctx.strokeStyle=col.skin; ctx.globalAlpha=.85; ctx.lineWidth=3*s;
+      ctx.beginPath(); ctx.moveTo(X(pts.kn),Y(pts.kn)); ctx.lineTo(X(pts.kn2)+off,Y(pts.kn2)); ctx.stroke(); ctx.globalAlpha=1;
+    }
+    if(d.prop==='rope'){
+      const lo=Math.max(pts.an[1], pts.an2[1])+6, hi=Math.min(pts.head[1])-14;
+      const yy = lerp(lo, hi, (1-Math.cos(phase*2*Math.PI))/2);   // la cuerda sube y baja
+      ctx.strokeStyle=col.skin; ctx.globalAlpha=.7; ctx.lineWidth=2.5*s;
+      ctx.beginPath(); ctx.moveTo(X(pts.ha),Y(pts.ha));
+      ctx.quadraticCurveTo(X(pts.hip)+(yy<pts.hip[1]?-34:-22)*sx, yy*sy, X(pts.ha2)+off,Y(pts.ha2)); ctx.stroke(); ctx.globalAlpha=1;
+    }
 
     // --- torso relleno (cápsula) ---
     ctx.globalAlpha=1; ctx.strokeStyle=col.accent2; ctx.lineWidth=22*s;
@@ -241,6 +304,8 @@ export function createDemoPlayer(canvas){
     ctx.strokeStyle=col.accent;
     limb(X,Y,pts.sh,pts.el,10*s); limb(X,Y,pts.el,pts.ha,8*s);
     limb(X,Y,pts.hip,pts.kn,12*s); limb(X,Y,pts.kn,pts.an,10*s);
+
+    if(d.prop==='db') dumbbell(X(pts.ha), Y(pts.ha), s);
 
     // articulaciones
     ctx.fillStyle=col.accent2;
@@ -254,10 +319,18 @@ export function createDemoPlayer(canvas){
     ctx.beginPath(); ctx.arc(X(pts.head),Y(pts.head),11*s,0,Math.PI*2); ctx.fill();
   }
 
+  // Mancuerna en la mano (barra corta + dos discos)
+  function dumbbell(x, y, s){
+    ctx.save(); ctx.strokeStyle=col.skin; ctx.lineWidth=3*s;
+    ctx.beginPath(); ctx.moveTo(x-8*s,y); ctx.lineTo(x+8*s,y); ctx.stroke();
+    ctx.fillStyle=col.skin; ctx.fillRect(x-11*s,y-5*s,4*s,10*s); ctx.fillRect(x+7*s,y-5*s,4*s,10*s);
+    ctx.restore();
+  }
+
   return {
-    play(id, still=false){
+    play(id, still=false, at=null){   // at: fase concreta (0-1) para un fotograma fijo
       ex=resolveDemo(id)||id; col=themeColors(canvas); cancelAnimationFrame(raf); raf=null;
-      if(still){ render(0.5); return; }         // reducir movimiento: fotograma estático
+      if(still){ render(at ?? (DEMOS[ex]?.frames ? 0.25 : 0.5)); return; }         // reducir movimiento: fotograma estático
       start=performance.now(); raf=requestAnimationFrame(frame);
     },
     stop(){ cancelAnimationFrame(raf); raf=null; ex=null; ctx.clearRect(0,0,canvas.width,canvas.height); },
