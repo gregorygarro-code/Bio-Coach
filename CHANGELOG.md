@@ -1,5 +1,16 @@
 # Registro de cambios — FitCoach Casa
 
+## Hábitos en su pestaña, lenguaje sencillo y Guía para clientes
+- **Pestaña «Hábitos»** junto a Entrenar (antes dentro de Perfil). Un punto naranja avisa de
+  mensajes nuevos del coach y desaparece al verlos. Para clientes, Ajustes pasa a Perfil → Mi cuenta.
+- **Sin jerga técnica para el cliente:** «RIR 2» → «Termina con 2 de sobra»; bloques explicados
+  («Haz A, B y C seguidos… repite 3 vueltas y descansa 2 min 30 s»); sin superserie/circuito,
+  MV/MEV/MAV, AMRAP/EMOM/Tabata, 10 RM ni series efectivas; «Full body» → «Cuerpo completo»,
+  «Base/Descarga» → «Adaptación/Recuperación»; las notas de semana y de condiciones de salud se
+  muestran con frases sencillas. El panel del coach mantiene la terminología técnica.
+- **Nueva Guía:** tu entrenamiento explicado fácil, nutrición, hidratación, descanso y sueño,
+  mentalidad y constancia, y señales para parar. Sustituye la guía técnica (RIR, volumen, frecuencia).
+
 ## Aviso de privacidad para clientes
 - Nueva página `/privacidad` en lenguaje claro: responsable, datos que se guardan (incluidos los de
   salud), la cámara (no se graba ni sale del dispositivo), finalidades, consentimiento, quién los ve

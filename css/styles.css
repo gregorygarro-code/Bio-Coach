@@ -1179,3 +1179,22 @@ a.btn{ text-decoration:none; display:inline-block; text-align:center; }
 .gp-glossary b{ color:var(--txt); }
 
 .iq-link{ display:inline-block; margin:6px 0 0 28px; font-size:13.5px; color:var(--txt); }
+
+/* ===== Pestaña Hábitos: aviso de mensaje del coach ===== */
+.tab.has-dot{position:relative}
+.tab.has-dot::after{content:"";position:absolute;top:5px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--accent,#FF5A1F);box-shadow:0 0 0 2px var(--bg,#fff)}
+
+/* ===== Guía para clientes ===== */
+.gd-index{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.gd-index a{display:inline-block;padding:7px 12px;border-radius:999px;border:1px solid var(--line);color:var(--txt);text-decoration:none;font-weight:600;font-size:14px}
+.gd-index a:hover{border-color:var(--txt)}
+.gd{scroll-margin-top:84px}
+.gd details{border-top:1px solid var(--line);padding:2px 0}
+.gd details:first-of-type{border-top:0}
+.gd summary{cursor:pointer;list-style:none;padding:12px 28px 12px 0;font-weight:700;position:relative}
+.gd summary::-webkit-details-marker{display:none}
+.gd summary::after{content:"+";position:absolute;right:4px;top:9px;font-size:20px;font-weight:600;color:var(--muted)}
+.gd details[open] summary::after{content:"−"}
+.gd details p{margin:0 0 14px;line-height:1.6}
+.gd-alert{border-left:4px solid var(--accent,#FF5A1F)}
+.gd-alert p{line-height:1.6;margin:0}

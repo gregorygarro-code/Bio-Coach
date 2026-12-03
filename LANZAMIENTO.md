@@ -27,7 +27,7 @@ Crea un cliente ficticio (p. ej. con un email tuyo secundario) y haz el recorrid
    Para probar una sesión hoy, publica una «Sesión suelta» con la fecha de hoy.
 5. Empieza la sesión y **permite la cámara**. Comprueba en tu espacio real que la cámara ve el cuerpo
    entero (1,5-2,5 m) y que la voz se oye.
-6. Registra un día en **Perfil → Mis hábitos**; en el panel, **Hábitos** → toca el día → envía un feedback;
+6. Registra un día en la pestaña **Hábitos**; en el panel, **Hábitos** → toca el día → envía un feedback;
    en el móvil debe aparecer y quedar como «Visto».
 7. Borra el cliente de prueba cuando termines (Firestore → `users` y `clients_dossier`).
 
@@ -40,8 +40,8 @@ Crea un cliente ficticio (p. ej. con un email tuyo secundario) y haz el recorrid
 - [ ] Rellenad juntos el cuestionario (o hazlo tú en **Editar cuestionario** mientras habláis).
 - [ ] Haz la **Valoración** (PAR-Q+, medidas, pruebas) y guarda la **Nutrición** si aplica.
 - [ ] Revisa la propuesta, apruébala y enséñale dónde verá cada sesión.
-- [ ] Explícale en un minuto: *«Entrenar» = lo de hoy; «Mis hábitos» = registrar el día; mis mensajes te
-      llegan ahí.*
+- [ ] Explícale en un minuto: *«Entrenar» = lo de hoy; «Hábitos» = registrar el día (mis mensajes te
+      llegan ahí, con un punto naranja); «Guía» = consejos de nutrición, descanso y mentalidad.*
 
 ## 4. Rutina semanal del coach (10 min por cliente)
 

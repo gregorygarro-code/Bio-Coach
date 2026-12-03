@@ -68,17 +68,18 @@
   }
   </script>
 
-  <link rel="stylesheet" href="css/styles.css?v=65" />
+  <link rel="stylesheet" href="css/styles.css?v=66" />
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=65" alt="Grego Personal Coach" width="160" height="50" />
+      <img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=66" alt="Grego Personal Coach" width="160" height="50" />
       <h1 class="sr-only">Grego Personal Coach</h1>
     </div>
     <nav class="tabs">
       <button class="tab active" data-view="inicio">Inicio</button>
       <button class="tab" data-view="entrenar">Entrenar</button>
+      <button class="tab" data-view="habitos" hidden>Hábitos</button>
       <button class="tab" data-view="guia">Guía</button>
       <button class="tab" data-view="calendario" hidden>Calendario</button>
       <button class="tab" data-view="historial" hidden>Historial</button>
@@ -121,7 +122,7 @@
         <div class="feat-grid">
           <div class="feat"><div class="feat-ic"></div><h3>Corrige tu técnica</h3><p>Mide los ángulos de tus articulaciones y te avisa de errores (profundidad, rodillas, espalda…) mientras entrenas.</p></div>
           <div class="feat"><div class="feat-ic"></div><h3>Menos riesgo de lesión</h3><p>La buena ejecución protege articulaciones y columna. Recibes señales para parar o ajustar si algo no va bien.</p></div>
-          <div class="feat"><div class="feat-ic"></div><h3>Programación con método</h3><p>Series efectivas, RIR y descansos según el tipo de ejercicio. Tu coach ajusta el volumen a tu objetivo y a tu momento.</p></div>
+          <div class="feat"><div class="feat-ic"></div><h3>Programación con método</h3><p>Series, esfuerzo y descansos pensados para ti. Tu coach ajusta el plan a tu objetivo y a tu momento.</p></div>
           <div class="feat"><div class="feat-ic"></div><h3>Con lo que tienes</h3><p>Peso corporal, mancuernas, bandas o las máquinas del gimnasio de tu condominio: la sesión se arma con tu equipo real.</p></div>
           <div class="feat"><div class="feat-ic"></div><h3>Progreso medible</h3><p>Historial, récords y volumen semanal. Ver avances es la mejor motivación para no abandonar.</p></div>
           <div class="feat"><div class="feat-ic"></div><h3>Acompañamiento real</h3><p>Valoración inicial, guía de nutrición y planes que tu coach revisa contigo. El vídeo se analiza en tu navegador y nunca se sube.</p></div>
@@ -450,25 +451,6 @@
         <p class="muted small auth-coach-link">¿Eres el coach? <a href="/trainer_dashboard">Entra al panel del coach</a></p>
       </div>
 
-      <!-- Hábitos diarios: registro y cumplimiento -->
-      <div id="habits-card" class="card habits-card" hidden>
-        <div class="row-between">
-          <h2>Mis hábitos</h2>
-          <div class="hb-daynav"><button id="hb-prev" type="button" aria-label="Día anterior">‹</button><span id="hb-day">Hoy</span><button id="hb-next" type="button" aria-label="Día siguiente">›</button></div>
-        </div>
-        <p class="muted small">Registra tu día en un minuto. Tu coach ve tu progreso y ajusta tu plan.</p>
-        <div id="hb-feedback" class="hb-feedback"></div>
-        <div id="hb-score" class="hb-score"></div>
-        <div id="hb-rows" class="hb-rows"></div>
-        <details id="hb-well" class="hb-well"><summary>¿Cómo te sientes hoy?</summary><div id="hb-wellbeing"></div></details>
-        <p id="hb-save" class="muted small hb-save" role="status"></p>
-        <div class="hb-charts-head">
-          <h3>Cumplimiento de tus metas</h3>
-          <div id="hb-range" class="chips"><button type="button" class="chip on" data-r="7">7 días</button><button type="button" class="chip" data-r="30">30 días</button></div>
-        </div>
-        <div id="hb-charts" class="hb-charts"></div>
-      </div>
-
       <!-- Cuenta del cliente del coach: datos, cuestionario y cierre de sesión -->
       <div id="client-account" class="card" hidden>
         <h2>Mi cuenta</h2>
@@ -554,88 +536,114 @@
     </section>
 
     <!-- ===================== VISTA GUÍA ===================== -->
+    <!-- ===================== VISTA HÁBITOS ===================== -->
+    <section id="view-habitos" class="view">
+      <!-- Hábitos diarios: registro y cumplimiento -->
+      <div id="habits-card" class="card habits-card" hidden>
+        <div class="row-between">
+          <h2>Mi día</h2>
+          <div class="hb-daynav"><button id="hb-prev" type="button" aria-label="Día anterior">‹</button><span id="hb-day">Hoy</span><button id="hb-next" type="button" aria-label="Día siguiente">›</button></div>
+        </div>
+        <p class="muted small">Registra tu día en un minuto: pasos, sueño, agua, comida y cómo te sientes. Tu coach lo ve y te da feedback.</p>
+        <div id="hb-feedback" class="hb-feedback"></div>
+        <div id="hb-score" class="hb-score"></div>
+        <div id="hb-rows" class="hb-rows"></div>
+        <details id="hb-well" class="hb-well"><summary>¿Cómo te sientes hoy?</summary><div id="hb-wellbeing"></div></details>
+        <p id="hb-save" class="muted small hb-save" role="status"></p>
+        <div class="hb-charts-head">
+          <h3>Cumplimiento de tus metas</h3>
+          <div id="hb-range" class="chips"><button type="button" class="chip on" data-r="7">7 días</button><button type="button" class="chip" data-r="30">30 días</button></div>
+        </div>
+        <div id="hb-charts" class="hb-charts"></div>
+      </div>
+
+    </section>
+
     <section id="view-guia" class="view">
       <div class="card guia-intro">
-        <h2>Guía técnica de entrenamiento</h2>
-        <p class="muted">Entiende <b>qué</b> estás entrenando y <b>por qué</b>. Ya no elegimos "fuerza", "hipertrofia" o "resistencia" por rangos de repeticiones: lo que hace crecer el músculo son las <b>series efectivas</b>, el <b>volumen semanal</b>, la <b>frecuencia</b> y la <b>progresión de cargas</b>.</p>
-      </div>
-
-      <div class="card">
-        <h2>Series efectivas e intensidad (RIR)</h2>
-        <p class="muted small">Una serie cuenta si se hace con <b>carga adecuada</b> (cerca del fallo) y <b>técnica estricta</b>. La intensidad se mide por el esfuerzo percibido: el <b>RIR</b> son las repeticiones que te quedan en reserva al terminar.</p>
-        <div class="guia-grid">
-          <article class="guia-type">
-            <h3>Básicos</h3>
-            <p>Multiarticulares con barra: sentadilla, peso muerto, press. Mucha fatiga por serie, así que se paran antes del fallo.</p>
-            <ul class="guia-specs"><li><b>Reps:</b> 6–8</li><li><b>RIR:</b> 2–3</li><li><b>Descanso:</b> 2–3 min</li></ul>
-          </article>
-          <article class="guia-type">
-            <h3>Accesorios</h3>
-            <p>Multiarticulares con mancuernas, bandas o peso corporal: zancadas, remos, flexiones.</p>
-            <ul class="guia-specs"><li><b>Reps:</b> 8–15</li><li><b>RIR:</b> 1–2</li><li><b>Descanso:</b> ~2 min</li></ul>
-          </article>
-          <article class="guia-type">
-            <h3>Aislamiento</h3>
-            <p>Un solo músculo: curl, elevaciones laterales, extensiones. Poca fatiga sistémica: se pueden llevar casi al fallo.</p>
-            <ul class="guia-specs"><li><b>Reps:</b> 12–20</li><li><b>RIR:</b> 0–1</li><li><b>Descanso:</b> 60–90 s</li></ul>
-          </article>
-        </div>
-        <p class="muted small guia-note"><b>Fallo volitivo → técnico → muscular.</b> Entrenar siempre al fallo muscular dispara la fatiga neuromuscular sin más crecimiento: quedarse a 1–3 repeticiones da resultados similares. Si la técnica se rompe, la serie termina.</p>
-      </div>
-
-      <div class="card">
-        <h2>Volumen: tu zona de entrenamiento</h2>
-        <p class="muted small">Series efectivas por grupo muscular y semana. Es lo que eliges como "objetivo" en la app.</p>
-        <div class="guia-grid">
-          <article class="guia-type"><h3>Mantenimiento (MV)</h3><p>~4 series/semana. Conserva lo ganado con poco tiempo o en grupos secundarios.</p></article>
-          <article class="guia-type"><h3>Base (MEV)</h3><p>~6 series/semana. Punto de partida para principiantes y ejercicios nuevos. Progresa, pero lento.</p></article>
-          <article class="guia-type"><h3>Progreso (MAV)</h3><p>8–12 series/semana: la zona más eficiente. Por encima de 12 cada serie rinde menos; más de 20 (MRV) lleva al estancamiento.</p></article>
-        </div>
-        <p class="muted small guia-note">El plan mensual sube el volumen de MEV a MAV durante 3 semanas y descarga a MV en la cuarta.</p>
-      </div>
-
-      <div class="card guia-compare">
-        <h2>Frecuencia, descanso y cadencia</h2>
-        <div class="guia-vs">
-          <div class="vs-col">
-            <h4>Frecuencia 2 por grupo</h4>
-            <p>Cada grupo muscular se entrena 2 veces por semana, repartiendo el volumen para entrenar con menos fatiga. Estructuras: full body (2–3 días) o torso-pierna (4+ días), con 48–72 h entre sesiones del mismo grupo.</p>
-          </div>
-          <div class="vs-col">
-            <h4>Descansos completos · cadencia 1-0-1</h4>
-            <p>Descansar al menos 2 min entre series efectivas mantiene la tensión mecánica, que es lo que más importa. Cada repetición: 1 s al subir, sin pausa, 1 s al bajar, con recorrido completo.</p>
-          </div>
-        </div>
-        <p class="muted small guia-note"><b>Progresión de cargas:</b> cuando completas el rango de repeticiones, primero sube el peso; si no puedes, más repeticiones, luego una serie más y, por último, menos descanso.</p>
-      </div>
-
-      <div class="card">
-        <h2>Entrenamiento funcional: cómo se arma tu sesión</h2>
-        <p class="muted small">No se trata de hacer sentadillas en un Bosu, sino de saber cómo debe funcionar la sentadilla. Cada sesión se construye por <b>patrones de movimiento</b>: empuje, jalón, dominante de rodilla, dominante de cadera y core.</p>
-        <div class="guia-grid">
-          <article class="guia-type"><h3>1 · Calentamiento</h3><p>Activación de escápula, cadera y core, y movilidad de tobillo, cadera, tórax y hombro, según los patrones que vas a usar.</p></article>
-          <article class="guia-type"><h3>2 · Parte central</h3><p>Fuerza con series efectivas y, después, un bloque de core y (si lo eliges) uno de condición física.</p></article>
-          <article class="guia-type"><h3>3 · Vuelta a la calma</h3><p>Estiramientos y movilidad para relajar y recuperar.</p></article>
-        </div>
-        <p class="muted small guia-note"><b>El core resiste el movimiento.</b> Lo entrenamos por funciones: anti-extensión (plancha, dead bug), anti-rotación (bird dog, pallof), anti-lateralización (plancha lateral, farmer walk) y estabilidad dinámica (mountain climber).</p>
-        <p class="muted small guia-note"><b>Condición física por intervalos.</b> Tabata: 8 × 20 s de trabajo / 10 s de pausa. HIIT: series de 30 s intensas / 30 s de pausa. Otros formatos: AMRAP, EMOM, rondas por tiempo y EDT.</p>
-      </div>
-
-      <!-- Grupos musculares -->
-      <div class="card">
-        <h2>Grupos musculares</h2>
-        <p class="muted small">Cómo agrupamos el cuerpo al armar tu rutina.</p>
-        <div class="guia-grid">
-          <article class="guia-type"><h3>Tren superior — Empuje</h3><p>Pecho, hombro (deltoides) y tríceps. Alejan la carga del cuerpo: flexiones, press, fondos.</p></article>
-          <article class="guia-type"><h3>Tren superior — Tracción</h3><p>Espalda (dorsal, trapecio), bíceps y deltoides posterior. Traen la carga hacia el cuerpo: remo, dominadas, curl.</p></article>
-          <article class="guia-type"><h3>Tren inferior</h3><p>Cuádriceps, glúteo, isquiosurales y gemelos. Los músculos más grandes y potentes: sentadillas, zancadas, peso muerto, hip thrust.</p></article>
-          <article class="guia-type"><h3>Core</h3><p>Abdomen, oblicuos y lumbar. Estabilizan la columna y transfieren fuerza entre tren superior e inferior: plancha, bird-dog.</p></article>
-          <article class="guia-type"><h3>Movilidad / Estiramiento</h3><p>Rango de movimiento articular. Calentamiento (dinámico) y vuelta a la calma (estático) para moverte mejor y recuperar.</p></article>
-          <article class="guia-type"><h3>Prevención</h3><p>Manguito rotador, glúteo medio, estabilizadores. Trabajo específico para blindar articulaciones frágiles.</p></article>
+        <h2>Guía</h2>
+        <p class="muted">Consejos sencillos para sacar el máximo partido a tu plan: cómo entrenar, comer, hidratarte, descansar y mantener la constancia. Tu coach adapta todo a ti; esto es para consultar cuando quieras.</p>
+        <div class="gd-index">
+          <a href="#gd-entreno">Tu entrenamiento</a><a href="#gd-nutricion">Nutrición</a><a href="#gd-agua">Hidratación</a>
+          <a href="#gd-descanso">Descanso</a><a href="#gd-mente">Mentalidad</a><a href="#gd-parar">Cuándo parar</a>
         </div>
       </div>
 
-      <p class="muted small" style="text-align:center;padding:0 8px 8px">Contenido educativo orientativo. No sustituye la valoración de un profesional de la salud.</p>
+      <div class="card gd" id="gd-entreno">
+        <h2>Tu entrenamiento, fácil</h2>
+        <details open><summary>Cómo es una sesión</summary>
+          <p>Empiezas con un <b>calentamiento</b> suave, sigues con los <b>bloques</b> de fuerza, luego un trabajo de abdomen y, a veces, un poco de cardio. Terminas con estiramientos. La app te lleva de un ejercicio al siguiente y te avisa cuándo descansar.</p></details>
+        <details><summary>Qué significa «3 × 10»</summary>
+          <p>Son <b>3 series de 10 repeticiones</b>: haces 10, descansas, y repites hasta completar 3 veces. En un bloque con varios ejercicios haces uno tras otro y luego repites la vuelta.</p></details>
+        <details><summary>¿Cuánto debe costarme?</summary>
+          <p>Cuando la app dice <b>«termina con 2 de sobra»</b>, elige un peso con el que podrías hacer 2 repeticiones más al acabar la serie. Debe costar, pero sin perder la técnica ni llegar al límite. Si te sobran muchas más, sube un poco el peso la próxima vez; si no llegas, bájalo.</p></details>
+        <details><summary>Cómo progresar</summary>
+          <p>Progresa poco a poco: primero haz bien todas las repeticiones; cuando te resulte fácil, sube un poco el peso o haz una repetición más. Las semanas de <b>recuperación</b> son más suaves a propósito: ahí tu cuerpo asimila lo trabajado.</p></details>
+        <details><summary>Consejos para la cámara</summary>
+          <p>Coloca el teléfono a 1,5-2,5 m, a la altura de la cadera, con tu cuerpo entero a la vista y buena luz de frente. Si no puedes usar la cámara, entrena igual y cuenta con los botones + y −.</p></details>
+        <details><summary>Agujetas o molestia: ¿es normal?</summary>
+          <p>Sentir los músculos cargados 1-2 días después es normal, sobre todo al empezar. Un <b>dolor agudo, punzante o en una articulación</b> no lo es: para ese ejercicio y cuéntaselo a tu coach.</p></details>
+      </div>
+
+      <div class="card gd" id="gd-nutricion">
+        <h2>Nutrición</h2>
+        <p class="muted small">Tu guía de calorías y proteína está en <b>Entrenar → Tu programa</b>. Aquí tienes las bases.</p>
+        <details open><summary>El plato que funciona</summary>
+          <p>En la comida y la cena: <b>media porción de verduras</b>, <b>un cuarto de proteína</b> (pollo, pescado, huevo, carne magra, tofu, legumbres) y <b>un cuarto de carbohidrato</b> (arroz, papa, tortilla, pasta, avena), con un poco de grasa buena (aguacate, aceite de oliva, frutos secos).</p></details>
+        <details><summary>Proteína en cada comida</summary>
+          <p>Ayuda a ganar o mantener músculo y a sentirte saciado. Una guía fácil: una porción del tamaño de <b>la palma de tu mano</b> en cada comida principal. Si te cuesta, un yogur griego, huevos o un batido de proteína pueden ayudar.</p></details>
+        <details><summary>Antes y después de entrenar</summary>
+          <p>Antes: algo ligero 1-3 h antes (fruta, pan con huevo, avena). Después: una comida con proteína y carbohidrato en las 2 horas siguientes. No hace falta nada especial si comes bien en el día.</p></details>
+        <details><summary>Si quieres perder grasa</summary>
+          <p>Lo que más ayuda: comer más verduras y proteína, reducir bebidas azucaradas y alcohol, y no saltarte comidas para luego picar. No hay alimentos prohibidos: importa lo que haces la mayor parte del tiempo.</p></details>
+        <details><summary>Hambre por ansiedad o estrés</summary>
+          <p>Antes de comer, pregúntate: «¿tengo hambre o estoy cansado, aburrido o estresado?». Bebe un vaso de agua, espera 10 minutos o da un paseo corto. Tener fruta o yogur a mano evita decisiones impulsivas.</p></details>
+        <details><summary>Comer fuera</summary>
+          <p>Elige platos a la plancha o al horno, pide la salsa aparte y añade ensalada o verduras. Disfruta: una comida no arruina tu progreso.</p></details>
+      </div>
+
+      <div class="card gd" id="gd-agua">
+        <h2>Hidratación</h2>
+        <details open><summary>¿Cuánta agua?</summary>
+          <p>Tu meta diaria está en <b>Hábitos</b>. Reparte el agua a lo largo del día y bebe un poco más los días de entreno y de calor. Lleva una botella contigo: es la forma más fácil de cumplir.</p></details>
+        <details><summary>¿Cómo sé si voy bien?</summary>
+          <p>Si tu orina es de color amarillo claro, vas bien. Si es oscura o tienes dolor de cabeza y cansancio, probablemente te falte agua.</p></details>
+        <details><summary>Durante el entrenamiento</summary>
+          <p>Bebe a sorbos entre bloques. Si sudas mucho o entrenas más de una hora con calor, una bebida con electrolitos puede ayudarte.</p></details>
+      </div>
+
+      <div class="card gd" id="gd-descanso">
+        <h2>Descanso y recuperación</h2>
+        <details open><summary>Dormir bien es parte del plan</summary>
+          <p>Mientras duermes, tu cuerpo recupera y construye músculo. Apunta a <b>7-9 horas</b>. Dormir poco aumenta el hambre, el estrés y el cansancio en el entreno.</p></details>
+        <details><summary>Rutina para dormir mejor</summary>
+          <p>Acuéstate y levántate a horas parecidas, también el fin de semana. Evita pantallas 30-60 minutos antes, cafeína después de media tarde y cenas muy pesadas. Habitación oscura, fresca y silenciosa.</p></details>
+        <details><summary>Los días de descanso</summary>
+          <p>Descansar también es entrenar. En los días sin sesión, camina, estírate o haz algo suave que disfrutes. Sumar pasos ayuda mucho a tu salud y a tu objetivo.</p></details>
+        <details><summary>Semanas muy cargadas</summary>
+          <p>Si una semana duermes poco o tienes mucho estrés, avísale a tu coach: es mejor ajustar el plan que forzar. Una sesión corta vale más que ninguna.</p></details>
+      </div>
+
+      <div class="card gd" id="gd-mente">
+        <h2>Mentalidad y constancia</h2>
+        <details open><summary>Constancia antes que perfección</summary>
+          <p>Los resultados llegan de lo que haces la mayoría de los días, no de días perfectos. Un entreno al 70 % que sí haces vale más que el perfecto que nunca empieza.</p></details>
+        <details><summary>Nunca falles dos veces seguidas</summary>
+          <p>Fallar un día es normal. La clave es volver al siguiente. Si un día no puedes, haz la <b>versión mínima</b>: 10 minutos de movimiento o registrar tus hábitos.</p></details>
+        <details><summary>Recuerda tu porqué</summary>
+          <p>Ten presente por qué empezaste: tu salud, tu familia, sentirte bien. Escríbelo y míralo en los días difíciles.</p></details>
+        <details><summary>Compárate solo contigo</summary>
+          <p>Cada cuerpo y cada historia son distintos. Mira tu progreso: más repeticiones, mejor técnica, más energía, mejor sueño. Celebra los pequeños avances.</p></details>
+        <details><summary>Habla con tu coach</summary>
+          <p>Si te sientes desmotivado, con culpa o estancado, cuéntaselo a tu coach (también en la nota diaria de Hábitos). Para eso está: ajustar el plan a tu vida real.</p></details>
+      </div>
+
+      <div class="card gd gd-alert" id="gd-parar">
+        <h2>Cuándo parar</h2>
+        <p>Detén el entrenamiento y busca atención si notas <b>dolor en el pecho</b>, <b>mareo o desmayo</b>, <b>falta de aire que no mejora</b> al descansar, <b>palpitaciones fuertes</b>, <b>dolor de cabeza intenso</b> o un <b>dolor agudo</b> en una articulación. Si tienes presión alta, mídela antes de entrenar y no entrenes si está elevada. Después, avisa a tu coach.</p>
+      </div>
+
+      <p class="muted small" style="text-align:center;padding:0 8px 8px">Contenido educativo general. No sustituye la valoración de un médico, nutricionista u otro profesional de la salud.</p>
     </section>
 
     <!-- ===================== VISTA AJUSTES ===================== -->
@@ -863,8 +871,8 @@
 
   <div id="loader" class="loader hidden"><div class="spinner"></div><p id="loader-msg">Cargando modelo de pose…</p></div>
 
-  <script src="js/config.js?v=65"></script>
-  <script type="module" src="js/app.js?v=65"></script>
+  <script src="js/config.js?v=66"></script>
+  <script type="module" src="js/app.js?v=66"></script>
 
   <!-- Registro del Service Worker (PWA / offline) -->
   <script>

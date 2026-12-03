@@ -1,17 +1,17 @@
 // ===== FitCoach Casa · app principal =====
-import { MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=65';
-import { createDemoPlayer, resolveDemo } from './demos.js?v=65';
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=65';
-import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=65';
-import { createPoseLandmarker } from './pose.js?v=65';
-import * as generator from './generator.js?v=65';
-import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=65';
-import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=65';
-import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=65';
-import * as api from './api.js?v=65';
-import * as store from './storage.js?v=65';
-import * as HB from './habits.js?v=65';
-import { detectDeviations, signatureOf, MovementMatcher } from './biomech.js?v=65';
+import { MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=66';
+import { createDemoPlayer, resolveDemo } from './demos.js?v=66';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=66';
+import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=66';
+import { createPoseLandmarker } from './pose.js?v=66';
+import * as generator from './generator.js?v=66';
+import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=66';
+import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=66';
+import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=66';
+import * as api from './api.js?v=66';
+import * as store from './storage.js?v=66';
+import * as HB from './habits.js?v=66';
+import { detectDeviations, signatureOf, MovementMatcher } from './biomech.js?v=66';
 
 const $  = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -97,6 +97,7 @@ $$('.tab').forEach(t => t.addEventListener('click', () => {
   if(t.dataset.view==='historial') renderHistory();
   if(t.dataset.view==='calendario') renderCalendar();
   if(t.dataset.view==='perfil') renderPerfil();
+  if(t.dataset.view==='habitos'){ showHabits(); updateHabitsDot(); }
   window.scrollTo({top:0, behavior:'instant'});
 }));
 
@@ -114,11 +115,11 @@ const webmOk=()=> document.createElement('video').canPlayType('video/webm; codec
   const fig=document.querySelector('.hero-figure'), reps=document.getElementById('hero-reps');
   if(!fig) return;
   const base='media/3d/squat';
-  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=65`, alt:'', className:'hero-3d' });
+  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=66`, alt:'', className:'hero-3d' });
   img.onload=()=>fig.replaceWith(img);
   if(settings.reduceMotion) return;
   // Descarga completa como blob (igual que en la previsualización) para que el service worker la cachee
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=65`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=66`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       const v=Object.assign(document.createElement('video'), { src:URL.createObjectURL(blob), muted:true, loop:true, autoplay:true, playsInline:true, className:'hero-3d' });
@@ -198,7 +199,7 @@ function renderGoals(){
   for(const [key,g] of Object.entries(TRAIN_GOALS)){
     const el=document.createElement('button');
     el.className='chip goal'+(currentGoal===key?' on':'');
-    el.innerHTML=`<span class="ic">${g.ic}</span>${g.label}`;
+    el.innerHTML=`<span class="ic">${g.ic}</span>${goalName(g)}`;
     el.onclick=()=>{ currentGoal=key; renderGoals(); $('#goal-info').textContent=g.info; regenPlan(); };
     wrap.appendChild(el);
   }
@@ -311,6 +312,8 @@ async function loadFeedbackClient(uid){
     coachFeedback = snap.docs.map(d=>({ id:d.id, ...d.data() })).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
   }catch{}
 }
+// Punto naranja en la pestaña Hábitos cuando hay un mensaje del coach sin leer
+function updateHabitsDot(){ document.querySelector('.tab[data-view="habitos"]')?.classList.toggle('has-dot', coachFeedback.some(f=>!f.readAt)); }
 async function markFeedbackRead(list){
   const unread = list.filter(f=>!f.readAt); if(!unread.length) return;
   try{
@@ -319,6 +322,43 @@ async function markFeedbackRead(list){
   }catch{}
 }
 const fbHTML = (f, cls) => `<div class="${cls}"><span>${f.kind==='semana' ? 'Tu coach · resumen de la semana' : 'Tu coach · ' + escHTML(HB.parseKey(f.date).toLocaleDateString('es-ES',{ weekday:'long', day:'numeric' }))}</span><p>${escHTML(f.text)}</p></div>`;
+// ---- Lenguaje sencillo para el cliente (sin jerga técnica de programación) ----
+const plainTitle = t => String(t||'').replace(/Full body/gi,'Cuerpo completo').replace(/\bDescarga\b/g,'Recuperación').replace(/\bBase\b/g,'Adaptación');
+const POP_PLAIN = {
+  adulto_mayor:'Vamos con calma: fuerza, equilibrio y sin saltos.',
+  adolescente:'Primero la técnica; nunca entrenes hasta el límite.',
+  embarazo:'Sin impactos, sin aguantar la respiración al hacer fuerza y sin llegar al límite. Evita estar mucho rato boca arriba.',
+  posparto:'Empezamos suave, trabajando la respiración y el abdomen profundo.',
+  hipertension:'No aguantes la respiración al hacer fuerza y no llegues al límite. Mide tu presión antes de entrenar: si está alta, no entrenes y avisa a tu coach.',
+  diabetes:'Mide tu glucosa antes y después de entrenar y lleva algo dulce a mano (fruta o zumo).',
+  obesidad:'Ejercicios cómodos para tus articulaciones y progreso poco a poco. Suma pasos cada día.',
+  osteoporosis:'Fuerza progresiva cuidando la espalda: no dobles ni gires el tronco con peso.',
+  menopausia:'La fuerza es tu mejor aliada para huesos y músculos. Cuida el agua y el descanso.',
+  ciclo:'Si durante tu menstruación notas más cansancio o dolor, baja un poco el peso y descansa más.',
+  lumbalgia:'Abdomen firme y sin dolor: si algo molesta en la espalda, para y avisa a tu coach.',
+};
+function plainNote(n){
+  n = String(n||'');
+  if(/^Semana base/i.test(n)) return 'Semana de adaptación: aprende bien cada ejercicio y encuentra tu peso. Termina cada serie con margen.';
+  if(/^Semana de progreso/i.test(n)) return 'Semana de progreso: si completas todas las repeticiones con margen, sube un poco el peso.';
+  if(/^Semana de descarga/i.test(n)) return 'Semana de recuperación: menos series y más suave, para que tu cuerpo asimile lo trabajado.';
+  if(/^Mantén las cargas/i.test(n)) return 'Mantén el mismo peso y cuida la técnica.';
+  for(const [id,p] of Object.entries(POPULATIONS)) if(n.startsWith(p.label+':')) return POP_PLAIN[id] || n.slice(p.label.length+1).trim();
+  return n.replace(/con el RIR indicado/gi,'con margen').replace(/\bRIR\s*(\d)/g,'$1 de sobra');
+}
+function plainOverload(note){
+  const n = String(note||'');
+  if(!n || /^Ajuste/i.test(n)) return '';
+  if(/\+5 s/.test(n)) return 'Hoy: 5 segundos más';
+  if(/sube el peso/i.test(n)) return 'Hoy: sube un poco el peso';
+  if(/\+2 reps/.test(n)) return 'Hoy: 2 repeticiones más';
+  if(/\+1 serie/.test(n)) return 'Hoy: una serie más';
+  if(/descanso/i.test(n)) return 'Hoy: descansa un poco menos';
+  if(/variante/i.test(n)) return 'Hoy: prueba una versión más difícil';
+  return '';
+}
+const fmtRest = s => s >= 60 ? `${Math.floor(s/60)} min${s%60 ? ' '+(s%60)+' s' : ''}` : `${s} s`;
+const goalName = g => String((g && g.label) || '').replace(/\s*\([^)]*\)/g,'');
 const fmtDayShort = k => new Date(k+'T12:00:00').toLocaleDateString('es-ES',{weekday:'short', day:'numeric', month:'short'});
 const nextSession = () => coachUpcoming.find(p=>p.date > store.dateKey(new Date()));
 // Aplica el programa como valores por defecto (el cliente puede variarlos en la sesión).
@@ -352,21 +392,21 @@ function renderCoachCard(){
   const intakeCta = intakeStatus !== 'completo'
     ? `<div class="coach-cta"><p class="muted small">Tu coach necesita conocerte para programar tu entrenamiento.</p><a class="btn accent" href="/onboarding">${intakeStatus ? 'Continuar mi cuestionario' : 'Completar mi cuestionario'}</a></div>` : '';
   const upcoming = coachUpcoming.filter(p=>p.date >= store.dateKey(new Date())).slice(0,5);
-  const list = upcoming.length ? `<p class="gp-cues-title">Tu programación</p><ul class="coach-next">${upcoming.map(p=>`<li><b>${escHTML(fmtDayShort(p.date))}</b><span>${escHTML(p.title || 'Sesión')}</span></li>`).join('')}</ul>` : '';
+  const list = upcoming.length ? `<p class="gp-cues-title">Tu programación</p><ul class="coach-next">${upcoming.map(p=>`<li><b>${escHTML(fmtDayShort(p.date))}</b><span>${escHTML(plainTitle(p.title) || 'Sesión')}</span></li>`).join('')}</ul>` : '';
   $('#coach-card-tag').textContent = coachPlanToday ? 'Sesión de hoy' : upcoming.length ? 'Programación activa' : 'En preparación';
   $('#coach-card-plan').textContent = coachPlanToday
-    ? `Hoy toca «${coachPlanToday.title || 'sesión de tu coach'}». Empieza cuando quieras con el botón naranja.`
+    ? `Hoy toca «${plainTitle(coachPlanToday.title) || 'sesión de tu coach'}». Empieza cuando quieras con el botón naranja.`
     : next ? `Hoy no tienes sesión. La próxima es el ${fmtDayShort(next.date)}.`
     : intakeStatus !== 'completo' ? 'Completa tu cuestionario para que tu coach prepare tu programación.'
     : 'Tu coach está preparando tu programación. Aparecerá aquí cuando la publique.';
   if(!cp){ $('#coach-card-body').innerHTML = intakeCta + list; return; }
-  const obj = OBJECTIVES[cp.objective], zone = TRAIN_GOALS[cp.zone];
+  const obj = OBJECTIVES[cp.objective];
   const pops = (cp.populations||[]).map(id=>POPULATIONS[id] && POPULATIONS[id].label).filter(Boolean);
   const fact = (k,v) => v ? `<div><span>${k}</span><b>${escHTML(v)}</b></div>` : '';
   const n = cp.nutrition;
   $('#coach-card-body').innerHTML = `
     <div class="coach-facts">
-      ${fact('Objetivo', obj && obj.label)}${fact('Volumen', zone && zone.label)}
+      ${fact('Objetivo', obj && obj.label)}
       ${fact('Frecuencia', cp.daysPerWeek ? cp.daysPerWeek+' días/semana' : '')}${fact('Sesión', cp.minutes ? cp.minutes+' min' : '')}
     </div>
     ${pops.length ? `<p class="muted small">Se tiene en cuenta: ${pops.map(escHTML).join(' · ')}</p>` : ''}
@@ -377,7 +417,8 @@ function renderCoachCard(){
       ${n.waterMl ? `<div><b>${(n.waterMl/1000).toFixed(1)} L</b><span>agua</span></div>` : ''}</div>` : ''}
     ${list}${intakeCta}`;
   const unread = coachFeedback.find(f=>!f.readAt);
-  if(unread) $('#coach-card-body').insertAdjacentHTML('afterbegin', fbHTML(unread, 'coach-msg').replace('</p></div>', '</p><a href="#" data-goto-habits>Ver en Mis hábitos</a></div>'));
+  updateHabitsDot();
+  if(unread) $('#coach-card-body').insertAdjacentHTML('afterbegin', fbHTML(unread, 'coach-msg').replace('</p></div>', '</p><a href="#" data-goto-habits>Ver en Hábitos</a></div>'));
 }
 // Si el coach prescribió un plan para HOY, se carga tal cual y se anula la generación
 // automática (incluida "Otra variante").
@@ -427,10 +468,11 @@ async function regenPlan(){
 function gpItemHTML(s, n){
   const perSide = s.bilateral ? (s.mode==='hold' ? ' ×2 lados' : ' por lado') : '';
   const dose = (s.mode==='hold' ? `${s.sets>1?s.sets+'× ':''}${s.secs}s` : `${s.sets} × ${s.repsLabel||s.reps}`) + perSide;
-  const ov = s.overload ? `<span class="gp-phase ov" title="${s.overload.note}">${s.overload.note}</span>` : '';
+  const ovTxt = s.overload ? plainOverload(s.overload.note) : '';
+  const ov = ovTxt ? `<span class="gp-phase ov">${ovTxt}</span>` : '';
   const cues = s.ex.cues.map(c=>`<li>${c}</li>`).join('');
   const tag = n ? `<span class="gp-station">${n}</span>` : '';
-  const rir = s.rir ? `<span class="gp-phase" title="${s.cat}: termina la serie con ${s.rir} repeticiones en reserva">${s.cat} · RIR ${s.rir}</span>` : '';
+  const rir = s.rir ? `<span class="gp-phase" title="Elige un peso con el que podrías hacer ${s.rir} repeticiones más al acabar la serie">Termina con ${s.rir} de sobra</span>` : '';
   return `<details class="gp-item">
     <summary class="gp-sum">
       ${tag}<span class="gp-emoji">${s.emoji}</span>
@@ -450,7 +492,7 @@ function renderGuidedPreview(){
   const box=$('#guided-preview');
   const plan=currentGuidedPlan;
   if(!plan || !plan.steps.length){ box.innerHTML='<p class="muted small">No hay ejercicios para esta combinación. Prueba con otro equipamiento u objetivo.</p>'; return; }
-  const label = plan.prescribed ? 'Tu coach' : (GROUPS[currentGroup]?.label || 'Full body');
+  const label = plan.prescribed ? 'Tu coach' : plainTitle(GROUPS[currentGroup]?.label || 'Full body');
   const G = plan.goal;
   const fullRest = (G && G.rest) || settings.rest;
 
@@ -459,7 +501,6 @@ function renderGuidedPreview(){
   const cool = plan.steps.filter(s=>s.phase==='cooldown');
   const coreB = plan.steps.filter(s=>s.phase==='core');
   const cond = plan.steps.filter(s=>s.phase==='cond');
-  const TIPO = {1:'Serie', 2:'Superserie', 3:'Circuito'};
   const STATION = i => String.fromCharCode(65+i);   // A, B, C…
 
   // Bloque genérico (cabecera + ejercicios + nota de descanso)
@@ -473,46 +514,45 @@ function renderGuidedPreview(){
   let html = '';
   if(warm.length){
     html += blockHTML('Calentamiento', 'warm', warm.map(s=>gpItemHTML(s)).join(''),
-      `${PHASE_REST}s de transición entre ejercicios`);
+      'Un ejercicio tras otro, a ritmo suave, para preparar el cuerpo.');
   }
   for(let i=0, b=1; i<main.length; i+=BLOCK_SIZE, b++){
     const block = main.slice(i, i+BLOCK_SIZE);
     const size = block.length, rounds = Math.max(...block.map(s=>s.sets||1));
-    const tipo = TIPO[size] || 'Circuito';
     const items = block.map((s,idx)=>gpItemHTML(s, size>1 ? STATION(idx) : '')).join('');
     const roundRest = blockRest(block, fullRest);
+    const names = block.map((_,idx)=>STATION(idx)), seq = names.slice(0,-1).join(', ') + ' y ' + names[names.length-1];
     const rest = size>1
-      ? `${rounds} rondas · ${INTRA_REST}s entre ejercicios · ${roundRest}s entre rondas`
-      : `${rounds} series · ${roundRest}s de descanso`;
-    html += blockHTML(`Bloque ${b} · ${tipo}`, 'main', items, rest);
+      ? `Haz ${seq} seguidos (descansa ${INTRA_REST} s entre uno y otro). Repite ${rounds} vueltas y descansa ${fmtRest(roundRest)} entre vuelta y vuelta.`
+      : `${rounds} series. Descansa ${fmtRest(roundRest)} entre series.`;
+    html += blockHTML(`Bloque ${b}`, 'main', items, rest);
   }
   if(coreB.length){
-    html += blockHTML('Core · estabilidad', 'main', coreB.map(s=>gpItemHTML({...s, rir:null, overload:s.fn?{note:s.fn}:null})).join(''),
-      `${coreB[0].sets} series · 45s de descanso`);
+    html += blockHTML('Abdomen', 'main', coreB.map(s=>gpItemHTML({...s, rir:null, overload:null})).join(''),
+      `${coreB[0].sets} series. Descansa 45 s entre series.`);
   }
   if(cond.length){
     const f = cond[0].fmt || { label:cond[0].fn, type:'legacy' };
     const desc = {
-      tabata:`${f.intervals} intervalos · ${f.work}s de trabajo · ${f.rest}s de pausa, alternando`,
-      hiit:`${f.intervals} intervalos · ${f.work}s de trabajo · ${f.rest}s de pausa, alternando`,
-      amrap:`${f.minutes} min · tantas rondas como puedas, sin descanso`,
-      rft:`${f.rounds} rondas lo antes posible · tope de ${f.minutes} min`,
-      emom:`${f.minutes} min · al inicio de cada minuto haz las reps de un ejercicio (alternando) y descansa lo que sobre`,
-      edt:`${f.minutes} min · alterna 5 reps de cada uno con tu 10 RM; máximas series`,
-    }[f.type] || `${cond[0].secs}s de trabajo · ${cond[0].rest}s de pausa`;
-    html += blockHTML(`Condición física · ${f.label}`, 'main', cond.map(s=>gpItemHTML({...s, rir:null, sets:1})).join(''), desc);
+      tabata:`${f.intervals} rondas de ${f.work} s a buen ritmo y ${f.rest} s de pausa, alternando los ejercicios.`,
+      hiit:`${f.intervals} rondas de ${f.work} s a buen ritmo y ${f.rest} s de pausa, alternando los ejercicios.`,
+      amrap:`${f.minutes} min: haz tantas vueltas como puedas, a tu ritmo.`,
+      rft:`Completa ${f.rounds} vueltas lo más rápido que puedas, con buena técnica (máximo ${f.minutes} min).`,
+      emom:`${f.minutes} min: al empezar cada minuto haz las repeticiones de un ejercicio y descansa lo que quede de ese minuto.`,
+      edt:`${f.minutes} min: alterna 5 repeticiones de cada ejercicio con un peso exigente; descansa lo que necesites.`,
+    }[f.type] || `${cond[0].secs} s de trabajo y ${cond[0].rest} s de pausa.`;
+    const CARDIO = { tabata:'Intervalos cortos', hiit:'Intervalos', amrap:'Máximas vueltas', rft:'Contra reloj', emom:'Cada minuto', edt:'Alternos' };
+    html += blockHTML(`Cardio · ${CARDIO[f.type] || 'Intervalos'}`, 'main', cond.map(s=>gpItemHTML({...s, rir:null, sets:1})).join(''), desc);
   }
   if(cool.length){
-    html += blockHTML('Vuelta a la calma', 'cool', cool.map(s=>gpItemHTML(s)).join(''), '');
+    html += blockHTML('Estiramientos', 'cool', cool.map(s=>gpItemHTML(s)).join(''), '');
   }
 
-  const nBlocks = Math.ceil(main.length/BLOCK_SIZE);
-  box.innerHTML = `<div class="gp-head"><span>${label} · <b>${G.label}</b> · ~${plan.estMin} min · ${main.length} ejercicios · ${nBlocks} bloques</span></div>
-    ${(plan.notes||[]).map(n=>`<div class="gp-scheme gp-note">${n}</div>`).join('')}
-    <div class="gp-glossary"><b>Cómo leer tu sesión.</b> «3 × 10» son 3 series de 10 repeticiones. <b>RIR 2</b> significa terminar la serie
-      sintiendo que aún podrías hacer 2 repeticiones más: exigente, pero sin llegar al límite. Muévete controlado (1 segundo al bajar y 1 al subir)
-      y descansa lo que indica cada bloque; la app te avisa. En un <b>circuito</b> haces una serie de cada ejercicio del bloque y repites.
-      Toca un ejercicio para ver cómo se hace.</div>
+  box.innerHTML = `<div class="gp-head"><span><b>${escHTML(label)}</b> · ~${plan.estMin} min · ${main.length + coreB.length + cond.length} ejercicios</span></div>
+    ${(plan.notes||[]).map(n=>`<div class="gp-scheme gp-note">${escHTML(plainNote(n))}</div>`).join('')}
+    <div class="gp-glossary"><b>Cómo leer tu sesión.</b> «3 × 10» son 3 series de 10 repeticiones. <b>«Termina con 2 de sobra»</b>: elige un peso
+      con el que podrías hacer 2 repeticiones más al acabar; debe costar, pero sin llegar al límite. Muévete controlado y descansa lo que indica
+      cada bloque: la app te avisa. Toca un ejercicio para ver cómo se hace.</div>
     ${html}`;
   box.querySelectorAll('.gp-demo').forEach(b=>b.addEventListener('click', e=>{
     e.preventDefault(); e.stopPropagation(); openPreview(getExercise(b.dataset.id), true);
@@ -543,13 +583,13 @@ function buildSupersetQueue(steps, fullRest){
 
   warm.forEach(s=>single(s,'Calentamiento',PHASE_REST));
 
-  const TIPO = {1:'Serie', 2:'Superserie', 3:'Circuito'};
+  const TIPO = {1:'Serie', 2:'Bloque de 2 ejercicios', 3:'Bloque de 3 ejercicios'};
   for(let i=0;i<main.length;i+=BLOCK_SIZE){
     const block=main.slice(i,i+BLOCK_SIZE);
     const roundRest = blockRest(block, fullRest);
     if(block.length===1){ single(block[0],'Serie',roundRest); continue; }
     blockNo++;
-    const size=block.length, tipo=TIPO[size]||'Circuito';
+    const size=block.length, tipo=TIPO[size]||'Bloque';
     const rounds=Math.max(...block.map(s=>s.sets||1));
     for(let r=1;r<=rounds;r++){
       block.forEach((s,pos)=>{
@@ -562,11 +602,11 @@ function buildSupersetQueue(steps, fullRest){
     }
   }
 
-  steps.filter(s=>s.phase==='core').forEach(s=>single(s,'Core',s.rest||45));
+  steps.filter(s=>s.phase==='core').forEach(s=>single(s,'Abdomen',s.rest||45));
   const cond = steps.filter(s=>s.phase==='cond');
   if(cond.length && cond[0].fmt) appendIntervalBlock(q, cond, ++blockNo);
-  else cond.forEach(s=>single(s,'Condición física',s.rest||30));
-  cool.forEach(s=>single(s,'Vuelta a la calma',PHASE_REST));
+  else cond.forEach(s=>single(s,'Cardio',s.rest||30));
+  cool.forEach(s=>single(s,'Estiramientos',PHASE_REST));
   if(q.length) q[q.length-1].restAfter=0;   // sin descanso tras la última serie
   return q;
 }
@@ -590,12 +630,18 @@ function appendIntervalBlock(q, cond, blockNo){
   q[q.length-1].restAfter = PHASE_REST;
 }
 let ivClock = null;
+// Nombres y explicaciones sencillas de los formatos de cardio (sin siglas)
+const CARDIO_NAME = { tabata:'Intervalos cortos', hiit:'Intervalos', amrap:'Máximas vueltas', rft:'Contra reloj', emom:'Cada minuto', edt:'Alternos' };
+const CARDIO_INFO = { tabata:'Trabaja fuerte y descansa poco, alternando ejercicios.', hiit:'Trabaja fuerte y descansa, alternando ejercicios.',
+  amrap:'Haz tantas vueltas como puedas en el tiempo.', rft:'Completa las vueltas lo más rápido que puedas, con buena técnica.',
+  emom:'Al empezar cada minuto haz las repeticiones y descansa lo que quede.', edt:'Alterna los dos ejercicios, cinco repeticiones de cada uno.' };
+const cardioName = f => CARDIO_NAME[f.type] || f.label;
 function ivStart(c){
   ivStop();
   const f=c.fmt, cap = f.intervals ? null : (f.minutes||10)*60;
   ivClock = { blockNo:c.blockNo, f, cap, elapsed:0, cellElapsed:0, rounds:0, expired:false, timer:null };
   ivClock.timer = setInterval(ivTick, 1000);
-  speak(`${f.label}. ${FINISHERS[f.type]?.info||''}`, {force:true});
+  speak(`${cardioName(f)}. ${CARDIO_INFO[f.type]||''}`, {force:true});
 }
 function ivStop(){ if(ivClock && ivClock.timer) clearInterval(ivClock.timer); ivClock=null; }
 function ivTick(){
@@ -613,10 +659,10 @@ function ivTick(){
 }
 function ivTitle(c){
   const f=c.fmt, k=ivClock && ivClock.blockNo===c.blockNo ? ivClock : { elapsed:0, cellElapsed:0, rounds:0 };
-  if(f.type==='tabata' || f.type==='hiit') return `${f.label} · intervalo ${c.setNum}/${c.totalSets}`;
-  if(f.type==='emom') return `EMOM · minuto ${c.setNum}/${c.totalSets} · ${fmtTime(Math.max(0,60-k.cellElapsed))}`;
-  if(f.type==='rft') return `${f.label} · ronda ${c.round}/${f.rounds} · ${fmtTime(k.elapsed)} (tope ${f.minutes} min)`;
-  return `${f.label} · ronda ${k.rounds+1} · quedan ${fmtTime(Math.max(0,(f.minutes||10)*60-k.elapsed))}`;
+  if(f.type==='tabata' || f.type==='hiit') return `${cardioName(f)} · ${c.setNum} de ${c.totalSets}`;
+  if(f.type==='emom') return `Cada minuto · minuto ${c.setNum} de ${c.totalSets} · ${fmtTime(Math.max(0,60-k.cellElapsed))}`;
+  if(f.type==='rft') return `Contra reloj · vuelta ${c.round} de ${f.rounds} · ${fmtTime(k.elapsed)} (máximo ${f.minutes} min)`;
+  return `${cardioName(f)} · vuelta ${k.rounds+1} · quedan ${fmtTime(Math.max(0,(f.minutes||10)*60-k.elapsed))}`;
 }
 // Tras cada celda del bloque: cuenta rondas, añade otra ronda si queda tiempo, o cierra el bloque.
 function ivAfterCell(prev){
@@ -633,12 +679,12 @@ function ivFinish(prevCell){
   if(!ivClock) return;
   const f=ivClock.f, k=ivClock;
   let res;
-  if(f.type==='amrap'||f.type==='edt') res = `${k.rounds} rondas completas`;
-  else if(f.type==='rft') res = k.expired ? `${k.rounds} de ${f.rounds} rondas (tope de ${f.minutes} min)` : `${f.rounds} rondas en ${fmtTime(k.elapsed)}`;
+  if(f.type==='amrap'||f.type==='edt') res = `${k.rounds} vueltas completas`;
+  else if(f.type==='rft') res = k.expired ? `${k.rounds} de ${f.rounds} vueltas (máximo ${f.minutes} min)` : `${f.rounds} vueltas en ${fmtTime(k.elapsed)}`;
   else if(f.type==='emom') res = `${prevCell?.setNum||f.minutes} minutos`;
-  else res = `${f.intervals} intervalos`;
-  (guided.results = guided.results || []).push(`${f.label}: ${res}`);
-  speak(`${f.label} terminado. ${res}`, {force:true});
+  else res = `${f.intervals} rondas`;
+  (guided.results = guided.results || []).push(`${cardioName(f)}: ${res}`);
+  speak(`${cardioName(f)} terminado. ${res}`, {force:true});
   ivStop();
 }
 
@@ -663,7 +709,7 @@ function loadGuidedCell(qi){
   else if(c.step.mode==='hold'){ $('#in-secs').value=c.step.secs; }
   else { $('#in-timed').checked=false; $('#obj-time').classList.add('hidden'); $('#in-target').value=c.step.reps; }
   const sp=$('#session-plan');
-  if(sp){ const g=c.step.mode==='hold'?`${c.step.secs}s`:`${c.step.repsLabel||c.step.reps} reps`; const w=c.ex.weighted?` · ${c.ex.suggestedWeight||0} ${c.ex.suggestedUnit||'kg'}`:''; sp.textContent=`${g}${w}${c.step.rir?` · RIR ${c.step.rir}`:''}`; }
+  if(sp){ const g=c.step.mode==='hold'?`${c.step.secs}s`:`${c.step.repsLabel||c.step.reps} reps`; const w=c.ex.weighted?` · ${c.ex.suggestedWeight||0} ${c.ex.suggestedUnit||'kg'}`:''; sp.textContent=`${g}${w}${c.step.rir?` · termina con ${c.step.rir} de sobra`:''}`; }
   $('#guided-bar').classList.remove('hidden');
   updateGuidedBar();
   if(running || c.ex.camOptional){ startSet(); }
@@ -677,8 +723,8 @@ function updateGuidedBar(){
   const perSide = c.step.bilateral ? (c.step.mode==='hold'?' ×2 lados':' por lado') : '';
   const dose = (c.step.mode==='hold' ? `${c.step.secs}s` : `${c.step.repsLabel||c.step.reps} reps`) + perSide;
   const station = String.fromCharCode(65 + (c.posInBlock||0));   // A, B, C…
-  const tag = c.blockSize>=2 ? `${c.tipo} ${station}` : c.tipo;
-  $('#gb-title').textContent = c.fmt ? ivTitle(c) : `Bloque ${c.blockNo}/${totalBlocks} · ${tag} · Ronda ${c.setNum}/${c.totalSets}`;
+  const tag = c.blockSize>=2 ? `Ejercicio ${station} · Vuelta` : (c.tipo && c.tipo!=='Serie' ? `${c.tipo} · Serie` : 'Serie');
+  $('#gb-title').textContent = c.fmt ? ivTitle(c) : `Bloque ${c.blockNo} de ${totalBlocks} · ${tag} ${c.setNum} de ${c.totalSets}`;
   $('#gb-fill').style.width=`${(guided.qi/q.length)*100}%`;
   const next=q[guided.qi+1];
   $('#gb-next').innerHTML = next
@@ -730,7 +776,7 @@ function guidedFinish(){
   clearInterval(restInterval); $('#rest-timer').classList.add('hidden');
   paused=false; updatePauseBtn(); updateSideBadge();
   speak('Rutina completada, buen trabajo',{force:true});
-  const sub=`¡Rutina completada! · ${total} series · ${GROUPS[currentGroup]?.label||'Full body'} · ${getGoal(currentGoal).label} · ${sessionMinutes} min`
+  const sub=`¡Rutina completada! · ${total} series · ${plainTitle(GROUPS[currentGroup]?.label||'Full body')} · ${goalName(getGoal(currentGoal))} · ${sessionMinutes} min`
     + ((guided.results||[]).length ? ` · ${guided.results.join(' · ')}` : '');
   $('#panel-session').classList.add('hidden');
   $('#panel-setup').classList.remove('hidden');
@@ -757,7 +803,7 @@ $('#gb-quit').addEventListener('click', ()=>{ if(setActive) endSet(false); guide
 let previewEx=null, previewDemo=null, previewToken=0, previewBlobUrl=null;
 // Demos 3D pregrabadas (visor-3d → media/3d/<id>.webm|mp4|jpg); index.json lista los ids disponibles.
 let video3d=null;
-const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=65')
+const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=66')
   .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(a=>new Set(a))
   .catch(()=>{ video3d=null; return new Set(); });   // sin memorizar el fallo: se reintenta en la siguiente demo
 
@@ -777,11 +823,11 @@ function renderPreviewVideo(ex){
 function renderPreview3d(box, ex, token){
   const base=`media/3d/${ex.id}`;
   const img=document.createElement('img');
-  img.className='demo-video'; img.src=`${base}.jpg?v=65`; img.alt=`Demostración 3D: ${ex.name}`;
+  img.className='demo-video'; img.src=`${base}.jpg?v=66`; img.alt=`Demostración 3D: ${ex.name}`;
   box.appendChild(img);                         // póster inmediato (y único fotograma con movimiento reducido)
   if(settings.reduceMotion) return;
   // Se descarga entero como blob: <video> pide rangos (206) que el service worker no puede cachear
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=65`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=66`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       if(token!==previewToken) return;
@@ -880,7 +926,7 @@ function configureObjective(ex){
     $('#in-target').value = levelReps(settings.targetReps, settings.level);  // ajustado al nivel
     $('#in-timed').checked=false;
     $('#obj-time').classList.add('hidden');
-    $('#obj-time-lbl').textContent='Tiempo (AMRAP)';
+    $('#obj-time-lbl').textContent='Tiempo límite';
     $('#in-secs').value=60;
   }
   // registro de peso solo en ejercicios con carga. La unidad varía según el
@@ -1688,7 +1734,7 @@ function renderCalendar(){
     let html=`<span class="cal-day">${d}</span>`;
     const plan=plans[key];
     const cs = coachDays.get(key);
-    if(cs) html+=`<span class="cal-plan coach">${escHTML((cs.phaseLabel || 'Sesión'))}</span>`;
+    if(cs) html+=`<span class="cal-plan coach">${escHTML(plainTitle(cs.phaseLabel || 'Sesión'))}</span>`;
     if(plan && plan.focus){
       const f=FOCUS[plan.focus]||{label:plan.focus,cls:''};
       html+=`<span class="cal-plan ${f.cls}">${f.label}</span>`;
@@ -1741,7 +1787,7 @@ async function openRoutinePreview(key, plan, date){
   previewPlanFocus = plan.focus;
   $('#mrp-modify').hidden = false;
   $('#mrp-title').textContent = date.toLocaleDateString('es-ES',{weekday:'long', day:'numeric', month:'long'});
-  $('#mrp-obj').textContent   = `Objetivo: ${getGoal(goalId).label} · ${GROUPS[plan.focus]?.label||plan.focus} · ${minutes} min`;
+  $('#mrp-obj').textContent   = `Objetivo: ${goalName(getGoal(goalId))} · ${plainTitle(GROUPS[plan.focus]?.label||plan.focus)} · ${minutes} min`;
   $('#mrp-est').textContent   = '';
   $('#mrp-body').innerHTML    = '<p class="muted">Generando vista previa…</p>';
   if(typeof dlg.showModal==='function') dlg.showModal(); else dlg.setAttribute('open','');
@@ -1754,12 +1800,12 @@ async function openRoutinePreview(key, plan, date){
   renderPreviewBlocks(routine);
 }
 // Sesión publicada por el coach: vista previa de sus ejercicios, tal cual se entrenará
-const PHASE_NAME = { warmup:'Calentamiento', main:'Bloque principal', core:'Core', cond:'Condición física', cooldown:'Vuelta a la calma' };
+const PHASE_NAME = { warmup:'Calentamiento', main:'Ejercicios principales', core:'Abdomen', cond:'Cardio', cooldown:'Estiramientos' };
 function openCoachSession(cs){
   const dlg=$('#modal-rutina-preview'); if(!dlg) return;
   const plan = buildPlanFromPrescription(cs);
   $('#mrp-title').textContent = HB.parseKey(cs.date).toLocaleDateString('es-ES',{weekday:'long', day:'numeric', month:'long'});
-  $('#mrp-obj').textContent = cs.title || 'Sesión de tu coach';
+  $('#mrp-obj').textContent = plainTitle(cs.title) || 'Sesión de tu coach';
   $('#mrp-est').textContent = `${plan.steps.length} ejercicios${cs.estMin ? ` · ~${cs.estMin} min` : ''}`;
   let last='', html='';
   plan.steps.forEach(s=>{
@@ -1768,7 +1814,7 @@ function openCoachSession(cs){
     html+=`<li><span>${s.emoji||''} ${escHTML(s.name)}</span><b>${dose}${s.bilateral?(s.mode==='hold'?' ×2 lados':' por lado'):''}</b></li>`;
   });
   if(last) html+='</ul></div>';
-  $('#mrp-body').innerHTML = (cs.notes||[]).map(n=>`<p class="gp-glossary">${escHTML(n)}</p>`).join('') + html;
+  $('#mrp-body').innerHTML = (cs.notes||[]).map(n=>`<p class="gp-glossary">${escHTML(plainNote(n))}</p>`).join('') + html;
   $('#mrp-modify').hidden = true;
   if(typeof dlg.showModal==='function') dlg.showModal(); else dlg.setAttribute('open','');
 }
@@ -1781,11 +1827,11 @@ function renderPreviewBlocks(routine){
       const side = e.bilateral ? (e.modo==='hold'?' ×2 lados':' por lado') : '';
       return `<li><span>${e.emoji} ${e.nombre}</span><b>${dose}${side}</b></li>`;
     }).join('');
-    const rest = b.ejercicios.length>1 ? `${b.descanso_entre_ejercicios}s entre ejercicios · ` : '';
+    const rest = b.ejercicios.length>1 ? `Descansa ${b.descanso_entre_ejercicios} s entre ejercicios y ` : 'Descansa ';
     return `<div class="mrp-block">
-      <div class="mrp-bhead"><span>Bloque ${b.bloque} · ${b.tipo}</span></div>
+      <div class="mrp-bhead"><span>Bloque ${b.bloque}</span></div>
       <ul>${exs}</ul>
-      <p class="mrp-rest muted small">${rest}descanso ${b.descanso_post_bloque}s tras el bloque</p>
+      <p class="mrp-rest muted small">${rest}${fmtRest(b.descanso_post_bloque)} al terminar el bloque</p>
     </div>`;
   }).join('') || '<p class="muted">No hay ejercicios para esta combinación.</p>';
 }
@@ -1952,6 +1998,12 @@ function updateTabsAccess(){
     const active=document.querySelector('.tab.active')?.dataset.view;
     if(gated.includes(active)) document.querySelector('.tab[data-view="entrenar"]').click();
   }
+  // Hábitos: pestaña propia junto a Entrenar para quien tiene cuenta
+  const hab=document.querySelector('.tab[data-view="habitos"]');
+  if(hab){ hab.hidden = !habitsVisible(); if(hab.hidden && hab.classList.contains('active')) document.querySelector('.tab[data-view="entrenar"]').click(); }
+  // Cliente del coach: Ajustes queda dentro de Perfil → Mi cuenta (menos pestañas)
+  const aj=document.querySelector('.tab[data-view="ajustes"]');
+  if(aj && isClientSession()) aj.hidden = true;
 }
 
 // Refleja los ajustes actuales en los controles de la vista Ajustes
@@ -2038,7 +2090,7 @@ function gatherProfile(){
 
 function renderPerfil(){
   const gp=$('#pf-goal');
-  if(!gp.dataset.built){ gp.innerHTML=Object.entries(TRAIN_GOALS).map(([k,g])=>`<option value="${k}">${g.label}</option>`).join(''); gp.dataset.built='1'; }
+  if(!gp.dataset.built){ gp.innerHTML=Object.entries(TRAIN_GOALS).map(([k,g])=>`<option value="${k}">${goalName(g)}</option>`).join(''); gp.dataset.built='1'; }
   // Invitado con backend: mostramos el login como OPCIÓN (para sincronizar en la nube),
   // pero permitimos crear/editar el perfil localmente (modo invitado, localStorage).
   const guest = !auth.loggedIn;
@@ -2203,7 +2255,7 @@ function renderHabits(){
     ? (!f.readAt || f.date === habitDay || (f.kind==='semana' && f.createdAt >= weekAgo && f === coachFeedback.find(x=>x.kind==='semana')))
     : (f.kind==='dia' && f.date===habitDay));
   $('#hb-feedback').innerHTML = fbs.map(f=>fbHTML(f, 'hb-fb')).join('');
-  if($('#view-perfil')?.classList.contains('active')) markFeedbackRead(fbs);   // visto solo si el cliente lo tiene delante
+  if($('#view-habitos')?.classList.contains('active')) markFeedbackRead(fbs).then(updateHabitsDot);   // visto solo si el cliente lo tiene delante
   $('#hb-rows').innerHTML = habitRowsHTML();
   $('#hb-wellbeing').innerHTML = habitWellHTML();
   refreshHabitStatus();
@@ -2214,7 +2266,7 @@ function shiftHabitDay(n){
 }
 if($('#hb-charts')) HB.bindTooltips($('#hb-charts'));
 document.addEventListener('click', e=>{ if(!e.target.closest('[data-goto-habits]')) return; e.preventDefault();
-  document.querySelector('button[data-view="perfil"]')?.click(); setTimeout(()=>$('#habits-card')?.scrollIntoView({ behavior:'smooth' }), 100); });
+  document.querySelector('button[data-view="habitos"]')?.click(); });
 $('#hb-prev')?.addEventListener('click', ()=>shiftHabitDay(-1));
 $('#hb-next')?.addEventListener('click', ()=>shiftHabitDay(1));
 $('#hb-range')?.addEventListener('click', e=>{ const c = e.target.closest('[data-r]'); if(!c) return; habitRange = +c.dataset.r; renderHabitCharts(); });
@@ -2431,7 +2483,7 @@ function renderToday(){
   if(coachPlanToday){
     $('#today-has').hidden = false; $('#today-none').hidden = true;
     todayFocus = null; todaySession = { coach:true };
-    $('#today-summary').textContent = coachPlanToday.title || 'Plan de tu coach';
+    $('#today-summary').textContent = plainTitle(coachPlanToday.title) || 'Plan de tu coach';
     const done = store.trainedToday();
     $('#today-done').hidden = !done;
     $('#btn-start-today').textContent = done ? 'Entrenar otra vez' : 'Empezar el plan de hoy';
@@ -2447,7 +2499,7 @@ function renderToday(){
   $('#today-none-lbl').textContent = managed ? 'Hoy no tienes sesión programada' : 'No tienes una sesión programada hoy';
   const nx = managed ? nextSession() : null;
   $('#today-next').hidden = !nx;
-  if(nx) $('#today-next').textContent = `Próxima sesión: ${fmtDayShort(nx.date)} · ${nx.title || ''}`;
+  if(nx) $('#today-next').textContent = `Próxima sesión: ${fmtDayShort(nx.date)} · ${plainTitle(nx.title)}`;
   if(managed){ $('#today-has').hidden = true; $('#today-none').hidden = false; todayFocus = null; todaySession = null; return; }
   // --- localStorage: sesión programada para hoy ---
   const plan = store.loadPlans()[store.dateKey(today)];
@@ -2461,7 +2513,7 @@ function renderToday(){
     todayFocus = plan.focus;
     todaySession = { focus:plan.focus, goal:goalId, minutes:mins };
     // --- DOM: resumen de la sesión ---
-    $('#today-summary').textContent = `${getGoal(goalId).label} · ${GROUPS[plan.focus]?.label||plan.focus} · ${mins} min`;
+    $('#today-summary').textContent = `${goalName(getGoal(goalId))} · ${plainTitle(GROUPS[plan.focus]?.label||plan.focus)} · ${mins} min`;
     const done = store.trainedToday();
     $('#today-done').hidden = !done;
     $('#btn-start-today').textContent = done ? 'Entrenar otra vez' : 'Iniciar sesión';
@@ -2615,7 +2667,7 @@ async function runAI(){
   catch{ $('#ai-msg').textContent='No se pudo interpretar la petición.'; return; }
   applyParsed(p);
   const src = p._source==='gemini' ? 'Gemini' : 'Intérprete local';
-  $('#ai-msg').textContent = `${src}: ${getGoal(p.objetivo).label} · ${sessionMinutes} min${(p.lesiones&&p.lesiones.length)?' · cuidando '+p.lesiones.join(', '):''}. Rutina actualizada ↓`;
+  $('#ai-msg').textContent = `${src}: ${goalName(getGoal(p.objetivo))} · ${sessionMinutes} min${(p.lesiones&&p.lesiones.length)?' · cuidando '+p.lesiones.join(', '):''}. Rutina actualizada ↓`;
 }
 $('#ai-go')?.addEventListener('click', runAI);
 $('#ai-input')?.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); runAI(); } });
