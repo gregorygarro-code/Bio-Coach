@@ -14,62 +14,78 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene(); scene.background = new THREE.Color(BG);
 const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 50);
-scene.add(new THREE.HemisphereLight(0xffffff, 0x8e8e8a, 1.5));
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8a86, 1.35));
 const sun = new THREE.DirectionalLight(0xffffff, 1.7);
-sun.position.set(1.4, 6, -1.6); sun.castShadow = true;
-sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 6; sun.shadow.bias = -0.0005;
+sun.position.set(-1.2, 6.5, 2.2); sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 9; sun.shadow.bias = -0.0005;
 Object.assign(sun.shadow.camera, { left: -2.5, right: 2.5, top: 2.5, bottom: -2.5, near: 0.5, far: 15 });
 scene.add(sun);
-const fill = new THREE.DirectionalLight(0xffffff, 1.15); fill.position.set(-2, 3, 4); scene.add(fill);   // luz frontal (sin sombra)
+const fill = new THREE.DirectionalLight(0xffffff, 0.95); fill.position.set(-2, 3, 4); scene.add(fill);   // luz frontal (sin sombra)
 const rim = new THREE.DirectionalLight(0xffffff, 0.5); rim.position.set(3, 2, 1); scene.add(rim);
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.ShadowMaterial({ opacity: 0.2 }));
 ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 
-const mat = new THREE.MeshStandardMaterial({ color: SKIN, roughness: 0.62, metalness: 0 });
+const mat = new THREE.MeshStandardMaterial({ color: SKIN, roughness: 0.66, metalness: 0 });
 const black = new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.45, metalness: 0.1 });
-const sphereG = new THREE.SphereGeometry(1, 40, 28);
-function blob(parent, sx, sy, sz, x = 0, y = 0, z = 0, m = mat){
-  const me = new THREE.Mesh(sphereG, m); me.scale.set(sx, sy, sz); me.position.set(x, y, z);
+const sphereG = new THREE.SphereGeometry(1, 48, 32);
+const V2 = THREE.Vector2;
+function add(parent, geo, x = 0, y = 0, z = 0, rx = 0, rz = 0){
+  const me = new THREE.Mesh(geo, mat); me.position.set(x, y, z); me.rotation.set(rx, 0, rz);
   me.castShadow = true; me.receiveShadow = true; parent.add(me); return me;
+}
+function blob(parent, sx, sy, sz, x = 0, y = 0, z = 0, rx = 0){
+  const me = add(parent, sphereG, x, y, z, rx); me.scale.set(sx, sy, sz); return me;
+}
+// Pieza de contorno anatómico: perfil [t (0 arriba → 1 abajo), radio], extremos redondeados.
+// sx/sz achatan la sección (p. ej. tórax ancho y poco profundo).
+function lathe(profile, len, sx = 1, sz = 1){
+  const pts = [], r0 = profile[0][1], r1 = profile[profile.length - 1][1];
+  for(let i = 0; i < 8; i++){ const a = i / 8 * Math.PI / 2; pts.push(new V2(Math.sin(a) * r0, r0 * 0.75 * Math.cos(a))); }
+  new THREE.SplineCurve(profile.map(([t, r]) => new V2(r, -t * len))).getPoints(30).forEach(p => pts.push(p));
+  for(let i = 1; i <= 8; i++){ const a = i / 8 * Math.PI / 2; pts.push(new V2(Math.cos(a) * r1, -len - r1 * 0.75 * Math.sin(a))); }
+  pts[pts.length - 1].x = 0.0001; pts[0].x = 0.0001;
+  const g = new THREE.LatheGeometry(pts.reverse(), 48); g.scale(sx, 1, sz); g.computeVertexNormals(); return g;
 }
 const node = (parent, x = 0, y = 0, z = 0) => { const n = new THREE.Object3D(); n.position.set(x, y, z); parent.add(n); return n; };
 
 // ---------- esqueleto ----------
 // Mira hacia +Z; su izquierda es +X. Las extremidades cuelgan hacia −Y.
 const L = { spine: 0.24, chest: 0.27, neck: 0.07, uarm: 0.29, farm: 0.26, thigh: 0.44, shin: 0.43 };
-const root = node(scene);                 // pelvis
+const root = node(scene);                 // pelvis (altura de cadera)
 const body = {};
 body.root = root;
-blob(root, 0.165, 0.12, 0.11, 0, -0.01, 0);                  // pelvis
+// Pelvis tipo «bañador»
+add(root, lathe([[0, 0.125], [0.35, 0.15], [0.75, 0.14], [1, 0.1]], 0.15, 1.12, 0.74), 0, 0.075, 0.0);
 body.spine = node(root, 0, 0.04, 0);
-blob(body.spine, 0.14, 0.14, 0.1, 0, 0.12, 0.005);         // abdomen
+// Abdomen
+add(body.spine, lathe([[0, 0.12], [0.5, 0.108], [1, 0.12]], 0.17, 1.06, 0.74), 0, 0.2, 0.0);
 body.chest = node(body.spine, 0, L.spine, 0);
-blob(body.chest, 0.195, 0.175, 0.125, 0, 0.12, 0.01);
-blob(body.chest, 0.16, 0.09, 0.1, 0, 0.0, 0.0);          // tórax
-blob(body.chest, 0.09, 0.065, 0.055, 0.08, 0.16, 0.08);       // pectorales
-blob(body.chest, 0.09, 0.065, 0.055, -0.08, 0.16, 0.08);
+// Tórax ancho + pectorales + trapecios
+add(body.chest, lathe([[0, 0.115], [0.12, 0.178], [0.32, 0.186], [0.7, 0.145], [1, 0.106]], 0.3, 1.3, 0.72), 0, 0.27, 0.0);
+blob(body.chest, 0.165, 0.075, 0.05, 0, 0.17, 0.07, 0.12);              // placa pectoral
+blob(body.chest, 0.11, 0.06, 0.06, 0, 0.06, 0.055);                // costillas bajas
+blob(body.chest, 0.13, 0.05, 0.075, 0, 0.265, -0.01);
 body.neck = node(body.chest, 0, L.chest, 0);
-blob(body.neck, 0.055, 0.065, 0.055, 0, 0.03, 0);
+add(body.neck, lathe([[0, 0.05], [1, 0.06]], 0.09), 0, 0.085, 0);
 body.head = node(body.neck, 0, L.neck, 0);
-blob(body.head, 0.092, 0.122, 0.104, 0, 0.1, 0.012);
+blob(body.head, 0.083, 0.13, 0.098, 0, 0.11, 0.0, -0.22);         // cráneo (huevo)
+blob(body.head, 0.066, 0.058, 0.07, 0, 0.04, 0.04, 0.25);         // mandíbula
 for(const s of [1, -1]){
   const k = s > 0 ? 'L' : 'R';
   const sh = body['sh' + k] = node(body.chest, s * 0.185, L.chest - 0.035, 0);
-  blob(sh, 0.078, 0.075, 0.078, 0, -0.015, 0);                // deltoides
-  blob(sh, 0.062, 0.155, 0.066, 0, -0.15, 0);                 // brazo
+  blob(sh, 0.083, 0.078, 0.082, s * 0.008, -0.012, 0);             // deltoides
+  add(sh, lathe([[0, 0.058], [0.15, 0.064], [0.45, 0.06], [0.8, 0.047], [1, 0.042]], 0.25, 1, 1.06), 0, -0.035, 0);
   const el = body['el' + k] = node(sh, 0, -L.uarm, 0);
-  blob(el, 0.036, 0.036, 0.036);
-  blob(el, 0.052, 0.135, 0.054, 0, -0.12, 0);                // antebrazo
+  add(el, lathe([[0, 0.045], [0.22, 0.054], [0.62, 0.041], [1, 0.033]], 0.22, 1.12, 0.95), 0, -0.004, 0);
   const ha = body['ha' + k] = node(el, 0, -L.farm, 0);
-  blob(ha, 0.055, 0.058, 0.055, 0, -0.04, 0);               // puño (esfera)
+  blob(ha, 0.06, 0.062, 0.06, 0, -0.042, 0);                        // puño (bola)
   const hip = body['hip' + k] = node(root, s * 0.088, -0.03, 0);
-  blob(hip, 0.092, 0.235, 0.096, 0, -0.2, 0.008);               // muslo
+  add(hip, lathe([[0, 0.09], [0.15, 0.096], [0.55, 0.079], [0.9, 0.058], [1, 0.054]], 0.4, 1, 1.06), 0, -0.01, 0.004);
   const kn = body['kn' + k] = node(hip, 0, -L.thigh, 0);
-  blob(kn, 0.05, 0.05, 0.05);
-  blob(kn, 0.066, 0.21, 0.07, 0, -0.2, -0.012);
-  blob(kn, 0.042, 0.042, 0.042, 0, -L.shin + 0.01, 0);   // tobillo                // pierna
+  add(kn, lathe([[0, 0.058], [0.22, 0.066], [0.5, 0.054], [0.85, 0.038], [1, 0.035]], 0.39, 1, 1.08), 0, -0.012, -0.006);
   const an = body['an' + k] = node(kn, 0, -L.shin, 0);
-  blob(an, 0.05, 0.038, 0.115, 0, -0.035, 0.06);              // pie
+  const foot = add(an, lathe([[0, 0.042], [0.25, 0.05], [0.7, 0.048], [1, 0.034]], 0.2, 1.1, 0.85), 0, -0.03, -0.045, -Math.PI / 2);
+  void foot;
 }
 
 // ---------- material ----------
@@ -168,7 +184,7 @@ function frameCamera(ex){
   const az = (ex.cam?.az ?? -35) * D, el = (ex.cam?.el ?? 12) * D;
   const dirv = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
   const radius = Math.max(size.x, size.y, size.z) * 0.5 + 0.12;
-  const dist = radius / Math.sin(camera.fov * D / 2) * (ex.cam?.zoom ?? 1.3);
+  const dist = radius / Math.sin(camera.fov * D / 2) * (ex.cam?.zoom ?? 1.22);
   camera.position.copy(c).addScaledVector(dirv, dist);
   camera.lookAt(c.x, c.y - size.y * 0.04, c.z);
 }

@@ -1,6 +1,9 @@
 # Registro de cambios — FitCoach Casa
 
 ## Animaciones 3D de los ejercicios nuevos
+- Maniquí rehecho para parecerse al de los vídeos originales: piezas lisas de contorno anatómico
+  (tórax en V con placa pectoral, pelvis tipo bañador, cabeza de huevo con mandíbula, brazos y
+  piernas que se estrechan, puños en bola, pies planos) y sombra corta bajo el cuerpo.
 - 18 vídeos 3D nuevos con el mismo estilo que los existentes (maniquí, fondo claro, 3 s en bucle):
   balanceos de pierna, círculos de cadera, inchworm, pases de hombro con banda, sentadilla profunda
   con apertura, pasos laterales con banda, Y-T-W, burpee, saltos de tijera, rodillas arriba, saltos
