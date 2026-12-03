@@ -1,5 +1,14 @@
 # Registro de cambios — FitCoach Casa
 
+## Aviso de privacidad para clientes
+- Nueva página `/privacidad` en lenguaje claro: responsable, datos que se guardan (incluidos los de
+  salud), la cámara (no se graba ni sale del dispositivo), finalidades, consentimiento, quién los ve
+  y dónde se guardan (Firebase), conservación (12 meses tras terminar), derechos, seguridad, menores
+  y cambios.
+- El cuestionario pide aceptar el aviso de forma expresa y guarda la versión y la fecha; el panel
+  del coach muestra «privacidad aceptada».
+- Enlaces en el acceso, el cuestionario, «Mi cuenta» y el pie de la app.
+
 ## Puesta a punto para el primer cliente
 - **Arreglado el enlace roto** entre el panel del coach y la app: con las URLs limpias de Vercel,
   el service worker entregaba una respuesta redirigida y Chrome la bloqueaba. Ahora las páginas se

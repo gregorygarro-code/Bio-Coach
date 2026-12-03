@@ -1177,3 +1177,5 @@ a.btn{ text-decoration:none; display:inline-block; text-align:center; }
 .hb-empty{ color:var(--muted); font-size:15px; margin:10px 0 4px; }
 .gp-glossary{ font-size:13px; color:var(--muted); background:var(--panel2); border-radius:12px; padding:10px 12px; margin:8px 0; }
 .gp-glossary b{ color:var(--txt); }
+
+.iq-link{ display:inline-block; margin:6px 0 0 28px; font-size:13.5px; color:var(--txt); }

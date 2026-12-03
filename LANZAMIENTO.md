@@ -58,8 +58,9 @@ Crea un cliente ficticio (p. ej. con un email tuyo secundario) y haz el recorrid
    programada) en cuanto tengas varios clientes.
 3. **Avisos al cliente** (correo o WhatsApp) cuando publiques programación o feedback: hoy el cliente
    lo ve al abrir la app. Es la mejora que más ayudará a la constancia.
-4. **Consentimiento y privacidad:** el cuestionario guarda datos de salud. Añade un texto de privacidad
-   (quién ve los datos, cuánto tiempo se guardan, cómo pedir su borrado) y envíaselo al cliente.
+4. **Privacidad:** el aviso está en `/privacidad` y el cliente lo acepta en el cuestionario. Revísalo con
+   la normativa de protección de datos de tu país y cumple lo prometido: responder solicitudes en
+   10 días hábiles y borrar los datos 12 meses después de terminar.
 5. **Prueba la cámara en el iPhone** del cliente si lo usa: Safari pide permiso cada vez y algunos modelos
    antiguos van más lentos; sin cámara se puede entrenar igual con los botones + y −.
 6. **Revisa la primera semana con él** (videollamada de 10 min): qué le costó entender, y ajusta textos

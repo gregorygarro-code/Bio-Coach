@@ -1,14 +1,14 @@
 // Panel del coach · un solo coach (rol 'coach' o 'admin', asignado en la consola de Firebase).
 // Expediente del cliente, programa (lo que usa la app del cliente), planes asignados,
 // valoración del estado físico y guía de nutrición.
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=64';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=65';
 import { EQUIPMENT_DETAIL, capsFromDetail, buildGuidedPlan, OBJECTIVES, DEFAULT_OBJECTIVE, POPULATIONS,
-         TRAIN_GOALS, FINISHERS, GROUPS, getExercise } from './exercises.js?v=64';
-import { injuriesToExclude } from './generator.js?v=64';
-import * as C from './coach_calc.js?v=64';
-import * as IQ from './intake.js?v=64';
-import * as PP from './proposal.js?v=64';
-import * as HB from './habits.js?v=64';
+         TRAIN_GOALS, FINISHERS, GROUPS, getExercise } from './exercises.js?v=65';
+import { injuriesToExclude } from './generator.js?v=65';
+import * as C from './coach_calc.js?v=65';
+import * as IQ from './intake.js?v=65';
+import * as PP from './proposal.js?v=65';
+import * as HB from './habits.js?v=65';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -171,7 +171,7 @@ function renderDossier(){
   const d = cur.dossier || {}, box = $('#td-dossier');
   const pct = IQ.completion(cur.intake);
   const st = d.intakeStatus === 'completo' ? 'Completo' : pct ? `En progreso · ${pct} %` : 'Sin responder';
-  $('#td-iq-status').textContent = st;
+  $('#td-iq-status').textContent = st + (d.privacyAcceptedAt ? ` · privacidad aceptada ${new Date(d.privacyAcceptedAt).toLocaleDateString('es')}` : '');
   if(!pct){ box.innerHTML = '<p class="muted">El cliente aún no ha respondido su cuestionario. Puede hacerlo desde su app, o puedes rellenarlo tú en la entrevista con «Editar cuestionario».</p>'; return; }
   box.innerHTML = `<h3 style="margin-top:6px">Claves para programar</h3>${IQ.keysHTML(cur.intake)}
     <h3 style="margin-top:18px">Respuestas completas</h3>${IQ.answersHTML(cur.intake)}`;

@@ -1,7 +1,7 @@
 // Cuestionario de conocimiento del cliente (anamnesis ampliada).
 // Un único esquema alimenta el asistente del cliente (onboarding.html) y el editor del coach
 // (panel). Las respuestas se guardan en clients_dossier/{uid}.intake = { seccion: { campo: valor } }.
-import { EQUIPMENT_DETAIL } from './exercises.js?v=64';
+import { EQUIPMENT_DETAIL } from './exercises.js?v=65';
 
 const o = (...pairs) => pairs.map(p => Array.isArray(p) ? p : [p, p]);
 const ZONES = o(['rodilla','Rodilla'],['hombro','Hombro'],['espalda','Espalda alta'],['lumbar','Zona lumbar'],['cadera','Cadera'],
@@ -124,6 +124,8 @@ export const INTAKE = [
   { id:'cierre', title:'Confirmación', lead:'Último paso.', fields:[
     { k:'comments', t:'textarea', label:'¿Algo más que tu coach deba saber?' },
     { k:'consent', t:'check', req:true, label:'Confirmo que la información es veraz y autorizo a mi coach a usarla para programar mi entrenamiento.' },
+    { k:'privacy', t:'check', req:true, label:'He leído el aviso de privacidad y acepto que mi coach trate mis datos, incluidos los de salud, para entrenarme.',
+      link:{ href:'/privacidad', text:'Leer el aviso de privacidad' } },
   ]},
 ];
 
@@ -167,7 +169,8 @@ function fieldHTML(sec, f, val, all){
       }).join('')}</div>`;
       break;
     }
-    case 'check': input = `<label class="iq-check"><input id="${id}" type="checkbox" ${val ? 'checked' : ''} /> <span>${esc(f.label)}${req}</span></label>`; break;
+    case 'check': input = `<label class="iq-check"><input id="${id}" type="checkbox" ${val ? 'checked' : ''} /> <span>${esc(f.label)}${req}</span></label>`
+      + (f.link ? `<a class="iq-link" href="${esc(f.link.href)}" target="_blank" rel="noopener">${esc(f.link.text)}</a>` : ''); break;
   }
   return `<div class="iq-field" data-s="${sec.id}" data-k="${f.k}" data-t="${f.t}"${visible(f, all) ? '' : ' hidden'}>${head}${f.hint ? `<p class="iq-hint">${esc(f.hint)}</p>` : ''}${input}</div>`;
 }

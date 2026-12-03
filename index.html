@@ -68,12 +68,12 @@
   }
   </script>
 
-  <link rel="stylesheet" href="css/styles.css?v=64" />
+  <link rel="stylesheet" href="css/styles.css?v=65" />
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=64" alt="Grego Personal Coach" width="160" height="50" />
+      <img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=65" alt="Grego Personal Coach" width="160" height="50" />
       <h1 class="sr-only">Grego Personal Coach</h1>
     </div>
     <nav class="tabs">
@@ -160,7 +160,7 @@
 
       <footer class="site-footer">
         <span>Grego Personal Coach — entrenamiento personal con método.</span>
-        <span class="muted small">El vídeo se procesa en tu navegador. Herramienta de apoyo; no sustituye a un profesional de la salud.</span>
+        <span class="muted small">El vídeo se procesa en tu navegador. Herramienta de apoyo; no sustituye a un profesional de la salud. <a href="/privacidad">Aviso de privacidad</a></span>
       </footer>
     </section>
 
@@ -446,6 +446,7 @@
           <button id="auth-toggle" class="link" hidden>¿No tienes cuenta? Crear una</button>
         </div>
         <p id="auth-msg" class="muted small"></p>
+        <p class="muted small">Al entrar aceptas el <a href="/privacidad">aviso de privacidad</a>.</p>
         <p class="muted small auth-coach-link">¿Eres el coach? <a href="/trainer_dashboard">Entra al panel del coach</a></p>
       </div>
 
@@ -475,6 +476,7 @@
         <div class="ca-rows">
           <a class="ca-row" href="/onboarding"><b>Mi cuestionario</b><span id="ca-iq">Revisa o actualiza tus respuestas</span></a>
           <button type="button" class="ca-row" id="ca-pass"><b>Cambiar mi contraseña</b><span>Te enviamos un correo para elegir una nueva</span></button>
+          <a class="ca-row" href="/privacidad"><b>Privacidad de mis datos</b><span>Qué guardamos, quién lo ve y cómo pedir que se borre</span></a>
           <button type="button" class="ca-row" data-goto="ajustes"><b>Ajustes de la app</b><span>Voz, sonido, cámara y accesibilidad</span></button>
         </div>
         <p class="muted small">Tu objetivo, tu equipo y tu programación los ajusta tu coach. Si algo cambia (horario, lesiones, equipo), cuéntaselo o actualiza tu cuestionario.</p>
@@ -861,8 +863,8 @@
 
   <div id="loader" class="loader hidden"><div class="spinner"></div><p id="loader-msg">Cargando modelo de pose…</p></div>
 
-  <script src="js/config.js?v=64"></script>
-  <script type="module" src="js/app.js?v=64"></script>
+  <script src="js/config.js?v=65"></script>
+  <script type="module" src="js/app.js?v=65"></script>
 
   <!-- Registro del Service Worker (PWA / offline) -->
   <script>
