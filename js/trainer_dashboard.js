@@ -1,14 +1,15 @@
 // Panel del coach · un solo coach (rol 'coach' o 'admin', asignado en la consola de Firebase).
 // Expediente del cliente, programa (lo que usa la app del cliente), planes asignados,
 // valoración del estado físico y guía de nutrición.
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=69';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=70';
 import { EQUIPMENT_DETAIL, capsFromDetail, buildGuidedPlan, OBJECTIVES, DEFAULT_OBJECTIVE, POPULATIONS,
-         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL } from './exercises.js?v=69';
-import { injuriesToExclude } from './generator.js?v=69';
-import * as C from './coach_calc.js?v=69';
-import * as IQ from './intake.js?v=69';
-import * as PP from './proposal.js?v=69';
-import * as HB from './habits.js?v=69';
+         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL } from './exercises.js?v=70';
+import { injuriesToExclude } from './generator.js?v=70';
+import * as C from './coach_calc.js?v=70';
+import * as IQ from './intake.js?v=70';
+import * as PP from './proposal.js?v=70';
+import * as HB from './habits.js?v=70';
+import * as MN from './menu.js?v=70';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -839,6 +840,8 @@ function fillNutrition(){
   $('#nu-formula').value = n.formula || 'mifflin';
   $('#nu-prot').value = n.protPerKg || C.PHASES[$('#nu-phase').value].prot;
   $('#nu-fat').value = n.fatPerKg || 0.8;
+  $('#nu-goal').value = n.goalKg ?? '';
+  fillMenu();
   $('#nu-msg').textContent = n.updatedAt ? `Compartida con el cliente el ${new Date(n.updatedAt).toLocaleDateString('es')}.` : '';
   renderNutOut();
 }
@@ -852,7 +855,7 @@ function renderNutOut(){
   const inp = readNut();
   const katchNoBf = inp.formula === 'katch' && !inp.bodyFat;
   const r = C.nutritionPlan(katchNoBf ? { ...inp, formula:'mifflin' } : inp);
-  if(!r){ $('#nu-out').innerHTML = '<p class="muted small">Indica edad, peso y talla.</p>'; $('#nu-flags').innerHTML = ''; return null; }
+  if(!r){ $('#nu-out').innerHTML = '<p class="muted small">Indica edad, peso y talla.</p>'; $('#nu-flags').innerHTML = ''; $('#nu-proj').hidden = true; $('#mn-sec').hidden = true; return null; }
   const t = (l, v, s) => `<div><span>${l}</span><b>${v}</b>${s ? `<em>${s}</em>` : ''}</div>`;
   $('#nu-out').innerHTML = t('TMB', r.bmr + ' kcal', C.FORMULAS[r.formula].split(' (')[0]) + t('Gasto diario (GET)', r.tdee + ' kcal')
     + t('Objetivo', r.kcal + ' kcal', C.PHASES[r.phase].label) + t('Proteína', r.protein + ' g', `${r.pct.protein} % · ${r.protPerKg} g/kg`)
@@ -862,13 +865,89 @@ function renderNutOut(){
   if(katchNoBf) notes.unshift('Katch-McArdle necesita el % de grasa: se usa Mifflin-St Jeor.');
   if(r.refWeight !== inp.weightKg) notes.push(`Proteína y grasas calculadas sobre un peso de referencia de ${r.refWeight} kg (IMC ≥ 30).`);
   $('#nu-flags').innerHTML = notes.map(w => `<p class="td-flag">${esc(w)}</p>`).join('');
+  renderProjection(inp, r, katchNoBf);
+  renderMenu(r);
   return r;
 }
 $('#nu-save').onclick = async () => {
   const r = renderNutOut(); if(!r) return;
   const inp = readNut();
-  await saveCoachProfile({ nutrition: clean({ ...r, weightKg: inp.weightKg, heightCm: inp.heightCm, bodyFat: inp.bodyFat, updatedAt: Date.now() }) }, $('#nu-msg'));
+  const goalKg = num('#nu-goal');
+  await saveCoachProfile({
+    nutrition: clean({ ...r, weightKg: inp.weightKg, heightCm: inp.heightCm, bodyFat: inp.bodyFat, goalKg, updatedAt: Date.now() }),
+    menu: clean({ mealCount: mn.mealCount, style: mn.style, dishes: mn.dishes, exclude: mn.exclude, updatedAt: Date.now() }),
+  }, $('#nu-msg'));
 };
+
+// ---------- Proyección de peso ----------
+function renderProjection(inp, r, katchNoBf){
+  const box = $('#nu-proj'), goal = num('#nu-goal');
+  if(!goal || !inp.weightKg){ box.hidden = true; return; }
+  const pr = MN.projection({ ...inp, formula: katchNoBf ? 'mifflin' : inp.formula, goalKg: goal, kcal: r.kcal });
+  box.hidden = false;
+  if(!pr || !pr.valid){
+    box.innerHTML = `<h3>Proyección de peso</h3><p class="td-flag">Con ${r.kcal} kcal ${goal < inp.weightKg ? 'no hay déficit' : 'no hay superávit'} para llegar a ${goal} kg: ajusta la fase.</p>`;
+    return;
+  }
+  const dt = w => new Date(Date.now() + w * 7 * 864e5).toLocaleDateString('es', { day:'numeric', month:'short', year:'numeric' });
+  const at = w => pr.series[Math.min(w, pr.series.length - 1)];
+  const rows = [4, 8, 12].filter(w => pr.goalWeek == null || w < pr.goalWeek).map(w => [`Semana ${w}`, w]);
+  if(pr.goalWeek != null) rows.push([`Meta (sem. ${Math.ceil(pr.goalWeek)})`, pr.goalWeek]);
+  box.innerHTML = `<h3>Proyección de peso</h3>
+    <p class="td-hint">Ritmo inicial ${pr.weeklyKg > 0 ? '−' : '+'}${Math.abs(pr.weeklyKg)} kg/sem. Modelo adaptativo: recalcula el gasto cada semana al cambiar el peso.${pr.stalled ? ' Se estanca antes de la meta: habrá que reajustar kcal.' : ''}</p>
+    <table class="td-table"><thead><tr><th>Hito</th><th>Fecha</th><th>Peso</th></tr></thead><tbody>
+    ${rows.map(([l, w]) => `<tr><td><b>${l}</b></td><td>${dt(w)}</td><td>${(w === pr.goalWeek ? goal : at(Math.round(w))).toFixed(1)} kg</td></tr>`).join('')}
+    </tbody></table>${pr.goalWeek == null ? '<p class="td-hint">No llega a la meta en 2 años con este plan.</p>' : ''}`;
+}
+
+// ---------- Menú personalizado ----------
+let mn = { mealCount: 4, style: 'tradicional', dishes: {}, exclude: [] };
+function fillMenu(){
+  const m = cur.cp.menu, hab = (cur.intake && cur.intake.habitos) || {};
+  const fromIntake = [...MN.allergensFromText(hab.allergies || ''), ...((hab.dietType || []).includes('sin_gluten') ? ['gluten'] : [])];
+  const meals = { '3': 3, '4': 4, '5+': 5 }[hab.meals];
+  mn = m ? { mealCount: m.mealCount || 4, style: m.style || 'custom', dishes: { ...(m.dishes || {}) }, exclude: [...(m.exclude || [])] }
+         : { mealCount: meals || 4, style: 'tradicional', dishes: {}, exclude: [...new Set(fromIntake)] };
+  if(!m) mn.dishes = MN.stylePicks(mn.style, mn.exclude, mn.mealCount);
+  const diet = (hab.dietType || []).filter(d => ['vegetariana', 'vegana'].includes(d));
+  $('#mn-intake').textContent = [hab.allergies && `Cuestionario: «${hab.allergies}»`, diet.length && `(${diet.join(', ')}: el banco de platos incluye carne, revísalo)`].filter(Boolean).join(' ');
+}
+function renderMenu(r){
+  $('#mn-sec').hidden = false;
+  const chip = (attr, val, label, on) => `<button type="button" class="chip${on ? ' on' : ''}" ${attr}="${val}">${esc(label)}</button>`;
+  $('#mn-count').innerHTML = [3, 4, 5].map(n => chip('data-mc', n, `${n} comidas`, mn.mealCount === n)).join('');
+  $('#mn-style').innerHTML = Object.entries(MN.STYLES).map(([k, v]) => chip('data-ms', k, v.label, mn.style === k)).join('');
+  $('#mn-allergens').innerHTML = MN.ALLERGENS.map(a => chip('data-ma', a.id, a.label, mn.exclude.includes(a.id))).join('');
+  const slots = MN.SLOTS[mn.mealCount];
+  $('#mn-slots').innerHTML = slots.map(sl => `<label>${sl.icon} ${esc(sl.label)}<select data-md="${sl.key}">${MN.DISHES[sl.key].map((d, i) => {
+    const bad = MN.resolveDish(sl.key, i, mn.exclude); const flag = bad.idx !== i ? ' ⚠ no compatible' : bad.removed.length ? ' ⚠ sin ' + bad.removed.length : '';
+    return `<option value="${i}"${(mn.dishes[sl.key] ?? 0) === i ? ' selected' : ''}>${esc(d.name)}${flag}</option>`; }).join('')}</select></label>`).join('');
+  const menu = MN.computeMenu({ kcal: r.kcal, protein: r.protein, carbs: r.carbs, fat: r.fat }, { mealCount: mn.mealCount, dishes: mn.dishes, exclude: mn.exclude });
+  const t = (l, v, s) => `<div><span>${l}</span><b>${v}</b><em>${s}</em></div>`;
+  $('#mn-sum').innerHTML = t('Kcal', menu.totals.kcal, `${menu.comp.kcal} % de ${r.kcal}`) + t('Proteína', menu.totals.p + ' g', `${menu.comp.p} % de ${r.protein}`)
+    + t('Carbohidratos', menu.totals.c + ' g', `${menu.comp.c} % de ${r.carbs}`) + t('Grasas', menu.totals.f + ' g', `${menu.comp.f} % de ${r.fat}`);
+  const notes = menu.meals.filter(m => m.removed.length).map(m => `${m.label}: se quita ${m.removed.join(', ')} por las alergias marcadas.`);
+  if(!menu.exact) notes.push('El menú no llega al 95-105 % de todas las metas: prueba otro plato o perfil.');
+  $('#mn-notes').innerHTML = notes.map(n => `<p class="td-flag">${esc(n)}</p>`).join('');
+  $('#mn-preview').innerHTML = menu.meals.map(m => `<div class="mn-card"><b>${m.icon} ${esc(m.label)} · ${m.kcal} kcal</b>${esc(m.dish)}
+    <ul>${m.items.map(i => `<li>${i.id === 'cafe_chorreado' ? esc(i.measure) : `${i.grams} g (${esc(i.measure)})`} · ${esc(i.name)}</li>`).join('')}</ul></div>`).join('');
+}
+function menuChanged(){ const r = renderNutOut(); return r; }
+$('#mn-sec').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.mc){ mn.mealCount = +b.dataset.mc; mn.dishes = MN.stylePicks(mn.style === 'custom' ? 'tradicional' : mn.style, mn.exclude, mn.mealCount); }
+  else if(b.dataset.ms){ mn.style = b.dataset.ms; mn.dishes = MN.stylePicks(mn.style, mn.exclude, mn.mealCount); }
+  else if(b.dataset.ma){ const i = mn.exclude.indexOf(b.dataset.ma); if(i < 0) mn.exclude.push(b.dataset.ma); else mn.exclude.splice(i, 1);
+    mn.dishes = Object.fromEntries(MN.SLOTS[mn.mealCount].map(sl => [sl.key, MN.resolveDish(sl.key, mn.dishes[sl.key], mn.exclude).idx])); }
+  else if(b.id === 'mn-shuffle'){ mn.style = 'custom';
+    mn.dishes = Object.fromEntries(MN.SLOTS[mn.mealCount].map(sl => { const n = MN.DISHES[sl.key].length; return [sl.key, MN.resolveDish(sl.key, Math.floor(Math.random() * n), mn.exclude).idx]; })); }
+  else return;
+  menuChanged();
+});
+$('#mn-slots').addEventListener('change', e => {
+  const s = e.target.closest('select[data-md]'); if(!s) return;
+  mn.dishes[s.dataset.md] = +s.value; mn.style = 'custom'; menuChanged();
+});
 
 // ---------- Alta de cliente (cuenta + expediente) sin perder la sesión del coach ----------
 const ncOpen  = () => { $('#nc-msg').textContent = ''; $('#nc-modal').classList.remove('hidden'); };

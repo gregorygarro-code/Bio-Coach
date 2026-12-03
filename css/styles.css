@@ -1198,3 +1198,24 @@ a.btn{ text-decoration:none; display:inline-block; text-align:center; }
 .gd details p{margin:0 0 14px;line-height:1.6}
 .gd-alert{border-left:4px solid var(--accent,#FF5A1F)}
 .gd-alert p{line-height:1.6;margin:0}
+
+/* ---- Comida: menú personalizado ---- */
+.ml-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:12px; margin-top:12px; }
+.ml-meal, .ml-shop, .ml-ex{ background:var(--panel2); border:1px solid var(--line); border-radius:14px; padding:12px 14px; }
+.ml-meal h3, .ml-shop h3, .ml-ex h3{ margin:0; font-size:15px; }
+.ml-dish{ margin:6px 0 4px; font-weight:600; font-size:14px; }
+.ml-macros{ display:flex; gap:8px; margin:4px 0 6px; font-size:12px; color:var(--muted); }
+.ml-macros span{ background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:2px 8px; }
+.ml-meal ul{ list-style:none; margin:0; padding:0; }
+.ml-meal li{ display:flex; justify-content:space-between; gap:8px; padding:5px 0; border-bottom:1px solid var(--line); font-size:13px; }
+.ml-meal li:last-child{ border-bottom:0; }
+.ml-meal li em{ font-style:normal; color:var(--muted); }
+.ml-meal li small{ color:var(--muted); white-space:nowrap; }
+.ml-tip{ margin:8px 0 0; font-size:12.5px; color:var(--muted); background:var(--panel); border-radius:10px; padding:8px 10px; }
+.ml-shop label{ display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:4px 10px; align-items:center; padding:8px 0; border-bottom:1px solid var(--line); font-size:13.5px; cursor:pointer; }
+.ml-shop label small{ grid-column:2 / 4; color:var(--muted); font-size:12px; margin-top:-4px; }
+.ml-shop label.done span, .ml-shop label.done b{ text-decoration:line-through; color:var(--muted); }
+.ml-ex{ margin-top:12px; }
+.ml-ex table{ width:100%; border-collapse:collapse; margin-top:6px; font-size:13px; }
+.ml-ex td{ padding:6px 0; border-bottom:1px solid var(--line); }
+.ml-ex td:last-child{ text-align:right; color:var(--muted); }

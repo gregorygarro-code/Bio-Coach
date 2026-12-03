@@ -1,5 +1,18 @@
 # Registro de cambios — FitCoach Casa
 
+## Menú costarricense personalizado por cliente (NutriMetric integrado)
+- **Panel del coach → Nutrición:** nuevo bloque «Menú personalizado del cliente». Toma las kcal y macros
+  de la guía del cliente y arma el día con platos ticos (gallo pinto, casado, sopa negra, ceviche…):
+  3, 4 o 5 comidas, 4 perfiles (tradicional, alto en proteína, feria, oficina), plato elegible por comida,
+  combinación al azar y vista previa con cumplimiento (kcal, P, C, G; normalmente 99-102 %).
+- **Alergias e intolerancias** (lácteos, huevo, maní/frutos secos, pescado, gluten): se precargan del
+  cuestionario del cliente; los platos incompatibles se sustituyen y, si no hay otro, se quita el ingrediente y se avisa.
+- **Peso objetivo y proyección** (modelo adaptativo que recalcula el gasto cada semana) con hitos a 4, 8, 12 semanas y meta.
+- **App del cliente → pestaña «Comida»** (aparece cuando el coach comparte su guía): plan del día con gramos y
+  medidas caseras, lista de compras con casillas y copia, y guía de intercambios. Se calcula en el dispositivo
+  a partir de `coachProfile.nutrition` y `coachProfile.menu`; no requiere cambios en las reglas de Firestore.
+- Motor puro en `js/menu.js` (sin DOM, compartido por coach y cliente); vista del cliente en `js/meals.js`.
+
 ## Animaciones 3D de los ejercicios nuevos
 - Maniquí rehecho para parecerse al de los vídeos originales: piezas lisas de contorno anatómico
   (tórax en V con placa pectoral, pelvis tipo bañador, cabeza de huevo con mandíbula, brazos y

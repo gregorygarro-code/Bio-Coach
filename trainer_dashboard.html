@@ -9,7 +9,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=69" />
+  <link rel="stylesheet" href="css/styles.css?v=70" />
   <style>
     .td-wrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;max-width:1240px;margin:0 auto}
     @media(max-width:860px){ .td-wrap{grid-template-columns:minmax(0,1fr)} }
@@ -22,6 +22,14 @@
     .td-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px}
     .td-tabs .tab{padding:8px 14px}
     .td-pane[hidden]{display:none}
+    .mn-slots{display:grid;gap:8px;margin-top:6px}
+    .mn-slots label{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px;align-items:center;font-size:13px}
+    .mn-slots select{width:100%}
+    .mn-preview{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:10px}
+    .mn-card{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel);font-size:13px}
+    .mn-card b{display:block;font-size:14px;margin-bottom:2px}
+    .mn-card ul{margin:6px 0 0;padding-left:16px;color:var(--muted)}
+    .mn-card .pill{margin-left:4px}
     .td-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
     .td-head h2{margin:0}
     .td-sec{margin-top:16px}
@@ -101,7 +109,7 @@
   </style>
 </head>
 <body>
-  <header class="topbar"><div class="brand"><img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=69" alt="Grego Personal Coach" width="160" height="50" /><div class="brand-sub"><h1>Panel del coach</h1><p class="tagline" id="td-me"></p></div></div>
+  <header class="topbar"><div class="brand"><img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=70" alt="Grego Personal Coach" width="160" height="50" /><div class="brand-sub"><h1>Panel del coach</h1><p class="tagline" id="td-me"></p></div></div>
     <nav class="tabs"><a class="link" href="/">App de clientes</a><button id="td-logout" class="link" hidden>Cerrar sesión</button></nav>
   </header>
 
@@ -314,9 +322,24 @@
                 <div class="setting"><label for="nu-phase">Fase</label><select id="nu-phase"></select></div>
                 <div class="setting"><label for="nu-prot">Proteína (g/kg)</label><input id="nu-prot" type="number" step="0.1" min="0.8" max="3" /></div>
                 <div class="setting"><label for="nu-fat">Grasas (g/kg)</label><input id="nu-fat" type="number" step="0.1" min="0.5" max="1.5" value="0.8" /></div>
+                <div class="setting"><label for="nu-goal">Peso objetivo (kg) <span class="muted small">opcional</span></label><input id="nu-goal" type="number" step="0.1" /></div>
               </div>
               <div id="nu-out" class="td-out"></div>
               <div id="nu-flags"></div>
+              <div id="nu-proj" class="td-sec" hidden></div>
+
+              <div class="td-sec" id="mn-sec">
+                <h3>Menú personalizado del cliente</h3>
+                <p class="td-hint">Platos costarricenses escalados a las kcal y macros de arriba. Se adapta a las alergias del cliente y lo verá en su pestaña «Comida», con lista de compras y guía de intercambios.</p>
+                <div class="setting col"><label>Tiempos de comida</label><div id="mn-count" class="chips"></div></div>
+                <div class="setting col"><label>Perfil del menú</label><div id="mn-style" class="chips"></div></div>
+                <div class="setting col"><label>Alergias o intolerancias <span class="muted small" id="mn-intake"></span></label><div id="mn-allergens" class="chips"></div></div>
+                <div class="setting col"><label>Plato de cada comida</label><div id="mn-slots" class="mn-slots"></div></div>
+                <div class="td-actions"><button id="mn-shuffle" class="btn ghost" type="button">Combinación al azar</button></div>
+                <div id="mn-sum" class="td-out"></div>
+                <div id="mn-notes"></div>
+                <div id="mn-preview" class="mn-preview"></div>
+              </div>
               <div class="td-actions"><button id="nu-save" class="btn accent">Guardar y compartir con el cliente</button></div>
               <p id="nu-msg" class="muted small"></p>
             </div>
@@ -400,6 +423,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/trainer_dashboard.js?v=69"></script>
+  <script type="module" src="js/trainer_dashboard.js?v=70"></script>
 </body>
 </html>
