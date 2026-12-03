@@ -11,6 +11,10 @@
 - **App del cliente → pestaña «Comida»** (aparece cuando el coach comparte su guía): plan del día con gramos y
   medidas caseras, lista de compras con casillas y copia, y guía de intercambios. Se calcula en el dispositivo
   a partir de `coachProfile.nutrition` y `coachProfile.menu`; no requiere cambios en las reglas de Firestore.
+- **Platos vegetarianos y veganos:** 12 platos nuevos (2 por comida más 3 con huevo/lácteos) con tofu, soya
+  texturizada, lentejas, garbanzos y proteína vegetal. Botones «Vegetariana» y «Vegana» en el editor (se marcan
+  solos si el cuestionario del cliente lo indica); también se puede excluir carne y soya. Con cualquier dieta el
+  menú queda dentro del 95-105 % de las metas (probado en 108 combinaciones).
 - Motor puro en `js/menu.js` (sin DOM, compartido por coach y cliente); vista del cliente en `js/meals.js`.
 
 ## Animaciones 3D de los ejercicios nuevos

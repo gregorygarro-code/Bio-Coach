@@ -1,7 +1,7 @@
 // Menú costarricense personalizado: motor puro (sin DOM) que escala platos típicos a las metas
 // de kcal y macros de cada cliente, respetando alergias/intolerancias, y proyección de peso.
 // Lo usan el panel del coach (editar y previsualizar) y la app del cliente (pestaña Comida).
-import * as C from './coach_calc.js?v=70';
+import * as C from './coach_calc.js?v=71';
 
 const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
 
@@ -40,12 +40,12 @@ export const INGREDIENTS = {
   pina_fresas:      I('piña y fresas locales', 'feria', 'carb', 0.7, 10.5, 0.2, 10, 60, g => cups(g / 150)),
   mango_manzana:    I('mango cele o manzana fresca', 'feria', 'carb', 0.5, 14.5, 0.2, 10, 60, g => units(g / 150, 'unidad med.', 'unidades')),
 
-  pechuga_pollo:    I('pechuga de pollo (cocida)', 'carnes', 'protein', 31, 0, 3.2, 5, 40, g => `~${Math.max(1, Math.round(g / 30))} oz cocidas`),
-  posta_magra:      I('posta o falda magra (cocida)', 'carnes', 'protein', 28.5, 0, 5.5, 5, 40, g => `~${Math.max(1, Math.round(g / 30))} oz cocidas`),
-  carne_molida_95:  I('carne molida magra 95/5', 'carnes', 'protein', 26.5, 0, 5.2, 5, 40, g => cups(g / 135)),
+  pechuga_pollo:    I('pechuga de pollo (cocida)', 'carnes', 'protein', 31, 0, 3.2, 5, 40, g => `~${Math.max(1, Math.round(g / 30))} oz cocidas`, ['carne']),
+  posta_magra:      I('posta o falda magra (cocida)', 'carnes', 'protein', 28.5, 0, 5.5, 5, 40, g => `~${Math.max(1, Math.round(g / 30))} oz cocidas`, ['carne']),
+  carne_molida_95:  I('carne molida magra 95/5', 'carnes', 'protein', 26.5, 0, 5.2, 5, 40, g => cups(g / 135), ['carne']),
   tilapia_corvina:  I('filete de tilapia o corvina', 'carnes', 'protein', 24.5, 0, 2.2, 5, 50, g => units(g / 130, 'filete med.', 'filetes'), ['pescado']),
   atun_agua:        I('atún en agua escurrido', 'carnes', 'protein', 24, 0, 1, 5, 45, g => units(g / 100, 'lata chica', 'latas chicas'), ['pescado']),
-  jamon_pavo:       I('jamón de pechuga de pavo', 'carnes', 'protein', 20, 2, 1.8, 10, 30, g => units(g / 25, 'lonja', 'lonjas')),
+  jamon_pavo:       I('jamón de pechuga de pavo', 'carnes', 'protein', 20, 2, 1.8, 10, 30, g => units(g / 25, 'lonja', 'lonjas'), ['carne']),
   claras_huevo:     I('claras de huevo', 'carnes', 'protein', 11, 0.7, 0.2, 15, 33, g => `~${Math.max(1, Math.round(g / 33))} claras`, ['huevo']),
   huevo_entero:     I('huevo entero', 'carnes', 'fat', 12.6, 0.8, 10.6, 25, 55, g => units(g / 55, 'huevo', 'huevos'), ['huevo']),
   yogur_griego:     I('yogur griego natural 0%', 'lacteos', 'protein', 10, 3.8, 0.4, 10, 60, g => cups(g / 225), ['lactosa']),
@@ -53,6 +53,10 @@ export const INGREDIENTS = {
   queso_turrialba:  I('queso Turrialba fresco', 'lacteos', 'fat', 18, 2.5, 19, 5, 15, g => units(g / 30, 'rebanada', 'rebanadas'), ['lactosa']),
   queso_fresco_light: I('queso fresco semidescremado', 'lacteos', 'fat', 19.5, 2.5, 13, 5, 15, g => units(g / 30, 'rebanada', 'rebanadas'), ['lactosa']),
 
+  tofu:             I('tofu firme', 'carnes', 'protein', 12, 2, 7, 10, 60, g => units(g / 100, 'bloque chico', 'bloques chicos'), ['soya']),
+  soya_texturizada: I('soya texturizada hidratada', 'granos', 'protein', 16, 5, 0.5, 10, 60, g => cups(g / 120), ['soya']),
+  proteina_vegetal: I('proteína vegetal en polvo', 'granos', 'protein', 75, 8, 4, 5, 15, g => units(g / 30, 'scoop', 'scoops')),
+  lentejas:         I('lentejas cocidas con olores', 'granos', 'carb', 9, 20, 0.5, 5, 40, g => cups(g / 190)),
   aguacate:         I('aguacate criollo / Hass', 'feria', 'fat', 2, 8.5, 15, 5, 15, g => g <= 35 ? '~¼ aguacate' : g <= 55 ? '~⅓ aguacate' : g <= 85 ? '~½ aguacate' : g <= 115 ? '~¾ aguacate' : units(g / 150, 'aguacate', 'aguacates')),
   aceite_oliva:     I('aceite de oliva extra virgen', 'granos', 'fat', 0, 0, 100, 1, 2, g => g < 12 ? `~${Math.max(0.5, Math.round(g / 5 * 2) / 2)} cdita` : `~${Math.max(1, Math.round(g / 14 * 2) / 2)} cda`),
   mani_tostado:     I('maní tostado sin sal', 'granos', 'fat', 25, 16, 49, 2, 6, g => `~${Math.max(1, Math.round(g / 10))} cda${g >= 15 ? 's' : ''}`, ['frutos_secos']),
@@ -91,6 +95,10 @@ export const DISHES = {
       [['avena',45],['banano_criollo',90],['proteina_whey',25],['yogur_griego',120],['semilla_chia',12],['almendras_mani',12],['cafe_chorreado',240]]),
     D('des_rancheros', 'Huevos rancheros ticos sobre tortilla con aguacate', 'Práctico y saciante', 'Sofríe tomate, chile dulce y cebolla en agua con un toque de achiote: salsa ranchera sin exceso de aceite.',
       [['tortilla_maiz',60],['frijoles_negros',75],['claras_huevo',130],['huevo_entero',55],['aguacate',50],['tomate_rodajas',90],['cafe_chorreado',240]]),
+    D('des_tofu_pinto', 'Gallo pinto con tofu revuelto y aguacate', 'Vegano', 'Desmenuza el tofu en sartén con cúrcuma, cebolla y chile dulce: queda como huevo revuelto.',
+      [['gallo_pinto',140],['tofu',70],['proteina_vegetal',20],['aguacate',45],['pico_gallo',70],['cafe_chorreado',240]]),
+    D('des_avena_veg', 'Avena con banano, proteína vegetal y chía', 'Vegano', 'Cocínala con agua o bebida vegetal y canela; la proteína se agrega al final para que no se corte.',
+      [['avena',50],['banano_criollo',90],['proteina_vegetal',25],['semilla_chia',12],['mani_tostado',12],['cafe_chorreado',240]]),
   ],
   merienda_am: [
     D('mam_fruta_yogur', 'Fruta de feria con yogur griego y chía', 'Fresco y ligero', 'Pica papaya y piña de la feria para toda la semana; la chía hidrata y prolonga la saciedad.',
@@ -101,6 +109,10 @@ export const DISHES = {
       [['proteina_whey',25],['banano_criollo',80],['avena',20],['mani_tostado',10]]),
     D('mam_mango_mani', 'Mango o manzana con maní y huevo duro', 'Feria económico', 'Acompaña el mango con limón y una pizca de sal; cocina varios huevos duros el domingo.',
       [['mango_manzana',150],['claras_huevo',90],['huevo_entero',55],['mani_tostado',12]]),
+    D('mam_veg_batido', 'Batido tropical de piña, banano y proteína vegetal', 'Vegano', 'Licúa con hielo y un chorrito de limón; si sobra, congélalo en moldes.',
+      [['pina_fresas',120],['banano_criollo',80],['proteina_vegetal',25],['semilla_chia',10]]),
+    D('mam_veg_gallito', 'Gallito de frijol y tofu con aguacate', 'Vegano', 'Dora el tofu en comal seco con un toque de salsa Lizano antes de armar el gallito.',
+      [['tortilla_maiz',45],['frijoles_molidos',70],['tofu',35],['proteina_vegetal',12],['aguacate',30]]),
   ],
   almuerzo: [
     D('alm_casado_pollo', 'Casado fit de pollo a la plancha y maduro al airfryer', 'Clásico tico', 'Hornea el plátano maduro 10 min a 180 °C sin freírlo; adereza la ensalada solo con limón y culantro.',
@@ -113,6 +125,12 @@ export const DISHES = {
       [['tilapia_corvina',170],['arroz_blanco',120],['frijoles_negros',95],['ensalada_repollo',100],['aguacate',60],['aceite_oliva',6]]),
     D('alm_bistec', 'Bistec encebollado magro con arroz, frijoles y vainica', 'Clásico de soda', 'Carameliza la cebolla con un chorrito de agua y salsa inglesa en vez de aceite; pide lomo o posta delgada.',
       [['posta_magra',150],['arroz_blanco',115],['frijoles_negros',90],['picadillo_vainica',90],['ensalada_repollo',80],['aguacate',45],['aceite_oliva',5]]),
+    D('alm_veg_lentejas', 'Casado vegano de lentejas, tofu a la plancha y maduro', 'Vegano', 'Cocina las lentejas con culantro coyote, apio y chile dulce; el tofu marinado con limón y ajo se dora en pocos minutos.',
+      [['lentejas',120],['tofu',70],['soya_texturizada',60],['arroz_blanco',100],['platano_maduro',65],['picadillo_vainica',90],['ensalada_repollo',90],['aguacate',45],['aceite_oliva',5]]),
+    D('alm_veg_soya', 'Picadillo de soya con arroz y frijoles', 'Vegano', 'Hidrata la soya en caldo de verduras y sofríela con ajo, achiote y comino como si fuera carne molida.',
+      [['soya_texturizada',120],['arroz_blanco',110],['frijoles_negros',90],['picadillo_chayote',100],['ensalada_repollo',80],['aguacate',45],['aceite_oliva',5]]),
+    D('alm_veg_huevo', 'Casado vegetariano con huevo y queso a la plancha', 'Vegetariano', 'Dora el queso fresco en sartén antiadherente sin aceite y sirve el huevo estrellado con spray.',
+      [['claras_huevo',100],['huevo_entero',55],['queso_fresco_light',60],['arroz_blanco',110],['frijoles_negros',90],['platano_maduro',65],['ensalada_repollo',90],['aguacate',40]]),
   ],
   cafe_pm: [
     D('cpm_cafe_turrialba', 'Café chorreado con pan integral, queso y tomate', 'Hora del café tico', 'Tuesta el pan y gratina ligeramente el queso con rodajas de tomate y orégano.',
@@ -123,6 +141,10 @@ export const DISHES = {
       [['garbanzos',75],['atun_agua',80],['galleta_soda',21],['aceite_oliva',6],['pico_gallo',50]]),
     D('cpm_yogur_frutas', 'Yogur griego con piña o fresas, avena y almendras', 'Dulce saludable', 'Endulza solo con canela o fruta bien madura; ideal si te da antojo de dulce a media tarde.',
       [['yogur_griego',140],['pina_fresas',110],['avena',20],['almendras_mani',12]]),
+    D('cpm_veg_hummus', 'Tortilla con hummus de garbanzo, tofu y tomate', 'Vegano', 'Licúa el garbanzo con limón, ajo y un chorrito de aceite; rinde para varios días en el refri.',
+      [['garbanzos',75],['tofu',50],['proteina_vegetal',15],['tortilla_maiz',45],['tomate_rodajas',60],['aceite_oliva',6],['cafe_chorreado',240]]),
+    D('cpm_veg_queso', 'Pan integral con queso, yogur y tomate', 'Vegetariano', 'Tuesta el pan, gratina el queso con orégano y acompaña con el yogur natural.',
+      [['pan_integral',45],['queso_turrialba',30],['yogur_griego',120],['tomate_rodajas',60],['cafe_chorreado',240]]),
   ],
   cena: [
     D('cen_sopa_negra', 'Sopa negra fit con pollo y huevo duro', 'Clásico nocturno', 'Tuesta la tortilla en el airfryer para darle textura a la sopa; agrega culantro y cebolla picada.',
@@ -133,6 +155,12 @@ export const DISHES = {
       [['tilapia_corvina',165],['camote_cocido',130],['olores_ceviche',90],['aguacate',65],['aceite_oliva',5]]),
     D('cen_gallos_pollo', 'Gallos de pollo mechado con repollo y aguacate', 'Práctico y rápido', 'Arma los gallos abiertos tipo taco con abundante ensalada de repollo con limón para saciarte.',
       [['pechuga_pollo',135],['tortilla_maiz',75],['ensalada_repollo',110],['pico_gallo',60],['aguacate',55],['aceite_oliva',4]]),
+    D('cen_veg_sopa', 'Sopa negra vegana con tofu y tortilla', 'Vegano', 'Sustituye el huevo duro por tofu en cubos; agrega abundante culantro y cebolla picada.',
+      [['caldo_frijol',260],['frijoles_negros',95],['tofu',70],['soya_texturizada',60],['tortilla_maiz',45],['aguacate',45]]),
+    D('cen_veg_picadillo', 'Picadillo de chayote con soya y tortilla', 'Vegano', 'Cocina la soya con ajo, achiote y comino; acompaña con tortilla recién palmeada.',
+      [['soya_texturizada',110],['picadillo_chayote',140],['tortilla_maiz',60],['aguacate',40],['aceite_oliva',4]]),
+    D('cen_veg_tortilla', 'Tortilla de vegetales con queso, camote y ensalada', 'Vegetariano', 'Mezcla vainica, chayote y cebolla picados con el huevo; cuaja a fuego bajo con tapa.',
+      [['claras_huevo',130],['huevo_entero',55],['queso_fresco_light',35],['camote_cocido',130],['ensalada_repollo',100],['aguacate',40]]),
   ],
 };
 
@@ -145,8 +173,11 @@ export const STYLES = {
 };
 export const ALLERGENS = [
   { id:'lactosa', label:'Lácteos / lactosa' }, { id:'huevo', label:'Huevo' }, { id:'frutos_secos', label:'Maní y frutos secos' },
-  { id:'pescado', label:'Pescado' }, { id:'gluten', label:'Gluten (pan, galleta, avena)' },
+  { id:'pescado', label:'Pescado' }, { id:'gluten', label:'Gluten (pan, galleta, avena)' }, { id:'soya', label:'Soya (tofu, soya)' },
+  { id:'carne', label:'Carne y pollo' },
 ];
+// Dietas: conjuntos de exclusión
+export const DIETS = { vegetariana:{ label:'Vegetariana', ex:['carne','pescado'] }, vegana:{ label:'Vegana', ex:['carne','pescado','huevo','lactosa'] } };
 // Texto libre del cuestionario ("lactosa, maní") → ids de exclusión
 export function allergensFromText(txt = ''){
   const t = String(txt).toLowerCase(), out = [];
@@ -155,9 +186,11 @@ export function allergensFromText(txt = ''){
   if(has('huevo')) out.push('huevo');
   if(has('maní', 'mani', 'nuez', 'nueces', 'almendra', 'frutos secos', 'marañón')) out.push('frutos_secos');
   if(has('pescado', 'marisco', 'atún', 'atun', 'tilapia')) out.push('pescado');
+  if(has('soya', 'soja')) out.push('soya');
   if(has('gluten', 'celiaq', 'celíaq', 'trigo')) out.push('gluten');
   return out;
 }
+export function dietExclusions(types = []){ return [...new Set(types.flatMap(t => (DIETS[t] || {}).ex || []))]; }
 
 // Plato adaptado a las exclusiones: quita lo que contiene el alérgeno y lo anota
 function adapt(dish, exclude){
@@ -238,7 +271,7 @@ export function computeMenu(target, opts = {}){
   meals.forEach(m => m.items.forEach(it => {
     const d = INGREDIENTS[it.id];
     if(d.role === 'fixed'){ it.grams = d.min; return; }
-    const step = d.step || 5, minG = d.role === 'veg' ? d.min : Math.max(step, Math.round(d.min * .45 / step) * step);
+    const step = d.step || 5, minG = d.role === 'veg' ? d.min : Math.max(step, Math.round(d.min * (d.role === 'fat' ? .2 : .45) / step) * step);
     it.grams = Math.max(minG, Math.round(it.baseG * (scale[it.role] || 1) / step) * step);
   }));
 
@@ -275,7 +308,7 @@ export function computeMenu(target, opts = {}){
       idx: m.idx, count: DISHES[m.slot.key].length, removed: m.removed, kcal: Math.round(kcal), p: Math.round(p), c: Math.round(c),
       f: Math.round(f), pct: tot.kcal ? Math.round(kcal / tot.kcal * 100) : Math.round(m.slot.w * 100), items };
   });
-  const cats = { carnes:{ title:'Carnes y huevos', icon:'🍗', items:[] }, feria:{ title:'Feria del agricultor', icon:'🥑', items:[] },
+  const cats = { carnes:{ title:'Carnes, huevos y proteína vegetal', icon:'🍗', items:[] }, feria:{ title:'Feria del agricultor', icon:'🥑', items:[] },
                  granos:{ title:'Granos y abarrotes', icon:'🫘', items:[] }, lacteos:{ title:'Lácteos', icon:'🧀', items:[] } };
   Object.values(shop).forEach(s => cats[s.cat].items.push({ id: s.id, name: s.name, grams: Math.round(s.grams), measure: INGREDIENTS[s.id].measure(Math.round(s.grams)) }));
   const comp = { kcal: Math.round(tot.kcal / tKcal * 100), p: Math.round(tot.p / tP * 100), c: Math.round(tot.c / tC * 100), f: Math.round(tot.f / tF * 100) };

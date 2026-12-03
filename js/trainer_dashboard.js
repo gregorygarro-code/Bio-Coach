@@ -1,15 +1,15 @@
 // Panel del coach · un solo coach (rol 'coach' o 'admin', asignado en la consola de Firebase).
 // Expediente del cliente, programa (lo que usa la app del cliente), planes asignados,
 // valoración del estado físico y guía de nutrición.
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=70';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=71';
 import { EQUIPMENT_DETAIL, capsFromDetail, buildGuidedPlan, OBJECTIVES, DEFAULT_OBJECTIVE, POPULATIONS,
-         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL } from './exercises.js?v=70';
-import { injuriesToExclude } from './generator.js?v=70';
-import * as C from './coach_calc.js?v=70';
-import * as IQ from './intake.js?v=70';
-import * as PP from './proposal.js?v=70';
-import * as HB from './habits.js?v=70';
-import * as MN from './menu.js?v=70';
+         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL } from './exercises.js?v=71';
+import { injuriesToExclude } from './generator.js?v=71';
+import * as C from './coach_calc.js?v=71';
+import * as IQ from './intake.js?v=71';
+import * as PP from './proposal.js?v=71';
+import * as HB from './habits.js?v=71';
+import * as MN from './menu.js?v=71';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -904,20 +904,20 @@ function renderProjection(inp, r, katchNoBf){
 let mn = { mealCount: 4, style: 'tradicional', dishes: {}, exclude: [] };
 function fillMenu(){
   const m = cur.cp.menu, hab = (cur.intake && cur.intake.habitos) || {};
-  const fromIntake = [...MN.allergensFromText(hab.allergies || ''), ...((hab.dietType || []).includes('sin_gluten') ? ['gluten'] : [])];
+  const fromIntake = [...MN.allergensFromText(hab.allergies || ''), ...MN.dietExclusions(hab.dietType || []), ...((hab.dietType || []).includes('sin_gluten') ? ['gluten'] : [])];
   const meals = { '3': 3, '4': 4, '5+': 5 }[hab.meals];
   mn = m ? { mealCount: m.mealCount || 4, style: m.style || 'custom', dishes: { ...(m.dishes || {}) }, exclude: [...(m.exclude || [])] }
          : { mealCount: meals || 4, style: 'tradicional', dishes: {}, exclude: [...new Set(fromIntake)] };
   if(!m) mn.dishes = MN.stylePicks(mn.style, mn.exclude, mn.mealCount);
-  const diet = (hab.dietType || []).filter(d => ['vegetariana', 'vegana'].includes(d));
-  $('#mn-intake').textContent = [hab.allergies && `Cuestionario: «${hab.allergies}»`, diet.length && `(${diet.join(', ')}: el banco de platos incluye carne, revísalo)`].filter(Boolean).join(' ');
+  const diet = (hab.dietType || []).filter(d => MN.DIETS[d]);
+  $('#mn-intake').textContent = [hab.allergies && `Cuestionario: «${hab.allergies}»`, diet.length && `Dieta: ${diet.join(', ')}`].filter(Boolean).join(' · ');
 }
 function renderMenu(r){
   $('#mn-sec').hidden = false;
   const chip = (attr, val, label, on) => `<button type="button" class="chip${on ? ' on' : ''}" ${attr}="${val}">${esc(label)}</button>`;
   $('#mn-count').innerHTML = [3, 4, 5].map(n => chip('data-mc', n, `${n} comidas`, mn.mealCount === n)).join('');
   $('#mn-style').innerHTML = Object.entries(MN.STYLES).map(([k, v]) => chip('data-ms', k, v.label, mn.style === k)).join('');
-  $('#mn-allergens').innerHTML = MN.ALLERGENS.map(a => chip('data-ma', a.id, a.label, mn.exclude.includes(a.id))).join('');
+  $('#mn-allergens').innerHTML = Object.entries(MN.DIETS).map(([k, d]) => chip('data-mdiet', k, d.label, d.ex.every(x => mn.exclude.includes(x)))).join('') + MN.ALLERGENS.map(a => chip('data-ma', a.id, a.label, mn.exclude.includes(a.id))).join('');
   const slots = MN.SLOTS[mn.mealCount];
   $('#mn-slots').innerHTML = slots.map(sl => `<label>${sl.icon} ${esc(sl.label)}<select data-md="${sl.key}">${MN.DISHES[sl.key].map((d, i) => {
     const bad = MN.resolveDish(sl.key, i, mn.exclude); const flag = bad.idx !== i ? ' ⚠ no compatible' : bad.removed.length ? ' ⚠ sin ' + bad.removed.length : '';
@@ -937,6 +937,9 @@ $('#mn-sec').addEventListener('click', e => {
   const b = e.target.closest('button'); if(!b) return;
   if(b.dataset.mc){ mn.mealCount = +b.dataset.mc; mn.dishes = MN.stylePicks(mn.style === 'custom' ? 'tradicional' : mn.style, mn.exclude, mn.mealCount); }
   else if(b.dataset.ms){ mn.style = b.dataset.ms; mn.dishes = MN.stylePicks(mn.style, mn.exclude, mn.mealCount); }
+  else if(b.dataset.mdiet){ const ex = MN.DIETS[b.dataset.mdiet].ex, on = ex.every(x => mn.exclude.includes(x));
+    mn.exclude = on ? mn.exclude.filter(x => !ex.includes(x)) : [...new Set([...mn.exclude, ...ex])];
+    mn.dishes = Object.fromEntries(MN.SLOTS[mn.mealCount].map(sl => [sl.key, MN.resolveDish(sl.key, mn.dishes[sl.key], mn.exclude).idx])); }
   else if(b.dataset.ma){ const i = mn.exclude.indexOf(b.dataset.ma); if(i < 0) mn.exclude.push(b.dataset.ma); else mn.exclude.splice(i, 1);
     mn.dishes = Object.fromEntries(MN.SLOTS[mn.mealCount].map(sl => [sl.key, MN.resolveDish(sl.key, mn.dishes[sl.key], mn.exclude).idx])); }
   else if(b.id === 'mn-shuffle'){ mn.style = 'custom';
