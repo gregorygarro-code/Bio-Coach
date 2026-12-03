@@ -1163,3 +1163,17 @@ textarea{ resize:vertical; line-height:1.45; }
 #demo-bar span{ font-weight:500; }
 #demo-bar .demo-actions{ display:flex; gap:12px; flex-wrap:wrap; margin-left:auto; }
 #demo-bar a{ color:#111; font-weight:700; }
+
+/* ===== Ajustes de lanzamiento: interfaz del cliente ===== */
+a.btn{ text-decoration:none; display:inline-block; text-align:center; }
+.dot.restday{ background:var(--muted); }
+.cal-plan.coach{ background:var(--accent); color:#111; }
+.ca-rows{ display:flex; flex-direction:column; margin:10px 0; }
+.ca-row{ display:block; text-align:left; padding:14px 0; border:none; border-top:1px solid var(--line); background:none; color:var(--txt); text-decoration:none; font:inherit; cursor:pointer; }
+.ca-row b{ display:block; }
+.ca-row span{ color:var(--muted); font-size:13.5px; }
+.ca-row::after{ content:'›'; float:right; margin-top:-34px; font-size:22px; color:var(--muted); }
+.hb-hp{ white-space:nowrap; }
+.hb-empty{ color:var(--muted); font-size:15px; margin:10px 0 4px; }
+.gp-glossary{ font-size:13px; color:var(--muted); background:var(--panel2); border-radius:12px; padding:10px 12px; margin:8px 0; }
+.gp-glossary b{ color:var(--txt); }

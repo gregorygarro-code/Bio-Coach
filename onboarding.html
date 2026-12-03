@@ -8,24 +8,25 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=63" />
+  <link rel="stylesheet" href="css/styles.css?v=64" />
 </head>
 <body>
-  <header class="topbar"><div class="brand"><img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=63" alt="Grego Personal Coach" width="160" height="50" /><div class="brand-sub"><h1>Cuestionario del cliente</h1><p class="tagline">Con tus respuestas, tu coach diseña tu plan</p></div></div></header>
+  <header class="topbar"><div class="brand"><img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=64" alt="Grego Personal Coach" width="160" height="50" /><div class="brand-sub"><h1>Cuestionario del cliente</h1><p class="tagline">Con tus respuestas, tu coach diseña tu plan</p></div></div></header>
 
   <main>
     <section class="view active" style="max-width:820px;margin:0 auto">
 
       <!-- Autenticación -->
       <div id="ob-auth" class="card" hidden>
-        <h2 id="ob-auth-title">Crear cuenta de cliente</h2>
-        <p class="muted small">Regístrate o entra con la cuenta que te dio tu coach para completar tu cuestionario.</p>
-        <div class="setting" id="ob-name-row"><label for="ob-name">Nombre</label><input id="ob-name" type="text" autocomplete="name" /></div>
+        <h2 id="ob-auth-title">Entra para tu cuestionario</h2>
+        <p class="muted small">Usa el email y la contraseña que te dio tu coach.</p>
+        <div class="setting" id="ob-name-row" hidden><label for="ob-name">Nombre</label><input id="ob-name" type="text" autocomplete="name" /></div>
         <div class="setting"><label for="ob-email">Email</label><input id="ob-email" type="email" autocomplete="email" /></div>
         <div class="setting"><label for="ob-pass">Contraseña</label><input id="ob-pass" type="password" autocomplete="current-password" /></div>
         <div class="auth-actions">
-          <button id="ob-submit" class="btn accent">Crear cuenta</button>
-          <button id="ob-toggle" class="link">¿Ya tienes cuenta? Iniciar sesión</button>
+          <button id="ob-submit" class="btn accent">Entrar</button>
+          <button id="ob-forgot" class="link" type="button">¿Olvidaste tu contraseña?</button>
+          <button id="ob-toggle" class="link" hidden>¿Ya tienes cuenta? Iniciar sesión</button>
         </div>
         <p id="ob-auth-msg" class="muted small"></p>
       </div>
@@ -34,13 +35,14 @@
       <div id="ob-wizard" hidden>
         <div class="iq-progress card">
           <div class="row-between"><span id="ob-step-lbl" class="iq-step-lbl"></span><span id="ob-who" class="muted small"></span></div>
+          <p class="muted small" style="margin:4px 0 0">10 pasos cortos, unos 10-15 minutos. Se guarda en cada paso: puedes dejarlo y seguir después.</p>
           <div class="iq-bar"><i id="ob-bar"></i></div>
           <div id="ob-dots" class="iq-dots"></div>
         </div>
         <div id="ob-done" class="card iq-done" hidden>
           <h2>Cuestionario enviado</h2>
           <p>Tu coach revisará tus respuestas y preparará tu programación. Te avisará cuando esté publicada en tu app.</p>
-          <div class="auth-actions"><a class="btn accent" href="index.html#entrenar">Ir a mi app</a><button id="ob-review" type="button" class="btn ghost">Revisar mis respuestas</button></div>
+          <div class="auth-actions"><a class="btn accent" href="/#entrenar">Ir a mi app</a><button id="ob-review" type="button" class="btn ghost">Revisar mis respuestas</button></div>
         </div>
         <div id="ob-card" class="card">
           <h2 id="ob-sec-title"></h2>
@@ -61,6 +63,6 @@
     </section>
   </main>
 
-  <script type="module" src="js/onboarding.js?v=63"></script>
+  <script type="module" src="js/onboarding.js?v=64"></script>
 </body>
 </html>

@@ -1,0 +1,8 @@
+# Archivos de desarrollo que no deben publicarse en la web
+research/
+server.py
+iniciar.bat
+LANZAMIENTO.md
+CHANGELOG.md
+PUBLICACION.md
+README.md

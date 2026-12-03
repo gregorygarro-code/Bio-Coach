@@ -1,10 +1,10 @@
 // Cuestionario del cliente por pasos → clients_dossier/{uid}.intake
 // Se guarda en cada paso (se puede retomar) y al final se marca como completo.
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=63';
-import { INTAKE, sectionHTML, bind, readSection, refreshVisibility, missing, legacyMirror, fromLegacy } from './intake.js?v=63';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=64';
+import { INTAKE, sectionHTML, bind, readSection, refreshVisibility, missing, legacyMirror, fromLegacy } from './intake.js?v=64';
 
 const $ = s => document.querySelector(s);
-let M = null, mode = 'register', uid = null;
+let M = null, mode = 'login', uid = null;
 let intake = {}, step = 0, maxSeen = 0, status = 'en_progreso';
 
 async function boot(){
@@ -105,5 +105,11 @@ $('#ob-submit').onclick = async () => {
   }catch(err){ msg.textContent = err.code === 'auth/invalid-credential' ? 'Email o contraseña incorrectos.' : err.message; }
 };
 $('#ob-logout').onclick = () => M.signOut(M.auth);
+$('#ob-forgot').onclick = async () => {
+  const email = $('#ob-email').value.trim(), msg = $('#ob-auth-msg');
+  if(!email){ msg.textContent = 'Escribe tu email y vuelve a pulsar.'; return; }
+  try{ await M.sendPasswordResetEmail(M.auth, email); msg.textContent = `Te enviamos un correo a ${email} para elegir una contraseña nueva.`; }
+  catch{ msg.textContent = 'No pudimos enviar el correo. Revisa el email o pídele ayuda a tu coach.'; }
+};
 
 boot();

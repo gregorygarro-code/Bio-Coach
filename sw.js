@@ -2,34 +2,33 @@
 // Cachea los estáticos locales (HTML, CSS, JS, JSON de ejercicios, iconos) para
 // funcionar sin conexión y sin servidor. Los recursos externos (MediaPipe, fuentes,
 // Supabase) se cachean bajo demanda tras el primer uso.
-const V = 'v63';
+const V = 'v64';
 const CACHE = 'fitcoach-' + V;
 
 // Estáticos locales a precachear. Las rutas con ?v= deben coincidir con index.html.
 const ASSETS = [
   './',
-  'index.html',
   'manifest.json',
   'icon.svg',
   'favicon.svg',
   'apple-touch-icon.png',
   'icon-192.png',
   'og-image.svg',
-  'brand/logo/grego-horizontal-corto-color.svg?v=63',
-  'css/styles.css?v=63',
-  'js/app.js?v=63',
-  'js/exercises.js?v=63',
-  'js/biomech.js?v=63',
-  'js/generator.js?v=63',
-  'js/demos.js?v=63',
-  'js/pose.js?v=63',
-  'js/utils.js?v=63',
-  'js/audio.js?v=63',
-  'js/storage.js?v=63',
-  'js/api.js?v=63',
-  'js/config.js?v=63',
-  'data/exercises.json?v=63',
-  'media/3d/index.json?v=63',   // los vídeos 3D se cachean al verlos (app.js los pide enteros)
+  'brand/logo/grego-horizontal-corto-color.svg?v=64',
+  'css/styles.css?v=64',
+  'js/app.js?v=64',
+  'js/exercises.js?v=64',
+  'js/biomech.js?v=64',
+  'js/generator.js?v=64',
+  'js/demos.js?v=64',
+  'js/pose.js?v=64',
+  'js/utils.js?v=64',
+  'js/audio.js?v=64',
+  'js/storage.js?v=64',
+  'js/api.js?v=64',
+  'js/config.js?v=64',
+  'data/exercises.json?v=64',
+  'media/3d/index.json?v=64',   // los vídeos 3D se cachean al verlos (app.js los pide enteros)
 ];
 
 self.addEventListener('install', e=>{
@@ -46,20 +45,35 @@ self.addEventListener('activate', e=>{
   );
 });
 
+// Una respuesta que llegó tras una redirección no se puede entregar a una navegación
+// (Chrome la convierte en error de red: era el «link roto» entre el panel y la app).
+function clean(res){
+  if(!res || !res.redirected) return res;
+  return res.blob().then(body => new Response(body, { status: res.status, statusText: res.statusText, headers: res.headers }));
+}
+
 self.addEventListener('fetch', e=>{
   const req = e.request;
-  if(req.method!=='GET') return;                 // no interceptamos POST (Gemini/Supabase)
+  if(req.method!=='GET') return;                 // no interceptamos POST
   const url = new URL(req.url);
 
-  // Local (mismo origen): cache-first, con actualización en segundo plano.
+  // Páginas (navegación): red primero para ver siempre la última versión; caché solo sin conexión.
+  if(req.mode === 'navigate'){
+    e.respondWith(
+      fetch(req).then(clean).catch(()=>caches.match('./').then(clean))
+    );
+    return;
+  }
+
+  // Estáticos locales: caché primero, con actualización en segundo plano.
   if(url.origin === self.location.origin){
     e.respondWith(
       caches.match(req).then(hit=>{
         const net = fetch(req).then(res=>{
-          if(res && res.ok){ const copy=res.clone(); caches.open(CACHE).then(c=>c.put(req, copy)); }
+          if(res && res.ok && !res.redirected){ const copy=res.clone(); caches.open(CACHE).then(c=>c.put(req, copy)); }
           return res;
         }).catch(()=>hit);
-        return hit || net;
+        return hit ? clean(hit) : net;
       })
     );
     return;

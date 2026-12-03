@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-FitCoach Casa - servidor estático local para desarrollo.
+Grego Personal Coach - servidor estático local para desarrollo.
 
 Sirve la app con cabeceras 'no-store' para que el navegador SIEMPRE cargue la
 última versión (evita el problema de la caché al desarrollar).
@@ -19,6 +19,13 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
 class Handler(SimpleHTTPRequestHandler):
+    # URLs limpias como en Vercel: /trainer_dashboard → trainer_dashboard.html
+    def translate_path(self, path):
+        p = super().translate_path(path)
+        if not os.path.exists(p) and os.path.exists(p + ".html"):
+            return p + ".html"
+        return p
+
     def end_headers(self):
         self.send_header("Cache-Control", "no-store, must-revalidate")
         super().end_headers()
@@ -28,7 +35,7 @@ def main():
     handler = partial(Handler, directory=BASE_DIR)
     srv = ThreadingHTTPServer(("127.0.0.1", PORT), handler)
     print("=" * 50)
-    print(f"  FitCoach Casa  ->  http://localhost:{PORT}")
+    print(f"  Grego Personal Coach  ->  http://localhost:{PORT}")
     print("  Servidor estático (sin caché). Datos locales en el navegador.")
     print("  Ctrl+C para detener.")
     print("=" * 50)

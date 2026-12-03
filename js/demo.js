@@ -5,7 +5,7 @@
 // arranca fuerte (semanas 1-2), tiene una semana de cierre contable con poco sueño, estrés alto,
 // sesiones perdidas y comida emocional (semana 3), y se está recuperando (semana 4) con una molestia
 // de rodilla puntual. Su coach ya le dejó dos mensajes. Contexto: Carlos (constante) y Marta (sin registrar).
-import { buildProposal, nextMonday } from './proposal.js?v=63';
+import { buildProposal, nextMonday } from './proposal.js?v=64';
 
 const FS = 'gp_demo_fs', USER = 'gp_demo_user';
 const pad = n => String(n).padStart(2, '0');
@@ -13,7 +13,8 @@ const key = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())
 const daysAgo = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return d; };
 const clone = o => o == null ? o : JSON.parse(JSON.stringify(o));
 function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-const ACCOUNTS = { 'coach@demo.grego': 'coach-demo', 'laura@demo.grego': 'cli-laura', 'carlos@demo.grego': 'cli-carlos', 'marta@demo.grego': 'cli-marta' };
+const ACCOUNTS = { 'coach@demo.grego': 'coach-demo', 'laura@demo.grego': 'cli-laura', 'carlos@demo.grego': 'cli-carlos', 'marta@demo.grego': 'cli-marta',
+  ...(() => { try{ return JSON.parse(sessionStorage.getItem('gp_demo_acc') || '{}'); }catch{ return {}; } })() };
 
 // ---------- Datos del caso ----------
 function publish(store, uid, cp, startAgo, weeks = 4){
@@ -119,8 +120,9 @@ if(!store){ store = seed(); try{ sessionStorage.setItem(FS, JSON.stringify(store
 const save = () => { try{ sessionStorage.setItem(FS, JSON.stringify(store)); }catch{} };
 const coachPage = /trainer_dashboard|admin/.test(location.pathname);
 let user = L(USER);
-if(!user || (coachPage && user.uid !== 'coach-demo')) user = coachPage ? { uid: 'coach-demo', email: 'coach@demo.grego' } : user || { uid: 'cli-laura', email: 'laura@demo.grego' };
-const setUser = u => { user = u; try{ sessionStorage.setItem(USER, JSON.stringify(u)); }catch{} listeners.forEach(cb => cb(user)); };
+if(user === 'out') user = null;                       // cerró sesión: se respeta (sirve para probar el acceso)
+else if(!user || (coachPage && user.uid !== 'coach-demo')) user = coachPage ? { uid: 'coach-demo', email: 'coach@demo.grego' } : user || { uid: 'cli-laura', email: 'laura@demo.grego' };
+const setUser = u => { user = u; try{ sessionStorage.setItem(USER, JSON.stringify(u || 'out')); }catch{} listeners.forEach(cb => cb(user)); };
 const listeners = [];
 const isObj = o => o && typeof o === 'object' && !Array.isArray(o);
 const merge = (a, b) => { const out = { ...a }; for(const k in b) out[k] = isObj(a[k]) && isObj(b[k]) ? merge(a[k], b[k]) : clone(b[k]); return out; };
@@ -154,9 +156,11 @@ const mods = {
     setUser({ uid, email }); return { user };
   },
   async createUserWithEmailAndPassword(a, email){
-    const uid = 'cli-' + Math.random().toString(36).slice(2, 8); ACCOUNTS[email] = uid;
+    const uid = 'cli-' + Math.random().toString(36).slice(2, 8); ACCOUNTS[String(email).trim().toLowerCase()] = uid;
+    try{ const acc = L('gp_demo_acc') || {}; acc[String(email).trim().toLowerCase()] = uid; sessionStorage.setItem('gp_demo_acc', JSON.stringify(acc)); }catch{}
     const u = { uid, email }; if(!a.secondary) setUser(u); return { user: u };
   },
+  async sendPasswordResetEmail(){ /* demo: no se envía nada */ },
   async signOut(a){ if(a && a.secondary) return; setUser(null); },
   initializeApp: () => ({}), getAuth: () => ({ secondary: true, currentUser: null }), getFirestore: () => ({}), deleteApp: async () => {},
 };
@@ -168,9 +172,9 @@ function banner(){
   const bar = document.createElement('div');
   bar.id = 'demo-bar';
   bar.innerHTML = `<b>Modo demostración</b><span>Datos simulados: nada se guarda en tu cuenta.</span>
-    <span class="demo-actions"><a href="trainer_dashboard.html?demo=1" data-as="coach-demo">Ver como coach</a>
-    <a href="index.html?demo=1#perfil" data-as="cli-laura">Ver como Laura (cliente)</a>
-    <a href="#" data-reset>Restablecer</a><a href="index.html?demo=0">Salir</a></span>`;
+    <span class="demo-actions"><a href="/trainer_dashboard?demo=1" data-as="coach-demo">Ver como coach</a>
+    <a href="/?demo=1#perfil" data-as="cli-laura">Ver como Laura (cliente)</a>
+    <a href="#" data-reset>Restablecer</a><a href="/?demo=0">Salir</a></span>`;
   document.body.prepend(bar);
   bar.addEventListener('click', e => {
     const as = e.target.closest('[data-as]');

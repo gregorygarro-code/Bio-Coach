@@ -1,5 +1,21 @@
 # Registro de cambios — FitCoach Casa
 
+## Puesta a punto para el primer cliente
+- **Arreglado el enlace roto** entre el panel del coach y la app: con las URLs limpias de Vercel,
+  el service worker entregaba una respuesta redirigida y Chrome la bloqueaba. Ahora las páginas se
+  piden a la red primero, nunca se sirve una respuesta redirigida y los enlaces usan `/`,
+  `/trainer_dashboard` y `/onboarding`. `server.py` también entiende URLs limpias.
+- **Interfaz del cliente más simple:** tras entrar va directo al cuestionario si no lo ha completado;
+  sin la portada promocional entre sus pestañas; Perfil muestra «Mi cuenta» (cuestionario, cambiar
+  contraseña, ajustes, cerrar sesión) en vez del formulario de perfil y el plan mensual automático;
+  el Calendario muestra las sesiones del coach y su contenido; «Cómo leer tu sesión» explica en
+  lenguaje sencillo series, RIR, ritmo y circuitos; sin «0 de racha»; estado vacío claro en hábitos;
+  mensajes de error de cámara y acceso comprensibles.
+- **Acceso solo con cuenta del coach** y **«¿Olvidaste tu contraseña?»** en la app y en el cuestionario.
+- Modo demostración: respeta el cierre de sesión y las cuentas creadas en la demo.
+- Limpieza: eliminado `supabase_schema.sql`; `.vercelignore` para no publicar archivos de desarrollo.
+- Nueva guía `LANZAMIENTO.md` con la lista para arrancar y recomendaciones.
+
 ## Seguimiento y feedback del coach + caso simulado
 - **Panel · Seguimiento** (pantalla inicial): todos los clientes con cumplimiento de 7 días,
   último registro, racha, último feedback y marca «revisar» (dolor ≥ 6, cumplimiento < 60 % o

@@ -1,14 +1,14 @@
 // Panel del coach · un solo coach (rol 'coach' o 'admin', asignado en la consola de Firebase).
 // Expediente del cliente, programa (lo que usa la app del cliente), planes asignados,
 // valoración del estado físico y guía de nutrición.
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=63';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=64';
 import { EQUIPMENT_DETAIL, capsFromDetail, buildGuidedPlan, OBJECTIVES, DEFAULT_OBJECTIVE, POPULATIONS,
-         TRAIN_GOALS, FINISHERS, GROUPS, getExercise } from './exercises.js?v=63';
-import { injuriesToExclude } from './generator.js?v=63';
-import * as C from './coach_calc.js?v=63';
-import * as IQ from './intake.js?v=63';
-import * as PP from './proposal.js?v=63';
-import * as HB from './habits.js?v=63';
+         TRAIN_GOALS, FINISHERS, GROUPS, getExercise } from './exercises.js?v=64';
+import { injuriesToExclude } from './generator.js?v=64';
+import * as C from './coach_calc.js?v=64';
+import * as IQ from './intake.js?v=64';
+import * as PP from './proposal.js?v=64';
+import * as HB from './habits.js?v=64';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
