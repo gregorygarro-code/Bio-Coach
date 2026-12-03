@@ -1,5 +1,17 @@
 # Registro de cambios — FitCoach Casa
 
+## Pestaña «Plan nutricional» en el panel del coach (sesiones 1 a 1)
+- Pestaña propia junto a Nutrición, pensada para mostrarla al cliente: metabolismo en reposo, gasto
+  diario, meta diaria (con % y kcal de déficit o superávit) y fecha estimada de llegada a la meta.
+- **Ajuste de calorías en vivo** (−30 % a +15 %) con zonas agresivo / óptimo / suave / mantener-subir y
+  ritmo semanal (kg y % del peso); «Volver al ajuste de la fase» deshace el cambio manual. Se guarda con la guía.
+- **Macronutrientes** en barra 100 % y tarjetas (g, %, kcal, g/kg).
+- **Proyección de peso en el tiempo**: gráfica realista (recalcula el gasto cada semana) frente a teórica
+  (7 700 kcal/kg), con la meta y su fecha; tooltip semana a semana (ratón, dedo o flechas del teclado)
+  y vista de tabla con hitos.
+- El menú personalizado se mueve a esta pestaña. Botón **Pantalla completa** que oculta la lista de clientes.
+- Nutrición queda para los datos base; «Ver plan nutricional →» lleva a la nueva pestaña.
+
 ## Menú costarricense personalizado por cliente (NutriMetric integrado)
 - **Panel del coach → Nutrición:** nuevo bloque «Menú personalizado del cliente». Toma las kcal y macros
   de la guía del cliente y arma el día con platos ticos (gallo pinto, casado, sopa negra, ceviche…):

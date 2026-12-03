@@ -1,15 +1,16 @@
 // Panel del coach · un solo coach (rol 'coach' o 'admin', asignado en la consola de Firebase).
 // Expediente del cliente, programa (lo que usa la app del cliente), planes asignados,
 // valoración del estado físico y guía de nutrición.
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=71';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=72';
 import { EQUIPMENT_DETAIL, capsFromDetail, buildGuidedPlan, OBJECTIVES, DEFAULT_OBJECTIVE, POPULATIONS,
-         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL } from './exercises.js?v=71';
-import { injuriesToExclude } from './generator.js?v=71';
-import * as C from './coach_calc.js?v=71';
-import * as IQ from './intake.js?v=71';
-import * as PP from './proposal.js?v=71';
-import * as HB from './habits.js?v=71';
-import * as MN from './menu.js?v=71';
+         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL } from './exercises.js?v=72';
+import { injuriesToExclude } from './generator.js?v=72';
+import * as C from './coach_calc.js?v=72';
+import * as IQ from './intake.js?v=72';
+import * as PP from './proposal.js?v=72';
+import * as HB from './habits.js?v=72';
+import * as MN from './menu.js?v=72';
+import * as NV from './nutri_view.js?v=72';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -104,14 +105,15 @@ function initStatic(){
     const weights = k === 'dossier' ? ((cur && cur.dossier && cur.dossier.fisico && cur.dossier.fisico.weights) || {}) : collectEquip().weights;
     renderEquip(ids, weights);
   });
-  $$('.td-tabs .tab').forEach(t => t.onclick = () => { selectPane(t.dataset.pane); if(t.dataset.pane === 'plan') ensureSuggestion(); });
+  $$('.td-tabs .tab').forEach(t => t.onclick = () => { selectPane(t.dataset.pane); if(t.dataset.pane === 'plan') ensureSuggestion(); if(t.dataset.pane === 'pn' && cur) renderNutOut(); });
+  let rzT; window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { if(cur && !$('[data-pane="pn"].td-pane').hidden) renderNutOut(); }, 150); });
   $('#pp-days').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => `<button type="button" class="chip" data-wd="${d}">${PP.WEEKDAY[d]}</button>`).join('');
   $$('#pp-days [data-wd]').forEach(b => b.onclick = () => b.classList.toggle('on'));
   $('#td-search').oninput = renderList;
   $$('[data-pane="eval"] input, [data-pane="eval"] textarea').forEach(el => el.addEventListener('input', renderEvalOut));
   $$('[data-pane="nut"] input, [data-pane="nut"] select').forEach(el => el.addEventListener('input', renderNutOut));
   $$('[data-pane="nut"] select').forEach(el => el.addEventListener('change', renderNutOut));
-  $('#nu-phase').addEventListener('change', () => { $('#nu-prot').value = C.PHASES[$('#nu-phase').value].prot; renderNutOut(); });
+  $('#nu-phase').addEventListener('change', () => { $('#nu-prot').value = C.PHASES[$('#nu-phase').value].prot; nuAdj = null; renderNutOut(); });
 }
 function selectPane(p){
   $$('.td-tabs .tab').forEach(t => t.classList.toggle('active', t.dataset.pane === p));
@@ -840,7 +842,9 @@ function fillNutrition(){
   $('#nu-formula').value = n.formula || 'mifflin';
   $('#nu-prot').value = n.protPerKg || C.PHASES[$('#nu-phase').value].prot;
   $('#nu-fat').value = n.fatPerKg || 0.8;
-  $('#nu-goal').value = n.goalKg ?? '';
+  $('#pn-goal').value = n.goalKg ?? '';
+  nuAdj = Number.isFinite(n.adj) && n.adj !== (C.PHASES[$('#nu-phase').value] || {}).adj ? n.adj : null;
+  $('#pn-title').textContent = 'Plan nutricional de ' + ((cur.user && (cur.user.name || cur.user.email)) || 'tu cliente');
   fillMenu();
   $('#nu-msg').textContent = n.updatedAt ? `Compartida con el cliente el ${new Date(n.updatedAt).toLocaleDateString('es')}.` : '';
   renderNutOut();
@@ -848,14 +852,14 @@ function fillNutrition(){
 function readNut(){
   return { sex: $('#nu-sex').value, age: num('#nu-age'), weightKg: num('#nu-weight'), heightCm: num('#nu-height'),
     bodyFat: num('#nu-bf'), formula: $('#nu-formula').value, activity: $('#nu-activity').value, phase: $('#nu-phase').value,
-    protPerKg: num('#nu-prot'), fatPerKg: num('#nu-fat'), minutes: cur.cp.minutes || 45, populations: cur.cp.populations || [] };
+    adj: nuAdj ?? undefined, protPerKg: num('#nu-prot'), fatPerKg: num('#nu-fat'), minutes: cur.cp.minutes || 45, populations: cur.cp.populations || [] };
 }
 function renderNutOut(){
   if(!cur) return;
   const inp = readNut();
   const katchNoBf = inp.formula === 'katch' && !inp.bodyFat;
   const r = C.nutritionPlan(katchNoBf ? { ...inp, formula:'mifflin' } : inp);
-  if(!r){ $('#nu-out').innerHTML = '<p class="muted small">Indica edad, peso y talla.</p>'; $('#nu-flags').innerHTML = ''; $('#nu-proj').hidden = true; $('#mn-sec').hidden = true; return null; }
+  if(!r){ $('#nu-out').innerHTML = '<p class="muted small">Indica edad, peso y talla.</p>'; $('#nu-flags').innerHTML = ''; $('#mn-sec').hidden = true; $('#pn-body').hidden = true; $('#pn-empty').hidden = false; return null; }
   const t = (l, v, s) => `<div><span>${l}</span><b>${v}</b>${s ? `<em>${s}</em>` : ''}</div>`;
   $('#nu-out').innerHTML = t('TMB', r.bmr + ' kcal', C.FORMULAS[r.formula].split(' (')[0]) + t('Gasto diario (GET)', r.tdee + ' kcal')
     + t('Objetivo', r.kcal + ' kcal', C.PHASES[r.phase].label) + t('Proteína', r.protein + ' g', `${r.pct.protein} % · ${r.protPerKg} g/kg`)
@@ -865,40 +869,62 @@ function renderNutOut(){
   if(katchNoBf) notes.unshift('Katch-McArdle necesita el % de grasa: se usa Mifflin-St Jeor.');
   if(r.refWeight !== inp.weightKg) notes.push(`Proteína y grasas calculadas sobre un peso de referencia de ${r.refWeight} kg (IMC ≥ 30).`);
   $('#nu-flags').innerHTML = notes.map(w => `<p class="td-flag">${esc(w)}</p>`).join('');
-  renderProjection(inp, r, katchNoBf);
+  renderPlan(inp, r, katchNoBf, notes);
   renderMenu(r);
   return r;
 }
-$('#nu-save').onclick = async () => {
-  const r = renderNutOut(); if(!r) return;
-  const inp = readNut();
-  const goalKg = num('#nu-goal');
-  await saveCoachProfile({
+async function saveNutrition(msgEl){
+  const r = renderNutOut(); if(!r){ msgEl.textContent = 'Faltan edad, peso o talla en Nutrición.'; return; }
+  const inp = readNut(), goalKg = num('#pn-goal');
+  const ok = await saveCoachProfile({
     nutrition: clean({ ...r, weightKg: inp.weightKg, heightCm: inp.heightCm, bodyFat: inp.bodyFat, goalKg, updatedAt: Date.now() }),
     menu: clean({ mealCount: mn.mealCount, style: mn.style, dishes: mn.dishes, exclude: mn.exclude, updatedAt: Date.now() }),
-  }, $('#nu-msg'));
-};
-
-// ---------- Proyección de peso ----------
-function renderProjection(inp, r, katchNoBf){
-  const box = $('#nu-proj'), goal = num('#nu-goal');
-  if(!goal || !inp.weightKg){ box.hidden = true; return; }
-  const pr = MN.projection({ ...inp, formula: katchNoBf ? 'mifflin' : inp.formula, goalKg: goal, kcal: r.kcal });
-  box.hidden = false;
-  if(!pr || !pr.valid){
-    box.innerHTML = `<h3>Proyección de peso</h3><p class="td-flag">Con ${r.kcal} kcal ${goal < inp.weightKg ? 'no hay déficit' : 'no hay superávit'} para llegar a ${goal} kg: ajusta la fase.</p>`;
-    return;
-  }
-  const dt = w => new Date(Date.now() + w * 7 * 864e5).toLocaleDateString('es', { day:'numeric', month:'short', year:'numeric' });
-  const at = w => pr.series[Math.min(w, pr.series.length - 1)];
-  const rows = [4, 8, 12].filter(w => pr.goalWeek == null || w < pr.goalWeek).map(w => [`Semana ${w}`, w]);
-  if(pr.goalWeek != null) rows.push([`Meta (sem. ${Math.ceil(pr.goalWeek)})`, pr.goalWeek]);
-  box.innerHTML = `<h3>Proyección de peso</h3>
-    <p class="td-hint">Ritmo inicial ${pr.weeklyKg > 0 ? '−' : '+'}${Math.abs(pr.weeklyKg)} kg/sem. Modelo adaptativo: recalcula el gasto cada semana al cambiar el peso.${pr.stalled ? ' Se estanca antes de la meta: habrá que reajustar kcal.' : ''}</p>
-    <table class="td-table"><thead><tr><th>Hito</th><th>Fecha</th><th>Peso</th></tr></thead><tbody>
-    ${rows.map(([l, w]) => `<tr><td><b>${l}</b></td><td>${dt(w)}</td><td>${(w === pr.goalWeek ? goal : at(Math.round(w))).toFixed(1)} kg</td></tr>`).join('')}
-    </tbody></table>${pr.goalWeek == null ? '<p class="td-hint">No llega a la meta en 2 años con este plan.</p>' : ''}`;
+  }, msgEl);
+  if(ok){ $('#nu-msg').textContent = $('#pn-msg').textContent = msgEl.textContent; }
 }
+$('#nu-save').onclick = () => saveNutrition($('#nu-msg'));
+$('#pn-save').onclick = () => saveNutrition($('#pn-msg'));
+$('#nu-to-plan').onclick = () => { selectPane('pn'); renderNutOut(); };
+
+// ---------- Plan nutricional (vista para la sesión 1 a 1) ----------
+let nuAdj = null;   // ajuste calórico manual (−0,18 = −18 %); null = el de la fase
+function renderPlan(inp, r, katchNoBf, notes){
+  $('#pn-body').hidden = false; $('#pn-empty').hidden = true;
+  const goal = num('#pn-goal');
+  const proj = goal && inp.weightKg ? MN.projection({ ...inp, formula: katchNoBf ? 'mifflin' : inp.formula, goalKg: goal, kcal: r.kcal }) : null;
+  const act = C.ACTIVITY.find(a => a.id === r.activity);
+  $('#pn-kpis').innerHTML = NV.kpisHTML({ r, formulaName: C.FORMULAS[r.formula].split(' (')[0], activityLabel: act ? act.label.split(' (')[0] : '', proj, goal });
+  $('#pn-alerts').innerHTML = notes.map(w => `<p class="td-flag">${esc(w)}</p>`).join('');
+  const adjPct = Math.round(r.adj * 100);
+  if(document.activeElement !== $('#pn-adj')) $('#pn-adj').value = adjPct;
+  $('#pn-adj-out').textContent = (adjPct > 0 ? '+' : adjPct < 0 ? '−' : '') + Math.abs(adjPct) + ' %';
+  const z = NV.zoneOf(r.adj);
+  $('#pn-zone').textContent = `${z.icon} ${z.text}`;
+  $('#pn-adj-reset').hidden = nuAdj == null;
+  const wk = (r.tdee - r.kcal) * 7 / 7700;
+  $('#pn-rate').textContent = Math.abs(wk) < 0.01 ? 'Estable' : `${wk > 0 ? '−' : '+'}${Math.abs(wk).toFixed(2).replace('.', ',')} kg/sem`;
+  $('#pn-rate2').textContent = inp.weightKg && Math.abs(wk) >= 0.01 ? `${(Math.abs(wk) / inp.weightKg * 100).toFixed(2).replace('.', ',')} % del peso por semana` : '';
+  $('#pn-macros').innerHTML = NV.macrosHTML(r);
+  const chart = $('#pn-chart'), legend = $('#pn-chart-legend');
+  if(!goal){ chart.innerHTML = '<p class="muted small">Indica el peso objetivo para ver la proyección en el tiempo.</p>'; legend.innerHTML = ''; $('#pn-mile').innerHTML = ''; return; }
+  if(!proj || !proj.valid){
+    chart.innerHTML = `<p class="td-flag">Con ${r.kcal} kcal ${goal < inp.weightKg ? 'no hay déficit' : 'no hay superávit'} para llegar a ${NV.kg(goal)}: mueve el ajuste de calorías.</p>`;
+    legend.innerHTML = ''; $('#pn-mile').innerHTML = ''; return;
+  }
+  NV.renderProjectionChart(chart, legend, proj, inp.weightKg, goal);
+  $('#pn-mile').innerHTML = NV.milestonesHTML(proj, inp.weightKg, goal);
+}
+$('#pn-adj').addEventListener('input', e => { nuAdj = +e.target.value / 100; renderNutOut(); });
+$('#pn-goal').addEventListener('input', () => renderNutOut());
+$('#pn-adj-reset').addEventListener('click', () => { nuAdj = null; renderNutOut(); });
+$('#pn-present').addEventListener('click', async () => {
+  const on = !document.body.classList.contains('pn-present');
+  document.body.classList.toggle('pn-present', on);
+  $('#pn-present').textContent = on ? 'Salir de pantalla completa' : 'Pantalla completa';
+  try{ if(on && !document.fullscreenElement) await document.documentElement.requestFullscreen(); else if(!on && document.fullscreenElement) await document.exitFullscreen(); }catch{}
+  renderNutOut();
+});
+document.addEventListener('fullscreenchange', () => { if(!document.fullscreenElement && document.body.classList.contains('pn-present')){ document.body.classList.remove('pn-present'); $('#pn-present').textContent = 'Pantalla completa'; renderNutOut(); } });
 
 // ---------- Menú personalizado ----------
 let mn = { mealCount: 4, style: 'tradicional', dishes: {}, exclude: [] };

@@ -9,7 +9,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=71" />
+  <link rel="stylesheet" href="css/styles.css?v=72" />
   <style>
     .td-wrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;max-width:1240px;margin:0 auto}
     @media(max-width:860px){ .td-wrap{grid-template-columns:minmax(0,1fr)} }
@@ -22,6 +22,58 @@
     .td-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px}
     .td-tabs .tab{padding:8px 14px}
     .td-pane[hidden]{display:none}
+    /* Plan nutricional (presentación 1 a 1) */
+    .pn{--s1:#257de0;--s2:#f47230;--s3:#00b894;--goal:#5C6A6B}
+    .pn-bar{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+    .pn-bar h3{margin:0;font-size:18px}
+    .pn-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .pn-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px}
+    .pn-kpi{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+    .pn-kpi span{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+    .pn-kpi b{display:block;font-size:28px;line-height:1.15;margin-top:4px;font-variant-numeric:tabular-nums}
+    .pn-kpi b small{font-size:13px;font-weight:500;color:var(--muted)}
+    .pn-kpi em{display:block;font-style:normal;font-size:12.5px;color:var(--muted);margin-top:2px}
+    .pn-kpi.hl{border-color:var(--accent);background:#fff}
+    .pn-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:12px}
+    .pn-card{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--panel);margin-top:12px}
+    .pn-grid .pn-card{margin-top:0}
+    .pn-card h4{margin:0 0 8px;font-size:15px}
+    .pn-adj-row{display:flex;align-items:center;gap:12px}
+    .pn-adj-row input{flex:1;accent-color:var(--accent)}
+    .pn-adj-row output{min-width:78px;text-align:right;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+    .pn-zones{display:flex;gap:2px;margin:4px 90px 0 0;font-size:10.5px;color:var(--muted)}
+    .pn-zones span{border-top:3px solid var(--line);padding-top:2px;text-align:center;white-space:nowrap;overflow:hidden}
+    .pn-zones span:nth-child(2){border-color:var(--txt);color:var(--txt);font-weight:600}
+    .pn-zone{margin:8px 0;font-size:13.5px}
+    .pn-row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
+    .pn-rate{background:var(--panel2);border-radius:12px;padding:8px 10px}
+    .pn-rate span{display:block;font-size:11.5px;color:var(--muted)}
+    .pn-rate b{font-size:17px} .pn-rate em{display:block;font-style:normal;font-size:12px;color:var(--muted)}
+    .pn-stack{display:flex;gap:2px;height:22px;margin:4px 0 10px}
+    .pn-stack div{border-radius:4px;min-width:4px}
+    .pn-mac{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+    .pn-mac > div{border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+    .pn-mac span{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+    .pn-mac i{width:10px;height:10px;border-radius:3px;display:inline-block}
+    .pn-mac b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+    .pn-mac em{display:block;font-style:normal;font-size:12px;color:var(--muted)}
+    .pn-legend{display:flex;gap:14px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+    .pn-legend i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-right:5px}
+    .pn-chart{position:relative;margin-top:6px}
+    .pn-chart svg{display:block;width:100%;height:auto;overflow:visible}
+    .pn-chart text{font-size:11.5px;fill:var(--muted);font-variant-numeric:tabular-nums}
+    .pn-chart .lbl{fill:var(--txt);font-weight:600;font-size:12px}
+    .pn-tip{position:absolute;pointer-events:none;background:#111;color:#fff;border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.45;white-space:nowrap;transform:translate(-50%,-100%);opacity:0;transition:opacity .12s}
+    .pn-tip b{font-weight:700}
+    .pn-table summary{cursor:pointer;font-size:13px;color:var(--muted);margin-top:8px}
+    #mn-sec .td-hint{margin-bottom:6px}
+    @media(max-width:560px){ .pn-row2{grid-template-columns:1fr} .pn-mac{grid-template-columns:1fr} .pn-zones{margin-right:0} }
+    /* Pantalla completa para la sesión */
+    body.pn-present .td-wrap{grid-template-columns:minmax(0,1fr);max-width:1400px}
+    body.pn-present .td-wrap > aside, body.pn-present .td-tabs, body.pn-present header, body.pn-present .tabs{display:none}
+    body.pn-present .pn-kpi b{font-size:36px}
+    body.pn-present .pn .td-hint{display:none}
+
     .mn-slots{display:grid;gap:8px;margin-top:6px}
     .mn-slots label{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px;align-items:center;font-size:13px}
     .mn-slots select{width:100%}
@@ -109,7 +161,7 @@
   </style>
 </head>
 <body>
-  <header class="topbar"><div class="brand"><img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=71" alt="Grego Personal Coach" width="160" height="50" /><div class="brand-sub"><h1>Panel del coach</h1><p class="tagline" id="td-me"></p></div></div>
+  <header class="topbar"><div class="brand"><img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=72" alt="Grego Personal Coach" width="160" height="50" /><div class="brand-sub"><h1>Panel del coach</h1><p class="tagline" id="td-me"></p></div></div>
     <nav class="tabs"><a class="link" href="/">App de clientes</a><button id="td-logout" class="link" hidden>Cerrar sesión</button></nav>
   </header>
 
@@ -161,6 +213,7 @@
               <button class="tab" data-pane="plan">Programación</button>
               <button class="tab" data-pane="eval">Valoración</button>
               <button class="tab" data-pane="nut">Nutrición</button>
+              <button class="tab" data-pane="pn">Plan nutricional</button>
               <button class="tab" data-pane="hab">Hábitos</button>
             </div>
 
@@ -322,14 +375,51 @@
                 <div class="setting"><label for="nu-phase">Fase</label><select id="nu-phase"></select></div>
                 <div class="setting"><label for="nu-prot">Proteína (g/kg)</label><input id="nu-prot" type="number" step="0.1" min="0.8" max="3" /></div>
                 <div class="setting"><label for="nu-fat">Grasas (g/kg)</label><input id="nu-fat" type="number" step="0.1" min="0.5" max="1.5" value="0.8" /></div>
-                <div class="setting"><label for="nu-goal">Peso objetivo (kg) <span class="muted small">opcional</span></label><input id="nu-goal" type="number" step="0.1" /></div>
               </div>
               <div id="nu-out" class="td-out"></div>
               <div id="nu-flags"></div>
-              <div id="nu-proj" class="td-sec" hidden></div>
 
-              <div class="td-sec" id="mn-sec">
-                <h3>Menú personalizado del cliente</h3>
+              <div class="td-actions"><button id="nu-save" class="btn accent">Guardar y compartir con el cliente</button><button id="nu-to-plan" class="btn ghost" type="button">Ver plan nutricional →</button></div>
+              <p id="nu-msg" class="muted small"></p>
+            </div>
+
+
+            <!-- Plan nutricional: para mostrar al cliente en la sesión 1 a 1 -->
+            <div class="td-pane pn" data-pane="pn" hidden>
+              <div class="pn-bar">
+                <div><h3 id="pn-title">Plan nutricional</h3>
+                  <p class="td-hint">Para revisarlo con el cliente. Edad, peso, talla, actividad y proteína se editan en Nutrición.</p></div>
+                <div class="pn-actions"><button id="pn-present" class="btn ghost" type="button">Pantalla completa</button><button id="pn-save" class="btn accent" type="button">Guardar y compartir</button></div>
+              </div>
+              <p id="pn-msg" class="muted small"></p>
+              <p id="pn-empty" class="td-flag" hidden>Faltan edad, peso o talla del cliente: complétalos en la pestaña Nutrición.</p>
+              <div id="pn-body">
+                <div id="pn-kpis" class="pn-kpis"></div>
+                <div id="pn-alerts"></div>
+                <div class="pn-grid">
+                  <section class="pn-card">
+                    <h4>Ajuste de calorías</h4>
+                    <div class="pn-adj-row"><input id="pn-adj" type="range" min="-30" max="15" step="1" aria-describedby="pn-adj-out" /><output id="pn-adj-out"></output></div>
+                    <div class="pn-zones" aria-hidden="true"><span style="flex:8">Agresivo</span><span style="flex:7">Óptimo</span><span style="flex:12">Suave</span><span style="flex:18">Mantener / subir</span></div>
+                    <p id="pn-zone" class="pn-zone"></p>
+                    <div class="pn-row2">
+                      <div class="setting"><label for="pn-goal">Peso objetivo (kg)</label><input id="pn-goal" type="number" step="0.1" /></div>
+                      <div class="pn-rate"><span>Ritmo inicial</span><b id="pn-rate"></b><em id="pn-rate2"></em></div>
+                    </div>
+                    <button id="pn-adj-reset" class="link" type="button">Volver al ajuste de la fase</button>
+                  </section>
+                  <section class="pn-card">
+                    <h4>Macronutrientes del día</h4>
+                    <div id="pn-macros"></div>
+                  </section>
+                </div>
+                <section class="pn-card">
+                  <div class="row-between"><h4>Proyección de peso</h4><span id="pn-chart-legend" class="pn-legend"></span></div>
+                  <div id="pn-chart" class="pn-chart"></div>
+                  <details class="pn-table"><summary>Ver como tabla</summary><div id="pn-mile"></div></details>
+                </section>
+              <section class="pn-card" id="mn-sec">
+                <h4>Menú personalizado</h4>
                 <p class="td-hint">Platos costarricenses escalados a las kcal y macros de arriba. Se adapta a las alergias del cliente y lo verá en su pestaña «Comida», con lista de compras y guía de intercambios.</p>
                 <div class="setting col"><label>Tiempos de comida</label><div id="mn-count" class="chips"></div></div>
                 <div class="setting col"><label>Perfil del menú</label><div id="mn-style" class="chips"></div></div>
@@ -339,9 +429,8 @@
                 <div id="mn-sum" class="td-out"></div>
                 <div id="mn-notes"></div>
                 <div id="mn-preview" class="mn-preview"></div>
+              </section>
               </div>
-              <div class="td-actions"><button id="nu-save" class="btn accent">Guardar y compartir con el cliente</button></div>
-              <p id="nu-msg" class="muted small"></p>
             </div>
 
             <!-- Hábitos diarios del cliente -->
@@ -423,6 +512,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/trainer_dashboard.js?v=71"></script>
+  <script type="module" src="js/trainer_dashboard.js?v=72"></script>
 </body>
 </html>

@@ -144,7 +144,8 @@ export function nutritionPlan(p){
   const act = ACTIVITY.find(a => a.id === p.activity) || ACTIVITY[2];
   const ph = PHASES[p.phase] || PHASES.mantenimiento;
   const tdee = base * act.f;
-  const kcal = Math.round(tdee * (1 + ph.adj) / 10) * 10;
+  const adj = Number.isFinite(p.adj) ? p.adj : ph.adj;   // ajuste manual (p. ej. −0,18) sobre el de la fase
+  const kcal = Math.round(tdee * (1 + adj) / 10) * 10;
   const b = bmi(p.weightKg, p.heightCm);
   const refWeight = b && b >= 30 ? r1(25 * (p.heightCm / 100) ** 2) : p.weightKg;
   const protPerKg = ok(p.protPerKg) ? p.protPerKg : ph.prot;
@@ -157,12 +158,12 @@ export function nutritionPlan(p){
   const pct = x => kcal ? Math.round(x / kcal * 100) : 0;
   const warnings = [];
   const pops = p.populations || [];
-  if(ph.adj < 0 && pops.some(x => x === 'embarazo' || x === 'posparto')) warnings.push('Embarazo / posparto: no apliques déficit calórico; deriva a nutricionista.');
-  if(ph.adj < -0.15 && pops.includes('adolescente')) warnings.push('Adolescente: evita déficits agresivos; prioriza hábitos.');
+  if(adj < 0 && pops.some(x => x === 'embarazo' || x === 'posparto')) warnings.push('Embarazo / posparto: no apliques déficit calórico; deriva a nutricionista.');
+  if(adj < -0.15 && pops.includes('adolescente')) warnings.push('Adolescente: evita déficits agresivos; prioriza hábitos.');
   if(pops.includes('diabetes')) warnings.push('Diabetes: reparte los carbohidratos y coordina con su médico o nutricionista.');
   if(kcal < (p.sex === 'F' ? 1200 : 1500)) warnings.push('Las kcal quedan por debajo del mínimo prudente: reduce el déficit.');
   if(carbs < 100) warnings.push('Carbohidratos muy bajos para entrenar con intensidad.');
   return { bmr:Math.round(base), tdee:Math.round(tdee), kcal, protein, fat, carbs, waterMl, refWeight,
-           protPerKg, fatPerKg, phase:p.phase || 'mantenimiento', activity:act.id, formula:p.formula || 'mifflin',
+           protPerKg, fatPerKg, adj, phase:p.phase || 'mantenimiento', activity:act.id, formula:p.formula || 'mifflin',
            pct:{ protein:pct(protein * 4), carbs:pct(carbs * 4), fat:pct(fat * 9) }, warnings };
 }
