@@ -3,8 +3,8 @@
 // ejecuta el filtrado/selección según los parámetros del usuario. La parte
 // biomecánica (funciones de medición/checks) sigue viviendo en exercises.js;
 // aquí trabajamos solo con la parte declarativa + el historial (sobrecarga).
-import { buildGuidedPlan, getExercise } from './exercises.js?v=66';
-import { lastResultFor, loadPlans } from './storage.js?v=66';
+import { buildGuidedPlan, getExercise } from './exercises.js?v=67';
+import { lastResultFor, loadPlans } from './storage.js?v=67';
 
 // Semana del mesociclo (1..4+) a partir del primer día auto-planificado en el calendario
 function mesoWeek(){
@@ -29,7 +29,7 @@ let _catalog = null, _loading = null;
 export async function loadCatalog(){
   if(_catalog) return _catalog;
   if(_loading) return _loading;
-  _loading = fetch('data/exercises.json?v=66')
+  _loading = fetch('data/exercises.json?v=67')
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
     .then(j=>{ _catalog = j.exercises || []; return _catalog; })
     .catch(err=>{ console.warn('[generator] no se pudo cargar el catálogo JSON:', err.message); _catalog = []; return _catalog; });
@@ -214,7 +214,7 @@ function buildBlocks(plan, restPost, opts={}){
   const mainPost  = endurance ? 180 : restPost;   // descanso_entre_series / post-bloque
 
   for(const s of warm)
-    blocks.push({ bloque:++n, tipo:'Calentamiento', ejercicios:[stepDTO(s)], descanso_entre_ejercicios:0, descanso_post_bloque:PHASE_REST });
+    blocks.push({ bloque:++n, tipo: s.fn || 'Calentamiento', ejercicios:[stepDTO(s)], descanso_entre_ejercicios:0, descanso_post_bloque:PHASE_REST });
 
   // Empareja principales de dos en dos (antagonista por la alternancia de la selección)
   for(let i=0; i<main.length; i+=2){
@@ -229,6 +229,9 @@ function buildBlocks(plan, restPost, opts={}){
     });
   }
 
+  const core = plan.steps.filter(s=>s.phase==='core'), cond = plan.steps.filter(s=>s.phase==='cond');
+  if(core.length) blocks.push({ bloque:++n, tipo:'Abdomen', ejercicios:core.map(s=>stepDTO(s)), descanso_entre_ejercicios:15, descanso_post_bloque:45 });
+  if(cond.length) blocks.push({ bloque:++n, tipo:'Cardio final', ejercicios:cond.map(s=>stepDTO(s)), descanso_entre_ejercicios:0, descanso_post_bloque:PHASE_REST });
   for(const s of cool)
     blocks.push({ bloque:++n, tipo:'Vuelta a la calma', ejercicios:[stepDTO(s)], descanso_entre_ejercicios:0, descanso_post_bloque:PHASE_REST });
 

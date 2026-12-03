@@ -1,5 +1,5 @@
 // Fase 4 · Consulta del plan prescrito por el entrenador e inyección en el motor.
-import { getExercise } from './exercises.js?v=66';
+import { getExercise } from './exercises.js?v=67';
 
 const todayKey = () => new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD local
 
@@ -29,6 +29,14 @@ export function buildPlanFromPrescription(planDoc){
       rest: s.rest, est: 0, rir: s.rir || null, cat: s.cat || null, fn: s.fn || null, fmt: s.fmt || null,
     };
   }).filter(Boolean);
+  // Planes publicados antes del cambio de estructura: el cardio en máquina del calentamiento
+  // pasa al final (antes de los estiramientos) como cardio continuo.
+  const warmCardio = steps.filter(s => s.phase === 'warmup' && s.ex.group === 'cardio');
+  if(warmCardio.length){
+    warmCardio.forEach(s => { steps.splice(steps.indexOf(s), 1); s.phase = 'cond'; s.fn = s.fn || 'Cardio continuo'; s.rest = 0; s.sets = 1; });
+    const hasCond = steps.some(s => s.phase === 'cond');
+    if(!hasCond){ const cool = steps.findIndex(s => s.phase === 'cooldown'); steps.splice(cool < 0 ? steps.length : cool, 0, ...warmCardio); }
+  }
 
   const rest = (planDoc.steps && planDoc.steps[0] && planDoc.steps[0].rest) || 90;
   return {

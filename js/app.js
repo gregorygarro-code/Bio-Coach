@@ -1,17 +1,17 @@
 // ===== FitCoach Casa · app principal =====
-import { MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=66';
-import { createDemoPlayer, resolveDemo } from './demos.js?v=66';
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=66';
-import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=66';
-import { createPoseLandmarker } from './pose.js?v=66';
-import * as generator from './generator.js?v=66';
-import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=66';
-import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=66';
-import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=66';
-import * as api from './api.js?v=66';
-import * as store from './storage.js?v=66';
-import * as HB from './habits.js?v=66';
-import { detectDeviations, signatureOf, MovementMatcher } from './biomech.js?v=66';
+import { MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=67';
+import { createDemoPlayer, resolveDemo } from './demos.js?v=67';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=67';
+import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=67';
+import { createPoseLandmarker } from './pose.js?v=67';
+import * as generator from './generator.js?v=67';
+import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=67';
+import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=67';
+import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=67';
+import * as api from './api.js?v=67';
+import * as store from './storage.js?v=67';
+import * as HB from './habits.js?v=67';
+import { detectDeviations, signatureOf, MovementMatcher } from './biomech.js?v=67';
 
 const $  = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -115,11 +115,11 @@ const webmOk=()=> document.createElement('video').canPlayType('video/webm; codec
   const fig=document.querySelector('.hero-figure'), reps=document.getElementById('hero-reps');
   if(!fig) return;
   const base='media/3d/squat';
-  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=66`, alt:'', className:'hero-3d' });
+  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=67`, alt:'', className:'hero-3d' });
   img.onload=()=>fig.replaceWith(img);
   if(settings.reduceMotion) return;
   // Descarga completa como blob (igual que en la previsualización) para que el service worker la cachee
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=66`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=67`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       const v=Object.assign(document.createElement('video'), { src:URL.createObjectURL(blob), muted:true, loop:true, autoplay:true, playsInline:true, className:'hero-3d' });
@@ -213,7 +213,7 @@ const PHASE_LABEL = { warmup:'Calentamiento', main:'Principal', cooldown:'Vuelta
 
 function renderFinisherChips(){
   const wrap=$('#finisher-chips'); if(!wrap) return; wrap.innerHTML='';
-  for(const [key,label] of [['','Ninguno'], ...Object.entries(FINISHERS).map(([k,f])=>[k,f.label])]){
+  for(const [key,label] of [['','Sin WOD'], ...Object.entries(FINISHERS).map(([k,f])=>[k,CARDIO_NAME[k]||f.label])]){
     const el=document.createElement('button');
     el.className='chip time'+(sessionFinisher===key?' on':'');
     el.textContent=label;
@@ -465,7 +465,7 @@ async function regenPlan(){
 }
 
 // Tarjeta expandible de un ejercicio (reutilizada en la vista por bloques)
-function gpItemHTML(s, n){
+function gpItemHTML(s, n, chip){
   const perSide = s.bilateral ? (s.mode==='hold' ? ' ×2 lados' : ' por lado') : '';
   const dose = (s.mode==='hold' ? `${s.sets>1?s.sets+'× ':''}${s.secs}s` : `${s.sets} × ${s.repsLabel||s.reps}`) + perSide;
   const ovTxt = s.overload ? plainOverload(s.overload.note) : '';
@@ -476,7 +476,7 @@ function gpItemHTML(s, n){
   return `<details class="gp-item">
     <summary class="gp-sum">
       ${tag}<span class="gp-emoji">${s.emoji}</span>
-      <span class="gp-main"><span class="gp-name">${s.name}</span> ${rir} ${ov}</span>
+      <span class="gp-main"><span class="gp-name">${s.name}</span> ${chip?`<span class="gp-phase">${chip}</span>`:''} ${rir} ${ov}</span>
       <span class="gp-sets">${dose}</span>
       <span class="gp-chevron">▾</span>
     </summary>
@@ -513,8 +513,8 @@ function renderGuidedPreview(){
 
   let html = '';
   if(warm.length){
-    html += blockHTML('Calentamiento', 'warm', warm.map(s=>gpItemHTML(s)).join(''),
-      'Un ejercicio tras otro, a ritmo suave, para preparar el cuerpo.');
+    html += blockHTML('Calentamiento · movilidad y activación', 'warm', warm.map(s=>gpItemHTML(s, '', s.fn)).join(''),
+      'Primero suelta las articulaciones y después activa los músculos que vas a usar. Ritmo suave, sin cansarte.');
   }
   for(let i=0, b=1; i<main.length; i+=BLOCK_SIZE, b++){
     const block = main.slice(i, i+BLOCK_SIZE);
@@ -532,7 +532,7 @@ function renderGuidedPreview(){
       `${coreB[0].sets} series. Descansa 45 s entre series.`);
   }
   if(cond.length){
-    const f = cond[0].fmt || { label:cond[0].fn, type:'legacy' };
+    const f = cond[0].fmt || { label:cond[0].fn, type: cond[0].fn==='Cardio continuo' ? 'steady' : 'legacy' };
     const desc = {
       tabata:`${f.intervals} rondas de ${f.work} s a buen ritmo y ${f.rest} s de pausa, alternando los ejercicios.`,
       hiit:`${f.intervals} rondas de ${f.work} s a buen ritmo y ${f.rest} s de pausa, alternando los ejercicios.`,
@@ -540,9 +540,10 @@ function renderGuidedPreview(){
       rft:`Completa ${f.rounds} vueltas lo más rápido que puedas, con buena técnica (máximo ${f.minutes} min).`,
       emom:`${f.minutes} min: al empezar cada minuto haz las repeticiones de un ejercicio y descansa lo que quede de ese minuto.`,
       edt:`${f.minutes} min: alterna 5 repeticiones de cada ejercicio con un peso exigente; descansa lo que necesites.`,
+      steady:`${Math.round((cond[0].secs||300)/60)} min a ritmo cómodo y constante: puedes hablar, pero no cantar.`,
     }[f.type] || `${cond[0].secs} s de trabajo y ${cond[0].rest} s de pausa.`;
-    const CARDIO = { tabata:'Intervalos cortos', hiit:'Intervalos', amrap:'Máximas vueltas', rft:'Contra reloj', emom:'Cada minuto', edt:'Alternos' };
-    html += blockHTML(`Cardio · ${CARDIO[f.type] || 'Intervalos'}`, 'main', cond.map(s=>gpItemHTML({...s, rir:null, sets:1})).join(''), desc);
+    const CARDIO = { tabata:'Intervalos cortos', hiit:'Intervalos', amrap:'Máximas vueltas', rft:'Contra reloj', emom:'Cada minuto', edt:'Alternos', steady:'Continuo' };
+    html += blockHTML(`Cardio final · ${CARDIO[f.type] || 'Intervalos'}`, 'main', cond.map(s=>gpItemHTML({...s, rir:null, sets:1})).join(''), desc);
   }
   if(cool.length){
     html += blockHTML('Estiramientos', 'cool', cool.map(s=>gpItemHTML(s)).join(''), '');
@@ -581,7 +582,7 @@ function buildSupersetQueue(steps, fullRest){
     for(let set=1;set<=t;set++) q.push({ step:s, ex:s.ex, setNum:set, totalSets:t, blockNo, tipo,
       posInBlock:0, blockSize:1, restAfter:(set===t?rest:between), newExercise:(set===1) }); };
 
-  warm.forEach(s=>single(s,'Calentamiento',PHASE_REST));
+  warm.forEach(s=>single(s, s.fn || 'Calentamiento', PHASE_REST));
 
   const TIPO = {1:'Serie', 2:'Bloque de 2 ejercicios', 3:'Bloque de 3 ejercicios'};
   for(let i=0;i<main.length;i+=BLOCK_SIZE){
@@ -605,7 +606,7 @@ function buildSupersetQueue(steps, fullRest){
   steps.filter(s=>s.phase==='core').forEach(s=>single(s,'Abdomen',s.rest||45));
   const cond = steps.filter(s=>s.phase==='cond');
   if(cond.length && cond[0].fmt) appendIntervalBlock(q, cond, ++blockNo);
-  else cond.forEach(s=>single(s,'Cardio',s.rest||30));
+  else cond.forEach(s=>single(s,'Cardio final',s.rest||30));
   cool.forEach(s=>single(s,'Estiramientos',PHASE_REST));
   if(q.length) q[q.length-1].restAfter=0;   // sin descanso tras la última serie
   return q;
@@ -803,7 +804,7 @@ $('#gb-quit').addEventListener('click', ()=>{ if(setActive) endSet(false); guide
 let previewEx=null, previewDemo=null, previewToken=0, previewBlobUrl=null;
 // Demos 3D pregrabadas (visor-3d → media/3d/<id>.webm|mp4|jpg); index.json lista los ids disponibles.
 let video3d=null;
-const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=66')
+const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=67')
   .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(a=>new Set(a))
   .catch(()=>{ video3d=null; return new Set(); });   // sin memorizar el fallo: se reintenta en la siguiente demo
 
@@ -823,11 +824,11 @@ function renderPreviewVideo(ex){
 function renderPreview3d(box, ex, token){
   const base=`media/3d/${ex.id}`;
   const img=document.createElement('img');
-  img.className='demo-video'; img.src=`${base}.jpg?v=66`; img.alt=`Demostración 3D: ${ex.name}`;
+  img.className='demo-video'; img.src=`${base}.jpg?v=67`; img.alt=`Demostración 3D: ${ex.name}`;
   box.appendChild(img);                         // póster inmediato (y único fotograma con movimiento reducido)
   if(settings.reduceMotion) return;
   // Se descarga entero como blob: <video> pide rangos (206) que el service worker no puede cachear
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=66`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=67`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       if(token!==previewToken) return;
@@ -1800,7 +1801,7 @@ async function openRoutinePreview(key, plan, date){
   renderPreviewBlocks(routine);
 }
 // Sesión publicada por el coach: vista previa de sus ejercicios, tal cual se entrenará
-const PHASE_NAME = { warmup:'Calentamiento', main:'Ejercicios principales', core:'Abdomen', cond:'Cardio', cooldown:'Estiramientos' };
+const PHASE_NAME = { warmup:'Calentamiento · movilidad y activación', main:'Ejercicios principales', core:'Abdomen', cond:'Cardio final', cooldown:'Estiramientos' };
 function openCoachSession(cs){
   const dlg=$('#modal-rutina-preview'); if(!dlg) return;
   const plan = buildPlanFromPrescription(cs);

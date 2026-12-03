@@ -164,6 +164,10 @@ const DEMO_ALIAS = {
   bulgarian_end:'bulgarian', bulgarian_jump:'bulgarian', hip_thrust:'glute_bridge',
   single_leg_dl:'rdl', trx_row:'row', kb_swing_end:'swing', scap_dips:'dip',
   plank_static:'plank', plank_dynamic:'plank',
+  // Calentamiento y funcional/WOD (movimiento equivalente)
+  squat_to_stand:'squat', band_dislocates:'shoulder_circles', ytw:'superman',
+  bear_crawl:'mountain_climber', high_knees:'marching', skater:'lunge', sit_up:'crunch',
+  db_snatch:'swing', db_clean_press:'thruster', renegade_row:'row',
 };
 // Devuelve la clave de animación válida para un id (directa o por alias), o null.
 export function resolveDemo(id){

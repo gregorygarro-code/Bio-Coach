@@ -7,7 +7,7 @@
 //  - Progresión semanal: Base (aprender y ajustar cargas, más RIR) → Progreso (series efectivas,
 //    +1 serie en los dos primeros ejercicios desde la 2.ª semana de progreso) → Descarga
 //    (la mitad de series, más RIR y sin bloque final) cuando el bloque dura 4 semanas o más.
-import { buildGuidedPlan, capsFromDetail, OBJECTIVES, GROUPS } from './exercises.js?v=66';
+import { buildGuidedPlan, capsFromDetail, OBJECTIVES, GROUPS } from './exercises.js?v=67';
 
 export const WEEKDAY = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 export const SPLITS = {
@@ -68,7 +68,7 @@ export function serializeStep(s){
 export function applyPhase(steps, phase, progIndex = 0){
   let mainIdx = -1;
   return steps
-    .filter(s => !(phase === 'descarga' && s.phase === 'cond'))
+    .filter(s => !(phase === 'descarga' && s.phase === 'cond' && s.fmt))   // en descarga se quita el WOD; el cardio continuo se mantiene
     .map(s => {
       const st = { ...s };
       if(st.phase !== 'main') return st;

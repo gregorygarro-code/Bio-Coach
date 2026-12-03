@@ -1,14 +1,14 @@
 // Panel del coach · un solo coach (rol 'coach' o 'admin', asignado en la consola de Firebase).
 // Expediente del cliente, programa (lo que usa la app del cliente), planes asignados,
 // valoración del estado físico y guía de nutrición.
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=66';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=67';
 import { EQUIPMENT_DETAIL, capsFromDetail, buildGuidedPlan, OBJECTIVES, DEFAULT_OBJECTIVE, POPULATIONS,
-         TRAIN_GOALS, FINISHERS, GROUPS, getExercise } from './exercises.js?v=66';
-import { injuriesToExclude } from './generator.js?v=66';
-import * as C from './coach_calc.js?v=66';
-import * as IQ from './intake.js?v=66';
-import * as PP from './proposal.js?v=66';
-import * as HB from './habits.js?v=66';
+         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL } from './exercises.js?v=67';
+import { injuriesToExclude } from './generator.js?v=67';
+import * as C from './coach_calc.js?v=67';
+import * as IQ from './intake.js?v=67';
+import * as PP from './proposal.js?v=67';
+import * as HB from './habits.js?v=67';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -71,14 +71,16 @@ const LIKES = [
 ];
 // Bloque final sugerido por gustos (si el objetivo no trae uno)
 const LIKE_FINISHER = { crossfit:'amrap', hiit:'tabata', funcional:'emom', cardio:'hiit', ciclismo:'hiit' };
-const PHASE_LABEL = { warmup:'Calentamiento', main:'Bloque principal', core:'Core', cond:'Condición física', cooldown:'Vuelta a la calma' };
+const PHASE_LABEL = { warmup:'Calentamiento · movilidad y activación', main:'Bloque principal', core:'Core', cond:'Cardio final (WOD o continuo)', cooldown:'Vuelta a la calma' };
+// Métodos del catálogo que se muestran junto a cada ejercicio (fuerza se da por hecho)
+const methodTags = ex => ((ex && ex.methods) || []).filter(m => m === 'funcional' || m === 'wod').map(m => METHOD_LABEL[m]);
 
 let staticDone = false;
 function initStatic(){
   if(staticDone) return; staticDone = true;
   $('#cp-objective').innerHTML = Object.entries(OBJECTIVES).map(([k, o]) => opt(k, o.label)).join('');
   $('#cp-zone').innerHTML = opt('', 'Según el objetivo') + Object.entries(TRAIN_GOALS).map(([k, g]) => opt(k, g.label)).join('');
-  const fin = opt('', 'Ninguno') + Object.entries(FINISHERS).map(([k, f]) => opt(k, f.label)).join('');
+  const fin = opt('', 'Sin WOD (cardio continuo si hay máquina)') + Object.entries(FINISHERS).map(([k, f]) => opt(k, f.label)).join('');
   $('#cp-finisher').innerHTML = fin; $('#pl-finisher').innerHTML = fin;
   $('#pl-group').innerHTML = Object.entries(GROUPS).filter(([k]) => k !== 'all').map(([k, g]) => opt(k, g.label)).join('');
   $('#cp-pops').innerHTML = Object.entries(POPULATIONS).map(([k, p]) => `<button type="button" class="chip" data-pop="${k}">${esc(p.label)}</button>`).join('');
@@ -344,6 +346,7 @@ function stepMeta(s){
   if(s.cat) bits.push(s.cat);
   if(s.rir) bits.push('RIR ' + s.rir);
   if(s.fn && !s.fmt) bits.push(s.fn);
+  if(s.phase === 'main') bits.push(...methodTags(s.ex || getExercise(s.id)));
   if(s.bilateral) bits.push(s.mode === 'hold' ? '×2 lados' : 'por lado');
   return bits.join(' · ');
 }
@@ -485,7 +488,7 @@ function sessionStepsHTML(s, si){
     const ex = getExercise(st.id) || { name: st.id, emoji: '' };
     if(st.phase !== last){ html += `<div class="td-phase">${esc(PHASE_LABEL[st.phase] || st.phase)}</div>`; last = st.phase; }
     const hold = st.mode === 'hold';
-    const meta = [st.fmt && st.fmt.label, st.cat, st.rir && 'RIR ' + st.rir, !st.fmt && st.fn].filter(Boolean).join(' · ');
+    const meta = [st.fmt && st.fmt.label, st.cat, st.rir && 'RIR ' + st.rir, !st.fmt && st.fn, ...(st.phase === 'main' ? methodTags(ex) : [])].filter(Boolean).join(' · ');
     html += `<div class="td-step" data-s="${si}" data-k="${k}">
       <span class="nm">${ex.emoji || ''} ${esc(ex.name)}<small>${esc(meta)}</small></span>
       <input type="number" min="1" max="10" data-f="sets" value="${st.sets || 1}" aria-label="Series" />

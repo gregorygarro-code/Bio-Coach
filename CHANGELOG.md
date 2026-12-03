@@ -1,5 +1,25 @@
 # Registro de cambios — FitCoach Casa
 
+## Nueva estructura de sesión y catálogo por métodos (funcional, WOD)
+- **Calentamiento sin cardio:** primero movilidad de las articulaciones que se van a usar y después
+  activación de los músculos del grupo que se entrena (tren inferior: tobillo/cadera + glúteo;
+  tren superior: torácica/hombro + escápulas; full body: mezcla de ambos; core: columna/cadera + core).
+  2-3 de movilidad y 1-2 de activación según la duración; no se repiten en la parte principal.
+- **Cardio al final**, antes de los estiramientos: el WOD elegido (AMRAP, EMOM, rondas por tiempo,
+  Tabata, HIIT, EDT) o, si no hay WOD y el cliente tiene máquina, 6-10 min de cardio continuo.
+  En semanas de descarga se quita el WOD pero se mantiene el cardio continuo. Los planes ya
+  publicados con cardio en el calentamiento lo muestran automáticamente al final.
+- **Revisión del catálogo (143 ejercicios):** cada ejercicio indica sus métodos (fuerza, funcional,
+  WOD, cardio, movilidad, activación, estiramiento, prevención). Nuevos de calentamiento: balanceos de
+  pierna, círculos de cadera, inchworm, pases de hombro con banda, sentadilla profunda con apertura,
+  pasos laterales con banda, Y-T-W. Nuevos funcionales/WOD: burpee, saltos de tijera, rodillas arriba,
+  saltos de patinador, saltar la cuerda, boxeo de sombra (bajo impacto), gateo de oso, arrancada con
+  mancuerna, cargada y press, remo renegado y sit-up. Corregidos multiarticulares sin marcar
+  (front squat, hip thrust, TRX…) y variantes duplicadas que ya no se eligen.
+- **WOD mejor armados:** piernas + empuje/tracción + cuerpo completo/cardio, sin barra pesada ni
+  banco; las regresiones (sentadilla a la silla, marcha…) solo si la población lo requiere.
+- El panel del coach muestra «Funcional · WOD» en cada ejercicio y «Movilidad/Activación» en el calentamiento.
+
 ## Hábitos en su pestaña, lenguaje sencillo y Guía para clientes
 - **Pestaña «Hábitos»** junto a Entrenar (antes dentro de Perfil). Un punto naranja avisa de
   mensajes nuevos del coach y desaparece al verlos. Para clientes, Ajustes pasa a Perfil → Mi cuenta.

@@ -1,7 +1,7 @@
 {
-  "version": 1,
-  "generated": "2026-09-22",
-  "count": 105,
+  "version": 2,
+  "generated": "2026-12-03",
+  "count": 143,
   "exercises": [
     {
       "id": "squat",
@@ -52,7 +52,13 @@
         "Empuja desde el talón"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Sentadilla%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Sentadilla%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod"
+      ],
+      "dup": null
     },
     {
       "id": "pushup",
@@ -101,7 +107,13 @@
         "Aprieta el abdomen"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Flexiones%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Flexiones%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod"
+      ],
+      "dup": null
     },
     {
       "id": "lunge",
@@ -151,7 +163,13 @@
         "Peso repartido"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Zancadas%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Zancadas%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod"
+      ],
+      "dup": null
     },
     {
       "id": "plank",
@@ -195,7 +213,12 @@
         "Respira"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Plancha%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Plancha%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
     },
     {
       "id": "curl",
@@ -240,7 +263,11 @@
         "Sin impulso de la espalda"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Curl%20de%20b%C3%ADceps%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Curl%20de%20b%C3%ADceps%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
     },
     {
       "id": "ohp",
@@ -285,7 +312,13 @@
         "Baja controlado a la altura del mentón"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Press%20de%20hombro%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Press%20de%20hombro%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod"
+      ],
+      "dup": null
     },
     {
       "id": "row",
@@ -335,7 +368,13 @@
         "No tires con impulso"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Remo%20inclinado%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Remo%20inclinado%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod"
+      ],
+      "dup": null
     },
     {
       "id": "rdl",
@@ -385,7 +424,13 @@
         "Termina de pie apretando glúteo"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Peso%20muerto%20rumano%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Peso%20muerto%20rumano%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod"
+      ],
+      "dup": null
     },
     {
       "id": "swing",
@@ -406,7 +451,7 @@
       "explosive": true,
       "cardio": false,
       "isolation": false,
-      "compound": false,
+      "compound": true,
       "prehab": false,
       "prehabFocus": null,
       "holdDefault": null,
@@ -429,7 +474,13 @@
         "Ritmo explosivo y controlado"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Swing%20(kettlebell)%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Swing%20(kettlebell)%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod"
+      ],
+      "dup": null
     },
     {
       "id": "facepull",
@@ -473,7 +524,11 @@
         "Controla la vuelta"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Face%20pull%20(banda)%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Face%20pull%20(banda)%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
     },
     {
       "id": "lateral",
@@ -518,7 +573,11 @@
         "Baja controlando"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Elevaciones%20laterales%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Elevaciones%20laterales%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
     },
     {
       "id": "pullup",
@@ -562,7 +621,12 @@
         "Controla la bajada"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Dominadas%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Dominadas%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
     },
     {
       "id": "dip",
@@ -607,7 +671,12 @@
         "Empuja hasta extender"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Fondos%20en%20banco%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Fondos%20en%20banco%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
     },
     {
       "id": "bench",
@@ -652,7 +721,12 @@
         "Empuja hasta extender"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Press%20de%20banca%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Press%20de%20banca%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
     },
     {
       "id": "crunch",
@@ -696,7 +770,12 @@
         "Baja controlando"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Crunch%20abdominal%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Crunch%20abdominal%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "wod"
+      ],
+      "dup": null
     },
     {
       "id": "leg_raise",
@@ -740,7 +819,11 @@
         "Zona lumbar pegada al suelo"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Elevaci%C3%B3n%20de%20piernas%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Elevaci%C3%B3n%20de%20piernas%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
     },
     {
       "id": "mountain_climber",
@@ -784,7 +867,14 @@
         "Ritmo constante"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Escaladores%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Escaladores%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod",
+        "cardio"
+      ],
+      "dup": null
     },
     {
       "id": "bicycle",
@@ -828,7 +918,14 @@
         "Lumbar apoyada"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Bicicleta%20abdominal%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Bicicleta%20abdominal%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod",
+        "cardio"
+      ],
+      "dup": null
     },
     {
       "id": "side_plank",
@@ -872,7 +969,12 @@
         "Aprieta el core"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Plancha%20lateral%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Plancha%20lateral%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
     },
     {
       "id": "bird_dog",
@@ -916,7 +1018,13 @@
         "No arquees la lumbar"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Bird%20dog%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Bird%20dog%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "activacion"
+      ],
+      "dup": null
     },
     {
       "id": "superman",
@@ -954,7 +1062,12 @@
         "Cuello neutro"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Superman%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Superman%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
     },
     {
       "id": "glute_bridge",
@@ -999,7 +1112,13 @@
         "No arquees la lumbar"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Puente%20de%20gl%C3%BAteo%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Puente%20de%20gl%C3%BAteo%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "activacion"
+      ],
+      "dup": null
     },
     {
       "id": "bulgarian",
@@ -1044,7 +1163,13 @@
         "Empuja con el talón delantero"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Sentadilla%20b%C3%BAlgara%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Sentadilla%20b%C3%BAlgara%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod"
+      ],
+      "dup": null
     },
     {
       "id": "triceps_ext",
@@ -1089,7 +1214,11 @@
         "No muevas los hombros"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Extensi%C3%B3n%20de%20tr%C3%ADceps%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Extensi%C3%B3n%20de%20tr%C3%ADceps%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
     },
     {
       "id": "upright_row",
@@ -1134,7 +1263,11 @@
         "Baja controlando"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Remo%20al%20ment%C3%B3n%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Remo%20al%20ment%C3%B3n%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
     },
     {
       "id": "hamstring",
@@ -1172,7 +1305,11 @@
         "Respira, sin rebotes"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Estiramiento%20de%20isquios%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Estiramiento%20de%20isquios%20ejercicio%20en%20casa",
+      "methods": [
+        "estiramiento"
+      ],
+      "dup": null
     },
     {
       "id": "quad",
@@ -1210,7 +1347,11 @@
         "Mantén el equilibrio"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Estiramiento%20de%20cu%C3%A1driceps%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Estiramiento%20de%20cu%C3%A1driceps%20ejercicio%20en%20casa",
+      "methods": [
+        "estiramiento"
+      ],
+      "dup": null
     },
     {
       "id": "hip_flexor",
@@ -1248,7 +1389,11 @@
         "Aprieta el glúteo trasero"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Estiramiento%20de%20flexor%20de%20cadera%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Estiramiento%20de%20flexor%20de%20cadera%20ejercicio%20en%20casa",
+      "methods": [
+        "estiramiento"
+      ],
+      "dup": null
     },
     {
       "id": "calf",
@@ -1286,7 +1431,11 @@
         "Cambia de pierna"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Estiramiento%20de%20gemelos%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Estiramiento%20de%20gemelos%20ejercicio%20en%20casa",
+      "methods": [
+        "estiramiento"
+      ],
+      "dup": null
     },
     {
       "id": "chest_open",
@@ -1324,7 +1473,11 @@
         "Hombros abajo"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Estiramiento%20de%20pecho%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Estiramiento%20de%20pecho%20ejercicio%20en%20casa",
+      "methods": [
+        "estiramiento"
+      ],
+      "dup": null
     },
     {
       "id": "lat_side",
@@ -1362,7 +1515,11 @@
         "Alterna lados"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Estiramiento%20lateral%20(dorsal)%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Estiramiento%20lateral%20(dorsal)%20ejercicio%20en%20casa",
+      "methods": [
+        "estiramiento"
+      ],
+      "dup": null
     },
     {
       "id": "glute_fig4",
@@ -1400,7 +1557,11 @@
         "Relaja"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Estiramiento%20de%20gl%C3%BAteo%20(figura%204)%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Estiramiento%20de%20gl%C3%BAteo%20(figura%204)%20ejercicio%20en%20casa",
+      "methods": [
+        "estiramiento"
+      ],
+      "dup": null
     },
     {
       "id": "cat_cow",
@@ -1438,7 +1599,11 @@
         "Lento y controlado"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Gato-camello%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Gato-camello%20ejercicio%20en%20casa",
+      "methods": [
+        "movilidad"
+      ],
+      "dup": null
     },
     {
       "id": "child_pose",
@@ -1476,7 +1641,11 @@
         "Respira profundo"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Postura%20del%20ni%C3%B1o%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Postura%20del%20ni%C3%B1o%20ejercicio%20en%20casa",
+      "methods": [
+        "estiramiento"
+      ],
+      "dup": null
     },
     {
       "id": "cobra",
@@ -1514,7 +1683,11 @@
         "Sin forzar la lumbar"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Cobra%20(extensi%C3%B3n%20lumbar)%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Cobra%20(extensi%C3%B3n%20lumbar)%20ejercicio%20en%20casa",
+      "methods": [
+        "estiramiento"
+      ],
+      "dup": null
     },
     {
       "id": "neck",
@@ -1552,7 +1725,11 @@
         "Alterna con suavidad"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Estiramiento%20de%20cuello%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Estiramiento%20de%20cuello%20ejercicio%20en%20casa",
+      "methods": [
+        "estiramiento"
+      ],
+      "dup": null
     },
     {
       "id": "thoracic_rot",
@@ -1590,7 +1767,12 @@
         "Alterna lados"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Rotaci%C3%B3n%20tor%C3%A1cica%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Rotaci%C3%B3n%20tor%C3%A1cica%20ejercicio%20en%20casa",
+      "methods": [
+        "estiramiento",
+        "movilidad"
+      ],
+      "dup": null
     },
     {
       "id": "forward_fold",
@@ -1628,7 +1810,11 @@
         "Rodillas ligeramente flexionadas"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Flexi%C3%B3n%20de%20pie%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Flexi%C3%B3n%20de%20pie%20ejercicio%20en%20casa",
+      "methods": [
+        "estiramiento"
+      ],
+      "dup": null
     },
     {
       "id": "shoulder_circles",
@@ -1666,7 +1852,12 @@
         "Calienta el hombro"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20C%C3%ADrculos%20de%20hombros%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20C%C3%ADrculos%20de%20hombros%20ejercicio%20en%20casa",
+      "methods": [
+        "estiramiento",
+        "movilidad"
+      ],
+      "dup": null
     },
     {
       "id": "chair_squat",
@@ -1710,7 +1901,13 @@
         "Empuja con los talones"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Sentadilla%20a%20la%20silla%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Sentadilla%20a%20la%20silla%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod"
+      ],
+      "dup": null
     },
     {
       "id": "wall_pushup",
@@ -1754,7 +1951,13 @@
         "Empuja para volver"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Flexi%C3%B3n%20en%20pared%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Flexi%C3%B3n%20en%20pared%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod"
+      ],
+      "dup": null
     },
     {
       "id": "marching",
@@ -1798,7 +2001,14 @@
         "Respira"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Marcha%20en%20el%20sitio%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Marcha%20en%20el%20sitio%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod",
+        "cardio"
+      ],
+      "dup": null
     },
     {
       "id": "seated_knee",
@@ -1842,7 +2052,12 @@
         "Aprieta el abdomen"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Elevaci%C3%B3n%20de%20rodilla%20(sentado)%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Elevaci%C3%B3n%20de%20rodilla%20(sentado)%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
     },
     {
       "id": "jump_squat",
@@ -1886,7 +2101,14 @@
         "Encadena con control"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Sentadilla%20con%20salto%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Sentadilla%20con%20salto%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod",
+        "cardio"
+      ],
+      "dup": null
     },
     {
       "id": "push_press",
@@ -1931,7 +2153,13 @@
         "Baja controlando al hombro"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Press%20con%20impulso%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Press%20con%20impulso%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod"
+      ],
+      "dup": null
     },
     {
       "id": "thruster",
@@ -1980,7 +2208,14 @@
         "Controla la bajada"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Thruster%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Thruster%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod",
+        "cardio"
+      ],
+      "dup": null
     },
     {
       "id": "band_pull_apart",
@@ -2024,7 +2259,12 @@
         "Vuelve controlando, sin encoger el cuello"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Aperturas%20con%20banda%20(pull-apart)%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Aperturas%20con%20banda%20(pull-apart)%20ejercicio%20en%20casa",
+      "methods": [
+        "prevencion",
+        "activacion"
+      ],
+      "dup": null
     },
     {
       "id": "ext_rotation",
@@ -2069,7 +2309,12 @@
         "No separes el codo del cuerpo"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Rotaci%C3%B3n%20externa%20de%20hombro%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Rotaci%C3%B3n%20externa%20de%20hombro%20ejercicio%20en%20casa",
+      "methods": [
+        "prevencion",
+        "activacion"
+      ],
+      "dup": null
     },
     {
       "id": "wall_slide",
@@ -2113,7 +2358,12 @@
         "Baja apretando las escápulas"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Deslizamiento%20en%20pared%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Deslizamiento%20en%20pared%20ejercicio%20en%20casa",
+      "methods": [
+        "prevencion",
+        "activacion"
+      ],
+      "dup": null
     },
     {
       "id": "clamshell",
@@ -2152,7 +2402,12 @@
         "Controla la bajada"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Almeja%20(clamshell)%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Almeja%20(clamshell)%20ejercicio%20en%20casa",
+      "methods": [
+        "prevencion",
+        "activacion"
+      ],
+      "dup": null
     },
     {
       "id": "glute_med_raise",
@@ -2197,7 +2452,12 @@
         "Baja controlando"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Elevaci%C3%B3n%20lateral%20de%20pierna%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Elevaci%C3%B3n%20lateral%20de%20pierna%20ejercicio%20en%20casa",
+      "methods": [
+        "prevencion",
+        "activacion"
+      ],
+      "dup": null
     },
     {
       "id": "dead_bug",
@@ -2235,7 +2495,12 @@
         "Alterna con control y respirando"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Dead%20bug%20(core)%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Dead%20bug%20(core)%20ejercicio%20en%20casa",
+      "methods": [
+        "prevencion",
+        "activacion"
+      ],
+      "dup": null
     },
     {
       "id": "ankle_mob",
@@ -2279,7 +2544,12 @@
         "Sin dolor, rango cómodo"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Movilidad%20de%20tobillo%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Movilidad%20de%20tobillo%20ejercicio%20en%20casa",
+      "methods": [
+        "prevencion",
+        "movilidad"
+      ],
+      "dup": null
     },
     {
       "id": "nordic_curl",
@@ -2323,7 +2593,11 @@
         "Ayúdate con las manos al llegar abajo"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Curl%20n%C3%B3rdico%20(isquios%20exc%C3%A9ntrico)%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Curl%20n%C3%B3rdico%20(isquios%20exc%C3%A9ntrico)%20ejercicio%20en%20casa",
+      "methods": [
+        "prevencion"
+      ],
+      "dup": null
     },
     {
       "id": "scapular_pushup",
@@ -2367,7 +2641,12 @@
         "Codos siempre extendidos"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Flexi%C3%B3n%20escapular%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Flexi%C3%B3n%20escapular%20ejercicio%20en%20casa",
+      "methods": [
+        "prevencion",
+        "activacion"
+      ],
+      "dup": null
     },
     {
       "id": "calf_raise_prehab",
@@ -2411,7 +2690,11 @@
         "Rodillas extendidas"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Elevaci%C3%B3n%20de%20talones%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Elevaci%C3%B3n%20de%20talones%20ejercicio%20en%20casa",
+      "methods": [
+        "prevencion"
+      ],
+      "dup": null
     },
     {
       "id": "worlds_greatest",
@@ -2449,7 +2732,11 @@
         "Alterna lados con control, sin rebotes"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20World's%20Greatest%20Stretch%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20World's%20Greatest%20Stretch%20ejercicio%20en%20casa",
+      "methods": [
+        "movilidad"
+      ],
+      "dup": null
     },
     {
       "id": "hip_9090",
@@ -2487,7 +2774,11 @@
         "Movimiento lento y controlado"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%2090%2F90%20Hip%20Switches%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%2090%2F90%20Hip%20Switches%20ejercicio%20en%20casa",
+      "methods": [
+        "movilidad"
+      ],
+      "dup": null
     },
     {
       "id": "cossack",
@@ -2525,7 +2816,11 @@
         "Alterna de lado a lado"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Cossack%20Squats%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Cossack%20Squats%20ejercicio%20en%20casa",
+      "methods": [
+        "movilidad"
+      ],
+      "dup": null
     },
     {
       "id": "bird_dog_adv",
@@ -2569,7 +2864,12 @@
         "No arquees la lumbar"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Bird-dog%20avanzado%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Bird-dog%20avanzado%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
     },
     {
       "id": "side_plank_rotation",
@@ -2613,7 +2913,12 @@
         "Control en todo el recorrido"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Plancha%20lateral%20con%20rotaci%C3%B3n%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Plancha%20lateral%20con%20rotaci%C3%B3n%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
     },
     {
       "id": "single_leg_bridge",
@@ -2657,7 +2962,12 @@
         "Cadera nivelada, sin caer a un lado"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Glute%20bridge%20a%20una%20pierna%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Glute%20bridge%20a%20una%20pierna%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
     },
     {
       "id": "deep_squat",
@@ -2680,7 +2990,7 @@
       "explosive": false,
       "cardio": false,
       "isolation": false,
-      "compound": false,
+      "compound": true,
       "prehab": false,
       "prehabFocus": null,
       "holdDefault": null,
@@ -2703,7 +3013,12 @@
         "Sube controlando"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Sentadilla%20profunda%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Sentadilla%20profunda%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
     },
     {
       "id": "bulgarian_end",
@@ -2725,7 +3040,7 @@
       "explosive": false,
       "cardio": false,
       "isolation": false,
-      "compound": false,
+      "compound": true,
       "prehab": false,
       "prehabFocus": null,
       "holdDefault": null,
@@ -2748,7 +3063,13 @@
         "Empuja con el talón delantero"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Sentadilla%20b%C3%BAlgara%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Sentadilla%20b%C3%BAlgara%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod"
+      ],
+      "dup": "bulgarian"
     },
     {
       "id": "hip_thrust",
@@ -2771,7 +3092,7 @@
       "explosive": false,
       "cardio": false,
       "isolation": false,
-      "compound": false,
+      "compound": true,
       "prehab": false,
       "prehabFocus": null,
       "holdDefault": null,
@@ -2794,7 +3115,12 @@
         "Barbilla metida, costillas abajo"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Hip%20Thrust%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Hip%20Thrust%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
     },
     {
       "id": "single_leg_press",
@@ -2816,7 +3142,7 @@
       "explosive": false,
       "cardio": false,
       "isolation": false,
-      "compound": false,
+      "compound": true,
       "prehab": false,
       "prehabFocus": null,
       "holdDefault": null,
@@ -2839,7 +3165,12 @@
         "Empuja con todo el pie"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Prensa%20a%201%20pierna%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Prensa%20a%201%20pierna%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
     },
     {
       "id": "front_squat",
@@ -2861,7 +3192,7 @@
       "explosive": false,
       "cardio": false,
       "isolation": false,
-      "compound": false,
+      "compound": true,
       "prehab": false,
       "prehabFocus": null,
       "holdDefault": null,
@@ -2884,7 +3215,12 @@
         "Empuja desde el talón"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Front%20squat%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Front%20squat%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
     },
     {
       "id": "trx_row",
@@ -2905,7 +3241,7 @@
       "explosive": false,
       "cardio": false,
       "isolation": false,
-      "compound": false,
+      "compound": true,
       "prehab": false,
       "prehabFocus": null,
       "holdDefault": null,
@@ -2928,7 +3264,13 @@
         "Baja controlando"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Remo%20en%20TRX%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Remo%20en%20TRX%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod"
+      ],
+      "dup": null
     },
     {
       "id": "kb_swing_end",
@@ -2946,10 +3288,10 @@
       "bilateral": false,
       "weighted": true,
       "lowImpact": false,
-      "explosive": false,
+      "explosive": true,
       "cardio": false,
       "isolation": false,
-      "compound": false,
+      "compound": true,
       "prehab": false,
       "prehabFocus": null,
       "holdDefault": null,
@@ -2972,7 +3314,13 @@
         "Ritmo explosivo"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Kettlebell%20Swing%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Kettlebell%20Swing%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod"
+      ],
+      "dup": "swing"
     },
     {
       "id": "bulgarian_jump",
@@ -2990,7 +3338,7 @@
       "bilateral": true,
       "weighted": false,
       "lowImpact": false,
-      "explosive": false,
+      "explosive": true,
       "cardio": false,
       "isolation": false,
       "compound": false,
@@ -3016,7 +3364,12 @@
         "Alterna por lado"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20B%C3%BAlgara%20con%20salto%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20B%C3%BAlgara%20con%20salto%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
     },
     {
       "id": "scap_dips",
@@ -3061,7 +3414,11 @@
         "Codos siempre rectos"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Fondos%20de%20esc%C3%A1pulas%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Fondos%20de%20esc%C3%A1pulas%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
     },
     {
       "id": "trx_squat",
@@ -3082,7 +3439,7 @@
       "explosive": false,
       "cardio": false,
       "isolation": false,
-      "compound": false,
+      "compound": true,
       "prehab": false,
       "prehabFocus": null,
       "holdDefault": null,
@@ -3105,7 +3462,13 @@
         "Sube apretando el glúteo"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Sentadilla%20en%20TRX%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Sentadilla%20en%20TRX%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod"
+      ],
+      "dup": null
     },
     {
       "id": "single_leg_dl",
@@ -3127,7 +3490,7 @@
       "explosive": false,
       "cardio": false,
       "isolation": false,
-      "compound": false,
+      "compound": true,
       "prehab": false,
       "prehabFocus": null,
       "holdDefault": null,
@@ -3150,7 +3513,13 @@
         "Sube apretando el glúteo"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Peso%20Muerto%20a%201%20Pierna%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Peso%20Muerto%20a%201%20Pierna%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod"
+      ],
+      "dup": null
     },
     {
       "id": "plank_static",
@@ -3194,7 +3563,12 @@
         "Respira"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Plancha%20est%C3%A1tica%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Plancha%20est%C3%A1tica%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
     },
     {
       "id": "plank_dynamic",
@@ -3238,7 +3612,13 @@
         "Aprieta el core"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Plancha%20din%C3%A1mica%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Plancha%20din%C3%A1mica%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod"
+      ],
+      "dup": null
     },
     {
       "id": "sentadilla_trasera",
@@ -3287,7 +3667,12 @@
         "Empuja desde el talón"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Sentadilla%20Trasera%20(Back%20Squat)%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Sentadilla%20Trasera%20(Back%20Squat)%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
     },
     {
       "id": "buenos_dias",
@@ -3331,7 +3716,12 @@
         "No redondees la lumbar"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Buenos%20D%C3%ADas%20(Good%20Mornings)%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Buenos%20D%C3%ADas%20(Good%20Mornings)%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
     },
     {
       "id": "peso_muerto_convencional",
@@ -3380,7 +3770,12 @@
         "Bloquea con el glúteo"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Peso%20Muerto%20Convencional%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Peso%20Muerto%20Convencional%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
     },
     {
       "id": "peso_muerto_hexagonal",
@@ -3424,7 +3819,12 @@
         "Bloquea sin hiperextender"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Peso%20Muerto%20Hexagonal%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Peso%20Muerto%20Hexagonal%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
     },
     {
       "id": "paseo_granjero",
@@ -3469,7 +3869,12 @@
         "Core apretado"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Paseo%20del%20Granjero%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Paseo%20del%20Granjero%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
     },
     {
       "id": "step_ups_peso",
@@ -3513,7 +3918,13 @@
         "Alterna la pierna"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Step-Ups%20con%20Peso%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Step-Ups%20con%20Peso%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod"
+      ],
+      "dup": null
     },
     {
       "id": "sentadilla_copa",
@@ -3557,7 +3968,13 @@
         "Empuja desde el talón"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Sentadilla%20Copa%20(Goblet%20Squat)%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Sentadilla%20Copa%20(Goblet%20Squat)%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod"
+      ],
+      "dup": null
     },
     {
       "id": "press_banca_inclinado",
@@ -3601,7 +4018,12 @@
         "Empuja sin bloquear de golpe"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Press%20de%20Banca%20Inclinado%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Press%20de%20Banca%20Inclinado%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
     },
     {
       "id": "press_banca_declinado",
@@ -3645,7 +4067,12 @@
         "Empuja firme"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Press%20de%20Banca%20Declinado%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Press%20de%20Banca%20Declinado%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
     },
     {
       "id": "press_banca_cerrado",
@@ -3689,7 +4116,12 @@
         "Empuja con el tríceps"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Press%20de%20Banca%20Agarre%20Cerrado%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Press%20de%20Banca%20Agarre%20Cerrado%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
     },
     {
       "id": "press_mancuernas",
@@ -3733,7 +4165,12 @@
         "Muñecas firmes"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Press%20con%20Mancuernas%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Press%20con%20Mancuernas%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
     },
     {
       "id": "aperturas_mancuernas",
@@ -3777,7 +4214,11 @@
         "Junta arriba sin chocar"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Aperturas%20con%20Mancuernas%20(Flyes)%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Aperturas%20con%20Mancuernas%20(Flyes)%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
     },
     {
       "id": "pullover_mancuerna",
@@ -3821,7 +4262,11 @@
         "Vuelve controlando"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Pullover%20con%20Mancuerna%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Pullover%20con%20Mancuerna%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
     },
     {
       "id": "remo_pendlay",
@@ -3865,7 +4310,12 @@
         "Baja al suelo cada rep"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Remo%20Pendlay%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Remo%20Pendlay%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
     },
     {
       "id": "remo_barra_hexagonal",
@@ -3909,7 +4359,12 @@
         "Baja controlando"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Remo%20con%20Barra%20Hexagonal%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Remo%20con%20Barra%20Hexagonal%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
     },
     {
       "id": "remo_una_mano",
@@ -3953,7 +4408,13 @@
         "Baja con control"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Remo%20a%20una%20mano%20con%20Mancuerna%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Remo%20a%20una%20mano%20con%20Mancuerna%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod"
+      ],
+      "dup": null
     },
     {
       "id": "remo_soporte_pecho",
@@ -3997,7 +4458,12 @@
         "Baja controlando"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Remo%20con%20Soporte%20en%20Pecho%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Remo%20con%20Soporte%20en%20Pecho%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
     },
     {
       "id": "encogimientos_hexagonal",
@@ -4036,7 +4502,11 @@
         "Baja controlando"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Encogimientos%20(Shrugs)%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Encogimientos%20(Shrugs)%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
     },
     {
       "id": "press_hombros_sentado",
@@ -4080,7 +4550,12 @@
         "Baja controlando"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Press%20de%20Hombros%20Sentado%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Press%20de%20Hombros%20Sentado%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
     },
     {
       "id": "elevaciones_frontales",
@@ -4124,7 +4599,11 @@
         "Codos casi rectos"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Elevaciones%20Frontales%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Elevaciones%20Frontales%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
     },
     {
       "id": "pajaros",
@@ -4168,7 +4647,11 @@
         "Baja controlando"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20P%C3%A1jaros%20(Rear%20Delt%20Flyes)%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20P%C3%A1jaros%20(Rear%20Delt%20Flyes)%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
     },
     {
       "id": "extension_tras_nuca",
@@ -4212,7 +4695,11 @@
         "Extiende arriba"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Extensi%C3%B3n%20Tras%20Nuca%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Extensi%C3%B3n%20Tras%20Nuca%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
     },
     {
       "id": "patada_triceps",
@@ -4256,7 +4743,11 @@
         "Vuelve controlando"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Patada%20de%20Tr%C3%ADceps%20(Kickbacks)%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Patada%20de%20Tr%C3%ADceps%20(Kickbacks)%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
     },
     {
       "id": "curl_alterno_mancuernas",
@@ -4300,7 +4791,11 @@
         "Baja controlando"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Curl%20Alterno%20con%20Mancuernas%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Curl%20Alterno%20con%20Mancuernas%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
     },
     {
       "id": "curl_martillo",
@@ -4344,7 +4839,11 @@
         "Baja controlando"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Curl%20Martillo%20(Hammer%20Curls)%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Curl%20Martillo%20(Hammer%20Curls)%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
     },
     {
       "id": "curl_arana",
@@ -4388,7 +4887,11 @@
         "Baja completo"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Curl%20Ara%C3%B1a%20(Spider%20Curl)%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Curl%20Ara%C3%B1a%20(Spider%20Curl)%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
     },
     {
       "id": "curl_concentrado",
@@ -4432,7 +4935,11 @@
         "Baja controlando"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Curl%20Concentrado%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Curl%20Concentrado%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
     },
     {
       "id": "russian_twists_disco",
@@ -4470,7 +4977,11 @@
         "Talones ligeros o elevados"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Russian%20Twists%20con%20Disco%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Russian%20Twists%20con%20Disco%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
     },
     {
       "id": "crunch_peso",
@@ -4514,7 +5025,11 @@
         "Baja controlando"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Crunch%20con%20Peso%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Crunch%20con%20Peso%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
     },
     {
       "id": "side_bends",
@@ -4552,7 +5067,1737 @@
         "Sin girar el tronco"
       ],
       "youtube_id": null,
-      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Side%20Bends%20(Inclinaciones%20laterales)%20ejercicio%20en%20casa"
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Side%20Bends%20(Inclinaciones%20laterales)%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "press_pecho_maquina",
+      "name": "Press de pecho en máquina",
+      "emoji": "🏗️",
+      "type": "reps",
+      "equipment": [
+        "machine"
+      ],
+      "muscles": "Pecho · hombro · tríceps",
+      "view": "De lado, medio cuerpo",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 95,
+        "resetThresh": 155
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 60,
+          "max": 180
+        }
+      ],
+      "cues": [
+        "Espalda pegada al respaldo",
+        "Agarres a la altura del pecho",
+        "Empuja sin bloquear de golpe",
+        "Vuelve controlando"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Press%20de%20pecho%20en%20m%C3%A1quina%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "aperturas_maquina",
+      "name": "Aperturas en máquina (pec deck)",
+      "emoji": "🦋",
+      "type": "reps",
+      "equipment": [
+        "machine"
+      ],
+      "muscles": "Pecho",
+      "view": "De frente, medio cuerpo",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": true,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 0,
+        "resetThresh": 999
+      },
+      "gauges": [
+        {
+          "label": "Hombro",
+          "min": 40,
+          "max": 110
+        }
+      ],
+      "cues": [
+        "Codos ligeramente flexionados",
+        "Junta los brazos al frente",
+        "Abre sin pasar la línea del hombro",
+        "Cuenta con +/-"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Aperturas%20en%20m%C3%A1quina%20(pec%20deck)%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "jalon_pecho",
+      "name": "Jalón al pecho",
+      "emoji": "⬇️",
+      "type": "reps",
+      "equipment": [
+        "machine",
+        "cable"
+      ],
+      "muscles": "Dorsal · bíceps",
+      "view": "De frente, medio cuerpo",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 80,
+        "resetThresh": 160
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 40,
+          "max": 180
+        }
+      ],
+      "cues": [
+        "Pecho alto, ligera inclinación atrás",
+        "Baja la barra a la clavícula",
+        "Lleva los codos hacia los costados",
+        "Sube controlando"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Jal%C3%B3n%20al%20pecho%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "remo_polea_baja",
+      "name": "Remo en polea baja",
+      "emoji": "🚣",
+      "type": "reps",
+      "equipment": [
+        "machine",
+        "cable"
+      ],
+      "muscles": "Espalda · bíceps",
+      "view": "De lado, medio cuerpo",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 75,
+        "resetThresh": 150
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 40,
+          "max": 175
+        }
+      ],
+      "cues": [
+        "Espalda neutra, sin balancearte",
+        "Lleva los codos atrás",
+        "Junta las escápulas",
+        "Estira los brazos sin redondear"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Remo%20en%20polea%20baja%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "extension_cuadriceps",
+      "name": "Extensión de cuádriceps",
+      "emoji": "🦵",
+      "type": "reps",
+      "equipment": [
+        "machine"
+      ],
+      "muscles": "Cuádriceps",
+      "view": "De lado, cuerpo entero",
+      "group": "lower",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": true,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "high",
+        "effortThresh": 160,
+        "resetThresh": 100
+      },
+      "gauges": [
+        {
+          "label": "Rodilla",
+          "min": 80,
+          "max": 180
+        }
+      ],
+      "cues": [
+        "Rodilla alineada con el eje de la máquina",
+        "Extiende del todo arriba",
+        "Baja lento",
+        "Sin despegar la cadera"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Extensi%C3%B3n%20de%20cu%C3%A1driceps%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "curl_femoral",
+      "name": "Curl femoral en máquina",
+      "emoji": "🦵",
+      "type": "reps",
+      "equipment": [
+        "machine"
+      ],
+      "muscles": "Isquiosurales",
+      "view": "De lado, cuerpo entero",
+      "group": "lower",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": true,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 85,
+        "resetThresh": 150
+      },
+      "gauges": [
+        {
+          "label": "Rodilla",
+          "min": 40,
+          "max": 180
+        }
+      ],
+      "cues": [
+        "Cadera pegada al banco",
+        "Flexiona llevando el talón al glúteo",
+        "Baja controlando",
+        "Sin arquear la espalda"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Curl%20femoral%20en%20m%C3%A1quina%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "prensa_piernas",
+      "name": "Prensa de piernas",
+      "emoji": "🦵",
+      "type": "reps",
+      "equipment": [
+        "leg_press"
+      ],
+      "muscles": "Cuádriceps · glúteo",
+      "view": "De lado, cuerpo entero",
+      "group": "lower",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 100,
+        "resetThresh": 155
+      },
+      "gauges": [
+        {
+          "label": "Rodilla",
+          "min": 60,
+          "max": 180
+        }
+      ],
+      "cues": [
+        "Espalda y glúteo pegados al respaldo",
+        "Pies al ancho de cadera",
+        "Baja hasta ~90° de rodilla",
+        "No bloquees las rodillas arriba"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Prensa%20de%20piernas%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "sentadilla_smith",
+      "name": "Sentadilla en Smith",
+      "emoji": "🏗️",
+      "type": "reps",
+      "equipment": [
+        "smith"
+      ],
+      "muscles": "Cuádriceps · glúteo",
+      "view": "De lado, cuerpo entero",
+      "group": "lower",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 105,
+        "resetThresh": 158
+      },
+      "gauges": [
+        {
+          "label": "Rodilla",
+          "min": 60,
+          "max": 175
+        }
+      ],
+      "cues": [
+        "Barra sobre los trapecios",
+        "Pies algo adelantados",
+        "Baja a muslos paralelos",
+        "Empuja desde el medio pie"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Sentadilla%20en%20Smith%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "press_banca_smith",
+      "name": "Press de banca en Smith",
+      "emoji": "🏗️",
+      "type": "reps",
+      "equipment": [
+        "smith"
+      ],
+      "muscles": "Pecho · hombro · tríceps",
+      "view": "De lado, medio cuerpo",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 95,
+        "resetThresh": 155
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 60,
+          "max": 180
+        }
+      ],
+      "cues": [
+        "Barra sobre el pecho medio",
+        "Escápulas juntas",
+        "Codos ~45° del cuerpo",
+        "Empuja controlando"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Press%20de%20banca%20en%20Smith%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "pull_through_polea",
+      "name": "Pull-through en polea",
+      "emoji": "🍑",
+      "type": "reps",
+      "equipment": [
+        "cable"
+      ],
+      "muscles": "Glúteo · isquios",
+      "view": "De lado, cuerpo entero",
+      "group": "lower",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 120,
+        "resetThresh": 165
+      },
+      "gauges": [
+        {
+          "label": "Cadera",
+          "min": 60,
+          "max": 185
+        }
+      ],
+      "cues": [
+        "Cuerda entre las piernas",
+        "Bisagra de cadera, espalda neutra",
+        "Extiende la cadera apretando glúteo",
+        "No tires con los brazos"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Pull-through%20en%20polea%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "triceps_polea",
+      "name": "Extensión de tríceps en polea",
+      "emoji": "🔨",
+      "type": "reps",
+      "equipment": [
+        "cable"
+      ],
+      "muscles": "Tríceps",
+      "view": "De lado, medio cuerpo",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": true,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "high",
+        "effortThresh": 160,
+        "resetThresh": 85
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 40,
+          "max": 180
+        }
+      ],
+      "cues": [
+        "Codos pegados al cuerpo",
+        "Extiende del todo abajo",
+        "Sube hasta 90° sin mover el hombro",
+        "Sin balancear el tronco"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Extensi%C3%B3n%20de%20tr%C3%ADceps%20en%20polea%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "curl_polea",
+      "name": "Curl de bíceps en polea",
+      "emoji": "💪",
+      "type": "reps",
+      "equipment": [
+        "cable"
+      ],
+      "muscles": "Bíceps",
+      "view": "De lado, medio cuerpo",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": true,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 60,
+        "resetThresh": 150
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 30,
+          "max": 175
+        }
+      ],
+      "cues": [
+        "Codos fijos al costado",
+        "Sube sin impulso",
+        "Aprieta arriba",
+        "Extiende del todo abajo"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Curl%20de%20b%C3%ADceps%20en%20polea%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "face_pull_polea",
+      "name": "Face pull en polea",
+      "emoji": "🪢",
+      "type": "reps",
+      "equipment": [
+        "cable"
+      ],
+      "muscles": "Deltoides posterior · escápula",
+      "view": "De frente, medio cuerpo",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": true,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 85,
+        "resetThresh": 150
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 50,
+          "max": 175
+        }
+      ],
+      "cues": [
+        "Polea a la altura de la cara",
+        "Tira separando la cuerda",
+        "Codos altos",
+        "Rota los hombros hacia fuera"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Face%20pull%20en%20polea%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "elevacion_lateral_polea",
+      "name": "Elevación lateral en polea",
+      "emoji": "🕊️",
+      "type": "reps",
+      "equipment": [
+        "cable"
+      ],
+      "muscles": "Deltoides medial",
+      "view": "De frente, medio cuerpo",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": true,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": true,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "high",
+        "effortThresh": 78,
+        "resetThresh": 30
+      },
+      "gauges": [
+        {
+          "label": "Hombro",
+          "min": 10,
+          "max": 110
+        }
+      ],
+      "cues": [
+        "Polea baja, del lado contrario",
+        "Sube hasta la altura del hombro",
+        "Codo ligeramente flexionado",
+        "Baja lento"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Elevaci%C3%B3n%20lateral%20en%20polea%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "cruce_poleas",
+      "name": "Cruce de poleas",
+      "emoji": "🦋",
+      "type": "reps",
+      "equipment": [
+        "cable"
+      ],
+      "muscles": "Pecho",
+      "view": "De frente, medio cuerpo",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": true,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 0,
+        "resetThresh": 999
+      },
+      "gauges": [
+        {
+          "label": "Hombro",
+          "min": 40,
+          "max": 110
+        }
+      ],
+      "cues": [
+        "Un pie adelante, tronco algo inclinado",
+        "Junta las manos al frente",
+        "Codos ligeramente flexionados",
+        "Cuenta con +/-"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Cruce%20de%20poleas%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "pallof_press",
+      "name": "Pallof press",
+      "emoji": "🧱",
+      "type": "reps",
+      "equipment": [
+        "cable",
+        "band"
+      ],
+      "muscles": "Core · oblicuos (anti-rotación)",
+      "view": "De frente, cuerpo entero",
+      "group": "core",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": true,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "high",
+        "effortThresh": 160,
+        "resetThresh": 100
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 60,
+          "max": 180
+        }
+      ],
+      "cues": [
+        "De lado a la polea",
+        "Empuja las manos al frente",
+        "No dejes que el tronco gire",
+        "Vuelve al pecho controlando"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Pallof%20press%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
+    },
+    {
+      "id": "caminadora",
+      "name": "Caminadora",
+      "emoji": "🏃",
+      "type": "hold",
+      "equipment": [
+        "treadmill"
+      ],
+      "muscles": "Cardio · tren inferior",
+      "view": "Cámara opcional",
+      "group": "cardio",
+      "category": "cardio",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": false,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": true,
+      "isolation": false,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": 60,
+      "rep": null,
+      "gauges": [],
+      "cues": [
+        "Ritmo que te permita hablar en la entrada en calor",
+        "En intervalos: intensidad alta en el trabajo",
+        "Recupera en la pausa",
+        "Postura erguida"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Caminadora%20ejercicio%20en%20casa",
+      "methods": [
+        "cardio",
+        "wod"
+      ],
+      "dup": null
+    },
+    {
+      "id": "bici_estatica",
+      "name": "Bicicleta estática",
+      "emoji": "🚴",
+      "type": "hold",
+      "equipment": [
+        "bike"
+      ],
+      "muscles": "Cardio · cuádriceps",
+      "view": "Cámara opcional",
+      "group": "cardio",
+      "category": "cardio",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": false,
+      "lowImpact": true,
+      "explosive": false,
+      "cardio": true,
+      "isolation": false,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": 60,
+      "rep": null,
+      "gauges": [],
+      "cues": [
+        "Ritmo que te permita hablar en la entrada en calor",
+        "En intervalos: intensidad alta en el trabajo",
+        "Recupera en la pausa",
+        "Postura erguida"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Bicicleta%20est%C3%A1tica%20ejercicio%20en%20casa",
+      "methods": [
+        "cardio",
+        "wod"
+      ],
+      "dup": null
+    },
+    {
+      "id": "eliptica",
+      "name": "Elíptica",
+      "emoji": "🌀",
+      "type": "hold",
+      "equipment": [
+        "elliptical"
+      ],
+      "muscles": "Cardio · cuerpo completo",
+      "view": "Cámara opcional",
+      "group": "cardio",
+      "category": "cardio",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": false,
+      "lowImpact": true,
+      "explosive": false,
+      "cardio": true,
+      "isolation": false,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": 60,
+      "rep": null,
+      "gauges": [],
+      "cues": [
+        "Ritmo que te permita hablar en la entrada en calor",
+        "En intervalos: intensidad alta en el trabajo",
+        "Recupera en la pausa",
+        "Postura erguida"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20El%C3%ADptica%20ejercicio%20en%20casa",
+      "methods": [
+        "cardio",
+        "wod"
+      ],
+      "dup": null
+    },
+    {
+      "id": "remo_ergometro",
+      "name": "Remo ergómetro",
+      "emoji": "🚣",
+      "type": "hold",
+      "equipment": [
+        "rower"
+      ],
+      "muscles": "Cardio · espalda · piernas",
+      "view": "Cámara opcional",
+      "group": "cardio",
+      "category": "cardio",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": false,
+      "lowImpact": true,
+      "explosive": false,
+      "cardio": true,
+      "isolation": false,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": 60,
+      "rep": null,
+      "gauges": [],
+      "cues": [
+        "Ritmo que te permita hablar en la entrada en calor",
+        "En intervalos: intensidad alta en el trabajo",
+        "Recupera en la pausa",
+        "Postura erguida"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Remo%20erg%C3%B3metro%20ejercicio%20en%20casa",
+      "methods": [
+        "cardio",
+        "wod"
+      ],
+      "dup": null
+    },
+    {
+      "id": "leg_swings",
+      "name": "Balanceos de pierna",
+      "emoji": "🦵",
+      "type": "hold",
+      "equipment": [
+        "bodyweight"
+      ],
+      "muscles": "Cadera · isquios · flexores (movilidad)",
+      "view": "Cámara opcional",
+      "group": "stretch",
+      "category": "movilidad",
+      "objetivo": null,
+      "bilateral": true,
+      "weighted": false,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": 30,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 0,
+        "resetThresh": 999
+      },
+      "gauges": [],
+      "cues": [
+        "Apóyate en una pared o silla",
+        "Balancea la pierna adelante y atrás, relajada",
+        "Aumenta el recorrido poco a poco",
+        "Tronco quieto, sin arquear la espalda"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Balanceos%20de%20pierna%20ejercicio%20en%20casa",
+      "methods": [
+        "movilidad"
+      ],
+      "dup": null
+    },
+    {
+      "id": "hip_circles",
+      "name": "Círculos de cadera",
+      "emoji": "⭕",
+      "type": "hold",
+      "equipment": [
+        "bodyweight"
+      ],
+      "muscles": "Cadera · zona lumbar (movilidad)",
+      "view": "Cámara opcional",
+      "group": "stretch",
+      "category": "movilidad",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": false,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": 30,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 0,
+        "resetThresh": 999
+      },
+      "gauges": [],
+      "cues": [
+        "De pie, manos en la cintura",
+        "Dibuja círculos amplios con la cadera",
+        "Cambia de sentido a la mitad",
+        "Rodillas suaves, respira"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20C%C3%ADrculos%20de%20cadera%20ejercicio%20en%20casa",
+      "methods": [
+        "movilidad"
+      ],
+      "dup": null
+    },
+    {
+      "id": "inchworm",
+      "name": "Inchworm (gusano)",
+      "emoji": "🐛",
+      "type": "hold",
+      "equipment": [
+        "bodyweight"
+      ],
+      "muscles": "Isquios · hombros · core (movilidad)",
+      "view": "Cámara opcional",
+      "group": "stretch",
+      "category": "movilidad",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": false,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": 40,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 0,
+        "resetThresh": 999
+      },
+      "gauges": [],
+      "cues": [
+        "De pie, baja las manos al suelo",
+        "Camina con las manos hasta la plancha",
+        "Vuelve caminando con las manos hacia los pies",
+        "Rodillas algo flexionadas si lo necesitas"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Inchworm%20(gusano)%20ejercicio%20en%20casa",
+      "methods": [
+        "movilidad"
+      ],
+      "dup": null
+    },
+    {
+      "id": "band_dislocates",
+      "name": "Pases de hombro con banda",
+      "emoji": "🎗️",
+      "type": "hold",
+      "equipment": [
+        "band",
+        "bodyweight"
+      ],
+      "muscles": "Hombros · pecho (movilidad)",
+      "view": "Cámara opcional",
+      "group": "stretch",
+      "category": "movilidad",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": false,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": 30,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 0,
+        "resetThresh": 999
+      },
+      "gauges": [],
+      "cues": [
+        "Banda, palo o toalla con agarre ancho",
+        "Pasa los brazos estirados por encima de la cabeza hacia atrás",
+        "Vuelve al frente sin forzar",
+        "Abre más el agarre si duele"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Pases%20de%20hombro%20con%20banda%20ejercicio%20en%20casa",
+      "methods": [
+        "movilidad"
+      ],
+      "dup": null
+    },
+    {
+      "id": "squat_to_stand",
+      "name": "Sentadilla profunda con apertura",
+      "emoji": "🧘",
+      "type": "hold",
+      "equipment": [
+        "bodyweight"
+      ],
+      "muscles": "Tobillo · cadera · espalda (movilidad)",
+      "view": "Cámara opcional",
+      "group": "stretch",
+      "category": "movilidad",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": false,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": 40,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 0,
+        "resetThresh": 999
+      },
+      "gauges": [],
+      "cues": [
+        "Baja a sentadilla profunda agarrando las puntas de los pies",
+        "Codos empujan las rodillas hacia fuera",
+        "Sube la cadera estirando las piernas",
+        "Alterna abrir un brazo al techo"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Sentadilla%20profunda%20con%20apertura%20ejercicio%20en%20casa",
+      "methods": [
+        "movilidad"
+      ],
+      "dup": null
+    },
+    {
+      "id": "monster_walk",
+      "name": "Pasos laterales con banda",
+      "emoji": "🦀",
+      "type": "hold",
+      "equipment": [
+        "band",
+        "bodyweight"
+      ],
+      "muscles": "Glúteo medio (activación)",
+      "view": "Cámara opcional",
+      "group": "prevencion",
+      "category": "activacion",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": false,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": "Estabilidad de cadera/rodilla",
+      "holdDefault": 30,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 0,
+        "resetThresh": 999
+      },
+      "gauges": [],
+      "cues": [
+        "Banda sobre las rodillas o tobillos",
+        "Media sentadilla, pecho arriba",
+        "Pasos laterales cortos sin juntar los pies",
+        "Rodillas hacia fuera todo el tiempo"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Pasos%20laterales%20con%20banda%20ejercicio%20en%20casa",
+      "methods": [
+        "activacion"
+      ],
+      "dup": null
+    },
+    {
+      "id": "ytw",
+      "name": "Y-T-W en el suelo",
+      "emoji": "🕊️",
+      "type": "hold",
+      "equipment": [
+        "bodyweight"
+      ],
+      "muscles": "Escápulas · espalda alta (activación)",
+      "view": "Cámara opcional",
+      "group": "prevencion",
+      "category": "activacion",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": false,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": "Postura y hombro",
+      "holdDefault": 30,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 0,
+        "resetThresh": 999
+      },
+      "gauges": [],
+      "cues": [
+        "Boca abajo, frente apoyada",
+        "Eleva los brazos formando una Y, luego T y luego W",
+        "Pulgares hacia arriba",
+        "Aprieta las escápulas sin subir los hombros"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Y-T-W%20en%20el%20suelo%20ejercicio%20en%20casa",
+      "methods": [
+        "activacion"
+      ],
+      "dup": null
+    },
+    {
+      "id": "burpee",
+      "name": "Burpee",
+      "emoji": "🤸",
+      "type": "reps",
+      "equipment": [
+        "bodyweight"
+      ],
+      "muscles": "Cuerpo completo · cardio",
+      "view": "De lado, cuerpo entero",
+      "group": "full",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": false,
+      "lowImpact": false,
+      "explosive": true,
+      "cardio": true,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 0,
+        "resetThresh": 999
+      },
+      "gauges": [],
+      "cues": [
+        "Baja las manos al suelo y lleva los pies atrás",
+        "Pecho al suelo (o plancha si estás empezando)",
+        "Pies a las manos",
+        "Salta con las manos arriba"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Burpee%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod",
+        "cardio"
+      ],
+      "dup": null
+    },
+    {
+      "id": "jumping_jacks",
+      "name": "Saltos de tijera",
+      "emoji": "⭐",
+      "type": "reps",
+      "equipment": [
+        "bodyweight"
+      ],
+      "muscles": "Cardio · hombros · piernas",
+      "view": "De frente, cuerpo entero",
+      "group": "full",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": false,
+      "lowImpact": false,
+      "explosive": true,
+      "cardio": true,
+      "isolation": false,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "high",
+        "effortThresh": 130,
+        "resetThresh": 60
+      },
+      "gauges": [
+        {
+          "label": "Brazos",
+          "min": 20,
+          "max": 175
+        }
+      ],
+      "cues": [
+        "Abre piernas y sube los brazos a la vez",
+        "Aterriza suave sobre la punta de los pies",
+        "Ritmo constante",
+        "Sin impacto: abre un pie cada vez"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Saltos%20de%20tijera%20ejercicio%20en%20casa",
+      "methods": [
+        "funcional",
+        "wod",
+        "cardio"
+      ],
+      "dup": null
+    },
+    {
+      "id": "high_knees",
+      "name": "Rodillas arriba",
+      "emoji": "🏃",
+      "type": "reps",
+      "equipment": [
+        "bodyweight"
+      ],
+      "muscles": "Cardio · flexores de cadera · core",
+      "view": "De frente, cuerpo entero",
+      "group": "full",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": false,
+      "lowImpact": false,
+      "explosive": true,
+      "cardio": true,
+      "isolation": false,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 110,
+        "resetThresh": 150
+      },
+      "gauges": [
+        {
+          "label": "Cadera",
+          "min": 70,
+          "max": 175
+        }
+      ],
+      "cues": [
+        "Corre en el sitio subiendo las rodillas a la cadera",
+        "Brazos activos",
+        "Apoya la punta del pie",
+        "Más suave: marcha rápida"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Rodillas%20arriba%20ejercicio%20en%20casa",
+      "methods": [
+        "funcional",
+        "wod",
+        "cardio"
+      ],
+      "dup": null
+    },
+    {
+      "id": "skater",
+      "name": "Saltos de patinador",
+      "emoji": "⛸️",
+      "type": "reps",
+      "equipment": [
+        "bodyweight"
+      ],
+      "muscles": "Glúteo · piernas · cardio",
+      "view": "De frente, cuerpo entero",
+      "group": "lower",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": false,
+      "lowImpact": false,
+      "explosive": true,
+      "cardio": true,
+      "isolation": false,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 0,
+        "resetThresh": 999
+      },
+      "gauges": [],
+      "cues": [
+        "Salta de lado de un pie al otro",
+        "Aterriza suave flexionando la rodilla",
+        "La otra pierna cruza por detrás",
+        "Sin salto: paso lateral largo"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Saltos%20de%20patinador%20ejercicio%20en%20casa",
+      "methods": [
+        "funcional",
+        "wod",
+        "cardio"
+      ],
+      "dup": null
+    },
+    {
+      "id": "jump_rope",
+      "name": "Saltar la cuerda",
+      "emoji": "🪢",
+      "type": "hold",
+      "equipment": [
+        "bodyweight"
+      ],
+      "muscles": "Cardio · gemelos · coordinación",
+      "view": "Cámara opcional",
+      "group": "full",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": false,
+      "lowImpact": false,
+      "explosive": true,
+      "cardio": true,
+      "isolation": false,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": 40,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 0,
+        "resetThresh": 999
+      },
+      "gauges": [],
+      "cues": [
+        "Saltos pequeños sobre la punta de los pies",
+        "Gira la cuerda con las muñecas",
+        "Codos cerca del cuerpo",
+        "Sin cuerda: simula el gesto"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Saltar%20la%20cuerda%20ejercicio%20en%20casa",
+      "methods": [
+        "funcional",
+        "wod",
+        "cardio"
+      ],
+      "dup": null
+    },
+    {
+      "id": "shadow_boxing",
+      "name": "Boxeo de sombra",
+      "emoji": "🥊",
+      "type": "hold",
+      "equipment": [
+        "bodyweight"
+      ],
+      "muscles": "Cardio · hombros · core (bajo impacto)",
+      "view": "Cámara opcional",
+      "group": "full",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": false,
+      "lowImpact": true,
+      "explosive": false,
+      "cardio": true,
+      "isolation": false,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": 40,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 0,
+        "resetThresh": 999
+      },
+      "gauges": [],
+      "cues": [
+        "Guardia alta, pies separados",
+        "Golpes rectos alternos",
+        "Gira la cadera en cada golpe",
+        "Respira con cada golpe"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Boxeo%20de%20sombra%20ejercicio%20en%20casa",
+      "methods": [
+        "funcional",
+        "wod",
+        "cardio"
+      ],
+      "dup": null
+    },
+    {
+      "id": "bear_crawl",
+      "name": "Gateo de oso",
+      "emoji": "🐻",
+      "type": "hold",
+      "equipment": [
+        "bodyweight"
+      ],
+      "muscles": "Core · hombros · cuádriceps",
+      "view": "Cámara opcional",
+      "group": "full",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": false,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": true,
+      "isolation": false,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": 30,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 0,
+        "resetThresh": 999
+      },
+      "gauges": [],
+      "cues": [
+        "Manos bajo hombros, rodillas a 2 cm del suelo",
+        "Avanza mano y pie contrarios",
+        "Espalda plana, cadera baja",
+        "Pasos cortos y controlados"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Gateo%20de%20oso%20ejercicio%20en%20casa",
+      "methods": [
+        "funcional",
+        "wod",
+        "cardio"
+      ],
+      "dup": null
+    },
+    {
+      "id": "db_snatch",
+      "name": "Arrancada con mancuerna",
+      "emoji": "🏋️",
+      "type": "reps",
+      "equipment": [
+        "dumbbell"
+      ],
+      "muscles": "Cadera · hombros · espalda (potencia)",
+      "view": "De lado, cuerpo entero",
+      "group": "full",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": true,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 0,
+        "resetThresh": 999
+      },
+      "gauges": [],
+      "cues": [
+        "Mancuerna entre los pies, bisagra de cadera",
+        "Extiende la cadera con fuerza",
+        "Lleva la mancuerna arriba en un solo gesto, brazo estirado",
+        "Alterna brazos cada repetición"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Arrancada%20con%20mancuerna%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod"
+      ],
+      "dup": null
+    },
+    {
+      "id": "db_clean_press",
+      "name": "Cargada y press con mancuernas",
+      "emoji": "🏋️",
+      "type": "reps",
+      "equipment": [
+        "dumbbell"
+      ],
+      "muscles": "Piernas · hombros · core",
+      "view": "De lado, cuerpo entero",
+      "group": "full",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": true,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 0,
+        "resetThresh": 999
+      },
+      "gauges": [],
+      "cues": [
+        "Mancuernas a los lados, bisagra de cadera",
+        "Súbelas a los hombros con un impulso de cadera",
+        "Empuja por encima de la cabeza",
+        "Baja controlando"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Cargada%20y%20press%20con%20mancuernas%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod"
+      ],
+      "dup": null
+    },
+    {
+      "id": "renegade_row",
+      "name": "Remo renegado",
+      "emoji": "🛡️",
+      "type": "reps",
+      "equipment": [
+        "dumbbell"
+      ],
+      "muscles": "Espalda · core (anti-rotación)",
+      "view": "De lado, cuerpo entero",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 0,
+        "resetThresh": 999
+      },
+      "gauges": [],
+      "cues": [
+        "Plancha sobre dos mancuernas, pies separados",
+        "Rema un brazo sin girar la cadera",
+        "Alterna lados",
+        "Abdomen y glúteo apretados"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Remo%20renegado%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod"
+      ],
+      "dup": null
+    },
+    {
+      "id": "sit_up",
+      "name": "Abdominal completo (sit-up)",
+      "emoji": "🙆",
+      "type": "reps",
+      "equipment": [
+        "bodyweight"
+      ],
+      "muscles": "Abdomen · flexores de cadera",
+      "view": "De lado, tumbado",
+      "group": "core",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": false,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 85,
+        "resetThresh": 140
+      },
+      "gauges": [
+        {
+          "label": "Cadera",
+          "min": 50,
+          "max": 175
+        }
+      ],
+      "cues": [
+        "Tumbado, plantas juntas o pies apoyados",
+        "Sube el tronco hasta sentarte",
+        "Baja controlando",
+        "Sin tirar del cuello"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Abdominal%20completo%20(sit-up)%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "wod"
+      ],
+      "dup": null
     }
   ]
 }
