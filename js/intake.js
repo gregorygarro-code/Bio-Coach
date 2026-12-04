@@ -1,7 +1,7 @@
 // Cuestionario de conocimiento del cliente (anamnesis ampliada).
 // Un único esquema alimenta el asistente del cliente (onboarding.html) y el editor del coach
 // (panel). Las respuestas se guardan en clients_dossier/{uid}.intake = { seccion: { campo: valor } }.
-import { EQUIPMENT_DETAIL } from './exercises.js?v=73';
+import { EQUIPMENT_DETAIL } from './exercises.js?v=74';
 
 const o = (...pairs) => pairs.map(p => Array.isArray(p) ? p : [p, p]);
 const ZONES = o(['rodilla','Rodilla'],['hombro','Hombro'],['espalda','Espalda alta'],['lumbar','Zona lumbar'],['cadera','Cadera'],
@@ -30,7 +30,8 @@ export const INTAKE = [
     { k:'conditions', t:'multi', label:'¿Tienes alguna de estas condiciones?', other:true, opts:o(['ninguna','Ninguna'],['hipertension','Presión alta'],
       ['diabetes','Diabetes'],['cardiaco','Problema cardíaco'],['asma','Asma'],['colesterol','Colesterol alto'],['tiroides','Tiroides'],
       ['osteoporosis','Osteoporosis / osteopenia'],['artrosis','Artrosis'],['hernia','Hernia discal'],['embarazo','Embarazo actual'],
-      ['posparto','Posparto (último año)'],['ansiedad','Ansiedad o depresión']) },
+      ['posparto','Posparto (último año)'],['higado_graso','Hígado graso'],['prediabetes','Prediabetes / resistencia a la insulina'],
+      ['sop','Síndrome de ovario poliquístico (SOP)'],['ansiedad','Ansiedad o depresión']) },
     { k:'medications', t:'textarea', label:'Medicamentos que tomas', ph:'nombre y para qué (opcional)' },
     { k:'surgeries', t:'textarea', label:'Cirugías u hospitalizaciones', ph:'qué y cuándo' },
     { k:'injuryZones', t:'multi', label:'Zonas con lesión o molestia (actual o pasada)', opts:ZONES },
@@ -257,7 +258,8 @@ export function completion(intake = {}){
 }
 
 // ---------- Del cuestionario al programa ----------
-const COND_TO_POP = { hipertension:'hipertension', diabetes:'diabetes', osteoporosis:'osteoporosis', embarazo:'embarazo', posparto:'posparto', hernia:'lumbalgia' };
+const COND_TO_POP = { hipertension:'hipertension', diabetes:'diabetes', osteoporosis:'osteoporosis', embarazo:'embarazo', posparto:'posparto', hernia:'lumbalgia',
+  cardiaco:'cardiopatia', asma:'asma', colesterol:'metabolico', prediabetes:'metabolico', artrosis:'artrosis', higado_graso:'higado_graso', sop:'sop' };
 export function derive(intake = {}){
   const p = intake.personal || {}, ob = intake.objetivos || {}, sa = intake.salud || {}, ex = intake.experiencia || {},
         ag = intake.agenda || {}, gu = intake.gustos || {};
@@ -274,6 +276,8 @@ export function derive(intake = {}){
   else if(ex.experience === '2a+' && ['activo', '<1m'].includes(ex.sinceLast)) level = 'avanzado';
   const flags = [];
   if((sa.conditions || []).includes('cardiaco')) flags.push('Problema cardíaco: pide autorización médica antes de empezar.');
+  if((sa.conditions || []).includes('tiroides')) flags.push('Tiroides: confirma si es hipotiroidismo (añádelo en Programa) o hipertiroidismo (requiere control médico).');
+  if((sa.conditions || []).includes('higado_graso')) flags.push('Hígado graso: confirma con su médico que no hay fibrosis avanzada ni cirrosis.');
   if((sa.conditions || []).some(c => ['embarazo', 'posparto'].includes(c))) flags.push('Embarazo / posparto: confirma autorización médica.');
   if(sa.medicalClearance === 'pendiente') flags.push('El cliente debe consultar a su médico antes de entrenar.');
   if(sa.painNow >= 6) flags.push(`Dolor actual alto (${sa.painNow}/10): valora y adapta antes de cargar.`);

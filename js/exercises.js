@@ -1,5 +1,5 @@
 // ===== Biblioteca de ejercicios + motor biomecánico =====
-import { LM, angle, angleFromVertical, midpoint, vis, clamp } from './utils.js?v=73';
+import { LM, angle, angleFromVertical, midpoint, vis, clamp } from './utils.js?v=74';
 
 // --- helpers de ángulos sobre landmarks ---
 function tri(lm, a, b, c){
@@ -1407,6 +1407,22 @@ export const POPULATIONS = {
     note:'Fase folicular: buen momento para progresar cargas. Fase lútea tardía y menstruación: si hay fatiga, dolor o mal descanso, deja 1 repetición más en reserva y alarga el descanso.' },
   lumbalgia:    { label:'Dolor lumbar', rirPlus:1, exclude:['crunch','crunch_peso','leg_raise','russian_twists_disco','side_bends','buenos_dias','peso_muerto_convencional','sentadilla_trasera','remo_pendlay'],
     note:'Core por funciones (anti-extensión, anti-rotación). Sin dolor durante ni después; deriva si hay síntomas neurológicos.' },
+  higado_graso: { label:'Hígado graso (MASLD)', rirPlus:0, cardioPlus:true,
+    note:'Suma cardio y fuerza: 150-300 min/semana de cardio moderado y fuerza 2-3 días (la fuerza reduce la grasa del hígado aunque no baje el peso). Sin alcohol y pérdida de peso gradual (0,5-1 kg/semana).' },
+  cirrosis:     { label:'Hígado: fibrosis avanzada o cirrosis', lowImpact:true, rirPlus:1, minRir:2, longRest:true, maxZone:'base', noIntervals:true, cardioPlus:true,
+    note:'Solo con autorización del hepatólogo. Sin apnea (Valsalva) ni cargas máximas (riesgo si hay várices). Fuerza moderada para frenar la pérdida de músculo; evita ayunos largos.' },
+  metabolico:   { label:'Prediabetes / colesterol alto / síndrome metabólico', rirPlus:0, cardioPlus:true,
+    note:'Fuerza 2-3 días y cardio la mayoría de días; caminar 10-15 min después de las comidas mejora la glucosa. Déficit moderado si hay sobrepeso.' },
+  sop:          { label:'Síndrome de ovario poliquístico (SOP)', rirPlus:0,
+    note:'Prioriza la fuerza (mejora la sensibilidad a la insulina) con cardio complementario. Déficit moderado, sin dietas extremas; ajusta según energía y ciclo.' },
+  hipotiroidismo:{ label:'Hipotiroidismo', rirPlus:0,
+    note:'Si está controlado no limita el entrenamiento. Progresión gradual; vigila fatiga y recuperación y ajusta las expectativas de pérdida de peso. Consulta si aparecen síntomas nuevos.' },
+  artrosis:     { label:'Artrosis (rodilla o cadera)', lowImpact:true, rirPlus:1,
+    note:'Bajo impacto y rangos sin dolor (molestia ≤ 3/10 que no aumente al día siguiente). Fuerza de cuádriceps y glúteo: el movimiento mejora el dolor.' },
+  asma:         { label:'Asma', rirPlus:0,
+    note:'Inhalador de rescate a mano y calentamiento progresivo de 10-15 min. Intervalos intensos con cuidado y en ambiente templado; detén ante silbidos o falta de aire.' },
+  cardiopatia:  { label:'Cardiopatía o evento cardíaco previo', lowImpact:true, rirPlus:1, minRir:2, longRest:true, maxZone:'base', noIntervals:true, cardioPlus:true,
+    note:'Solo con alta médica (idealmente tras rehabilitación cardíaca). Sin fallo ni apnea; intensidad moderada (puede hablar mientras se ejercita). Detén ante dolor en el pecho, mareo o palpitaciones.' },
 };
 const ZONE_ORDER = ['mantenimiento','base','progreso'];
 function shiftRir(rir, by, min=0){
@@ -1417,7 +1433,7 @@ function shiftRir(rir, by, min=0){
 }
 // Combina las reglas de las poblaciones marcadas
 export function populationRules(ids=[]){
-  const r = { exclude:new Set(), lowImpact:false, rirPlus:0, minRir:0, maxZone:null, longRest:false, notes:[], labels:[] };
+  const r = { exclude:new Set(), lowImpact:false, rirPlus:0, minRir:0, maxZone:null, longRest:false, noIntervals:false, cardioPlus:false, notes:[], labels:[] };
   for(const id of ids){
     const p = POPULATIONS[id]; if(!p) continue;
     (p.exclude||[]).forEach(x=>r.exclude.add(x));
@@ -1425,6 +1441,8 @@ export function populationRules(ids=[]){
     r.rirPlus = Math.max(r.rirPlus, p.rirPlus||0);
     r.minRir = Math.max(r.minRir, p.minRir||0);
     r.longRest = r.longRest || !!p.longRest;
+    r.noIntervals = r.noIntervals || !!p.noIntervals;   // sin Tabata/HIIT: cardio continuo moderado
+    r.cardioPlus = r.cardioPlus || !!p.cardioPlus;      // asegurar cardio al final de cada sesión
     if(p.maxZone && (!r.maxZone || ZONE_ORDER.indexOf(p.maxZone) < ZONE_ORDER.indexOf(r.maxZone))) r.maxZone = p.maxZone;
     r.notes.push(`${p.label}: ${p.note}`); r.labels.push(p.label);
   }
@@ -1556,7 +1574,8 @@ export function buildGuidedPlan(group, equip, minutes, opts={}){
   const goal = getGoal(goalId);
   const objective = OBJECTIVES[opts.objective] ? opts.objective : null;
   const obj = objective ? OBJECTIVES[objective] : null;
-  const finisher = opts.finisher !== undefined ? opts.finisher : (obj && obj.finisher) || '';
+  let finisher = opts.finisher !== undefined ? opts.finisher : (obj && obj.finisher) || '';
+  if(pop.noIntervals && ['tabata','hiit'].includes(finisher)) finisher = '';   // cardiopatía, cirrosis: sin intervalos intensos
   // Descanso completo entre series efectivas (la tensión mecánica manda sobre el estrés metabólico)
   const restMain = goal.rest;
   const trans = 20;
@@ -1632,9 +1651,11 @@ export function buildGuidedPlan(group, equip, minutes, opts={}){
   const coreBlock = g==='core' ? [] : buildCoreBlock(equip, exclude, {30:1,45:2,60:2}[minutes] || 2, mk);
   let condBlock = buildConditioning(finisher, equip, exclude, age, mk, new Set(coreBlock.map(x=>x.id)), minutes);
   // Sin WOD final: cardio continuo en máquina al terminar (si el cliente tiene una)
-  if(!condBlock.length && minutes>=45){
-    const machine = shuffle(EXERCISES.filter(e=>e.group==='cardio' && !exclude.has(e.id) && e.equipment.some(k=>equip.has(k))))[0];
-    if(machine){ const secs = minutes>=60 ? 600 : 360;
+  // Hígado graso / síndrome metabólico: siempre cardio al final, más largo y, sin máquina, de bajo impacto
+  if(!condBlock.length && (minutes>=45 || pop.cardioPlus)){
+    const machine = shuffle(EXERCISES.filter(e=>e.group==='cardio' && !exclude.has(e.id) && e.equipment.some(k=>equip.has(k))))[0]
+      || (pop.cardioPlus ? shuffle(EXERCISES.filter(e=>hasMethod(e,'cardio') && e.lowImpact && !e.explosive && !e.dup && !exclude.has(e.id) && e.equipment.some(k=>equip.has(k))))[0] : null);
+    if(machine){ const secs = pop.cardioPlus ? (minutes>=60 ? 900 : minutes>=45 ? 600 : 420) : minutes>=60 ? 600 : 360;
       const st = mk(machine,'hold',1,0,secs,'cond'); st.fn = 'Cardio continuo'; st.rest = 0; st.est = secs + 15; condBlock = [st]; }
   }
   const coolReserve = cfgBase.cool*(30+15) + [...coreBlock, ...condBlock].reduce((a,x)=>a+x.est,0);

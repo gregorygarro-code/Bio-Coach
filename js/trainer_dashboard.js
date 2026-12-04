@@ -1,17 +1,17 @@
 // Panel del coach · un solo coach (rol 'coach' o 'admin', asignado en la consola de Firebase).
 // Expediente del cliente, programa (lo que usa la app del cliente), planes asignados,
 // valoración del estado físico y guía de nutrición.
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=73';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=74';
 import { EQUIPMENT_DETAIL, capsFromDetail, buildGuidedPlan, OBJECTIVES, DEFAULT_OBJECTIVE, POPULATIONS,
-         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL } from './exercises.js?v=73';
-import { injuriesToExclude } from './generator.js?v=73';
-import * as C from './coach_calc.js?v=73';
-import * as IQ from './intake.js?v=73';
-import * as PP from './proposal.js?v=73';
-import * as HB from './habits.js?v=73';
-import * as MN from './menu.js?v=73';
-import * as NV from './nutri_view.js?v=73';
-import * as A from './assess.js?v=73';
+         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL } from './exercises.js?v=74';
+import { injuriesToExclude } from './generator.js?v=74';
+import * as C from './coach_calc.js?v=74';
+import * as IQ from './intake.js?v=74';
+import * as PP from './proposal.js?v=74';
+import * as HB from './habits.js?v=74';
+import * as MN from './menu.js?v=74';
+import * as NV from './nutri_view.js?v=74';
+import * as A from './assess.js?v=74';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -106,7 +106,7 @@ function initStatic(){
     const weights = k === 'dossier' ? ((cur && cur.dossier && cur.dossier.fisico && cur.dossier.fisico.weights) || {}) : collectEquip().weights;
     renderEquip(ids, weights);
   });
-  $$('.td-tabs .tab').forEach(t => t.onclick = () => { selectPane(t.dataset.pane); if(t.dataset.pane === 'plan') ensureSuggestion(); if(t.dataset.pane === 'pn' && cur) renderNutOut(); });
+  $$('.td-tabs .tab').forEach(t => t.onclick = () => { selectPane(t.dataset.pane); if(t.dataset.pane === 'plan') ensureSuggestion(); if((t.dataset.pane === 'pn' || t.dataset.pane === 'nut') && cur) renderNutOut(); });
   let rzT; window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { if(cur && !$('[data-pane="pn"].td-pane').hidden) renderNutOut(); }, 150); });
   $('#pp-days').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => `<button type="button" class="chip" data-wd="${d}">${PP.WEEKDAY[d]}</button>`).join('');
   $$('#pp-days [data-wd]').forEach(b => b.onclick = () => b.classList.toggle('on'));

@@ -1,5 +1,20 @@
 # Registro de cambios — FitCoach Casa
 
+## Nuevas condiciones de salud (poblaciones especiales)
+- Ocho condiciones nuevas en el Programa del cliente: **hígado graso (MASLD)**, **fibrosis avanzada / cirrosis**,
+  **prediabetes / colesterol alto / síndrome metabólico**, **SOP**, **hipotiroidismo**, **artrosis (rodilla o cadera)**,
+  **asma** y **cardiopatía o evento cardíaco previo**.
+- **Entrenamiento:** hígado graso, síndrome metabólico, cardiopatía y cirrosis cierran siempre con cardio continuo
+  (7-15 min según la sesión; sin máquina, de bajo impacto). Cardiopatía y cirrosis: sin Tabata/HIIT, sin fallo
+  (2-3 repeticiones en reserva), descansos largos, volumen moderado y sin impacto. Artrosis: sin impacto y más reserva.
+- **Nutrición:** avisos específicos (p. ej. hígado graso: sin alcohol, poca azúcar añadida y aviso si el déficit
+  supera el 25 %; cirrosis: no aplicar déficit sin el hepatólogo, proteína 1,2-1,5 g/kg y colación nocturna).
+- **Evaluación de capacidades:** precauciones nuevas (sin Valsalva en cardiopatía/cirrosis, Ruffier excluido,
+  asma con inhalador a mano, artrosis en las pruebas de rodilla y cadera).
+- **Cuestionario del cliente:** nuevas opciones (hígado graso, prediabetes, SOP) y se convierten solas en condiciones
+  del programa junto con problema cardíaco, asma, colesterol y artrosis; «Tiroides» e «Hígado graso» generan un aviso
+  para que el coach confirme el tipo o la gravedad.
+
 ## Evaluación de capacidades guiada (Valoración del coach)
 - Sustituye las «Pruebas físicas» sueltas por una evaluación **sin material** (suelo, silla, pared y cronómetro)
   con 3 baterías: **Salud general**, **Adulto mayor** y **Fuerza y rendimiento**; se sugiere según edad,

@@ -161,6 +161,12 @@ export function nutritionPlan(p){
   if(adj < 0 && pops.some(x => x === 'embarazo' || x === 'posparto')) warnings.push('Embarazo / posparto: no apliques déficit calórico; deriva a nutricionista.');
   if(adj < -0.15 && pops.includes('adolescente')) warnings.push('Adolescente: evita déficits agresivos; prioriza hábitos.');
   if(pops.includes('diabetes')) warnings.push('Diabetes: reparte los carbohidratos y coordina con su médico o nutricionista.');
+  if(pops.includes('higado_graso')) warnings.push(adj < -0.25 ? 'Hígado graso: el déficit es demasiado agresivo; busca 0,5-1 kg/semana.' : 'Hígado graso: sin alcohol, poca azúcar añadida (refrescos, jugos, repostería) y pérdida gradual: un 7-10 % del peso mejora el hígado.');
+  if(pops.includes('cirrosis')) warnings.push('Fibrosis avanzada / cirrosis: no apliques déficit sin el hepatólogo; proteína 1,2-1,5 g/kg, colación nocturna y sin ayunos largos.');
+  if(pops.includes('metabolico')) warnings.push('Prediabetes / colesterol: reparte los carbohidratos, prioriza fibra y legumbres y limita azúcares y ultraprocesados.');
+  if(pops.includes('sop')) warnings.push('SOP: déficit moderado, proteína suficiente y carbohidratos ricos en fibra; evita dietas extremas.');
+  if(pops.includes('hipotiroidismo')) warnings.push('Hipotiroidismo: el gasto real puede ser algo menor que el estimado; revisa el progreso cada 2-3 semanas.');
+  if(pops.includes('cardiopatia')) warnings.push('Cardiopatía: limita la sal y coordina la alimentación con su cardiólogo.');
   if(kcal < (p.sex === 'F' ? 1200 : 1500)) warnings.push('Las kcal quedan por debajo del mínimo prudente: reduce el déficit.');
   if(carbs < 100) warnings.push('Carbohidratos muy bajos para entrenar con intensidad.');
   return { bmr:Math.round(base), tdee:Math.round(tdee), kcal, protein, fat, carbs, waterMl, refWeight,

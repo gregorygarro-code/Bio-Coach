@@ -51,7 +51,7 @@ export const TESTS = {
     stop: 'Dolor articular, mareo o miedo a caerse.',
     errors: 'Contar el impulso con los brazos como apoyo (no lo es si no toca nada); olvidar los desequilibrios.',
     cautions: [
-      { zones: ['rodilla', 'cadera', 'lumbar'], msg: 'Molestia en rodilla, cadera o zona lumbar: hazlo solo si no hay dolor y permite los apoyos que necesite.' },
+      { zones: ['rodilla', 'cadera', 'lumbar'], pops: ['artrosis'], msg: 'Artrosis o molestia en rodilla, cadera o zona lumbar: hazlo solo si no hay dolor y permite los apoyos que necesite.' },
       { pops: ['adulto_mayor', 'osteoporosis'], msg: 'Quédate al lado, sobre superficie blanda, listo para asistir.' },
       { pops: ['embarazo'], msg: 'Embarazo: usa apoyos libremente; no lo califiques como bajo.', skip: true },
     ],
@@ -75,6 +75,7 @@ export const TESTS = {
     cautions: [
       { zones: ['hombro', 'muñeca', 'codo'], msg: 'Molestia en hombro, codo o muñeca: usa flexiones inclinadas en pared o sáltala.' },
       { pops: ['embarazo', 'posparto'], msg: 'Embarazo o posparto: inclinadas en pared o rodillas, sin calificar con la tabla.', skip: true },
+      { pops: ['cardiopatia', 'cirrosis'], msg: 'Cardiopatía o cirrosis: sin apnea (Valsalva); detén ante cualquier síntoma.' },
     ],
     rate: (v, c, d) => {
       const t = PUSH[c.sex === 'M' && d.variant !== 'rodillas' ? 'M' : 'F'][band(c.age)];
@@ -98,6 +99,7 @@ export const TESTS = {
       { zones: ['lumbar'], pops: ['lumbalgia'], msg: 'Molestia lumbar: detén ante el mínimo dolor; puedes hacerla con rodillas apoyadas.' },
       { pops: ['embarazo', 'posparto'], msg: 'Embarazo o posparto (posible diástasis): no la hagas; usa pruebas de pie.', skip: true },
       { pops: ['hipertension'], msg: 'Hipertensión: que respire de forma continua, sin bloquear el aire.' },
+      { pops: ['cardiopatia', 'cirrosis'], msg: 'Cardiopatía o cirrosis: sin apnea (Valsalva); detén ante cualquier síntoma.' },
     ],
     rate: v => ({ level: byMin(v, [120, 90, 60, 30]), ref: 'Referencia práctica: ≥ 120 s excelente · 90 bueno · 60 regular · 30 bajo' }),
     tip: 'Plancha y plancha lateral en series de 20-40 s, bird-dog y dead bug.',
@@ -115,8 +117,9 @@ export const TESTS = {
     stop: 'Dolor de rodilla.',
     errors: 'Apoyar las manos en los muslos, quedarse más alto de 90°.',
     cautions: [
-      { zones: ['rodilla'], msg: 'Molestia de rodilla: hazla a 45° (más alta) y no la califiques con la tabla.' },
+      { zones: ['rodilla'], pops: ['artrosis'], msg: 'Artrosis o molestia de rodilla: hazla a 45° (más alta) y no la califiques con la tabla.' },
       { pops: ['hipertension'], msg: 'Hipertensión: que respire de forma continua; detén si se marea.' },
+      { pops: ['cardiopatia', 'cirrosis'], msg: 'Cardiopatía o cirrosis: sin apnea (Valsalva); detén ante cualquier síntoma.' },
     ],
     rate: (v, c) => { const t = WALL[c.sex === 'M' ? 'M' : 'F']; return { level: byMin(v, t), ref: `Referencia práctica (${c.sex === 'M' ? 'hombre' : 'mujer'}): excelente ≥ ${t[0]} s · bueno ≥ ${t[1]} · regular ≥ ${t[2]} · bajo ≥ ${t[3]}` }; },
     tip: 'Sentadilla, zancada y sentadilla en pared 3 × 30-45 s.',
@@ -134,7 +137,7 @@ export const TESTS = {
     scoring: 'Repeticiones correctas con cada pierna (máx. 15). Se califica la pierna más débil.',
     stop: 'Dolor de rodilla o cadera; la rodilla se va claramente hacia dentro.',
     errors: 'Dejarse caer en la silla, impulsarse con el tronco, rodilla hacia dentro.',
-    cautions: [{ zones: ['rodilla', 'cadera', 'tobillo'], msg: 'Molestia en rodilla, cadera o tobillo: usa una silla más alta o sáltala.' }],
+    cautions: [{ zones: ['rodilla', 'cadera', 'tobillo'], pops: ['artrosis'], msg: 'Artrosis o molestia en rodilla, cadera o tobillo: usa una silla más alta o sáltala.' }],
     rate: v => ({ level: byMin(v, [12, 8, 4, 1]), ref: 'Referencia práctica por pierna: ≥ 12 excelente · 8 bueno · 4 regular · 1 bajo' }),
     asym: (l, r) => Math.abs(l - r) >= Math.max(2, Math.max(l, r) * 0.2),
     tip: 'Sentadilla búlgara, step-up y sentadilla a una pierna asistida; empezar por la pierna débil.',
@@ -152,7 +155,7 @@ export const TESTS = {
     scoring: 'Repeticiones completas en 30 s.',
     stop: 'Dolor, mareo o falta de aire.',
     errors: 'No extender del todo caderas y rodillas arriba; impulsarse con los brazos.',
-    cautions: [{ zones: ['rodilla', 'cadera'], msg: 'Molestia en rodilla o cadera: ritmo cómodo; detén ante dolor.' }],
+    cautions: [{ zones: ['rodilla', 'cadera'], pops: ['artrosis'], msg: 'Artrosis o molestia en rodilla o cadera: ritmo cómodo; detén ante dolor.' }],
     rate: (v, c) => { const r = ageRow(Math.max(60, c.age), CHAIR[c.sex === 'M' ? 'M' : 'F']);
       return { level: byRange(v, r), ref: `Rango normal ${c.age < 60 ? '(referencia de 60-64 años; no hay normas para menores)' : `para ${c.age} años`}: ${r[0]}-${r[1]} reps · < 8 indica riesgo de perder autonomía` }; },
     tip: 'Sentadilla a la silla, step-up y subir escaleras; 3 días por semana.',
@@ -211,7 +214,8 @@ export const TESTS = {
     errors: 'Contar pasos que no llegan a la marca.',
     cautions: [
       { pops: ['hipertension'], msg: 'Hipertensión: mide la presión antes; no la hagas si supera 160/100.' },
-      { zones: ['rodilla', 'cadera'], msg: 'Molestia en rodilla o cadera: baja la altura de la marca y anótalo.' },
+      { pops: ['cardiopatia', 'asma'], msg: 'Cardiopatía o asma: ritmo cómodo; detén ante dolor en el pecho, silbidos o falta de aire.' },
+      { zones: ['rodilla', 'cadera'], pops: ['artrosis'], msg: 'Artrosis o molestia en rodilla o cadera: baja la altura de la marca y anótalo.' },
     ],
     rate: (v, c) => { const r = ageRow(Math.max(60, c.age), STEP2[c.sex === 'M' ? 'M' : 'F']);
       return { level: byRange(v, r), ref: `Rango normal ${c.age < 60 ? '(referencia de 60-64 años)' : `para ${c.age} años`}: ${r[0]}-${r[1]} pasos · < 65 indica riesgo de perder autonomía` }; },
@@ -232,7 +236,8 @@ export const TESTS = {
     errors: 'Hacer las sentadillas más lentas o incompletas; tardar en tomar P1.',
     cautions: [
       { parq: true, msg: 'PAR-Q+ con alguna respuesta afirmativa: no la hagas sin autorización médica.', skip: true },
-      { pops: ['hipertension', 'embarazo'], msg: 'Hipertensión o embarazo: no la hagas sin autorización médica.', skip: true },
+      { pops: ['hipertension', 'embarazo', 'cardiopatia', 'cirrosis'], msg: 'Hipertensión, embarazo, cardiopatía o cirrosis: no la hagas sin autorización médica.', skip: true },
+      { pops: ['asma'], msg: 'Asma: inhalador a mano; detén ante silbidos o falta de aire.' },
       { zones: ['rodilla'], msg: 'Molestia de rodilla: no la hagas; usa la marcha de 2 min.', skip: true },
     ],
     rate: v => ({ level: v <= 0 ? 5 : v <= 5 ? 4 : v <= 10 ? 3 : v <= 15 ? 2 : 1, ref: 'Índice: ≤ 0 excelente · 0-5 bueno · 5-10 regular · 10-15 bajo · > 15 muy bajo' }),
@@ -253,7 +258,7 @@ export const TESTS = {
     options: [['completa', 'Muslos por debajo de la horizontal, sin compensaciones', 5], ['comp1', 'Completa con 1 compensación', 4],
       ['comp2', 'Completa con 2 o más compensaciones', 3], ['parcial', 'No llega a muslos horizontales', 2], ['dolor', 'Dolor al hacerla', 1]],
     comps: [['talones', 'Talones se levantan'], ['rodillas', 'Rodillas hacia dentro'], ['tronco', 'Tronco muy inclinado'], ['brazos', 'Brazos caen hacia delante'], ['lumbar', 'Zona lumbar se redondea'], ['asim', 'Se carga hacia un lado']],
-    cautions: [{ zones: ['rodilla', 'cadera', 'hombro', 'lumbar'], msg: 'Molestia en rodilla, cadera, hombro o zona lumbar: hazla solo hasta donde no duela.' }],
+    cautions: [{ zones: ['rodilla', 'cadera', 'hombro', 'lumbar'], pops: ['artrosis'], msg: 'Artrosis o molestia en rodilla, cadera, hombro o zona lumbar: hazla solo hasta donde no duela.' }],
     rate: v => ({ level: v, ref: 'Calificación por observación' }),
     tip: 'Movilidad de tobillo y torácica, sentadilla a cajón con brazos arriba y trabajo de glúteo medio.',
   },
