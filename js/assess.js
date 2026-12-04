@@ -1,0 +1,391 @@
+// Evaluación de capacidades sin material (suelo, silla, pared y cronómetro del teléfono).
+// Definiciones de cada prueba (protocolo, puntuación, precauciones), baterías por tipo de cliente
+// y calificación en 5 niveles con referencias por edad y sexo. Módulo puro: sin DOM.
+//
+// Referencias: levantarse del suelo (Sitting-Rising Test, Brito/Araújo 2012); flexiones (ACSM);
+// 30 s silla, 2 min de marcha y alcance detrás de la espalda (Senior Fitness Test, Rikli y Jones);
+// levantarse y caminar 3 m (Timed Up and Go: Bohannon 2006, Shumway-Cook 2000); equilibrio en una
+// pierna (Springer 2007); índice de Ruffier-Dickson. Plancha, sentadilla en pared, sentadilla a una
+// pierna y rodilla a la pared usan referencias prácticas de campo (orientativas).
+
+export const LEVELS = ['', 'Muy bajo', 'Bajo', 'Regular', 'Bueno', 'Excelente'];
+const nf = v => String(Math.round(v * 10) / 10).replace('.', ',');
+
+// ---------- Tablas de referencia ----------
+const band = age => age < 30 ? 0 : age < 40 ? 1 : age < 50 ? 2 : age < 60 ? 3 : 4;   // 20-29 … 60-69
+// Flexiones (ACSM): umbrales mínimos de Excelente, Muy bueno→Bueno, Bueno→Regular, Regular→Bajo
+const PUSH = {
+  M: [[36, 29, 22, 17], [30, 22, 17, 12], [25, 17, 13, 10], [21, 13, 10, 7], [18, 11, 8, 5]],
+  F: [[30, 21, 15, 10], [27, 20, 13, 8], [24, 15, 11, 5], [21, 11, 7, 2], [17, 12, 5, 2]],
+};
+const ageRow = (age, rows) => { const i = age < 65 ? 0 : age < 70 ? 1 : age < 75 ? 2 : age < 80 ? 3 : age < 85 ? 4 : age < 90 ? 5 : 6; return rows[i]; };
+// Senior Fitness Test: rango normal (percentil 25-75) por edad 60-64 … 90-94
+const CHAIR = { F: [[12,17],[11,16],[10,15],[10,15],[9,14],[8,13],[4,11]], M: [[14,19],[12,18],[12,17],[11,17],[10,15],[8,14],[7,12]] };
+const STEP2 = { F: [[75,107],[73,107],[68,101],[68,100],[60,90],[55,85],[44,72]], M: [[87,115],[86,116],[80,110],[73,109],[71,103],[59,91],[52,86]] };
+const SLS = age => age < 40 ? 43.5 : age < 50 ? 40.4 : age < 60 ? 36.9 : age < 70 ? 26.9 : age < 80 ? 15 : 6.2;   // equilibrio, media en s
+const TUG = age => age < 70 ? 8.1 : age < 80 ? 9.2 : 11.3;                                                     // TUG, media en s
+const WALL = { M: [100, 75, 50, 25], F: [60, 45, 35, 20] };                                                     // sentadilla en pared, s
+
+// Nivel por umbrales descendentes [E, B, R, Bajo] (más es mejor)
+const byMin = (v, t) => v >= t[0] ? 5 : v >= t[1] ? 4 : v >= t[2] ? 3 : v >= t[3] ? 2 : 1;
+// Nivel dentro de un rango normal [lo, hi]
+const byRange = (v, [lo, hi]) => v > hi ? 5 : v >= (lo + hi) / 2 ? 4 : v >= lo ? 3 : v >= lo - 3 ? 2 : 1;
+
+// ---------- Pruebas ----------
+// kind: reps | secs | sides (izq./der.) | choice | sitrise | ruffier
+// timer: { mode:'down'|'up', s } · area: capacidad que mide · tip: qué trabajar si sale bajo
+export const TESTS = {
+  sit_rise: {
+    name: 'Levantarse del suelo sin manos', area: 'Funcionalidad global', kind: 'sitrise',
+    goal: 'Mide de forma global fuerza, movilidad, equilibrio y coordinación. Es una de las pruebas que mejor resume la autonomía física.',
+    setup: 'Suelo despejado y blando (alfombra o esterilla). Ropa cómoda y descalzo o en medias antideslizantes.',
+    steps: [
+      'De pie, explica que debe sentarse en el suelo y luego levantarse usando el menor número de apoyos posible.',
+      'Puede cruzar las piernas o no; no importa la velocidad.',
+      'Al bajar, cuenta cada apoyo extra: mano, antebrazo, rodilla o lateral de la pierna, y apoyarse en la propia pierna con la mano.',
+      'Al subir, cuenta igual cada apoyo extra.',
+      'Anota también cada pérdida de equilibrio clara (tambaleo).',
+      'Haz 2 intentos y quédate con el mejor.',
+    ],
+    scoring: 'Empieza con 10 puntos (5 para bajar y 5 para subir). Se resta 1 por cada apoyo y 0,5 por cada pérdida de equilibrio.',
+    stop: 'Dolor articular, mareo o miedo a caerse.',
+    errors: 'Contar el impulso con los brazos como apoyo (no lo es si no toca nada); olvidar los desequilibrios.',
+    cautions: [
+      { zones: ['rodilla', 'cadera', 'lumbar'], msg: 'Molestia en rodilla, cadera o zona lumbar: hazlo solo si no hay dolor y permite los apoyos que necesite.' },
+      { pops: ['adulto_mayor', 'osteoporosis'], msg: 'Quédate al lado, sobre superficie blanda, listo para asistir.' },
+      { pops: ['embarazo'], msg: 'Embarazo: usa apoyos libremente; no lo califiques como bajo.', skip: true },
+    ],
+    rate: v => ({ level: v >= 10 ? 5 : v >= 8 ? 4 : v >= 6 ? 3 : v >= 3.5 ? 2 : 1,
+      ref: '10 excelente · 8-9,5 bueno · 6-7,5 regular · 3,5-5,5 bajo · 0-3 muy bajo' }),
+    tip: 'Practicar bajar y subir del suelo con apoyos decrecientes, sentadilla profunda y movilidad de cadera y tobillo.',
+  },
+  pushups: {
+    name: 'Flexiones máximas', area: 'Fuerza tren superior', kind: 'reps', variants: [['estandar', 'Estándar (pies)'], ['rodillas', 'Con rodillas apoyadas']],
+    goal: 'Fuerza y resistencia de pecho, hombros, tríceps y estabilidad del tronco.',
+    setup: 'Suelo. Hombres en posición estándar; mujeres normalmente con rodillas apoyadas (como en la tabla de referencia).',
+    steps: [
+      'Manos a la anchura de los hombros, cuerpo recto de cabeza a talones (o a rodillas).',
+      'Baja hasta que el pecho quede a un puño del suelo y sube con los brazos estirados.',
+      'Ritmo continuo, sin descansar arriba más de 2 s.',
+      'Cuenta solo las repeticiones con buena técnica; termina cuando no pueda mantenerla en 2 repeticiones seguidas.',
+    ],
+    scoring: 'Número de repeticiones correctas.',
+    stop: 'Dolor en hombro, codo o muñeca; la cadera se hunde de forma repetida.',
+    errors: 'Bajar poco, hundir la cadera, abrir mucho los codos.',
+    cautions: [
+      { zones: ['hombro', 'muñeca', 'codo'], msg: 'Molestia en hombro, codo o muñeca: usa flexiones inclinadas en pared o sáltala.' },
+      { pops: ['embarazo', 'posparto'], msg: 'Embarazo o posparto: inclinadas en pared o rodillas, sin calificar con la tabla.', skip: true },
+    ],
+    rate: (v, c, d) => {
+      const t = PUSH[c.sex === 'M' && d.variant !== 'rodillas' ? 'M' : 'F'][band(c.age)];
+      return { level: byMin(v, t), ref: `Para ${c.sex === 'M' ? 'hombre' : 'mujer'} de ${c.age} años: excelente ≥ ${t[0]} · bueno ≥ ${t[1]} · regular ≥ ${t[2]} · bajo ≥ ${t[3]}${c.sex === 'M' && d.variant === 'rodillas' ? ' (con rodillas: se usa la tabla femenina, orientativa)' : ''}` };
+    },
+    tip: 'Flexiones inclinadas progresando a suelo, press y remo; 2-3 series cerca del fallo técnico 2 veces por semana.',
+  },
+  plank: {
+    name: 'Plancha frontal', area: 'Core', kind: 'secs', timer: { mode: 'up' },
+    goal: 'Resistencia de la musculatura del tronco para estabilizar la columna.',
+    setup: 'Suelo. Cronómetro.',
+    steps: [
+      'Antebrazos en el suelo, codos bajo los hombros, cuerpo recto de cabeza a talones.',
+      'Inicia el cronómetro cuando esté alineado.',
+      'Corrige una vez si la cadera sube o baja; detén el tiempo a la segunda pérdida de alineación.',
+    ],
+    scoring: 'Segundos con buena técnica.',
+    stop: 'Dolor lumbar o de hombro.',
+    errors: 'Cadera muy alta, zona lumbar hundida, contener la respiración.',
+    cautions: [
+      { zones: ['lumbar'], pops: ['lumbalgia'], msg: 'Molestia lumbar: detén ante el mínimo dolor; puedes hacerla con rodillas apoyadas.' },
+      { pops: ['embarazo', 'posparto'], msg: 'Embarazo o posparto (posible diástasis): no la hagas; usa pruebas de pie.', skip: true },
+      { pops: ['hipertension'], msg: 'Hipertensión: que respire de forma continua, sin bloquear el aire.' },
+    ],
+    rate: v => ({ level: byMin(v, [120, 90, 60, 30]), ref: 'Referencia práctica: ≥ 120 s excelente · 90 bueno · 60 regular · 30 bajo' }),
+    tip: 'Plancha y plancha lateral en series de 20-40 s, bird-dog y dead bug.',
+  },
+  wall_sit: {
+    name: 'Sentadilla isométrica en pared', area: 'Fuerza tren inferior', kind: 'secs', timer: { mode: 'up' },
+    goal: 'Resistencia de cuádriceps y glúteos sin material.',
+    setup: 'Pared lisa y cronómetro.',
+    steps: [
+      'Espalda apoyada en la pared, deslízate hasta que rodillas y caderas queden a 90°.',
+      'Pies a la anchura de la cadera, rodillas encima de los tobillos, brazos sueltos (no sobre los muslos).',
+      'Inicia el cronómetro; detén cuando no pueda mantener la posición o suba más de 10°.',
+    ],
+    scoring: 'Segundos en la posición.',
+    stop: 'Dolor de rodilla.',
+    errors: 'Apoyar las manos en los muslos, quedarse más alto de 90°.',
+    cautions: [
+      { zones: ['rodilla'], msg: 'Molestia de rodilla: hazla a 45° (más alta) y no la califiques con la tabla.' },
+      { pops: ['hipertension'], msg: 'Hipertensión: que respire de forma continua; detén si se marea.' },
+    ],
+    rate: (v, c) => { const t = WALL[c.sex === 'M' ? 'M' : 'F']; return { level: byMin(v, t), ref: `Referencia práctica (${c.sex === 'M' ? 'hombre' : 'mujer'}): excelente ≥ ${t[0]} s · bueno ≥ ${t[1]} · regular ≥ ${t[2]} · bajo ≥ ${t[3]}` }; },
+    tip: 'Sentadilla, zancada y sentadilla en pared 3 × 30-45 s.',
+  },
+  pistol_chair: {
+    name: 'Sentadilla a una pierna hasta la silla', area: 'Fuerza tren inferior', kind: 'sides', unit: 'reps', max: 15,
+    goal: 'Fuerza de pierna por lado y detección de diferencias entre piernas.',
+    setup: 'Silla estable contra la pared (asiento a la altura de la rodilla).',
+    steps: [
+      'De pie delante de la silla, sobre una pierna, la otra estirada al frente.',
+      'Baja controlado hasta rozar el asiento (sin sentarse ni descansar) y sube sin impulso.',
+      'Brazos al frente. Máximo 15 repeticiones por pierna.',
+      'Repite con la otra pierna tras 1 min de descanso.',
+    ],
+    scoring: 'Repeticiones correctas con cada pierna (máx. 15). Se califica la pierna más débil.',
+    stop: 'Dolor de rodilla o cadera; la rodilla se va claramente hacia dentro.',
+    errors: 'Dejarse caer en la silla, impulsarse con el tronco, rodilla hacia dentro.',
+    cautions: [{ zones: ['rodilla', 'cadera', 'tobillo'], msg: 'Molestia en rodilla, cadera o tobillo: usa una silla más alta o sáltala.' }],
+    rate: v => ({ level: byMin(v, [12, 8, 4, 1]), ref: 'Referencia práctica por pierna: ≥ 12 excelente · 8 bueno · 4 regular · 1 bajo' }),
+    asym: (l, r) => Math.abs(l - r) >= Math.max(2, Math.max(l, r) * 0.2),
+    tip: 'Sentadilla búlgara, step-up y sentadilla a una pierna asistida; empezar por la pierna débil.',
+  },
+  chair30: {
+    name: 'Sentarse y levantarse de la silla en 30 s', area: 'Fuerza tren inferior', kind: 'reps', timer: { mode: 'down', s: 30 },
+    goal: 'Fuerza de piernas para actividades diarias (levantarse, subir escaleras).',
+    setup: 'Silla sin brazos de unos 43 cm de altura, apoyada contra la pared.',
+    steps: [
+      'Sentado en el centro de la silla, espalda recta, pies apoyados y brazos cruzados sobre el pecho.',
+      'A la señal, levantarse por completo y volver a sentarse tantas veces como pueda en 30 s.',
+      'Haz 1-2 repeticiones de práctica antes.',
+      'Si al final está a más de la mitad de la subida, cuenta esa repetición.',
+    ],
+    scoring: 'Repeticiones completas en 30 s.',
+    stop: 'Dolor, mareo o falta de aire.',
+    errors: 'No extender del todo caderas y rodillas arriba; impulsarse con los brazos.',
+    cautions: [{ zones: ['rodilla', 'cadera'], msg: 'Molestia en rodilla o cadera: ritmo cómodo; detén ante dolor.' }],
+    rate: (v, c) => { const r = ageRow(Math.max(60, c.age), CHAIR[c.sex === 'M' ? 'M' : 'F']);
+      return { level: byRange(v, r), ref: `Rango normal ${c.age < 60 ? '(referencia de 60-64 años; no hay normas para menores)' : `para ${c.age} años`}: ${r[0]}-${r[1]} reps · < 8 indica riesgo de perder autonomía` }; },
+    tip: 'Sentadilla a la silla, step-up y subir escaleras; 3 días por semana.',
+  },
+  tug: {
+    name: 'Levantarse, caminar 3 m y volver', area: 'Movilidad y riesgo de caídas', kind: 'secs', timer: { mode: 'up' }, lowerBetter: true,
+    goal: 'Agilidad y equilibrio dinámico; detecta riesgo de caídas.',
+    setup: 'Silla con brazos contra la pared y una marca a 3 m (unos 4 pasos largos de adulto, o medido con la cinta métrica).',
+    steps: [
+      'Sentado, espalda apoyada, manos en los muslos y su calzado habitual.',
+      'A la señal: levantarse, caminar a paso rápido pero seguro hasta la marca, girar, volver y sentarse.',
+      'Cronometra desde «ya» hasta que la espalda vuelve a apoyarse.',
+      'Haz 1 intento de práctica y 2 cronometrados; quédate con el mejor.',
+    ],
+    scoring: 'Segundos (menos es mejor).',
+    stop: 'Inestabilidad clara: camina a su lado.',
+    errors: 'Dejar que corra; no contar hasta que se sienta del todo.',
+    cautions: [{ pops: ['adulto_mayor', 'osteoporosis'], msg: 'Camina a su lado durante toda la prueba.' }],
+    rate: (v, c) => { const n = TUG(Math.max(60, c.age));
+      return { level: v <= n - 1.5 ? 5 : v <= n ? 4 : v <= 12 ? 3 : v < 13.5 ? 2 : 1,
+        ref: `Media para su edad: ${nf(n)} s · ≥ 13,5 s indica riesgo de caídas`, flag: v >= 13.5 ? 'Riesgo de caídas: prioriza equilibrio y fuerza de piernas.' : '' }; },
+    tip: 'Trabajo de equilibrio diario, levantarse de la silla y caminar con cambios de dirección.',
+  },
+  single_leg: {
+    name: 'Equilibrio sobre una pierna', area: 'Equilibrio', kind: 'sides', unit: 's', timer: { mode: 'up' }, max: 45,
+    goal: 'Equilibrio estático y control del tobillo y la cadera.',
+    setup: 'Suelo firme, descalzo, junto a una pared por seguridad. Cronómetro.',
+    steps: [
+      'Brazos cruzados sobre el pecho, mirada al frente, ojos abiertos.',
+      'Levanta un pie sin apoyarlo en la otra pierna e inicia el cronómetro.',
+      'Detén cuando apoye el pie, descruce los brazos, mueva el pie de apoyo o llegue a 45 s.',
+      'Haz las dos piernas; hasta 3 intentos por pierna, quédate con el mejor.',
+    ],
+    scoring: 'Segundos con cada pierna (máx. 45). Se califica la pierna más débil.',
+    stop: 'Si se va a caer, ayúdale; no es un fallo de la prueba.',
+    errors: 'Apoyar el pie en la otra pierna; dejar que use los brazos.',
+    cautions: [{ pops: ['adulto_mayor', 'osteoporosis', 'embarazo'], msg: 'Junto a una pared o silla y contigo al lado.' }],
+    rate: (v, c) => { const n = SLS(c.age);
+      return { level: v >= 45 ? 5 : v >= n ? 4 : v >= n * 0.7 ? 3 : v >= n * 0.4 ? 2 : 1,
+        ref: `Media para su edad: ${nf(n)} s (máx. 45)`, flag: v < 5 ? 'Menos de 5 s sobre una pierna: mayor riesgo de caídas.' : '' }; },
+    asym: (l, r) => Math.abs(l - r) >= Math.max(5, Math.max(l, r) * 0.25),
+    tip: 'Equilibrio en una pierna al lavarse los dientes, peso muerto a una pierna y trabajo de tobillo.',
+  },
+  step2min: {
+    name: 'Marcha en el sitio 2 minutos', area: 'Resistencia cardiovascular', kind: 'reps', unit: 'pasos', timer: { mode: 'down', s: 120 },
+    goal: 'Resistencia aeróbica sin necesidad de espacio para caminar.',
+    setup: 'Junto a una pared. Marca en la pared la altura media entre la rótula y la cresta de la cadera (con cinta adhesiva o un post-it).',
+    steps: [
+      'A la señal, marchar en el sitio elevando cada rodilla hasta la marca durante 2 minutos.',
+      'Cuenta solo las veces que la rodilla derecha llega a la marca.',
+      'Puede apoyarse en la pared y parar a descansar sin detener el cronómetro.',
+      'Avisa a los 60 y 90 s.',
+    ],
+    scoring: 'Número de pasos de la rodilla derecha en 2 min.',
+    stop: 'Mareo, dolor en el pecho o falta de aire excesiva.',
+    errors: 'Contar pasos que no llegan a la marca.',
+    cautions: [
+      { pops: ['hipertension'], msg: 'Hipertensión: mide la presión antes; no la hagas si supera 160/100.' },
+      { zones: ['rodilla', 'cadera'], msg: 'Molestia en rodilla o cadera: baja la altura de la marca y anótalo.' },
+    ],
+    rate: (v, c) => { const r = ageRow(Math.max(60, c.age), STEP2[c.sex === 'M' ? 'M' : 'F']);
+      return { level: byRange(v, r), ref: `Rango normal ${c.age < 60 ? '(referencia de 60-64 años)' : `para ${c.age} años`}: ${r[0]}-${r[1]} pasos · < 65 indica riesgo de perder autonomía` }; },
+    tip: 'Caminar a paso ligero 20-30 min la mayoría de días y subir escaleras.',
+  },
+  ruffier: {
+    name: 'Prueba de Ruffier (30 sentadillas)', area: 'Resistencia cardiovascular', kind: 'ruffier', timer: { mode: 'down', s: 45 },
+    goal: 'Respuesta y recuperación del corazón ante un esfuerzo breve. Sin material: solo contar el pulso.',
+    setup: 'Cronómetro. Enséñale a tomarse el pulso en la muñeca o el cuello (cuenta 15 s y multiplica por 4).',
+    steps: [
+      'Tras 5 min tumbado o sentado en reposo, toma el pulso: P0.',
+      'De pie, 30 sentadillas completas en 45 s (brazos al frente, siguiendo el cronómetro).',
+      'Nada más terminar, tumbado, toma el pulso: P1.',
+      'Al minuto de haber terminado, toma el pulso de nuevo: P2.',
+    ],
+    scoring: 'Índice = (P0 + P1 + P2 − 200) / 10. Menos es mejor.',
+    stop: 'Mareo, dolor en el pecho, palpitaciones o falta de aire desproporcionada.',
+    errors: 'Hacer las sentadillas más lentas o incompletas; tardar en tomar P1.',
+    cautions: [
+      { parq: true, msg: 'PAR-Q+ con alguna respuesta afirmativa: no la hagas sin autorización médica.', skip: true },
+      { pops: ['hipertension', 'embarazo'], msg: 'Hipertensión o embarazo: no la hagas sin autorización médica.', skip: true },
+      { zones: ['rodilla'], msg: 'Molestia de rodilla: no la hagas; usa la marcha de 2 min.', skip: true },
+    ],
+    rate: v => ({ level: v <= 0 ? 5 : v <= 5 ? 4 : v <= 10 ? 3 : v <= 15 ? 2 : 1, ref: 'Índice: ≤ 0 excelente · 0-5 bueno · 5-10 regular · 10-15 bajo · > 15 muy bajo' }),
+    tip: 'Cardio progresivo: 150 min por semana de intensidad moderada, con intervalos suaves cuando esté listo.',
+  },
+  overhead_squat: {
+    name: 'Sentadilla profunda con brazos arriba', area: 'Movilidad y control', kind: 'choice',
+    goal: 'Observa en un solo movimiento la movilidad de tobillo, cadera, columna torácica y hombro, y cómo se compensan.',
+    setup: 'Suelo. Míralo de frente y de perfil (o grábalo con el teléfono).',
+    steps: [
+      'Pies a la anchura de los hombros, puntas al frente, brazos estirados por encima de la cabeza.',
+      'Baja lo más profundo posible manteniendo talones en el suelo y brazos arriba.',
+      'Haz 3-5 repeticiones lentas y observa de frente y de perfil.',
+    ],
+    scoring: 'Elige el resultado y marca las compensaciones que veas.',
+    stop: 'Dolor en cualquier articulación (anótalo: es un hallazgo importante).',
+    errors: 'Dar indicaciones durante la prueba; mirarlo solo de frente.',
+    options: [['completa', 'Muslos por debajo de la horizontal, sin compensaciones', 5], ['comp1', 'Completa con 1 compensación', 4],
+      ['comp2', 'Completa con 2 o más compensaciones', 3], ['parcial', 'No llega a muslos horizontales', 2], ['dolor', 'Dolor al hacerla', 1]],
+    comps: [['talones', 'Talones se levantan'], ['rodillas', 'Rodillas hacia dentro'], ['tronco', 'Tronco muy inclinado'], ['brazos', 'Brazos caen hacia delante'], ['lumbar', 'Zona lumbar se redondea'], ['asim', 'Se carga hacia un lado']],
+    cautions: [{ zones: ['rodilla', 'cadera', 'hombro', 'lumbar'], msg: 'Molestia en rodilla, cadera, hombro o zona lumbar: hazla solo hasta donde no duela.' }],
+    rate: v => ({ level: v, ref: 'Calificación por observación' }),
+    tip: 'Movilidad de tobillo y torácica, sentadilla a cajón con brazos arriba y trabajo de glúteo medio.',
+  },
+  toe_touch: {
+    name: 'Flexión al frente (tocar el suelo)', area: 'Flexibilidad', kind: 'choice',
+    goal: 'Flexibilidad de la cadena posterior (isquiotibiales y espalda).',
+    setup: 'Suelo, descalzo.',
+    steps: [
+      'De pie, pies juntos y rodillas estiradas.',
+      'Inclínate despacio hacia delante intentando llegar al suelo, sin rebotes. Mantén 2 s.',
+      'Anota hasta dónde llega con la punta de los dedos.',
+    ],
+    scoring: 'Elige hasta dónde llega.',
+    stop: 'Dolor lumbar o irradiado a la pierna.',
+    errors: 'Doblar las rodillas, hacer rebotes.',
+    options: [['palmas', 'Palmas en el suelo', 5], ['dedos_suelo', 'Dedos en el suelo', 4], ['pies', 'Llega a los dedos de los pies', 3], ['tobillos', 'Llega a los tobillos', 2], ['espinilla', 'No pasa de la mitad de la espinilla', 1]],
+    cautions: [
+      { pops: ['osteoporosis'], msg: 'Osteoporosis: evita la flexión de columna; no la hagas.', skip: true },
+      { zones: ['lumbar'], pops: ['lumbalgia'], msg: 'Molestia lumbar: hazla solo si no hay dolor y sin forzar.' },
+      { pops: ['embarazo'], msg: 'Embarazo: con pies separados y sin forzar.' },
+    ],
+    rate: v => ({ level: v, ref: 'Calificación por alcance' }),
+    tip: 'Estiramiento de isquiotibiales y bisagra de cadera (peso muerto rumano sin carga) a diario.',
+  },
+  back_scratch: {
+    name: 'Alcance detrás de la espalda', area: 'Movilidad de hombro', kind: 'sides', choice: true,
+    goal: 'Movilidad de hombros, necesaria para vestirse, peinarse o alcanzar objetos.',
+    setup: 'De pie, sin material.',
+    steps: [
+      'Una mano por encima del hombro hacia la espalda (palma hacia la espalda) y la otra por detrás de la cintura hacia arriba (dorso hacia la espalda).',
+      'Intenta que los dedos medios se toquen o se solapen, sin forzar.',
+      'Haz 2 intentos por lado. El lado lo da la mano que va por arriba.',
+    ],
+    scoring: 'Elige el resultado de cada lado. Se califica el lado más limitado.',
+    stop: 'Dolor de hombro.',
+    errors: 'Mover las manos con los dedos encogidos; forzar con tirones.',
+    options: [['solapan', 'Los dedos se solapan', 5], ['tocan', 'Los dedos se tocan', 4], ['palma', 'Separados menos de una palma', 3], ['mas', 'Separados más de una palma', 2], ['no', 'No llega a la espalda', 1]],
+    cautions: [{ zones: ['hombro', 'codo'], msg: 'Molestia de hombro: no fuerces y anota el dolor.' }],
+    rate: v => ({ level: v, ref: 'Calificación por alcance (lado más limitado)' }),
+    asym: (l, r) => Math.abs(l - r) >= 2,
+    tip: 'Movilidad de hombro diaria: pases con toalla, rotaciones y estiramiento de pectoral y dorsal.',
+  },
+  knee_wall: {
+    name: 'Rodilla a la pared (movilidad de tobillo)', area: 'Movilidad de tobillo', kind: 'sides', unit: 'cm',
+    goal: 'Movilidad del tobillo, clave para la sentadilla, correr y saltar.',
+    setup: 'Pared. Cinta métrica, o mide en dedos (1 dedo de ancho ≈ 2 cm).',
+    steps: [
+      'Descalzo, en semi-zancada frente a la pared, con el pie a evaluar delante.',
+      'Lleva la rodilla a tocar la pared sin levantar el talón.',
+      'Aleja el pie poco a poco hasta la mayor distancia en la que la rodilla aún toca la pared con el talón apoyado.',
+      'Mide la distancia del dedo gordo a la pared. Repite con el otro pie.',
+    ],
+    scoring: 'Centímetros de cada pie. Se califica el más limitado.',
+    stop: 'Dolor en tobillo o rodilla.',
+    errors: 'Levantar el talón; dejar que la rodilla se vaya hacia dentro.',
+    cautions: [{ zones: ['tobillo', 'rodilla'], msg: 'Molestia de tobillo o rodilla: no fuerces y anota el dolor.' }],
+    rate: v => ({ level: byMin(v, [12, 10, 7, 4]), ref: 'Referencia práctica: ≥ 12 cm excelente · 10 bueno · 7 regular · 4 bajo' }),
+    asym: (l, r) => Math.abs(l - r) >= 2,
+    tip: 'Movilidad de tobillo diaria (rodilla a la pared en series) y elevaciones de talón.',
+  },
+};
+
+// ---------- Baterías ----------
+export const BATTERIES = {
+  salud:       { label: 'Salud general', sub: 'Adultos', tests: ['sit_rise', 'pushups', 'plank', 'wall_sit', 'single_leg', 'overhead_squat', 'toe_touch', 'back_scratch', 'knee_wall', 'ruffier'] },
+  mayor:       { label: 'Adulto mayor', sub: 'Autonomía y caídas', tests: ['sit_rise', 'chair30', 'tug', 'single_leg', 'step2min', 'back_scratch', 'toe_touch'] },
+  rendimiento: { label: 'Fuerza y rendimiento', sub: 'Clientes entrenados', tests: ['sit_rise', 'pushups', 'pistol_chair', 'wall_sit', 'plank', 'overhead_squat', 'knee_wall', 'single_leg', 'ruffier'] },
+};
+export function suggestBattery({ age, pops = [], objective } = {}){
+  if(pops.includes('adulto_mayor') || age >= 65) return 'mayor';
+  if(['fuerza', 'rendimiento', 'hipertrofia'].includes(objective)) return 'rendimiento';
+  return 'salud';
+}
+
+// ---------- Precauciones para este cliente ----------
+// ctx: { sex, age, pops:[], zones:[], parqClear }
+export function cautionsFor(id, ctx){
+  return (TESTS[id].cautions || []).filter(c =>
+    (c.pops || []).some(p => (ctx.pops || []).includes(p)) || (c.zones || []).some(z => (ctx.zones || []).includes(z)) || (c.parq && ctx.parqClear === false));
+}
+
+// ---------- Valor y calificación ----------
+// d: datos guardados de la prueba ({ v } | { l, r } | { down, up, wobble } | { p0, p1, p2 } | { opt, comps })
+export function valueOf(id, d){
+  const t = TESTS[id]; if(!d) return null;
+  const n = x => (x === '' || x == null || !isFinite(+x)) ? null : +x;
+  if(t.kind === 'sitrise'){
+    const a = n(d.down), b = n(d.up), w = n(d.wobble) || 0;
+    if(a == null || b == null) return n(d.v);
+    return Math.max(0, 10 - a - b - 0.5 * w);
+  }
+  if(t.kind === 'ruffier'){ const a = n(d.p0), b = n(d.p1), c = n(d.p2); return a && b && c ? Math.round((a + b + c - 200)) / 10 : null; }
+  if(t.kind === 'choice'){ const o = (t.options || []).find(o => o[0] === d.opt); return o ? o[2] : null; }
+  if(t.kind === 'sides'){
+    const val = s => t.choice ? ((t.options.find(o => o[0] === d[s]) || [])[2] ?? null) : n(d[s]);
+    const l = val('l'), r = val('r');
+    return l == null && r == null ? null : Math.min(l ?? Infinity, r ?? Infinity);
+  }
+  return n(d.v);
+}
+export function rateTest(id, d, ctx){
+  const t = TESTS[id], v = valueOf(id, d);
+  if(v == null || !ctx.age || !ctx.sex) return v == null ? null : { value: v, level: null, ref: 'Indica edad y sexo en «Programa» para calificar.' };
+  const r = t.rate(v, ctx, d || {});
+  let asym = false;
+  if(t.kind === 'sides' && t.asym){
+    const val = s => t.choice ? ((t.options.find(o => o[0] === d[s]) || [])[2] ?? null) : (d[s] === '' || d[s] == null ? null : +d[s]);
+    const l = val('l'), r2 = val('r');
+    asym = l != null && r2 != null && t.asym(l, r2);
+  }
+  return { value: v, level: r.level, label: LEVELS[r.level], ref: r.ref, flag: r.flag || '', asym };
+}
+export function display(id, d){
+  const t = TESTS[id], v = valueOf(id, d); if(v == null) return '';
+  if(t.kind === 'choice') return (t.options.find(o => o[0] === d.opt) || [, ''])[1];
+  if(t.kind === 'sides'){
+    if(t.choice){ const lab = s => (t.options.find(o => o[0] === d[s]) || [, '—'])[1]; return `Der. ${lab('r')} · Izq. ${lab('l')}`; }
+    return `Der. ${d.r ?? '—'} · Izq. ${d.l ?? '—'} ${t.unit}`;
+  }
+  if(t.kind === 'sitrise') return `${nf(v)} / 10`;
+  if(t.kind === 'ruffier') return `Índice ${nf(v)}`;
+  return `${nf(v)} ${t.unit || (t.kind === 'secs' ? 's' : 'reps')}`;
+}
+
+// Resumen: fortalezas, prioridades y alertas
+export function summarize(ids, data, ctx){
+  const rows = ids.map(id => ({ id, t: TESTS[id], r: rateTest(id, data[id], ctx) })).filter(x => x.r && x.r.level);
+  const avg = rows.length ? Math.round(rows.reduce((a, x) => a + x.r.level, 0) / rows.length * 10) / 10 : null;
+  return {
+    done: rows.length, avg,
+    strengths: rows.filter(x => x.r.level >= 4).map(x => x.t.area),
+    priorities: rows.filter(x => x.r.level <= 2).sort((a, b) => a.r.level - b.r.level).map(x => ({ area: x.t.area, name: x.t.name, tip: x.t.tip })),
+    flags: rows.flatMap(x => [x.r.flag, x.r.asym ? `${x.t.name}: diferencia clara entre lados; trabaja primero el lado débil.` : ''].filter(Boolean)),
+  };
+}

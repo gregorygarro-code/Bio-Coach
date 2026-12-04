@@ -1,16 +1,17 @@
 // Panel del coach · un solo coach (rol 'coach' o 'admin', asignado en la consola de Firebase).
 // Expediente del cliente, programa (lo que usa la app del cliente), planes asignados,
 // valoración del estado físico y guía de nutrición.
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=72';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=73';
 import { EQUIPMENT_DETAIL, capsFromDetail, buildGuidedPlan, OBJECTIVES, DEFAULT_OBJECTIVE, POPULATIONS,
-         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL } from './exercises.js?v=72';
-import { injuriesToExclude } from './generator.js?v=72';
-import * as C from './coach_calc.js?v=72';
-import * as IQ from './intake.js?v=72';
-import * as PP from './proposal.js?v=72';
-import * as HB from './habits.js?v=72';
-import * as MN from './menu.js?v=72';
-import * as NV from './nutri_view.js?v=72';
+         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL } from './exercises.js?v=73';
+import { injuriesToExclude } from './generator.js?v=73';
+import * as C from './coach_calc.js?v=73';
+import * as IQ from './intake.js?v=73';
+import * as PP from './proposal.js?v=73';
+import * as HB from './habits.js?v=73';
+import * as MN from './menu.js?v=73';
+import * as NV from './nutri_view.js?v=73';
+import * as A from './assess.js?v=73';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -733,13 +734,12 @@ $('#hg-save').onclick = async () => {
 
 // ---------- Valoración ----------
 const EV_FIELDS = { weightKg:'#ev-weight', heightCm:'#ev-height', waist:'#ev-waist', hip:'#ev-hip', neck:'#ev-neck',
-  bodyFatMeasured:'#ev-bf', restHr:'#ev-rhr', sys:'#ev-sys', dia:'#ev-dia', pushups:'#ev-pushups', plank:'#ev-plank',
-  chairStand:'#ev-chair', sitReach:'#ev-reach', rmWeight:'#ev-rm-w', rmReps:'#ev-rm-r' };
+  bodyFatMeasured:'#ev-bf', restHr:'#ev-rhr', sys:'#ev-sys', dia:'#ev-dia', rmWeight:'#ev-rm-w', rmReps:'#ev-rm-r' };
 function readEval(){
   const e = { date: $('#ev-date').value || todayKey(), rmExercise: $('#ev-rm-ex').value.trim(), notes: $('#ev-notes').value.trim(),
               parq: $$('#ev-parq [data-parq]').map(c => c.checked) };
   for(const [k, id] of Object.entries(EV_FIELDS)) e[k] = num(id);
-  return e;
+  return Object.assign(e, asSaveData());
 }
 function evalComputed(e){
   const sex = cur.cp.sex, age = cur.cp.age;
@@ -784,6 +784,7 @@ function fillEvalForm(e){
   $('#ev-rm-ex').value = (e && e.rmExercise) || '';
   $('#ev-notes').value = (e && e.notes) || '';
   $$('#ev-parq [data-parq]').forEach((c, i) => c.checked = !!(e && e.parq && e.parq[i]));
+  asLoad(e);
   renderEvalOut();
 }
 $('#ev-new').onclick = () => {
@@ -799,7 +800,7 @@ $('#ev-save').onclick = async () => {
   try{
     await M.setDoc(M.doc(M.db, 'clients_dossier', cur.id, 'evaluations', e.date), clean({
       ...e, computed: { bmi:k.bmi, whr:k.whr && k.whr.value, whtr:k.whtr && k.whtr.value, bodyFat:k.bodyFat,
-        bfMethod:k.bfMethod, bp:k.bp && k.bp.id, oneRm:k.oneRm, parqClear:k.parq.clear },
+        bfMethod:k.bfMethod, bp:k.bp && k.bp.id, oneRm:k.oneRm, parqClear:k.parq.clear, assessAvg:e.tests.avg },
       createdAt: Date.now(), coachId: meUid }));
     msg.textContent = `Valoración del ${e.date} guardada.`;
     await loadEvals(); fillNutrition();
@@ -814,6 +815,7 @@ async function loadEvals(){
   if(!cur.evals.length){ box.innerHTML = '<p class="muted small">Sin valoraciones todavía.</p>'; return; }
   const cols = [ ['Peso', e => e.weightKg, 'kg'], ['IMC', e => e.computed && e.computed.bmi, ''], ['Cintura', e => e.waist, 'cm'],
     ['% grasa', e => e.computed && e.computed.bodyFat, '%'], ['PA', e => e.sys && e.dia ? `${e.sys}/${e.dia}` : null, null],
+    ['Suelo (0-10)', e => e.sitRise, ''], ['Capacidades', e => e.tests && e.tests.avg, '/5'],
     ['Flexiones', e => e.pushups, ''], ['Plancha', e => e.plank, 's'], ['Silla 30 s', e => e.chairStand, ''],
     ['1RM', e => e.computed && e.computed.oneRm, 'kg'] ];
   const cell = (e, prev, [, f, u]) => {
@@ -827,6 +829,172 @@ async function loadEvals(){
     </tbody></table><p class="td-hint">Pulsa una fila para verla o corregirla. Entre paréntesis, el cambio respecto a la anterior.</p>`;
   box.querySelectorAll('tr[data-id]').forEach(tr => tr.onclick = () => fillEvalForm(cur.evals.find(e => e.id === tr.dataset.id)));
 }
+
+// ---------- Evaluación de capacidades (guiada) ----------
+let as = { battery: 'salud', data: {}, skip: {}, cur: 0, guided: false };
+const asCtx = () => {
+  const parq = $$('#ev-parq [data-parq]').map(c => c.checked);
+  return { sex: cur.cp.sex, age: cur.cp.age, pops: cur.cp.populations || [],
+    zones: [...new Set([...((cur.intake && cur.intake.salud && cur.intake.salud.injuryZones) || []), ...(cur.cp.injuries || [])])],
+    parqClear: !parq.some(Boolean) };
+};
+const asIds = () => A.BATTERIES[as.battery].tests;
+// Valoración anterior con datos de esta prueba (para comparar)
+function asPrev(id){
+  const date = $('#ev-date').value || todayKey();
+  const e = cur.evals.find(x => x.date < date && x.tests && x.tests.data && A.valueOf(id, x.tests.data[id]) != null);
+  return e ? { date: e.date, d: e.tests.data[id] } : null;
+}
+function asLoad(e){
+  const t = e && e.tests;
+  as.data = t && t.data ? JSON.parse(JSON.stringify(t.data)) : {};
+  as.skip = t && t.skip ? { ...t.skip } : {};
+  if(e && !t){   // valoraciones antiguas: se conservan flexiones, plancha y silla
+    if(e.pushups != null) as.data.pushups = { v: e.pushups };
+    if(e.plank != null) as.data.plank = { v: e.plank };
+    if(e.chairStand != null) as.data.chair30 = { v: e.chairStand };
+  }
+  as.battery = (t && t.battery) || A.suggestBattery({ age: cur.cp.age, pops: cur.cp.populations || [], objective: cur.cp.objective });
+  as.cur = 0;
+  renderAssess();
+}
+const fieldHTML = (id, f, label, attrs = '') => `<div class="setting"><label>${esc(label)}</label><input data-as="${id}" data-f="${f}" type="number" inputmode="decimal" ${attrs} value="${esc((as.data[id] || {})[f] ?? '')}" /></div>`;
+const selHTML = (id, f, label, opts) => `<div class="setting"><label>${esc(label)}</label><select data-as="${id}" data-f="${f}"><option value="">—</option>${opts.map(o => `<option value="${o[0]}"${(as.data[id] || {})[f] === o[0] ? ' selected' : ''}>${esc(o[1])}</option>`).join('')}</select></div>`;
+function asRecordHTML(id){
+  const t = A.TESTS[id], d = as.data[id] || {};
+  const timer = t.timer ? `<div class="as-timer" data-timer-for="${id}"><span class="as-clock">${t.timer.mode === 'down' ? fmtClock(t.timer.s) : '0,0'}</span>
+      <button type="button" class="btn accent" data-tm="go">Iniciar</button><button type="button" class="btn ghost" data-tm="reset">Reiniciar</button>
+      ${t.timer.mode === 'up' ? (t.kind === 'sides' ? '<button type="button" class="btn ghost" data-tm="use" data-side="r">→ Der.</button><button type="button" class="btn ghost" data-tm="use" data-side="l">→ Izq.</button>' : '<button type="button" class="btn ghost" data-tm="use">Usar tiempo</button>') : ''}</div>` : '';
+  let f = '';
+  if(t.kind === 'reps' || t.kind === 'secs') f = (t.variants ? selHTML(id, 'variant', 'Variante', t.variants) : '') + fieldHTML(id, 'v', t.kind === 'secs' ? 'Resultado (s)' : `Resultado (${t.unit || 'reps'})`, 'min="0" step="' + (t.kind === 'secs' ? '0.1' : '1') + '"');
+  else if(t.kind === 'sitrise') f = `<div class="as-three">${fieldHTML(id, 'down', 'Apoyos al bajar', 'min="0" max="5" step="1"')}${fieldHTML(id, 'up', 'Apoyos al subir', 'min="0" max="5" step="1"')}${fieldHTML(id, 'wobble', 'Desequilibrios', 'min="0" max="10" step="1"')}</div>`;
+  else if(t.kind === 'ruffier') f = `<div class="as-three">${fieldHTML(id, 'p0', 'P0 en reposo')}${fieldHTML(id, 'p1', 'P1 al terminar')}${fieldHTML(id, 'p2', 'P2 al minuto')}</div>`;
+  else if(t.kind === 'choice') f = selHTML(id, 'opt', 'Resultado', t.options) + (t.comps ? `<label class="k" style="font-size:12.5px;color:var(--muted)">Compensaciones</label><div class="as-chips">${t.comps.map(c => `<label><input type="checkbox" data-as="${id}" data-comp="${c[0]}"${(d.comps || []).includes(c[0]) ? ' checked' : ''}>${esc(c[1])}</label>`).join('')}</div>` : '');
+  else if(t.kind === 'sides') f = `<div class="as-two">${t.choice ? selHTML(id, 'r', 'Derecha', t.options) + selHTML(id, 'l', 'Izquierda', t.options)
+      : fieldHTML(id, 'r', `Derecha (${t.unit})`, `min="0" ${t.max ? `max="${t.max}"` : ''} step="${t.unit === 's' ? '0.1' : '1'}"`) + fieldHTML(id, 'l', `Izquierda (${t.unit})`, `min="0" ${t.max ? `max="${t.max}"` : ''} step="${t.unit === 's' ? '0.1' : '1'}"`)}</div>`;
+  return `<div class="as-rec">${timer}${f}<div class="as-res" data-res="${id}"></div>
+    <label class="as-skip"><input type="checkbox" data-skip="${id}"${as.skip[id] ? ' checked' : ''}> No se hizo esta prueba</label></div>`;
+}
+function renderAssess(){
+  const ctx = asCtx(), ids = asIds();
+  $('#as-batt').innerHTML = Object.entries(A.BATTERIES).map(([k, b]) => `<button type="button" class="chip${as.battery === k ? ' on' : ''}" data-batt="${k}">${esc(b.label)} <span class="muted small">· ${esc(b.sub)}</span></button>`).join('');
+  $('#as-list').innerHTML = ids.map((id, i) => {
+    const t = A.TESTS[id], cs = A.cautionsFor(id, ctx);
+    return `<details class="as-test" data-id="${id}"${as.guided && i === as.cur ? ' open' : ''}>
+      <summary><span class="as-n">${i + 1}</span><span class="as-t"><b>${esc(t.name)}</b><small data-sub="${id}">${esc(t.area)}</small></span><span class="as-lv" data-lv="${id}"></span></summary>
+      <div class="as-body"><div class="as-guide">
+        ${cs.map(c => `<p class="as-warn${c.skip ? ' skip' : ''}">${c.skip ? '⛔' : '⚠️'} ${esc(c.msg)}</p>`).join('')}
+        <p>${esc(t.goal)}</p>
+        <span class="k">Preparación</span><p>${esc(t.setup)}</p>
+        <span class="k">Protocolo</span><ol>${t.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+        <span class="k">Cómo puntuar</span><p>${esc(t.scoring)}</p>
+        <span class="k">Detener si</span><p>${esc(t.stop)}</p>
+        <span class="k">Errores frecuentes</span><p>${esc(t.errors)}</p>
+      </div>${asRecordHTML(id)}</div></details>`;
+  }).join('');
+  ids.forEach(asUpdateCard);
+  asUpdateSummary();
+  asGuidedSync();
+}
+function asUpdateCard(id){
+  const ctx = asCtx(), r = A.rateTest(id, as.data[id], ctx), prev = asPrev(id), card = $(`.as-test[data-id="${id}"]`); if(!card) return;
+  const lv = card.querySelector('[data-lv]'), shown = A.display(id, as.data[id]);
+  card.classList.toggle('done', !!shown || !!as.skip[id]);
+  lv.textContent = as.skip[id] ? 'No se hizo' : r && r.level ? r.label : shown ? 'Sin calificar' : '';
+  lv.dataset.l = !as.skip[id] && r && r.level ? r.level : '';
+  card.querySelector(`[data-sub="${id}"]`).textContent = A.TESTS[id].area + (shown && !as.skip[id] ? ' · ' + shown : '');
+  const pr = prev ? A.rateTest(id, prev.d, ctx) : null;
+  card.querySelector(`[data-res="${id}"]`).innerHTML = !r ? (prev ? `<em>Anterior (${esc(prev.date)}): ${esc(A.display(id, prev.d))}</em>` : '')
+    : `<b>${esc(shown)}</b>${r.level ? ` · ${esc(r.label)}` : ''}<em>${esc(r.ref)}</em>${r.flag ? `<p class="as-warn skip">${esc(r.flag)}</p>` : ''}${r.asym ? '<p class="as-warn">Diferencia clara entre lados.</p>' : ''}
+      ${prev ? `<em>Anterior (${esc(prev.date)}): ${esc(A.display(id, prev.d))}${pr && pr.level && r.level ? (r.level > pr.level ? ' · mejora ↑' : r.level < pr.level ? ' · baja ↓' : ' · igual nivel') : ''}</em>` : ''}`;
+}
+function asUpdateSummary(){
+  const ids = asIds(), ctx = asCtx(), s = A.summarize(ids.filter(id => !as.skip[id]), as.data, ctx);
+  $('#as-progress').innerHTML = ids.map(id => `<span class="${as.skip[id] ? 'skip' : A.valueOf(id, as.data[id]) != null ? 'done' : ''}" title="${esc(A.TESTS[id].name)}"></span>`).join('');
+  if(!s.done){ $('#as-summary').innerHTML = ''; return; }
+  $('#as-summary').innerHTML = `<div class="as-sum"><h4>Resumen · ${s.done} de ${ids.length} pruebas · nivel medio ${String(s.avg).replace('.', ',')} / 5</h4>
+    ${s.strengths.length ? `<p><b>Puntos fuertes:</b> ${esc([...new Set(s.strengths)].join(' · '))}</p>` : ''}
+    ${s.priorities.length ? `<p><b>Prioridades para el programa:</b></p><ul>${s.priorities.map(p => `<li><b>${esc(p.area)}</b> (${esc(p.name)}): ${esc(p.tip)}</li>`).join('')}</ul>` : '<p>Sin prioridades marcadas: ningún resultado bajo.</p>'}
+    ${s.flags.length ? s.flags.map(f => `<p class="as-warn">${esc(f)}</p>`).join('') : ''}</div>`;
+}
+// Cronómetro (uno a la vez)
+let tm = null;
+const fmtClock = s => { s = Math.max(0, s); const m = Math.floor(s / 60), r = s - m * 60; return m ? `${m}:${String(Math.floor(r)).padStart(2, '0')}` : r.toFixed(1).replace('.', ','); };
+function beep(ms = 350, f = 880){ try{ const c = beep.c || (beep.c = new (window.AudioContext || window.webkitAudioContext)()); const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; o.connect(g); g.connect(c.destination); g.gain.value = 0.15; o.start(); o.stop(c.currentTime + ms / 1000); }catch{} }
+function tmTick(){
+  if(!tm) return;
+  const box = $(`[data-timer-for="${tm.id}"]`); if(!box){ tm = null; return; }
+  const el = (performance.now() - tm.t0) / 1000 + tm.acc, clock = box.querySelector('.as-clock');
+  if(tm.mode === 'down'){
+    const left = tm.s - el; clock.textContent = fmtClock(left);
+    if(tm.running && Math.ceil(left) !== tm.lastS && left > 0 && left <= 3){ tm.lastS = Math.ceil(left); beep(120, 660); }
+    if(left <= 0){ tm.running = false; clock.classList.add('end'); clock.textContent = '0,0'; beep(700, 990); box.querySelector('[data-tm="go"]').textContent = 'Iniciar'; return; }
+  }else clock.textContent = fmtClock(el);
+  if(tm.running) requestAnimationFrame(tmTick);
+}
+$('#as-list').addEventListener('click', e => {
+  const b = e.target.closest('[data-tm]'); if(!b) return;
+  const box = b.closest('[data-timer-for]'), id = box.dataset.timerFor, t = A.TESTS[id].timer, clock = box.querySelector('.as-clock'), go = box.querySelector('[data-tm="go"]');
+  if(tm && tm.id !== id){ tm.running = false; const ob = $(`[data-timer-for="${tm.id}"] [data-tm="go"]`); if(ob) ob.textContent = 'Iniciar'; tm = null; }
+  const act = b.dataset.tm;
+  if(act === 'go'){
+    if(tm && tm.running){ tm.acc += (performance.now() - tm.t0) / 1000; tm.running = false; go.textContent = 'Seguir'; tmTick(); return; }
+    if(!tm || (tm.mode === 'down' && clock.classList.contains('end'))){ tm = { id, mode: t.mode, s: t.s, acc: 0 }; clock.classList.remove('end'); }
+    tm.t0 = performance.now(); tm.running = true; go.textContent = 'Parar'; beep(150, 770); requestAnimationFrame(tmTick);
+  }else if(act === 'reset'){ tm = null; clock.classList.remove('end'); clock.textContent = t.mode === 'down' ? fmtClock(t.s) : '0,0'; go.textContent = 'Iniciar'; }
+  else if(act === 'use'){
+    const secs = tm && tm.id === id ? (tm.running ? (performance.now() - tm.t0) / 1000 + tm.acc : tm.acc) : 0;
+    if(tm && tm.running){ tm.acc = secs; tm.running = false; go.textContent = 'Seguir'; }
+    const T = A.TESTS[id], v = Math.round(Math.min(secs, T.max || 1e9) * 10) / 10;
+    const f = b.dataset.side || 'v'; (as.data[id] ||= {})[f] = v;
+    const inp = box.parentElement.querySelector(`[data-f="${f}"]`); if(inp) inp.value = v;
+    asUpdateCard(id); asUpdateSummary();
+  }
+});
+const asInput = e => {
+  const el = e.target;
+  if(el.dataset.skip){ as.skip[el.dataset.skip] = el.checked; asUpdateCard(el.dataset.skip); asUpdateSummary(); return; }
+  const id = el.dataset.as; if(!id) return;
+  const d = (as.data[id] ||= {});
+  if(el.dataset.comp){ const s = new Set(d.comps || []); el.checked ? s.add(el.dataset.comp) : s.delete(el.dataset.comp); d.comps = [...s]; }
+  else d[el.dataset.f] = el.tagName === 'SELECT' ? el.value : (el.value === '' ? null : +el.value);
+  asUpdateCard(id); asUpdateSummary();
+};
+$('#as-list').addEventListener('input', asInput);
+$('#as-list').addEventListener('change', e => { if(e.target.type === 'checkbox' || e.target.tagName === 'SELECT') asInput(e); });
+$('#as-batt').addEventListener('click', e => { const b = e.target.closest('[data-batt]'); if(!b) return; as.battery = b.dataset.batt; as.cur = 0; renderAssess(); });
+$('#ev-parq').addEventListener('change', () => { if(cur) renderAssess(); });
+// Modo guiado: una prueba por pantalla
+function asGuidedSync(){
+  document.body.classList.toggle('as-guided', as.guided);
+  $('#as-nav').hidden = !as.guided;
+  $('#as-guided').textContent = as.guided ? 'Salir del modo guiado' : 'Modo guiado';
+  if(!as.guided) return;
+  const ids = asIds(); as.cur = Math.max(0, Math.min(ids.length - 1, as.cur));
+  $$('.as-test').forEach((d, i) => { d.classList.toggle('cur', i === as.cur); if(i === as.cur) d.open = true; });
+  $('#as-pos').textContent = `Prueba ${as.cur + 1} de ${ids.length}`;
+  $('#as-prev').disabled = as.cur === 0;
+  $('#as-next').textContent = as.cur === ids.length - 1 ? 'Terminar' : 'Siguiente →';
+}
+$('#as-guided').onclick = async () => {
+  as.guided = !as.guided;
+  if(as.guided){ const ids = asIds(); const k = ids.findIndex(id => A.valueOf(id, as.data[id]) == null && !as.skip[id]); as.cur = k < 0 ? 0 : k; }
+  try{ if(as.guided && !document.fullscreenElement) await document.documentElement.requestFullscreen(); else if(!as.guided && document.fullscreenElement) await document.exitFullscreen(); }catch{}
+  asGuidedSync(); window.scrollTo({ top: $('#as-sec').offsetTop - 10 });
+};
+$('#as-prev').onclick = () => { as.cur--; asGuidedSync(); };
+$('#as-next').onclick = () => {
+  if(as.cur === asIds().length - 1){ as.guided = false; if(document.fullscreenElement) document.exitFullscreen().catch(() => {}); asGuidedSync(); $('#as-summary').scrollIntoView({ block: 'center' }); return; }
+  as.cur++; asGuidedSync(); window.scrollTo({ top: $('#as-sec').offsetTop - 10 });
+};
+document.addEventListener('fullscreenchange', () => { if(!document.fullscreenElement && as.guided){ as.guided = false; asGuidedSync(); } });
+const asSaveData = () => {
+  const ids = asIds(), s = A.summarize(ids.filter(id => !as.skip[id]), as.data, asCtx());
+  const keep = Object.fromEntries(Object.entries(as.data).filter(([id]) => A.valueOf(id, as.data[id]) != null || (as.data[id] && as.data[id].comps && as.data[id].comps.length)));
+  return { tests: { battery: as.battery, data: keep, skip: as.skip, avg: s.avg, done: s.done },
+    pushups: A.valueOf('pushups', as.data.pushups), plank: A.valueOf('plank', as.data.plank), chairStand: A.valueOf('chair30', as.data.chair30),
+    sitRise: A.valueOf('sit_rise', as.data.sit_rise) };
+};
 
 // ---------- Nutrición ----------
 function fillNutrition(){

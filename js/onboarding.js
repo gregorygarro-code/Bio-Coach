@@ -1,7 +1,7 @@
 // Cuestionario del cliente por pasos → clients_dossier/{uid}.intake
 // Se guarda en cada paso (se puede retomar) y al final se marca como completo.
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=72';
-import { INTAKE, sectionHTML, bind, readSection, refreshVisibility, missing, legacyMirror, fromLegacy } from './intake.js?v=72';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=73';
+import { INTAKE, sectionHTML, bind, readSection, refreshVisibility, missing, legacyMirror, fromLegacy } from './intake.js?v=73';
 
 const $ = s => document.querySelector(s);
 let M = null, mode = 'login', uid = null;

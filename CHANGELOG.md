@@ -1,5 +1,23 @@
 # Registro de cambios — FitCoach Casa
 
+## Evaluación de capacidades guiada (Valoración del coach)
+- Sustituye las «Pruebas físicas» sueltas por una evaluación **sin material** (suelo, silla, pared y cronómetro)
+  con 3 baterías: **Salud general**, **Adulto mayor** y **Fuerza y rendimiento**; se sugiere según edad,
+  poblaciones especiales y objetivo del cliente.
+- 14 pruebas, cada una con objetivo, preparación, protocolo paso a paso, cómo puntuar, cuándo detener y
+  errores frecuentes: levantarse del suelo sin manos (0-10), flexiones, plancha, sentadilla en pared,
+  sentadilla a una pierna a la silla, 30 s silla, levantarse y caminar 3 m, equilibrio en una pierna,
+  marcha 2 min, Ruffier, sentadilla profunda con brazos arriba (con compensaciones), flexión al frente,
+  alcance detrás de la espalda y rodilla a la pared.
+- **Precauciones para cada cliente** según PAR-Q+, lesiones del cuestionario y poblaciones (⛔ no hacer / ⚠️ con cuidado).
+- **Calificación automática** en 5 niveles con referencias por edad y sexo (ACSM, Senior Fitness Test,
+  Springer, Bohannon, Brito/Araújo; referencias prácticas indicadas como tales), aviso de diferencias entre lados,
+  riesgo de caídas y comparación con la valoración anterior.
+- **Cronómetro integrado** (cuenta atrás con pitidos o cronómetro con «Usar tiempo») y **modo guiado**
+  a pantalla completa, una prueba por pantalla.
+- **Resumen** con puntos fuertes y prioridades para el programa; el historial suma «Suelo (0-10)» y
+  «Capacidades (nivel medio)». Las valoraciones antiguas conservan flexiones, plancha y silla.
+
 ## Pestaña «Plan nutricional» en el panel del coach (sesiones 1 a 1)
 - Pestaña propia junto a Nutrición, pensada para mostrarla al cliente: metabolismo en reposo, gasto
   diario, meta diaria (con % y kcal de déficit o superávit) y fecha estimada de llegada a la meta.
