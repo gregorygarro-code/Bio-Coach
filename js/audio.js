@@ -48,4 +48,7 @@ export const sfx = {
   target(){ [660,880,1046,1319].forEach((f,i)=>tone(f,0.16,0.3,'triangle',i*0.11)); },
   // Aviso de "última repetición"
   last(){ tone(520,0.18,0.28,'triangle'); },
+  // Modo arcade: moneda al ganar experiencia y fanfarria al subir de nivel
+  coin(){ tone(988,0.07,0.14,'square'); tone(1319,0.22,0.14,'square',0.07); },
+  levelUp(){ [523,659,784,1046,1319].forEach((f,i)=>tone(f,0.13,0.16,'square',i*0.09)); },
 };

@@ -11,6 +11,7 @@ import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=76';
 import * as api from './api.js?v=76';
 import * as store from './storage.js?v=76';
 import * as HB from './habits.js?v=76';
+import * as AR from './arcade.js?v=76';
 import * as ML from './meals.js?v=76';
 import { detectDeviations, signatureOf, MovementMatcher } from './biomech.js?v=76';
 
@@ -2148,19 +2149,19 @@ async function habitsRef(){ const m = await fb(); const u = m.auth.currentUser; 
 function showHabits(){
   const card = $('#habits-card'); if(!card) return;
   card.hidden = !habitsVisible();
-  if(card.hidden) return;
+  if(card.hidden){ const ar = $('#arcade-card'); if(ar) ar.hidden = true; return; }
   const who = (auth.user && auth.user.id) || 'guest';
   if(habitsFor !== who){ habitsFor = who; loadHabits(); } else renderHabits();
 }
 async function loadHabits(){
-  const start = HB.rangeKeys(30)[0];
-  habitLogs = {}; habitSched = new Set();
+  const start = HB.rangeKeys(30)[0], startXp = HB.rangeKeys(365)[0];   // el modo arcade suma la experiencia de todo el año
+  habitLogs = {}; habitSched = new Set(); arcadeLast = null;
   if(isClientSession()){
     try{
       const r = await habitsRef();
       if(r){
         const { m, uid } = r;
-        const hs = await m.getDocs(m.query(m.collection(m.db,'clients_dossier',uid,'habits'), m.where('date','>=',start)));
+        const hs = await m.getDocs(m.query(m.collection(m.db,'clients_dossier',uid,'habits'), m.where('date','>=',startXp)));
         hs.docs.forEach(d=>{ habitLogs[d.id] = d.data(); });
         const ps = await m.getDocs(m.query(m.collection(m.db,'clients_dossier',uid,'assigned_plans'), m.where('date','>=',start)));
         ps.docs.forEach(d=>habitSched.add(d.data().date || d.id));
@@ -2243,7 +2244,31 @@ function refreshHabitStatus(){
     const m = document.querySelector(`[data-meter="${h.id}"]`); if(m) m.innerHTML = HB.meterHTML(h.id, L, g, ctx);
   });
   renderHabitCharts();
+  renderArcade();
 }
+// ---------- Modo arcade ----------
+let arcadeAction = false, arcadeLast = null;
+const arcadeOff = () => { try{ return localStorage.getItem('gp.arcade.off') === '1'; }catch{ return false; } };
+function renderArcade(){
+  const card = $('#arcade-card'); if(!card) return;
+  card.hidden = !habitsVisible(); if(card.hidden) return;
+  const off = arcadeOff();
+  $('#ar-toggle').textContent = off ? 'Mostrar' : 'Ocultar';
+  $('#ar-body').hidden = off; card.classList.toggle('ar-off', off);
+  const g = habitGoals(), today = store.dateKey(new Date());
+  const A = AR.compute(habitLogs, g, today);
+  if(!off) $('#ar-body').innerHTML = AR.cardHTML(A, habitLogs[today] || {}, g);
+  // Al registrar: «+N XP», moneda y, si sube de nivel, fanfarria
+  if(arcadeAction && arcadeLast && A.total > arcadeLast.total && !off){
+    const f = $('#ar-body .ar-float'); if(f){ f.textContent = `+${A.total - arcadeLast.total} XP`; f.classList.add('go'); }
+    if(A.level > arcadeLast.level){
+      const lu = $('#ar-levelup'); lu.innerHTML = `<b>¡NIVEL ${A.level}!</b><span>${A.tier.title}${A.tier.from === A.level ? ' · nuevo aspecto desbloqueado' : ''}</span>`;
+      lu.hidden = false; clearTimeout(lu._t); lu._t = setTimeout(() => { lu.hidden = true; }, 2600); sfx.levelUp();
+    }else sfx.coin();
+  }
+  arcadeAction = false; arcadeLast = { total: A.total, level: A.level };
+}
+$('#ar-toggle')?.addEventListener('click', ()=>{ try{ localStorage.setItem('gp.arcade.off', arcadeOff() ? '0' : '1'); }catch{} renderArcade(); });
 function renderHabitCharts(){
   const g = habitGoals();
   const S = HB.series(habitLogs, g, habitRange, habitCtx);
@@ -2286,7 +2311,7 @@ $('#hb-range')?.addEventListener('click', e=>{ const c = e.target.closest('[data
 $('#habits-card')?.addEventListener('input', e=>{
   const el = e.target.closest('[data-field]'); if(!el) return;
   const L = habitLog(); L[el.dataset.field] = el.dataset.text ? el.value : habitNum(el.value);
-  refreshHabitStatus(); queueHabitSave(habitDay);
+  arcadeAction = true; refreshHabitStatus(); queueHabitSave(habitDay);
 });
 $('#habits-card')?.addEventListener('click', e=>{
   const L = habitLog();
@@ -2297,7 +2322,7 @@ $('#habits-card')?.addEventListener('click', e=>{
   else if(e.target.closest('[data-add]')){ const b = e.target.closest('[data-add]'); L[b.dataset.add] = (L[b.dataset.add] || 0) + +b.dataset.v; }
   else return;
   const open = $('#hb-well').open;
-  renderHabits(); $('#hb-well').open = open;
+  arcadeAction = true; renderHabits(); $('#hb-well').open = open;
   queueHabitSave(habitDay);
 });
 // Revela el formulario de perfil desde el estado vacío

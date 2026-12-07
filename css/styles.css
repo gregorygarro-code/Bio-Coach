@@ -1223,3 +1223,48 @@ a.btn{ text-decoration:none; display:inline-block; text-align:center; }
 .ml-ex table{ width:100%; border-collapse:collapse; margin-top:6px; font-size:13px; }
 .ml-ex td{ padding:6px 0; border-bottom:1px solid var(--line); }
 .ml-ex td:last-child{ text-align:right; color:var(--muted); }
+
+
+/* ---- Modo arcade (Hábitos) ---- */
+.arcade-card.ar-off{padding-bottom:12px}
+.arcade-card{position:relative}
+.ar-screen{--px:"Press Start 2P",monospace;background:#14142b;color:#e9e9ff;border:4px solid #1a1a2e;border-radius:6px;padding:14px;margin-top:8px;
+  box-shadow:inset 0 0 0 2px #2e2e5c, 0 4px 0 #0b0b1a;position:relative;overflow:hidden;image-rendering:pixelated}
+.ar-screen::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px)}
+.ar-top{display:flex;justify-content:space-between;font-family:var(--px);font-size:10px;letter-spacing:.06em;color:#ffd60a;margin-bottom:10px}
+.ar-main{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.ar-avatar{position:relative;background:#22224a;border:3px solid #2e2e5c;border-radius:4px;padding:8px 10px;line-height:0}
+.ar-avatar svg{display:block;animation:ar-bob 1s steps(2,end) infinite}
+.ar-happy svg{animation-duration:.5s}
+.ar-tired svg{animation-duration:2s}
+@keyframes ar-bob{0%{transform:translateY(0)}100%{transform:translateY(-4px)}}
+.ar-z{font-family:var(--px);font-size:2.2px;fill:#c8c8ff}
+.ar-float{position:absolute;left:50%;top:6px;transform:translateX(-50%);font-family:var(--px);font-size:11px;color:#ffd60a;white-space:nowrap;opacity:0;text-shadow:2px 2px 0 #000}
+.ar-float.go{animation:ar-up 1.3s steps(8,end) forwards}
+@keyframes ar-up{0%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-34px)}}
+.ar-stats{display:grid;gap:8px;min-width:0}
+.ar-stat,.ar-xp{display:grid;grid-template-columns:62px minmax(0,1fr) auto;align-items:center;gap:8px}
+.ar-stat b,.ar-xp b,.ar-h{font-family:var(--px);font-size:8.5px;letter-spacing:.04em;color:#c8c8ff;font-weight:400}
+.ar-bar{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;grid-column:2 / 4}
+.ar-bar i{height:12px;background:#2e2e5c}
+.ar-bar i.on{background:var(--c);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.ar-xpbar{height:12px;background:#2e2e5c;position:relative}
+.ar-xpbar i{position:absolute;inset:0 auto 0 0;background:#ffd60a;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.ar-xp small{font-family:var(--px);font-size:8px;color:#ffd60a}
+.ar-msg{margin:2px 0 0;font-size:13px;color:#e9e9ff}
+.ar-quests,.ar-badges{margin-top:12px;border-top:2px dashed #2e2e5c;padding-top:10px}
+.ar-q{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:3px 0;color:#b9b9d9}
+.ar-q.done{color:#7CFC9A}
+.ar-q span:last-child{font-family:var(--px);font-size:9px;white-space:nowrap}
+.ar-badges > div{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ar-badge{width:34px;height:34px;display:grid;place-items:center;font-size:17px;background:#22224a;border:2px solid #2e2e5c;filter:grayscale(1);opacity:.55}
+.ar-badge.ok{filter:none;opacity:1;border-color:#ffd60a}
+.ar-foot{margin:10px 0 0;font-family:var(--px);font-size:8px;color:#8d8dbf;line-height:1.6}
+.ar-levelup{position:absolute;left:16px;right:16px;top:50%;transform:translateY(-50%);z-index:3;background:#ffd60a;color:#14142b;border:4px solid #14142b;
+  text-align:center;padding:16px 10px;box-shadow:0 6px 0 #0b0b1a;animation:ar-blink .35s steps(2,end) 5}
+.ar-levelup b{display:block;font-family:"Press Start 2P",monospace;font-size:20px;font-weight:400}
+.ar-levelup span{display:block;margin-top:8px;font-weight:700}
+.ar-levelup[hidden]{display:none}
+@keyframes ar-blink{0%{opacity:1}50%{opacity:.4}}
+@media(max-width:420px){ .ar-main{grid-template-columns:1fr;justify-items:center} .ar-stats{width:100%} }
+@media(prefers-reduced-motion:reduce){ .ar-avatar svg,.ar-float.go,.ar-levelup{animation:none} .ar-float.go{opacity:1} }

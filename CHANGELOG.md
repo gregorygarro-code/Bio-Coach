@@ -1,5 +1,15 @@
 # Registro de cambios — FitCoach Casa
 
+## Modo arcade en Hábitos (cliente)
+- Avatar pixel-art que gana experiencia al registrar **sueño, alimentación e hidratación**: 10 XP por registrar
+  cada uno y hasta 25 si cumple la meta, +20 por combo (las tres metas el mismo día) y +5 por día de racha (máx. +25).
+- Sube de nivel y cambia de aspecto: Novato → Aprendiz (cinta, nivel 3) → Atleta (cinturón, 5) →
+  Guerrero (capa, 8) → Leyenda (corona, 12). Cara según el día: contento con el combo, con sueño si durmió poco,
+  con sed si bebe poco por la tarde.
+- Barras de SUEÑO, COMIDA y AGUA del día, barra de XP, misiones de hoy, 9 logros (rachas de 3/7/30 días,
+  7 noches de sueño, 7 días hidratado, nivel 5 y 10…), «+XP» con sonido de moneda y fanfarria al subir de nivel.
+- Se calcula con los registros del último año (no guarda nada nuevo); el cliente puede ocultarlo.
+
 ## Corrección: el coach quedaba atrapado en la app de clientes
 - Con la sesión del coach, Perfil mostraba «Aún no tienes un perfil · Crear perfil» y el botón de cerrar sesión
   estaba dentro de ese formulario: no había forma de volver al panel ni de salir. Ahora el Perfil del coach es

@@ -39,7 +39,7 @@
   <!-- ===== Tipografías ===== -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Inter:wght@400;500;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet" />
 
   <!-- ===== Datos estructurados ===== -->
   <script type="application/ld+json">
@@ -547,6 +547,12 @@
     <!-- ===================== VISTA GUÍA ===================== -->
     <!-- ===================== VISTA HÁBITOS ===================== -->
     <section id="view-habitos" class="view">
+      <!-- Modo arcade: el avatar gana XP con sueño, comida e hidratación -->
+      <div id="arcade-card" class="card arcade-card" hidden>
+        <div class="row-between"><h2>Modo arcade</h2><button id="ar-toggle" type="button" class="link">Ocultar</button></div>
+        <div id="ar-body"></div>
+        <div id="ar-levelup" class="ar-levelup" hidden></div>
+      </div>
       <!-- Hábitos diarios: registro y cumplimiento -->
       <div id="habits-card" class="card habits-card" hidden>
         <div class="row-between">

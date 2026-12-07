@@ -25,6 +25,7 @@ const ASSETS = [
   'js/utils.js?v=76',
   'js/menu.js?v=76',
   'js/meals.js?v=76',
+  'js/arcade.js?v=76',
   'js/audio.js?v=76',
   'js/storage.js?v=76',
   'js/api.js?v=76',
