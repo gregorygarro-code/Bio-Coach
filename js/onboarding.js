@@ -1,7 +1,7 @@
 // Cuestionario del cliente por pasos → clients_dossier/{uid}.intake
 // Se guarda en cada paso (se puede retomar) y al final se marca como completo.
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=75';
-import { INTAKE, sectionHTML, bind, readSection, refreshVisibility, missing, legacyMirror, fromLegacy } from './intake.js?v=75';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=76';
+import { INTAKE, sectionHTML, bind, readSection, refreshVisibility, missing, legacyMirror, fromLegacy } from './intake.js?v=76';
 
 const $ = s => document.querySelector(s);
 let M = null, mode = 'login', uid = null;
@@ -13,6 +13,8 @@ async function boot(){
   M.onAuthStateChanged(M.auth, async user => {
     if(!user){ $('#ob-auth').hidden = false; $('#ob-wizard').hidden = true; return; }
     uid = user.uid;
+    // El coach no rellena el cuestionario de cliente: a su panel
+    try{ const u = await M.getDoc(M.doc(M.db, 'users', uid)); if(u.exists() && ['coach', 'admin'].includes(u.data().role)){ location.replace('/trainer_dashboard'); return; } }catch{}
     $('#ob-auth').hidden = true; $('#ob-wizard').hidden = false;
     $('#ob-who').textContent = user.email || '';
     try{
@@ -60,6 +62,11 @@ $('#ob-dots').addEventListener('click', async e => {
   collect(); step = +b.dataset.i; render();
 });
 $('#ob-prev').onclick = () => { collect(); step = Math.max(0, step - 1); render(); };
+// Salir a mitad: guarda lo escrito (sin validar) y vuelve a la app
+$('#ob-exit').onclick = async () => {
+  if(uid && status !== 'completo'){ collect(); $('#ob-msg').textContent = 'Guardando…'; try{ await save(); }catch{} }
+  location.href = '/#entrenar';
+};
 $('#ob-next').onclick = async () => {
   const sec = collect();
   const miss = missing(sec, intake[sec.id], intake);

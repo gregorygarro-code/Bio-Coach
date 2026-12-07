@@ -1,5 +1,13 @@
 # Registro de cambios — FitCoach Casa
 
+## Corrección: el coach quedaba atrapado en la app de clientes
+- Con la sesión del coach, Perfil mostraba «Aún no tienes un perfil · Crear perfil» y el botón de cerrar sesión
+  estaba dentro de ese formulario: no había forma de volver al panel ni de salir. Ahora el Perfil del coach es
+  una «Cuenta de coach» con «Volver al panel de clientes» y «Cerrar sesión», y hay un botón fijo
+  «← Panel del coach» en la barra superior. Se ocultan «Acceso de clientes» y «Crea tu perfil» en su sesión.
+- Cuestionario del cliente: nuevo «Guardar y volver a la app» (antes solo se podía cerrar sesión) y el logo
+  vuelve a la app. Si entra el coach, se le lleva a su panel en lugar de crearle un expediente de cliente.
+
 ## Laboratorio de saltos (pestaña «Saltos» del panel del coach, principios de My Jump Lab)
 - **Analizador de vídeo** fotograma a fotograma: abre un vídeo a cámara lenta, avanza de 1 en 1 o de 10 en 10
   (botones o flechas; D = despegue, A = aterrizaje) y la altura sale del tiempo de vuelo (h = g·t²/8).

@@ -68,14 +68,15 @@
   }
   </script>
 
-  <link rel="stylesheet" href="css/styles.css?v=75" />
+  <link rel="stylesheet" href="css/styles.css?v=76" />
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=75" alt="Grego Personal Coach" width="160" height="50" />
+      <img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=76" alt="Grego Personal Coach" width="160" height="50" />
       <h1 class="sr-only">Grego Personal Coach</h1>
     </div>
+    <a id="coach-panel-link" class="btn accent coach-panel-link" href="/trainer_dashboard" hidden>← Panel del coach</a>
     <nav class="tabs">
       <button class="tab active" data-view="inicio">Inicio</button>
       <button class="tab" data-view="entrenar">Entrenar</button>
@@ -432,6 +433,13 @@
 
     <!-- ===================== VISTA PERFIL ===================== -->
     <section id="view-perfil" class="view">
+      <!-- Cuenta de coach: en la app de clientes solo puede volver a su panel o salir -->
+      <div id="coach-account" class="card" hidden>
+        <h2>Cuenta de coach</h2>
+        <p id="co-who" class="muted small"></p>
+        <p>Estás viendo la app como la ven tus clientes. Los perfiles, programas y valoraciones se gestionan desde tu panel.</p>
+        <div class="auth-actions"><a class="btn accent" href="/trainer_dashboard">Volver al panel de clientes</a><button id="co-logout" type="button" class="btn ghost">Cerrar sesión</button></div>
+      </div>
       <!-- Login / registro (solo si hay backend y no hay sesión) -->
       <div id="auth-card" class="card" hidden>
         <h2 id="auth-title">Acceso de clientes</h2>
@@ -894,8 +902,8 @@
 
   <div id="loader" class="loader hidden"><div class="spinner"></div><p id="loader-msg">Cargando modelo de pose…</p></div>
 
-  <script src="js/config.js?v=75"></script>
-  <script type="module" src="js/app.js?v=75"></script>
+  <script src="js/config.js?v=76"></script>
+  <script type="module" src="js/app.js?v=76"></script>
 
   <!-- Registro del Service Worker (PWA / offline) -->
   <script>

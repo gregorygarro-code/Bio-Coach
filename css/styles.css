@@ -1182,6 +1182,10 @@ a.btn{ text-decoration:none; display:inline-block; text-align:center; }
 
 /* ===== Pestaña Hábitos: aviso de mensaje del coach ===== */
 .tab.has-dot{position:relative}
+.topbar{position:relative}
+.coach-panel-link{order:3;margin-left:12px;padding:8px 14px;font-size:13.5px;white-space:nowrap;flex:none}
+@media(max-width:720px){ .coach-panel-link{position:absolute;top:14px;right:16px;margin:0;z-index:2} }
+.coach-panel-link[hidden]{display:none}
 .tab.has-dot::after{content:"";position:absolute;top:5px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--accent,#FF5A1F);box-shadow:0 0 0 2px var(--bg,#fff)}
 
 /* ===== Guía para clientes ===== */
