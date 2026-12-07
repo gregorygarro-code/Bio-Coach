@@ -1,19 +1,19 @@
 // ===== FitCoach Casa · app principal =====
-import { MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=76';
-import { createDemoPlayer, resolveDemo } from './demos.js?v=76';
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=76';
-import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=76';
-import { createPoseLandmarker } from './pose.js?v=76';
-import * as generator from './generator.js?v=76';
-import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=76';
-import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=76';
-import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=76';
-import * as api from './api.js?v=76';
-import * as store from './storage.js?v=76';
-import * as HB from './habits.js?v=76';
-import * as AR from './arcade.js?v=76';
-import * as ML from './meals.js?v=76';
-import { detectDeviations, signatureOf, MovementMatcher } from './biomech.js?v=76';
+import { MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=77';
+import { createDemoPlayer, resolveDemo } from './demos.js?v=77';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=77';
+import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=77';
+import { createPoseLandmarker } from './pose.js?v=77';
+import * as generator from './generator.js?v=77';
+import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=77';
+import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=77';
+import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=77';
+import * as api from './api.js?v=77';
+import * as store from './storage.js?v=77';
+import * as HB from './habits.js?v=77';
+import * as AR from './arcade.js?v=77';
+import * as ML from './meals.js?v=77';
+import { detectDeviations, signatureOf, MovementMatcher } from './biomech.js?v=77';
 
 const $  = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -118,11 +118,11 @@ const webmOk=()=> document.createElement('video').canPlayType('video/webm; codec
   const fig=document.querySelector('.hero-figure'), reps=document.getElementById('hero-reps');
   if(!fig) return;
   const base='media/3d/squat';
-  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=76`, alt:'', className:'hero-3d' });
+  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=77`, alt:'', className:'hero-3d' });
   img.onload=()=>fig.replaceWith(img);
   if(settings.reduceMotion) return;
   // Descarga completa como blob (igual que en la previsualización) para que el service worker la cachee
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=76`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=77`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       const v=Object.assign(document.createElement('video'), { src:URL.createObjectURL(blob), muted:true, loop:true, autoplay:true, playsInline:true, className:'hero-3d' });
@@ -157,7 +157,7 @@ function toggleEquip(id){
 const EQUIP_PRESETS = {
   none: ['bodyweight','yoga_mat'],
   home: ['bodyweight','yoga_mat','dumbbells','bands'],
-  full: ['bodyweight','yoga_mat','dumbbells','kettlebell','bands','bench','squat_rack','barbell','pullup_bar'],
+  full: ['bodyweight','yoga_mat','dumbbells','kettlebell','bands','bench','squat_rack','barbell','pullup_bar','landmine'],
   condo:['bodyweight','yoga_mat','dumbbells','bench','multigym','cable_station','treadmill','bike'],
 };
 function applyEquipPreset(key){
@@ -807,7 +807,7 @@ $('#gb-quit').addEventListener('click', ()=>{ if(setActive) endSet(false); guide
 let previewEx=null, previewDemo=null, previewToken=0, previewBlobUrl=null;
 // Demos 3D pregrabadas (visor-3d → media/3d/<id>.webm|mp4|jpg); index.json lista los ids disponibles.
 let video3d=null;
-const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=76')
+const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=77')
   .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(a=>new Set(a))
   .catch(()=>{ video3d=null; return new Set(); });   // sin memorizar el fallo: se reintenta en la siguiente demo
 
@@ -827,11 +827,11 @@ function renderPreviewVideo(ex){
 function renderPreview3d(box, ex, token){
   const base=`media/3d/${ex.id}`;
   const img=document.createElement('img');
-  img.className='demo-video'; img.src=`${base}.jpg?v=76`; img.alt=`Demostración 3D: ${ex.name}`;
+  img.className='demo-video'; img.src=`${base}.jpg?v=77`; img.alt=`Demostración 3D: ${ex.name}`;
   box.appendChild(img);                         // póster inmediato (y único fotograma con movimiento reducido)
   if(settings.reduceMotion) return;
   // Se descarga entero como blob: <video> pide rangos (206) que el service worker no puede cachear
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=76`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=77`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       if(token!==previewToken) return;
@@ -966,6 +966,7 @@ function machineOf(ex){
 function defaultWeightUnit(ex){
   const eq = ex?.equipment || [];
   if(machineOf(ex)) return 'lb';                      // stacks y discos de máquina en lb
+  if(eq.includes('landmine')) return 'kg';             // landmine: discos en el extremo de la barra
   const hasBarbell = equipDetail.has('barbell') || equipDetail.has('hex_bar');
   if(eq.includes('bar') && hasBarbell) return 'kg';   // usando barra → kg
   if(eq.includes('dumbbell')) return 'lb';            // mancuernas / discos → lb
@@ -986,6 +987,11 @@ function loadLadder(ex){
   const unit = defaultWeightUnit(ex);
   const mach = machineOf(ex);
   if(mach) return { unit:'lb', ladder: parseWeightList(equipWeights[mach]) };
+  if((ex?.equipment||[]).includes('landmine')){   // carga = discos en el extremo (sin contar la barra), lb → kg
+    const pl = parseWeightList(equipWeights.plates); const sums = new Set();
+    (pl.length ? pl : [5,10,25]).forEach((a,i,arr)=>{ sums.add(a); arr.slice(i).forEach(b=>sums.add(a+b)); });
+    return { unit:'kg', ladder: [...sums].map(lb=>Math.round(lb*0.4536*2)/2).sort((a,b)=>a-b) };
+  }
   if(unit==='kg'){   // barra: peso de la barra (kg) + pares de discos (lb→kg)
     const barId = equipDetail.has('barbell') ? 'barbell' : (equipDetail.has('hex_bar') ? 'hex_bar' : null);
     const barKg = barId ? (parseWeightList(equipWeights[barId])[0] || 20) : 20;

@@ -161,4 +161,53 @@ export const EX = {
       shL:{ flex:arms }, shR:{ flex:arms }, elL:{ flex:5 }, elR:{ flex:5 } });
     return [{ t:0, p:at(-88, 165, 0) }, { t:0.5, p:at(-88, 165, 0) }, { t:1.4, p:at(-15, 80, 12) }, { t:1.9, p:at(-15, 80, 12) }];
   })() },
+
+  // ===================== LANDMINE (barra anclada) =====================
+  landmine_press:{ cam:{ az:-76, el:10 }, prop:'landmine', lm:{ side:'front', dist:1.62, lateral:0.14, hand:'R' }, dur:1.5, keys:(() => {
+    const base = { root:{ pitch:9 }, hipL:{ flex:18, abd:4 }, hipR:{ flex:-6, abd:4 }, knL:{ flex:16 }, knR:{ flex:4 }, anL:{ flex:6 },
+      shL:{ abd:10, flex:5 }, elL:{ flex:15 }, chest:{ twist:6 } };
+    return [
+      { t:0,   p:merge(base, { shR:{ flex:18, abd:34, hz:-28 }, elR:{ flex:122 } }) },
+      { t:0.6, p:merge(base, { root:{ pitch:13 }, shR:{ flex:132, abd:10, hz:-16 }, elR:{ flex:4 }, chest:{ twist:-6 } }) },
+      { t:0.85,p:merge(base, { root:{ pitch:13 }, shR:{ flex:134, abd:10, hz:-16 }, elR:{ flex:3 }, chest:{ twist:-6 } }) },
+    ];
+  })() },
+  landmine_squat:{ cam:{ az:-74, el:12 }, prop:'landmine', lm:{ side:'front', dist:1.5 }, dur:3, keys:(() => {
+    const hold = { shL:{ flex:42, abd:14, hz:-24 }, shR:{ flex:42, abd:14, hz:-24 }, elL:{ flex:128 }, elR:{ flex:128 } };
+    const up = merge(hold, { root:{ pitch:8 }, hipL:{ flex:10, abd:10 }, hipR:{ flex:10, abd:10 }, knL:{ flex:6 }, knR:{ flex:6 } });
+    const down = merge(hold, { root:{ pitch:30 }, hipL:{ flex:112, abd:18 }, hipR:{ flex:112, abd:18 }, knL:{ flex:128 }, knR:{ flex:128 }, anL:{ flex:26 }, anR:{ flex:26 }, chest:{ flex:-6 } });
+    return [{ t:0, p:up }, { t:1.1, p:down }, { t:1.5, p:down }, { t:2.5, p:up }];
+  })() },
+  landmine_row:{ cam:{ az:-74, el:14 }, prop:'landmine', lm:{ side:'behind', dist:1.3 }, dur:1.5, keys:(() => {
+    const hinge = { root:{ pitch:52 }, hipL:{ flex:68, abd:16 }, hipR:{ flex:68, abd:16 }, knL:{ flex:30 }, knR:{ flex:30 }, anL:{ flex:12 }, anR:{ flex:12 }, neck:{ flex:-14 } };
+    return [
+      { t:0,   p:merge(hinge, { shL:{ flex:56, abd:4, hz:-10 }, shR:{ flex:56, abd:4, hz:-10 }, elL:{ flex:6 }, elR:{ flex:6 } }) },
+      { t:0.6, p:merge(hinge, { root:{ pitch:48 }, shL:{ flex:-16, abd:16, hz:-2 }, shR:{ flex:-16, abd:16, hz:-2 }, elL:{ flex:118 }, elR:{ flex:118 }, chest:{ flex:-6 } }) },
+      { t:0.8, p:merge(hinge, { root:{ pitch:48 }, shL:{ flex:-18, abd:16, hz:-2 }, shR:{ flex:-18, abd:16, hz:-2 }, elL:{ flex:122 }, elR:{ flex:122 }, chest:{ flex:-6 } }) },
+    ];
+  })() },
+  landmine_rotation:{ cam:{ az:-48, el:12 }, prop:'landmine', lm:{ side:'front', dist:1.7 }, dur:3, keys:(() => {
+    const legs = { hipL:{ abd:12 }, hipR:{ abd:12 }, knL:{ flex:12 }, knR:{ flex:12 } };
+    const arms = f => ({ shL:{ flex:f, abd:4, hz:-16 }, shR:{ flex:f, abd:4, hz:-16 }, elL:{ flex:6 }, elR:{ flex:6 } });
+    const side = s => merge(legs, arms(38), { root:{ yaw:s * 14 }, chest:{ twist:s * 38 }, spine:{ twist:s * 16 }, neck:{ twist:-s * 10 },
+      ['kn' + (s > 0 ? 'R' : 'L')]:{ flex:22 }, ['hip' + (s > 0 ? 'R' : 'L')]:{ rot:s * 18 } });
+    const top = merge(legs, arms(115), { root:{ pitch:-2 } });
+    return [{ t:0, p:side(1) }, { t:0.75, p:top }, { t:1.5, p:side(-1) }, { t:2.25, p:top }];
+  })() },
+  landmine_thruster:{ cam:{ az:-74, el:12 }, prop:'landmine', lm:{ side:'front', dist:1.55 }, dur:3, keys:(() => {
+    const hold = { shL:{ flex:42, abd:14, hz:-24 }, shR:{ flex:42, abd:14, hz:-24 }, elL:{ flex:128 }, elR:{ flex:128 } };
+    const stand = merge(hold, { root:{ pitch:8 }, hipL:{ flex:10, abd:10 }, hipR:{ flex:10, abd:10 }, knL:{ flex:6 }, knR:{ flex:6 } });
+    const down = merge(hold, { root:{ pitch:30 }, hipL:{ flex:110, abd:18 }, hipR:{ flex:110, abd:18 }, knL:{ flex:124 }, knR:{ flex:124 }, anL:{ flex:26 }, anR:{ flex:26 }, chest:{ flex:-6 } });
+    const press = { root:{ pitch:6 }, hipL:{ flex:6, abd:10 }, hipR:{ flex:6, abd:10 }, knL:{ flex:3 }, knR:{ flex:3 }, anL:{ flex:-6 }, anR:{ flex:-6 },
+      shL:{ flex:122, abd:8, hz:-10 }, shR:{ flex:122, abd:8, hz:-10 }, elL:{ flex:8 }, elR:{ flex:8 } };
+    return [{ t:0, p:stand }, { t:0.8, p:down }, { t:1.0, p:down }, { t:1.55, p:press }, { t:1.9, p:press }, { t:2.5, p:stand }];
+  })() },
+  landmine_reverse_lunge:{ cam:{ az:-76, el:10 }, prop:'landmine', lm:{ side:'front', dist:1.5 }, dur:3, keys:(() => {
+    const hold = { shL:{ flex:42, abd:14, hz:-24 }, shR:{ flex:42, abd:14, hz:-24 }, elL:{ flex:128 }, elR:{ flex:128 } };
+    const stand = merge(hold, { root:{ pitch:6 }, hipL:{ flex:6, abd:4 }, hipR:{ flex:6, abd:4 }, knL:{ flex:4 }, knR:{ flex:4 } });
+    const lunge = b => { const f = b === 'R' ? 'L' : 'R';
+      return merge(hold, { root:{ pitch:8, z:-0.18 }, ['hip' + f]:{ flex:88, abd:4 }, ['kn' + f]:{ flex:92 }, ['an' + f]:{ flex:4 },
+        ['hip' + b]:{ flex:-20, abd:4 }, ['kn' + b]:{ flex:102 }, ['an' + b]:{ flex:-48 } }); };
+    return [{ t:0, p:stand }, { t:0.7, p:lunge('R') }, { t:1.5, p:stand }, { t:2.2, p:lunge('L') }];
+  })() },
 };

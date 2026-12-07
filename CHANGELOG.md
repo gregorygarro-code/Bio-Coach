@@ -1,5 +1,16 @@
 # Registro de cambios — FitCoach Casa
 
+## Landmine (instrumento nuevo) con vídeos 3D
+- Equipo nuevo «Landmine (barra anclada)» en el inventario del cliente y en el preset «Gimnasio completo».
+- 6 ejercicios: press landmine a una mano, sentadilla landmine, remo en T, rotaciones «arcoíris»,
+  thruster con landmine y zancada atrás con landmine. Entran en el generador por grupo y método
+  (fuerza, funcional y WOD), con escalera de cargas según los discos del cliente (kg en el extremo).
+- Exclusiones: rodilla (zancada y thruster), hombro (thruster), lumbar (rotación y remo en T);
+  osteoporosis, embarazo y dolor lumbar sin rotaciones con carga.
+- Vídeos 3D (mp4, webm y portada) con el mismo maniquí y estilo que los existentes; el generador
+  `tools/visor-3d` dibuja ahora la barra anclada (base, barra, manga y discos). 129 ejercicios con vídeo 3D.
+- Respaldo 2D por equivalencia si el vídeo no carga.
+
 ## Modo arcade en Hábitos (cliente)
 - Avatar pixel-art que gana experiencia al registrar **sueño, alimentación e hidratación**: 10 XP por registrar
   cada uno y hasta 25 si cumple la meta, +20 por combo (las tres metas el mismo día) y +5 por día de racha (máx. +25).

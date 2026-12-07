@@ -216,6 +216,9 @@ const DEMO_ALIAS = {
   squat_to_stand:'squat', band_dislocates:'shoulder_circles', ytw:'superman',
   bear_crawl:'mountain_climber', high_knees:'marching', skater:'lunge', sit_up:'crunch',
   db_snatch:'swing', db_clean_press:'thruster', renegade_row:'row',
+  // Landmine (respaldo 2D si no carga el vídeo 3D)
+  landmine_press:'ohp', landmine_squat:'sentadilla_copa', landmine_row:'row', landmine_rotation:'russian_twists_disco',
+  landmine_thruster:'thruster', landmine_reverse_lunge:'lunge',
 };
 // Devuelve la clave de animación válida para un id (directa o por alias), o null.
 export function resolveDemo(id){

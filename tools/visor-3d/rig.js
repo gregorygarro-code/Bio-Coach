@@ -101,6 +101,50 @@ const bandLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new TH
 bandLine.visible = false; scene.add(bandLine);
 let rope = null;
 
+// Landmine: barra anclada en el suelo por un extremo; el otro (manga con discos) va en las manos.
+// ex.lm = { side:'front'|'behind', dist (m desde los pies), lateral (m), hand:'R'|undefined (ambas manos) }
+let lm = null;
+const UP = new THREE.Vector3(0, 1, 0);
+function cylBetween(mesh, a, b){
+  const d = b.clone().sub(a), len = d.length();
+  mesh.position.copy(a).addScaledVector(d, 0.5);
+  mesh.quaternion.setFromUnitVectors(UP, d.normalize());
+  mesh.scale.set(1, len, 1);
+}
+function landmineSetup(ex){
+  if(lm){ scene.remove(lm.g); lm = null; }
+  if(ex.prop !== 'landmine') return;
+  setPose(poseAt(ex, 0));
+  const toe = wp(body.anR, 0, -0.07, 0.15), heel = wp(body.anR, 0, -0.07, -0.04);
+  const toe2 = wp(body.anL, 0, -0.07, 0.15), heel2 = wp(body.anL, 0, -0.07, -0.04);
+  const fwd = toe.clone().sub(heel).add(toe2.clone().sub(heel2)).setY(0).normalize();
+  const mid = heel.clone().add(heel2).multiplyScalar(0.5).setY(0);
+  const o = ex.lm || {};
+  const A = mid.addScaledVector(fwd, (o.side === 'behind' ? -1 : 1) * (o.dist ?? 1.3));
+  if(o.lateral) A.addScaledVector(new THREE.Vector3(fwd.z, 0, -fwd.x), o.lateral);
+  A.y = 0.07;
+  const g = new THREE.Group();
+  const base = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.025, 0.34), black); base.position.set(A.x, 0.0125, A.z); base.receiveShadow = true; g.add(base);
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.07, 18), black); post.position.set(A.x, 0.05, A.z); g.add(post);
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1, 14), black); bar.castShadow = true; g.add(bar);
+  const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1, 16), black); sleeve.castShadow = true; g.add(sleeve);
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1, 18), black); g.add(collar);
+  const plates = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.155, 1, 32), black); m.castShadow = true; g.add(m); return m; });
+  scene.add(g);
+  lm = { g, A, bar, sleeve, collar, plates, hand: o.hand };
+}
+function landmineUpdate(){
+  if(!lm) return;
+  const grip = lm.hand === 'R' ? wp(body.haR, 0, -0.045, 0)
+    : wp(body.haL, 0, -0.045, 0).add(wp(body.haR, 0, -0.045, 0)).multiplyScalar(0.5);
+  const u = grip.clone().sub(lm.A).normalize(), at = k => grip.clone().addScaledVector(u, k);
+  cylBetween(lm.bar, lm.A, at(-0.40));
+  cylBetween(lm.sleeve, at(-0.40), at(0.06));
+  cylBetween(lm.collar, at(-0.315), at(-0.285));
+  cylBetween(lm.plates[0], at(-0.275), at(-0.235));
+  cylBetween(lm.plates[1], at(-0.23), at(-0.19));
+}
+
 // ---------- poses ----------
 // Ángulos en grados. flex>0 = hacia delante; abd>0 = hacia fuera; rot = giro sobre el eje del hueso.
 // Hombro/cadera: primero abducción (plano frontal), luego flexión (plano sagital); hz = giro
@@ -179,6 +223,7 @@ function poseAt(ex, time){
 function frameCamera(ex){
   const box = new THREE.Box3();
   for(let i = 0; i < 24; i++){ setPose(poseAt(ex, i / 24 * (ex.dur || 3))); propsUpdate(ex, i / 24 * (ex.dur || 3)); bodyPoints().forEach(p => box.expandByPoint(p)); }
+  if(lm && !(ex.lm && ex.lm.crop)) box.expandByPoint(lm.A);   // que se vea el anclaje del landmine
   box.expandByPoint(new THREE.Vector3(box.min.x, 0, box.min.z));
   const c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
   const az = (ex.cam?.az ?? -35) * D, el = (ex.cam?.el ?? 12) * D;
@@ -190,6 +235,7 @@ function frameCamera(ex){
 }
 
 function propsUpdate(ex, time){
+  landmineUpdate();
   bandLine.visible = ex.prop === 'band' || ex.prop === 'legband';
   if(bandLine.visible){
     const a = ex.prop === 'band' ? wp(body.haL, 0, -0.035, 0) : wp(body.knL, 0, -0.1, 0);
@@ -220,6 +266,7 @@ export function setup(ex){
   dbs.forEach(g => g.parent.remove(g)); dbs.length = 0;
   if(ex.prop === 'db' || ex.prop === 'db2'){ dbs.push(dumbbell(body.haR)); if(ex.prop === 'db2') dbs.push(dumbbell(body.haL)); }
   if(rope){ scene.remove(rope); rope = null; }
+  landmineSetup(ex);
   frameCamera(ex);
 }
 export function draw(ex, time){

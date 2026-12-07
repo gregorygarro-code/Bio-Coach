@@ -1,5 +1,5 @@
 // ===== Biblioteca de ejercicios + motor biomecánico =====
-import { LM, angle, angleFromVertical, midpoint, vis, clamp } from './utils.js?v=76';
+import { LM, angle, angleFromVertical, midpoint, vis, clamp } from './utils.js?v=77';
 
 // --- helpers de ángulos sobre landmarks ---
 function tri(lm, a, b, c){
@@ -110,6 +110,7 @@ export const EQUIPMENT_DETAIL = [
   { id:'plates',     label:'Discos',               ic:'🟠', caps:[],               weight:true, unit:'lb', wl:'Discos por par (lb)', ph:'ej. 5, 10, 25, 45' },
   { id:'hex_bar',    label:'Barra hexagonal',      ic:'⬡',  caps:['bar','dumbbell'], weight:true, unit:'kg', wl:'Peso de la barra (kg)', ph:'ej. 25' },
   { id:'pullup_bar', label:'Barra de dominadas',   ic:'🚪', caps:['bar'] },
+  { id:'landmine',   label:'Landmine (barra anclada)', ic:'📐', caps:['landmine'] },
   // Gimnasios de condominio: máquinas guiadas y cardio
   { id:'multigym',     label:'Máquina multifuncional', ic:'🏗️', caps:['machine','cable'], weight:true, unit:'lb', wl:'Placas del stack (lb)', ph:'ej. 10, 20, 30, 40, 50' },
   { id:'cable_station',label:'Polea / estación de cables', ic:'🪢', caps:['cable'], weight:true, unit:'lb', wl:'Placas de la polea (lb)', ph:'ej. 5, 10, 15, 20' },
@@ -1118,6 +1119,37 @@ FUNCTIONAL.forEach(e=>{ e.category = e.category || 'fuerza'; e.gauges = e.gauges
   e.checks = e.checks || (()=>[ok('Técnica primero, luego velocidad')]); });
 EXERCISES.push(...FUNCTIONAL);
 
+// ===== Landmine: barra anclada al suelo por un extremo (base o esquina) y cargada en el otro =====
+// El arco de la barra guía el movimiento: más estable para el hombro y la zona lumbar que la barra libre.
+const kneeMin = lm=>{ const l=tri(lm,...KNEE_L), r=tri(lm,...KNEE_R); const a=[l,r].filter(v=>v!=null); return a.length?Math.min(...a):null; };
+const LANDMINE = [
+  { id:'landmine_press', name:'Press landmine a una mano', emoji:'📐', group:'upper', bilateral:true, equipment:['landmine'],
+    muscles:'Hombro · pecho alto · tríceps · core', view:'De lado, medio cuerpo',
+    rep:{ measure:elbow, effort:'high', effortThresh:150, resetThresh:95 }, gauges:[{label:'Codo', get:elbow, min:60, max:180}],
+    cues:['Extremo de la barra a la altura del hombro, codo a 45°','Empuja hacia arriba y adelante siguiendo el arco','Costillas abajo, sin arquear la espalda','Baja controlado al hombro'] },
+  { id:'landmine_squat', name:'Sentadilla landmine', emoji:'📐', group:'lower', equipment:['landmine'],
+    muscles:'Cuádriceps · glúteo · core', view:'De lado o 45°, cuerpo entero',
+    rep:{ measure:knee, effort:'low', effortThresh:110, resetThresh:155 }, gauges:[{label:'Rodilla', get:knee, min:70, max:175},{label:'Cadera', get:hip, min:60, max:180}],
+    cues:['Extremo de la barra al pecho con las dos manos','Inclínate un poco hacia la barra','Baja entre las rodillas, talones apoyados','Sube empujando el suelo'] },
+  { id:'landmine_row', name:'Remo en T con landmine', emoji:'📐', group:'upper', equipment:['landmine'],
+    muscles:'Espalda media · dorsal · bíceps', view:'De lado, medio cuerpo',
+    rep:{ measure:elbow, effort:'low', effortThresh:80, resetThresh:150 }, gauges:[{label:'Codo', get:elbow, min:40, max:175},{label:'Cadera', get:hip, min:60, max:180}],
+    cues:['Con la barra entre los pies, agarra bajo los discos','Bisagra de cadera, espalda neutra','Lleva los discos al pecho apretando escápulas','Baja sin redondear la espalda'] },
+  { id:'landmine_rotation', name:'Rotaciones landmine (arcoíris)', emoji:'🌈', group:'core', equipment:['landmine'],
+    muscles:'Oblicuos · core (rotación controlada) · hombros', view:'De frente, cuerpo entero', rep:NOREP,
+    cues:['Brazos estirados sujetando el extremo de la barra','Lleva la barra de una cadera a la otra en arco','Gira desde la cadera y los pies, no solo la espalda','Controla, sin impulso'] },
+  { id:'landmine_thruster', name:'Thruster con landmine', emoji:'📐', group:'full', equipment:['landmine'],
+    muscles:'Piernas · hombros · core (potencia)', view:'De lado, cuerpo entero',
+    rep:{ measure:knee, effort:'low', effortThresh:115, resetThresh:160 }, gauges:[{label:'Rodilla', get:knee, min:70, max:175},{label:'Codo', get:elbow, min:60, max:180}],
+    cues:['Barra al pecho con las dos manos','Sentadilla y, al subir, empuja la barra arriba y adelante','Un solo movimiento fluido','Vuelve la barra al pecho al bajar'] },
+  { id:'landmine_reverse_lunge', name:'Zancada atrás con landmine', emoji:'📐', group:'lower', bilateral:true, equipment:['landmine'],
+    muscles:'Glúteo · cuádriceps · equilibrio', view:'De lado, cuerpo entero',
+    rep:{ measure:kneeMin, effort:'low', effortThresh:105, resetThresh:155 }, gauges:[{label:'Rodilla', get:kneeMin, min:70, max:175}],
+    cues:['Barra al pecho con las dos manos','Da un paso atrás y baja la rodilla cerca del suelo','Tronco erguido, rodilla delantera sobre el pie','Vuelve empujando con la pierna de delante'] },
+];
+LANDMINE.forEach(e=>{ e.category = 'fuerza'; e.gauges = e.gauges || []; e.checks = e.checks || (()=>[ok('Sigue el arco de la barra, sin prisa')]); });
+EXERCISES.push(...LANDMINE);
+
 // --- Grupo muscular, categoría, atributos y enlace de vídeo por ejercicio ---
 const GROUP_MAP = {
   squat:'lower', pushup:'upper', lunge:'lower', plank:'core', curl:'upper',
@@ -1140,7 +1172,8 @@ const A_COMPOUND  = new Set(['squat','lunge','rdl','bulgarian','glute_bridge','p
   'press_pecho_maquina','jalon_pecho','remo_polea_baja','prensa_piernas','sentadilla_smith','press_banca_smith','pull_through_polea',
   // revisión del catálogo: multiarticulares que no estaban marcados
   'deep_squat','front_squat','hip_thrust','trx_row','trx_squat','single_leg_dl','single_leg_press','kb_swing_end','bulgarian_end','swing',
-  'burpee','db_snatch','db_clean_press','renegade_row']);
+  'burpee','db_snatch','db_clean_press','renegade_row',
+  'landmine_press','landmine_squat','landmine_row','landmine_thruster','landmine_reverse_lunge']);
 // Ejercicios unilaterales: se ejecutan y cuentan por cada lado (izquierdo y derecho).
 const A_BILATERAL = new Set([
   'lunge','bulgarian','seated_knee','side_plank',
@@ -1149,7 +1182,7 @@ const A_BILATERAL = new Set([
 EXERCISES.forEach(e=>{
   e.group = e.group || GROUP_MAP[e.id] || 'full';
   e.category = e.category || 'fuerza';
-  e.weighted = ['dumbbell','bar','machine','cable','smith','leg_press'].some(k=>e.equipment.includes(k));  // admite registrar peso
+  e.weighted = ['dumbbell','bar','landmine','machine','cable','smith','leg_press'].some(k=>e.equipment.includes(k));  // admite registrar peso
   e.lowImpact = !!e.lowImpact;
   e.explosive = A_EXPLOSIVE.has(e.id);
   e.cardio    = A_CARDIO.has(e.id);
@@ -1173,7 +1206,7 @@ const NOT_WOD = new Set(['sentadilla_trasera','buenos_dias','peso_muerto_convenc
   'paseo_granjero','glute_bridge','bulgarian_jump','scap_dips']);
 const WOD_EXTRA = new Set(['plank_dynamic','sit_up','crunch','bicycle','mountain_climber','marching','jump_rope','shadow_boxing','bear_crawl']);
 const FUNC_CORE = new Set(['plank','plank_static','plank_dynamic','dead_bug','pallof_press','bird_dog','bird_dog_adv','side_plank',
-  'side_plank_rotation','mountain_climber','bear_crawl','renegade_row','superman','paseo_granjero']);
+  'side_plank_rotation','mountain_climber','bear_crawl','renegade_row','superman','paseo_granjero','landmine_rotation']);
 const MACHINE_ONLY = e => e.equipment.every(k=>['machine','cable','smith','leg_press','treadmill','bike','elliptical','rower'].includes(k));
 // Variantes repetidas del mismo ejercicio: se conservan (planes ya publicados) pero no se eligen.
 const DUPLICATES = { bulgarian_end:'bulgarian', kb_swing_end:'swing' };
@@ -1388,7 +1421,7 @@ export const POPULATIONS = {
   adolescente:  { label:'Adolescente', rirPlus:1,
     note:'Técnica antes que carga; sin máximos ni fallo. Variedad de patrones.' },
   embarazo:     { label:'Embarazo', lowImpact:true, rirPlus:1, maxZone:'base', minRir:2,
-    exclude:[...FLEXION_CORE,...SUPINE,'superman','cobra','plank','plank_static','plank_dynamic','mountain_climber','sentadilla_trasera','peso_muerto_convencional','buenos_dias','nordic_curl'],
+    exclude:[...FLEXION_CORE,...SUPINE,'superman','cobra','plank','plank_static','plank_dynamic','mountain_climber','sentadilla_trasera','peso_muerto_convencional','buenos_dias','nordic_curl','landmine_rotation'],
     note:'Requiere autorización médica. Sin fallo ni apnea (Valsalva), sin impacto y evita estar boca arriba mucho tiempo desde el segundo trimestre.' },
   posparto:     { label:'Posparto', lowImpact:true, rirPlus:1, maxZone:'base',
     exclude:[...FLEXION_CORE,'mountain_climber','plank_dynamic'],
@@ -1399,13 +1432,13 @@ export const POPULATIONS = {
     note:'Controla la glucosa antes y después; ten a mano un carbohidrato rápido. Revisa los pies si hay neuropatía.' },
   obesidad:     { label:'Sobrepeso / obesidad', lowImpact:true, rirPlus:1,
     note:'Bajo impacto articular, ejercicios estables y progresión gradual. Suma pasos diarios (NEAT).' },
-  osteoporosis: { label:'Osteoporosis / osteopenia', lowImpact:true, rirPlus:1, exclude:[...FLEXION_CORE,'swing','kb_swing_end'],
+  osteoporosis: { label:'Osteoporosis / osteopenia', lowImpact:true, rirPlus:1, exclude:[...FLEXION_CORE,'swing','kb_swing_end','landmine_rotation'],
     note:'Fuerza con carga progresiva, sin flexión ni rotación de columna con peso. Trabaja el equilibrio.' },
   menopausia:   { label:'Perimenopausia / menopausia', rirPlus:0,
     note:'Prioriza la fuerza con cargas progresivas (salud ósea y masa muscular) y algo de impacto controlado si no hay osteoporosis. Cuida hidratación y descanso.' },
   ciclo:        { label:'Mujer · ajuste al ciclo menstrual', rirPlus:0,
     note:'Fase folicular: buen momento para progresar cargas. Fase lútea tardía y menstruación: si hay fatiga, dolor o mal descanso, deja 1 repetición más en reserva y alarga el descanso.' },
-  lumbalgia:    { label:'Dolor lumbar', rirPlus:1, exclude:['crunch','crunch_peso','leg_raise','russian_twists_disco','side_bends','buenos_dias','peso_muerto_convencional','sentadilla_trasera','remo_pendlay'],
+  lumbalgia:    { label:'Dolor lumbar', rirPlus:1, exclude:['crunch','crunch_peso','leg_raise','russian_twists_disco','side_bends','buenos_dias','peso_muerto_convencional','sentadilla_trasera','remo_pendlay','landmine_rotation'],
     note:'Core por funciones (anti-extensión, anti-rotación). Sin dolor durante ni después; deriva si hay síntomas neurológicos.' },
   higado_graso: { label:'Hígado graso (MASLD)', rirPlus:0, cardioPlus:true,
     note:'Suma cardio y fuerza: 150-300 min/semana de cardio moderado y fuerza 2-3 días (la fuerza reduce la grasa del hígado aunque no baje el peso). Sin alcohol y pérdida de peso gradual (0,5-1 kg/semana).' },

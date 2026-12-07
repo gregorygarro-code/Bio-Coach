@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "generated": "2026-12-03",
-  "count": 143,
+  "generated": "2026-12-07",
+  "count": 149,
   "exercises": [
     {
       "id": "squat",
@@ -6795,6 +6795,314 @@
       "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Abdominal%20completo%20(sit-up)%20ejercicio%20en%20casa",
       "methods": [
         "fuerza",
+        "wod"
+      ],
+      "dup": null
+    },
+    {
+      "id": "landmine_press",
+      "name": "Press landmine a una mano",
+      "emoji": "📐",
+      "type": null,
+      "equipment": [
+        "landmine"
+      ],
+      "muscles": "Hombro · pecho alto · tríceps · core",
+      "view": "De lado, medio cuerpo",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": true,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "high",
+        "effortThresh": 150,
+        "resetThresh": 95
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 60,
+          "max": 180
+        }
+      ],
+      "cues": [
+        "Extremo de la barra a la altura del hombro, codo a 45°",
+        "Empuja hacia arriba y adelante siguiendo el arco",
+        "Costillas abajo, sin arquear la espalda",
+        "Baja controlado al hombro"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Press%20landmine%20a%20una%20mano%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod"
+      ],
+      "dup": null
+    },
+    {
+      "id": "landmine_squat",
+      "name": "Sentadilla landmine",
+      "emoji": "📐",
+      "type": null,
+      "equipment": [
+        "landmine"
+      ],
+      "muscles": "Cuádriceps · glúteo · core",
+      "view": "De lado o 45°, cuerpo entero",
+      "group": "lower",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 110,
+        "resetThresh": 155
+      },
+      "gauges": [
+        {
+          "label": "Rodilla",
+          "min": 70,
+          "max": 175
+        },
+        {
+          "label": "Cadera",
+          "min": 60,
+          "max": 180
+        }
+      ],
+      "cues": [
+        "Extremo de la barra al pecho con las dos manos",
+        "Inclínate un poco hacia la barra",
+        "Baja entre las rodillas, talones apoyados",
+        "Sube empujando el suelo"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Sentadilla%20landmine%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod"
+      ],
+      "dup": null
+    },
+    {
+      "id": "landmine_row",
+      "name": "Remo en T con landmine",
+      "emoji": "📐",
+      "type": null,
+      "equipment": [
+        "landmine"
+      ],
+      "muscles": "Espalda media · dorsal · bíceps",
+      "view": "De lado, medio cuerpo",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 80,
+        "resetThresh": 150
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 40,
+          "max": 175
+        },
+        {
+          "label": "Cadera",
+          "min": 60,
+          "max": 180
+        }
+      ],
+      "cues": [
+        "Con la barra entre los pies, agarra bajo los discos",
+        "Bisagra de cadera, espalda neutra",
+        "Lleva los discos al pecho apretando escápulas",
+        "Baja sin redondear la espalda"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Remo%20en%20T%20con%20landmine%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod"
+      ],
+      "dup": null
+    },
+    {
+      "id": "landmine_rotation",
+      "name": "Rotaciones landmine (arcoíris)",
+      "emoji": "🌈",
+      "type": null,
+      "equipment": [
+        "landmine"
+      ],
+      "muscles": "Oblicuos · core (rotación controlada) · hombros",
+      "view": "De frente, cuerpo entero",
+      "group": "core",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 0,
+        "resetThresh": 999
+      },
+      "gauges": [],
+      "cues": [
+        "Brazos estirados sujetando el extremo de la barra",
+        "Lleva la barra de una cadera a la otra en arco",
+        "Gira desde la cadera y los pies, no solo la espalda",
+        "Controla, sin impulso"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Rotaciones%20landmine%20(arco%C3%ADris)%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
+    },
+    {
+      "id": "landmine_thruster",
+      "name": "Thruster con landmine",
+      "emoji": "📐",
+      "type": null,
+      "equipment": [
+        "landmine"
+      ],
+      "muscles": "Piernas · hombros · core (potencia)",
+      "view": "De lado, cuerpo entero",
+      "group": "full",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 115,
+        "resetThresh": 160
+      },
+      "gauges": [
+        {
+          "label": "Rodilla",
+          "min": 70,
+          "max": 175
+        },
+        {
+          "label": "Codo",
+          "min": 60,
+          "max": 180
+        }
+      ],
+      "cues": [
+        "Barra al pecho con las dos manos",
+        "Sentadilla y, al subir, empuja la barra arriba y adelante",
+        "Un solo movimiento fluido",
+        "Vuelve la barra al pecho al bajar"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Thruster%20con%20landmine%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod"
+      ],
+      "dup": null
+    },
+    {
+      "id": "landmine_reverse_lunge",
+      "name": "Zancada atrás con landmine",
+      "emoji": "📐",
+      "type": null,
+      "equipment": [
+        "landmine"
+      ],
+      "muscles": "Glúteo · cuádriceps · equilibrio",
+      "view": "De lado, cuerpo entero",
+      "group": "lower",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": true,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 105,
+        "resetThresh": 155
+      },
+      "gauges": [
+        {
+          "label": "Rodilla",
+          "min": 70,
+          "max": 175
+        }
+      ],
+      "cues": [
+        "Barra al pecho con las dos manos",
+        "Da un paso atrás y baja la rodilla cerca del suelo",
+        "Tronco erguido, rodilla delantera sobre el pie",
+        "Vuelve empujando con la pierna de delante"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Zancada%20atr%C3%A1s%20con%20landmine%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
         "wod"
       ],
       "dup": null
