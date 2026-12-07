@@ -7,7 +7,7 @@
 //  - Progresión semanal: Base (aprender y ajustar cargas, más RIR) → Progreso (series efectivas,
 //    +1 serie en los dos primeros ejercicios desde la 2.ª semana de progreso) → Descarga
 //    (la mitad de series, más RIR y sin bloque final) cuando el bloque dura 4 semanas o más.
-import { buildGuidedPlan, capsFromDetail, OBJECTIVES, GROUPS, ladderPick, tierFor, getExercise, stepDose } from './exercises.js?v=79';
+import { buildGuidedPlan, capsFromDetail, OBJECTIVES, GROUPS, ladderPick, tierFor, getExercise, stepDose } from './exercises.js?v=80';
 
 export const WEEKDAY = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 export const SPLITS = {
@@ -68,7 +68,7 @@ export function serializeStep(s){
 export function applyPhase(steps, phase, progIndex = 0){
   let mainIdx = -1;
   return steps
-    .filter(s => !(phase === 'descarga' && s.phase === 'cond' && s.fmt))   // en descarga se quita el WOD; el cardio continuo se mantiene
+    .filter(s => !(phase === 'descarga' && s.phase === 'cond' && s.fmt))   // en descarga se quita el bloque funcional; el cardio final suave se mantiene
     .map(s => {
       const st = { ...s };
       if(st.phase !== 'main') return st;
@@ -80,14 +80,14 @@ export function applyPhase(steps, phase, progIndex = 0){
     });
 }
 
-// Plantilla de un día: estructura de la sesión (calentamiento, bloques, core, cardio). Los movimientos
+// Plantilla de un día: estructura de la sesión (calentamiento, fuerza, bloque funcional, core, cardio final). Los movimientos
 // principales llevan su patrón (`pat`) y la variante concreta se elige en cada semana (progresión y rotación).
 export function makeTemplate(cp, group, exclude = new Set(), slot = 0){
   const equip = capsFromDetail(new Set(['bodyweight', ...(cp.equipment || [])]));
   const goal = cp.zone || (OBJECTIVES[cp.objective] || {}).zone || 'progreso';
   const plan = buildGuidedPlan(group, equip, +cp.minutes || 45, {
     goal, level: cp.level, age: cp.age, sex: cp.sex, exclude,
-    finisher: cp.finisher ?? undefined, objective: cp.objective, populations: cp.populations || [],
+    finisher: cp.finisher ?? undefined, cardio: cp.cardio ?? undefined, objective: cp.objective, populations: cp.populations || [],
     week: 1, rot: slot,
   });
   return { group, steps: plan.steps.map(serializeStep), notes: plan.notes || [], estMin: plan.estMin || null,

@@ -9,7 +9,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=79" />
+  <link rel="stylesheet" href="css/styles.css?v=80" />
   <style>
     .td-wrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;max-width:1240px;margin:0 auto}
     @media(max-width:860px){ .td-wrap{grid-template-columns:minmax(0,1fr)} }
@@ -242,7 +242,7 @@
   </style>
 </head>
 <body>
-  <header class="topbar"><div class="brand"><img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=79" alt="Grego Personal Coach" width="160" height="50" /><div class="brand-sub"><h1>Panel del coach</h1><p class="tagline" id="td-me"></p></div></div>
+  <header class="topbar"><div class="brand"><img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=80" alt="Grego Personal Coach" width="160" height="50" /><div class="brand-sub"><h1>Panel del coach</h1><p class="tagline" id="td-me"></p></div></div>
     <nav class="tabs"><a class="link" href="/">App de clientes</a><button id="td-logout" class="link" hidden>Cerrar sesión</button></nav>
   </header>
 
@@ -314,9 +314,12 @@
                   <div class="setting"><label for="cp-objective">Objetivo principal</label><select id="cp-objective"></select></div>
                   <div class="setting"><label for="cp-zone">Zona de volumen semanal</label><select id="cp-zone"></select></div>
                   <div class="setting"><label for="cp-level">Nivel</label><select id="cp-level"><option value="principiante">Principiante</option><option value="intermedio" selected>Intermedio</option><option value="avanzado">Avanzado</option></select></div>
-                  <div class="setting"><label for="cp-finisher">Cardio final (WOD)</label><select id="cp-finisher"></select></div>
+                  <div class="setting"><label for="cp-finisher">Bloque funcional (formato)</label><select id="cp-finisher"></select></div>
+                  <div class="setting"><label for="cp-cardio">Cardio final (aeróbico suave)</label><select id="cp-cardio"></select></div>
                 </div>
                 <p id="cp-objective-info" class="td-hint"></p>
+                <p id="cp-finisher-info" class="td-hint"></p>
+                <p class="td-hint">Orden de la sesión: calentamiento → fuerza → bloque funcional (opcional) → core → cardio final suave → estiramientos.</p>
               </div>
               <div class="td-sec"><h3>Datos personales y agenda</h3>
                 <div class="pf-grid">
@@ -383,7 +386,8 @@
               <div class="pf-grid">
                 <div class="setting"><label for="pl-group">Foco de la sesión</label><select id="pl-group"></select></div>
                 <div class="setting"><label for="pl-minutes">Minutos</label><select id="pl-minutes"><option>30</option><option selected>45</option><option>60</option></select></div>
-                <div class="setting"><label for="pl-finisher">Cardio final (WOD)</label><select id="pl-finisher"></select></div>
+                <div class="setting"><label for="pl-finisher">Bloque funcional</label><select id="pl-finisher"></select></div>
+                <div class="setting"><label for="pl-cardio">Cardio final</label><select id="pl-cardio"></select></div>
                 <div class="setting"><label for="pl-title">Título</label><input id="pl-title" type="text" placeholder="Semana 1 · Día A" /></div>
               </div>
               <div class="td-actions"><button id="pl-gen" class="btn accent">Generar con su programa</button><button id="pl-regen" class="btn ghost" disabled>Otra variante</button></div>
@@ -602,6 +606,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/trainer_dashboard.js?v=79"></script>
+  <script type="module" src="js/trainer_dashboard.js?v=80"></script>
 </body>
 </html>

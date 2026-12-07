@@ -1,19 +1,19 @@
 // ===== FitCoach Casa · app principal =====
-import { MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=79';
-import { createDemoPlayer, resolveDemo } from './demos.js?v=79';
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=79';
-import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=79';
-import { createPoseLandmarker } from './pose.js?v=79';
-import * as generator from './generator.js?v=79';
-import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=79';
-import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=79';
-import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=79';
-import * as api from './api.js?v=79';
-import * as store from './storage.js?v=79';
-import * as HB from './habits.js?v=79';
-import * as AR from './arcade.js?v=79';
-import * as ML from './meals.js?v=79';
-import { detectDeviations, signatureOf, MovementMatcher } from './biomech.js?v=79';
+import { CARDIO_FINAL, CARDIO_HINT, cardioMinutes, pickCardio, MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=80';
+import { createDemoPlayer, resolveDemo } from './demos.js?v=80';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=80';
+import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=80';
+import { createPoseLandmarker } from './pose.js?v=80';
+import * as generator from './generator.js?v=80';
+import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=80';
+import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=80';
+import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=80';
+import * as api from './api.js?v=80';
+import * as store from './storage.js?v=80';
+import * as HB from './habits.js?v=80';
+import * as AR from './arcade.js?v=80';
+import * as ML from './meals.js?v=80';
+import { detectDeviations, signatureOf, MovementMatcher } from './biomech.js?v=80';
 
 const $  = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -49,6 +49,7 @@ let lastPhase = 'reset';
 let targetReached = false;
 let sessionMinutes = 45;                 // tiempo elegido para la rutina guiada
 let currentGoal = DEFAULT_GOAL;
+let sessionCardio = 'auto';            // cardio final: 'auto' | '' | caminata | bici | eliptica | remo
 let sessionFinisher = '';              // bloque de condición física opcional (tabata | hiit)             // objetivo de entrenamiento
 let guestSex = '';                        // ajuste rápido para invitados (sexo)
 let guestAge = null;                      // ajuste rápido para invitados (edad)
@@ -118,11 +119,11 @@ const webmOk=()=> document.createElement('video').canPlayType('video/webm; codec
   const fig=document.querySelector('.hero-figure'), reps=document.getElementById('hero-reps');
   if(!fig) return;
   const base='media/3d/squat';
-  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=79`, alt:'', className:'hero-3d' });
+  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=80`, alt:'', className:'hero-3d' });
   img.onload=()=>fig.replaceWith(img);
   if(settings.reduceMotion) return;
   // Descarga completa como blob (igual que en la previsualización) para que el service worker la cachee
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=79`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=80`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       const v=Object.assign(document.createElement('video'), { src:URL.createObjectURL(blob), muted:true, loop:true, autoplay:true, playsInline:true, className:'hero-3d' });
@@ -216,11 +217,9 @@ const PHASE_LABEL = { warmup:'Calentamiento', main:'Principal', cooldown:'Vuelta
 
 function renderFinisherChips(){
   const wrap=$('#finisher-chips'); if(!wrap) return; wrap.innerHTML='';
-  // Sin bloque intenso: si hay máquina de cardio la sesión cierra con unos minutos suaves en ella
-  const machine = [...equipDetail].some(id => ['treadmill','bike','elliptical','rower'].includes(id));
-  const none = machine ? ['Cardio suave', 'Terminas con unos minutos de cardio suave en tu máquina (bici, caminadora…).']
-                       : ['Sin cardio', 'Terminas con los estiramientos, sin bloque de cardio.'];
-  for(const [key,label] of [['',none[0]], ...Object.entries(FINISHERS).map(([k,f])=>[k,CARDIO_NAME[k]||f.label])]){
+  // 1) Bloque funcional: formato opcional que organiza varios ejercicios funcionales (no es cardio)
+  const none = ['Ninguno', 'Solo fuerza: sin bloque funcional.'];
+  for(const [key,label] of [['',none[0]], ...Object.entries(FINISHERS).map(([k,f])=>[k,FMT_NAME[k]||f.label])]){
     const el=document.createElement('button');
     el.className='chip time'+(sessionFinisher===key?' on':'');
     el.textContent=label;
@@ -229,16 +228,34 @@ function renderFinisherChips(){
     wrap.appendChild(el);
   }
   const info=$('#finisher-info');
-  if(info) info.innerHTML = sessionFinisher ? `<b>${CARDIO_NAME[sessionFinisher]}:</b> ${CARDIO_HOW[sessionFinisher]}` : `<b>${none[0]}:</b> ${none[1]}`;
+  if(info) info.innerHTML = sessionFinisher ? `<b>${FMT_NAME[sessionFinisher]}:</b> ${CARDIO_HOW[sessionFinisher]}` : `<b>${none[0]}:</b> ${none[1]}`;
+  // 2) Cardio final: aeróbico continuo suave con las opciones que permite el equipo
+  const cw=$('#cardio-chips'); if(!cw) return; cw.innerHTML='';
+  const auto = sessionCardio === 'auto' ? (sessionMinutes >= 45 ? pickCardio('', selectedEquip) : null) : null;
+  const autoKind = auto ? Object.keys(CARDIO_FINAL).find(k => CARDIO_FINAL[k].ids.includes(auto.id)) : '';
+  const shown = sessionCardio === 'auto' ? (autoKind || '') : sessionCardio;
+  const opts = [['', 'Ninguno'], ...Object.entries(CARDIO_FINAL).filter(([k]) => k === 'caminata' || pickCardio(k, selectedEquip)?.id !== 'caminata').map(([k, c]) => [k, c.label])];
+  for(const [key,label] of opts){
+    const el=document.createElement('button');
+    el.className='chip time'+(shown===key?' on':'');
+    el.textContent=label;
+    el.onclick=()=>{ sessionCardio=key; renderFinisherChips(); regenPlan(); };
+    cw.appendChild(el);
+  }
+  const ci=$('#cardio-info');
+  if(ci) ci.innerHTML = shown
+    ? `<b>${CARDIO_FINAL[shown].label}, ${cardioMinutes(sessionMinutes)} min:</b> ${CARDIO_HINT} Al final, después de la fuerza.`
+    : `<b>Sin cardio final:</b> terminas con los estiramientos.`;
 }
-// Qué es cada final, en palabras sencillas y con su duración
+// Formatos del bloque funcional, explicados en sencillo (con su nombre técnico)
+const FMT_NAME = { tabata:'Tabata', hiit:'HIIT', amrap:'AMRAP', rft:'Por tiempo', emom:'EMOM', edt:'EDT' };
 const CARDIO_HOW = {
-  tabata:'4 minutos: 20 segundos a tope y 10 de pausa, 8 veces. Corto e intenso.',
-  hiit:'6 minutos: 30 segundos fuertes y 30 de pausa, 6 veces.',
-  amrap:'Un circuito corto que repites tantas veces como puedas en el tiempo marcado.',
-  rft:'Haces 3 vueltas a un circuito lo más rápido que puedas, sin perder la técnica.',
-  emom:'Al empezar cada minuto haces unas repeticiones y descansas lo que sobre hasta el siguiente.',
-  edt:'Dos ejercicios de fuerza alternados, 5 repeticiones de cada uno, durante unos minutos.',
+  tabata:'intervalos de 20 s a tope y 10 s de pausa, 8 veces (4 min), alternando ejercicios funcionales.',
+  hiit:'intervalos de 30 s fuertes y 30 s de pausa, 6 veces (6 min), alternando ejercicios funcionales.',
+  amrap:'«tantas rondas como puedas»: repites un circuito funcional todas las veces posibles en el tiempo marcado.',
+  rft:'«por tiempo»: completas 3 rondas de un circuito funcional lo más rápido posible, sin perder la técnica.',
+  emom:'«cada minuto»: al empezar cada minuto haces unas repeticiones y descansas lo que sobre del minuto.',
+  edt:'«densidad»: dos ejercicios de fuerza alternos durante unos minutos, sumando más repeticiones cada vez.',
 };
 function renderTimeChips(){
   const wrap=$('#time-chips'); wrap.innerHTML='';
@@ -384,6 +401,7 @@ function applyCoachProfile(cp){
   if(cp.zone && TRAIN_GOALS[cp.zone]) currentGoal = cp.zone;
   else if(OBJECTIVES[cp.objective]) currentGoal = OBJECTIVES[cp.objective].zone;
   if(cp.finisher==='' || FINISHERS[cp.finisher]) sessionFinisher = cp.finisher || '';
+  if(cp.cardio !== undefined && (cp.cardio === '' || cp.cardio === 'auto' || CARDIO_FINAL[cp.cardio])) sessionCardio = cp.cardio;
   if([30,45,60].includes(+cp.minutes)) sessionMinutes = +cp.minutes;
   if(cp.level){ settings.level = cp.level; persistSettings(); const sl=$('#sel-level'); if(sl) sl.value=cp.level; }
   if(Array.isArray(cp.equipment) && cp.equipment.length){
@@ -473,7 +491,7 @@ async function regenPlan(){
     group: currentGroup, equip: selectedEquip, minutes: sessionMinutes,
     goal: currentGoal, level: settings.level, age: pc.age, sex: pc.sex,
     rest: settings.rest, injuries: [...currentInjuries, ...((coachProfile && coachProfile.injuries) || [])],
-    finisher: sessionFinisher,
+    finisher: sessionFinisher, cardio: sessionCardio,
     objective: coachProfile && coachProfile.objective, populations: (coachProfile && coachProfile.populations) || [],
     feel: store.lastSessionRPE(currentGroup),   // RPE de la última sesión de este foco
     isBajoImpacto: !!(profileData && profileData.isBajoImpacto),   // filtro poblaciones especiales
@@ -486,7 +504,8 @@ async function regenPlan(){
 // Tarjeta expandible de un ejercicio (reutilizada en la vista por bloques)
 function gpItemHTML(s, n, chip){
   const perSide = s.bilateral ? (s.mode==='hold' ? ' ×2 lados' : ' por lado') : '';
-  const dose = (s.mode==='hold' ? `${s.sets>1?s.sets+'× ':''}${s.secs}s` : `${s.sets} × ${s.repsLabel||s.reps}`) + perSide;
+  const secs = s.secs >= 120 && s.secs % 60 === 0 ? `${s.secs/60} min` : `${s.secs}s`;   // cardio final en minutos
+  const dose = (s.mode==='hold' ? `${s.sets>1?s.sets+'× ':''}${secs}` : `${s.sets} × ${s.repsLabel||s.reps}`) + perSide;
   const ovTxt = s.overload ? plainOverload(s.overload.note) : '';
   const ov = ovTxt ? `<span class="gp-phase ov">${ovTxt}</span>` : '';
   const cues = s.ex.cues.map(c=>`<li>${c}</li>`).join('');
@@ -519,7 +538,8 @@ function renderGuidedPreview(){
   const main = plan.steps.filter(s=>s.phase==='main');
   const cool = plan.steps.filter(s=>s.phase==='cooldown');
   const coreB = plan.steps.filter(s=>s.phase==='core');
-  const cond = plan.steps.filter(s=>s.phase==='cond');
+  const cond = plan.steps.filter(s=>s.phase==='cond' && s.fmt);                       // bloque funcional
+  const cardioB = plan.steps.filter(s=>s.phase==='cardio' || (s.phase==='cond' && !s.fmt));   // cardio final (y planes antiguos)
   const STATION = i => String.fromCharCode(65+i);   // A, B, C…
 
   // Bloque genérico (cabecera + ejercicios + nota de descanso)
@@ -546,12 +566,8 @@ function renderGuidedPreview(){
       : `${rounds} series. Descansa ${fmtRest(roundRest)} entre series.`;
     html += blockHTML(`Bloque ${b}`, 'main', items, rest);
   }
-  if(coreB.length){
-    html += blockHTML('Abdomen', 'main', coreB.map(s=>gpItemHTML({...s, rir:null, overload:null})).join(''),
-      `${coreB[0].sets} series. Descansa 45 s entre series.`);
-  }
   if(cond.length){
-    const f = cond[0].fmt || { label:cond[0].fn, type: cond[0].fn==='Cardio continuo' ? 'steady' : 'legacy' };
+    const f = cond[0].fmt;
     const desc = {
       tabata:`${f.intervals} rondas de ${f.work} s a buen ritmo y ${f.rest} s de pausa, alternando los ejercicios.`,
       hiit:`${f.intervals} rondas de ${f.work} s a buen ritmo y ${f.rest} s de pausa, alternando los ejercicios.`,
@@ -559,16 +575,22 @@ function renderGuidedPreview(){
       rft:`Completa ${f.rounds} vueltas lo más rápido que puedas, con buena técnica (máximo ${f.minutes} min).`,
       emom:`${f.minutes} min: al empezar cada minuto haz las repeticiones de un ejercicio y descansa lo que quede de ese minuto.`,
       edt:`${f.minutes} min: alterna 5 repeticiones de cada ejercicio con un peso exigente; descansa lo que necesites.`,
-      steady:`${Math.round((cond[0].secs||300)/60)} min a ritmo cómodo y constante: puedes hablar, pero no cantar.`,
     }[f.type] || `${cond[0].secs} s de trabajo y ${cond[0].rest} s de pausa.`;
-    const CARDIO = { tabata:'Intervalos cortos', hiit:'Intervalos', amrap:'Máximas vueltas', rft:'Contra reloj', emom:'Cada minuto', edt:'Alternos', steady:'Continuo' };
-    html += blockHTML(`Cardio final · ${CARDIO[f.type] || 'Intervalos'}`, 'main', cond.map(s=>gpItemHTML({...s, rir:null, sets:1})).join(''), desc);
+    html += blockHTML(`Bloque funcional · ${FMT_NAME[f.type] || f.label}`, 'main', cond.map(s=>gpItemHTML({...s, rir:null, sets:1})).join(''), desc);
+  }
+  if(coreB.length){
+    html += blockHTML('Abdomen', 'main', coreB.map(s=>gpItemHTML({...s, rir:null, overload:null})).join(''),
+      `${coreB[0].sets} series. Descansa 45 s entre series.`);
+  }
+  if(cardioB.length){
+    html += blockHTML(`Cardio final · ${escHTML(cardioB[0].ex ? cardioB[0].ex.name : 'continuo')}`, 'main', cardioB.map(s=>gpItemHTML({...s, rir:null, sets:1})).join(''),
+      `${Math.round((cardioB[0].secs||300)/60)} min. ${CARDIO_HINT}`);
   }
   if(cool.length){
     html += blockHTML('Estiramientos', 'cool', cool.map(s=>gpItemHTML(s)).join(''), '');
   }
 
-  box.innerHTML = `<div class="gp-head"><span><b>${escHTML(label)}</b> · ~${plan.estMin} min · ${main.length + coreB.length + cond.length} ejercicios</span></div>
+  box.innerHTML = `<div class="gp-head"><span><b>${escHTML(label)}</b> · ~${plan.estMin} min · ${main.length + coreB.length + cond.length + cardioB.length} ejercicios</span></div>
     ${(plan.notes||[]).map(n=>`<div class="gp-scheme gp-note">${escHTML(plainNote(n))}</div>`).join('')}
     <div class="gp-glossary"><b>Cómo leer tu sesión.</b> «3 × 10» son 3 series de 10 repeticiones. <b>«Termina con 2 de sobra»</b>: elige un peso
       con el que podrías hacer 2 repeticiones más al acabar; debe costar, pero sin llegar al límite. Muévete controlado y descansa lo que indica
@@ -622,10 +644,11 @@ function buildSupersetQueue(steps, fullRest){
     }
   }
 
+  // Orden: fuerza → bloque funcional (formato) → abdomen → cardio final suave → estiramientos
+  const cond = steps.filter(s=>s.phase==='cond' && s.fmt);
+  if(cond.length) appendIntervalBlock(q, cond, ++blockNo);
   steps.filter(s=>s.phase==='core').forEach(s=>single(s,'Abdomen',s.rest||45));
-  const cond = steps.filter(s=>s.phase==='cond');
-  if(cond.length && cond[0].fmt) appendIntervalBlock(q, cond, ++blockNo);
-  else cond.forEach(s=>single(s,'Cardio final',s.rest||30));
+  steps.filter(s=>s.phase==='cardio' || (s.phase==='cond' && !s.fmt)).forEach(s=>single(s,'Cardio final',0));
   cool.forEach(s=>single(s,'Estiramientos',PHASE_REST));
   if(q.length) q[q.length-1].restAfter=0;   // sin descanso tras la última serie
   return q;
@@ -651,7 +674,7 @@ function appendIntervalBlock(q, cond, blockNo){
 }
 let ivClock = null;
 // Nombres y explicaciones sencillas de los formatos de cardio (sin siglas)
-const CARDIO_NAME = { tabata:'Intervalos cortos', hiit:'Intervalos', amrap:'Máximas vueltas', rft:'Contra reloj', emom:'Cada minuto', edt:'Alternos' };
+const CARDIO_NAME = { tabata:'Tabata', hiit:'HIIT', amrap:'AMRAP, máximas rondas', rft:'Por tiempo', emom:'EMOM, cada minuto', edt:'EDT, densidad' };
 const CARDIO_INFO = { tabata:'Trabaja fuerte y descansa poco, alternando ejercicios.', hiit:'Trabaja fuerte y descansa, alternando ejercicios.',
   amrap:'Haz tantas vueltas como puedas en el tiempo.', rft:'Completa las vueltas lo más rápido que puedas, con buena técnica.',
   emom:'Al empezar cada minuto haz las repeticiones y descansa lo que quede.', edt:'Alterna los dos ejercicios, cinco repeticiones de cada uno.' };
@@ -823,7 +846,7 @@ $('#gb-quit').addEventListener('click', ()=>{ if(setActive) endSet(false); guide
 let previewEx=null, previewDemo=null, previewToken=0, previewBlobUrl=null;
 // Demos 3D pregrabadas (visor-3d → media/3d/<id>.webm|mp4|jpg); index.json lista los ids disponibles.
 let video3d=null;
-const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=79')
+const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=80')
   .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(a=>new Set(a))
   .catch(()=>{ video3d=null; return new Set(); });   // sin memorizar el fallo: se reintenta en la siguiente demo
 
@@ -843,11 +866,11 @@ function renderPreviewVideo(ex){
 function renderPreview3d(box, ex, token){
   const base=`media/3d/${ex.id}`;
   const img=document.createElement('img');
-  img.className='demo-video'; img.src=`${base}.jpg?v=79`; img.alt=`Demostración 3D: ${ex.name}`;
+  img.className='demo-video'; img.src=`${base}.jpg?v=80`; img.alt=`Demostración 3D: ${ex.name}`;
   box.appendChild(img);                         // póster inmediato (y único fotograma con movimiento reducido)
   if(settings.reduceMotion) return;
   // Se descarga entero como blob: <video> pide rangos (206) que el service worker no puede cachear
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=79`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=80`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       if(token!==previewToken) return;
@@ -1826,7 +1849,7 @@ async function openRoutinePreview(key, plan, date){
   renderPreviewBlocks(routine);
 }
 // Sesión publicada por el coach: vista previa de sus ejercicios, tal cual se entrenará
-const PHASE_NAME = { warmup:'Calentamiento · movilidad y activación', main:'Ejercicios principales', core:'Abdomen', cond:'Cardio final', cooldown:'Estiramientos' };
+const PHASE_NAME = { warmup:'Calentamiento · movilidad y activación', main:'Ejercicios principales', core:'Abdomen', cond:'Bloque funcional', cardio:'Cardio final', cooldown:'Estiramientos' };
 function openCoachSession(cs){
   const dlg=$('#modal-rutina-preview'); if(!dlg) return;
   const plan = buildPlanFromPrescription(cs);

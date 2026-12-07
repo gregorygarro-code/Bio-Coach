@@ -1,19 +1,19 @@
 // Panel del coach · un solo coach (rol 'coach' o 'admin', asignado en la consola de Firebase).
 // Expediente del cliente, programa (lo que usa la app del cliente), planes asignados,
 // valoración del estado físico y guía de nutrición.
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=79';
-import { patternOf, tierOf, PATTERN_LABEL } from './exercises.js?v=79';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=80';
+import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL } from './exercises.js?v=80';
 import { EQUIPMENT_DETAIL, capsFromDetail, buildGuidedPlan, OBJECTIVES, DEFAULT_OBJECTIVE, POPULATIONS,
-         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL } from './exercises.js?v=79';
-import { injuriesToExclude } from './generator.js?v=79';
-import * as C from './coach_calc.js?v=79';
-import * as IQ from './intake.js?v=79';
-import * as PP from './proposal.js?v=79';
-import * as HB from './habits.js?v=79';
-import * as MN from './menu.js?v=79';
-import * as NV from './nutri_view.js?v=79';
-import * as A from './assess.js?v=79';
-import { mountJumpLab } from './jumplab_ui.js?v=79';
+         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL } from './exercises.js?v=80';
+import { injuriesToExclude } from './generator.js?v=80';
+import * as C from './coach_calc.js?v=80';
+import * as IQ from './intake.js?v=80';
+import * as PP from './proposal.js?v=80';
+import * as HB from './habits.js?v=80';
+import * as MN from './menu.js?v=80';
+import * as NV from './nutri_view.js?v=80';
+import * as A from './assess.js?v=80';
+import { mountJumpLab } from './jumplab_ui.js?v=80';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -75,8 +75,10 @@ const LIKES = [
   ['movilidad','Movilidad / pilates'], ['grupal','Clases grupales'], ['deporte','Deportes'], ['aire_libre','Aire libre'],
 ];
 // Bloque final sugerido por gustos (si el objetivo no trae uno)
-const LIKE_FINISHER = { crossfit:'amrap', hiit:'tabata', funcional:'emom', cardio:'hiit', ciclismo:'hiit' };
-const PHASE_LABEL = { warmup:'Calentamiento · movilidad y activación', main:'Bloque principal', core:'Core', cond:'Cardio final (WOD o continuo)', cooldown:'Vuelta a la calma' };
+// Gustos → formato del bloque funcional; los gustos de cardio eligen la modalidad del cardio final (no un formato)
+const LIKE_FINISHER = { crossfit:'amrap', hiit:'tabata', funcional:'emom' };
+const LIKE_CARDIO = { ciclismo:'bici' };
+const PHASE_LABEL = { warmup:'Calentamiento · movilidad y activación', main:'Bloque principal (fuerza)', cond:'Bloque funcional', core:'Core', cardio:'Cardio final (aeróbico suave)', cooldown:'Vuelta a la calma' };
 // Métodos del catálogo que se muestran junto a cada ejercicio (fuerza se da por hecho)
 const methodTags = ex => ((ex && ex.methods) || []).filter(m => m === 'funcional' || m === 'wod').map(m => METHOD_LABEL[m]);
 
@@ -85,8 +87,12 @@ function initStatic(){
   if(staticDone) return; staticDone = true;
   $('#cp-objective').innerHTML = Object.entries(OBJECTIVES).map(([k, o]) => opt(k, o.label)).join('');
   $('#cp-zone').innerHTML = opt('', 'Según el objetivo') + Object.entries(TRAIN_GOALS).map(([k, g]) => opt(k, g.label)).join('');
-  const fin = opt('', 'Sin WOD (cardio continuo si hay máquina)') + Object.entries(FINISHERS).map(([k, f]) => opt(k, f.label)).join('');
+  const fin = opt('', 'Ninguno (solo fuerza)') + Object.entries(FINISHERS).map(([k, f]) => opt(k, f.label)).join('');
   $('#cp-finisher').innerHTML = fin; $('#pl-finisher').innerHTML = fin;
+  const car = opt('auto', 'Automático (máquina si hay; 45-60 min)') + opt('', 'Ninguno') + Object.entries(CARDIO_FINAL).map(([k, c]) => opt(k, c.label)).join('');
+  $('#cp-cardio').innerHTML = car; $('#pl-cardio').innerHTML = car;
+  const finInfo = () => { const f = FINISHERS[$('#cp-finisher').value]; $('#cp-finisher-info').textContent = f ? `${f.label}: ${f.info}` : ''; };
+  $('#cp-finisher').addEventListener('change', finInfo);
   $('#pl-group').innerHTML = Object.entries(GROUPS).filter(([k]) => k !== 'all').map(([k, g]) => opt(k, g.label)).join('');
   $('#cp-pops').innerHTML = Object.entries(POPULATIONS).map(([k, p]) => `<button type="button" class="chip" data-pop="${k}">${esc(p.label)}</button>`).join('');
   $('#cp-likes').innerHTML = LIKES.map(([k, l]) => `<button type="button" class="chip" data-like="${k}">${esc(l)}</button>`).join('');
@@ -262,6 +268,8 @@ function fillProgram(){
   $('#cp-zone').value = cp.zone || '';
   $('#cp-level').value = cp.level || 'intermedio';
   $('#cp-finisher').value = cp.finisher ?? (OBJECTIVES[$('#cp-objective').value] || {}).finisher ?? '';
+  $('#cp-finisher').dispatchEvent(new Event('change')); delete $('#cp-finisher').dataset.touched;
+  $('#cp-cardio').value = cp.cardio ?? 'auto';
   $('#cp-age').value = cp.age ?? '';
   $('#cp-sex').value = cp.sex || '';
   $('#cp-days').value = String(cp.daysPerWeek || 3);
@@ -281,7 +289,7 @@ function readProgram(){
   let finisher = $('#cp-finisher').value;
   return {
     objective: $('#cp-objective').value, zone: $('#cp-zone').value, level: $('#cp-level').value,
-    finisher, age: num('#cp-age'), sex: $('#cp-sex').value,
+    finisher, cardio: $('#cp-cardio').value, age: num('#cp-age'), sex: $('#cp-sex').value,
     daysPerWeek: +$('#cp-days').value, minutes: +$('#cp-minutes').value,
     populations: $$('#cp-pops .chip.on').map(b => b.dataset.pop),
     injuries: $('#cp-injuries').value.split(',').map(s => s.trim()).filter(Boolean),
@@ -308,13 +316,18 @@ $('#cp-save').onclick = async () => {
     const like = p.likes.find(l => LIKE_FINISHER[l]);
     if(like) p.finisher = LIKE_FINISHER[like];
   }
+  if(p.cardio === 'auto' && !$('#cp-cardio').dataset.touched){
+    const like = p.likes.find(l => LIKE_CARDIO[l]);
+    if(like) p.cardio = LIKE_CARDIO[like];
+  }
   if(await saveCoachProfile(p, $('#cp-msg'))){
     resetPlanTab();
     if(review && review.status === 'sugerida') review = null;     // la sugerencia se rehace con el programa nuevo
   }
 };
 $('#cp-to-prop').onclick = () => { selectPane('plan'); ensureSuggestion(); };
-$('#cp-finisher').addEventListener('change', e => { e.target.dataset.touched = '1'; });
+$('#cp-finisher').addEventListener('change', e => { if(e.isTrusted) e.target.dataset.touched = '1'; });
+$('#cp-cardio').addEventListener('change', e => { e.target.dataset.touched = '1'; });
 
 // ---------- Planes ----------
 function resetPlanTab(){
@@ -322,6 +335,7 @@ function resetPlanTab(){
   const cp = cur.cp;
   $('#pl-minutes').value = String(cp.minutes || 45);
   $('#pl-finisher').value = cp.finisher || '';
+  $('#pl-cardio').value = cp.cardio ?? 'auto';
   $('#pl-group').value = 'full';
   $('#pl-title').value = '';
   $('#pl-date').value = todayKey();
@@ -335,7 +349,7 @@ function generate(){
   const plan = buildGuidedPlan($('#pl-group').value, equip, +$('#pl-minutes').value, {
     goal, level: cp.level, age: cp.age, sex: cp.sex,
     exclude: injuriesToExclude(cp.injuries || []),
-    finisher: $('#pl-finisher').value, objective: cp.objective, populations: cp.populations || [],
+    finisher: $('#pl-finisher').value, cardio: $('#pl-cardio').value, objective: cp.objective, populations: cp.populations || [],
   });
   draft = { steps: plan.steps.map(s => ({ ...s })), notes: plan.notes || [], estMin: plan.estMin, goal };
   if(!$('#pl-title').value.trim()){

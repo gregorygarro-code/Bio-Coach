@@ -1,5 +1,5 @@
 // Fase 4 · Consulta del plan prescrito por el entrenador e inyección en el motor.
-import { getExercise } from './exercises.js?v=79';
+import { getExercise } from './exercises.js?v=80';
 
 const todayKey = () => new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD local
 
@@ -29,14 +29,18 @@ export function buildPlanFromPrescription(planDoc){
       rest: s.rest, est: 0, rir: s.rir || null, cat: s.cat || null, fn: s.fn || null, fmt: s.fmt || null,
     };
   }).filter(Boolean);
-  // Planes publicados antes del cambio de estructura: el cardio en máquina del calentamiento
-  // pasa al final (antes de los estiramientos) como cardio continuo.
-  const warmCardio = steps.filter(s => s.phase === 'warmup' && s.ex.group === 'cardio');
-  if(warmCardio.length){
-    warmCardio.forEach(s => { steps.splice(steps.indexOf(s), 1); s.phase = 'cond'; s.fn = s.fn || 'Cardio continuo'; s.rest = 0; s.sets = 1; });
-    const hasCond = steps.some(s => s.phase === 'cond');
-    if(!hasCond){ const cool = steps.findIndex(s => s.phase === 'cooldown'); steps.splice(cool < 0 ? steps.length : cool, 0, ...warmCardio); }
+  // Planes publicados con la estructura antigua: el cardio en máquina del calentamiento y el cardio continuo
+  // marcado como 'cond' (sin formato) pasan a ser el cardio final suave, justo antes de los estiramientos.
+  // 'cond' con formato (Tabata, HIIT, AMRAP…) es el bloque funcional y se queda donde está.
+  const toCardio = steps.filter(s => (s.phase === 'warmup' && s.ex.group === 'cardio') || (s.phase === 'cond' && !s.fmt));
+  if(toCardio.length){
+    toCardio.forEach(s => { steps.splice(steps.indexOf(s), 1); s.phase = 'cardio'; s.fn = 'Cardio final'; s.rest = 0; s.sets = 1; });
+    const hasCardio = steps.some(s => s.phase === 'cardio');
+    if(!hasCardio){ const cool = steps.findIndex(s => s.phase === 'cooldown'); steps.splice(cool < 0 ? steps.length : cool, 0, ...toCardio); }
   }
+  // Orden canónico (planes antiguos ponían el abdomen antes del bloque funcional)
+  const ORDER = { warmup:0, main:1, cond:2, core:3, cardio:4, cooldown:5 };
+  steps.sort((a, b) => (ORDER[a.phase] ?? 1) - (ORDER[b.phase] ?? 1));
 
   const rest = (planDoc.steps && planDoc.steps[0] && planDoc.steps[0].rest) || 90;
   return {

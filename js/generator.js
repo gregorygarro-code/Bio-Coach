@@ -3,8 +3,8 @@
 // ejecuta el filtrado/selección según los parámetros del usuario. La parte
 // biomecánica (funciones de medición/checks) sigue viviendo en exercises.js;
 // aquí trabajamos solo con la parte declarativa + el historial (sobrecarga).
-import { buildGuidedPlan, getExercise } from './exercises.js?v=79';
-import { lastResultFor, loadPlans } from './storage.js?v=79';
+import { buildGuidedPlan, getExercise } from './exercises.js?v=80';
+import { lastResultFor, loadPlans } from './storage.js?v=80';
 
 // Semana del mesociclo (1..4+) a partir del primer día auto-planificado en el calendario
 function mesoWeek(){
@@ -29,7 +29,7 @@ let _catalog = null, _loading = null;
 export async function loadCatalog(){
   if(_catalog) return _catalog;
   if(_loading) return _loading;
-  _loading = fetch('data/exercises.json?v=79')
+  _loading = fetch('data/exercises.json?v=80')
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
     .then(j=>{ _catalog = j.exercises || []; return _catalog; })
     .catch(err=>{ console.warn('[generator] no se pudo cargar el catálogo JSON:', err.message); _catalog = []; return _catalog; });
@@ -229,9 +229,13 @@ function buildBlocks(plan, restPost, opts={}){
     });
   }
 
-  const core = plan.steps.filter(s=>s.phase==='core'), cond = plan.steps.filter(s=>s.phase==='cond');
+  // Fuerza → bloque funcional (formato: Tabata, HIIT, AMRAP…) → abdomen → cardio final suave → estiramientos
+  const core = plan.steps.filter(s=>s.phase==='core');
+  const cond = plan.steps.filter(s=>s.phase==='cond' && s.fmt);
+  const cardio = plan.steps.filter(s=>s.phase==='cardio' || (s.phase==='cond' && !s.fmt));
+  if(cond.length) blocks.push({ bloque:++n, tipo:`Bloque funcional · ${cond[0].fmt.label}`, ejercicios:cond.map(s=>stepDTO(s)), descanso_entre_ejercicios:cond[0].rest||0, descanso_post_bloque:PHASE_REST });
   if(core.length) blocks.push({ bloque:++n, tipo:'Abdomen', ejercicios:core.map(s=>stepDTO(s)), descanso_entre_ejercicios:15, descanso_post_bloque:45 });
-  if(cond.length) blocks.push({ bloque:++n, tipo:'Cardio final', ejercicios:cond.map(s=>stepDTO(s)), descanso_entre_ejercicios:0, descanso_post_bloque:PHASE_REST });
+  if(cardio.length) blocks.push({ bloque:++n, tipo:'Cardio final', ejercicios:cardio.map(s=>stepDTO(s)), descanso_entre_ejercicios:0, descanso_post_bloque:PHASE_REST });
   for(const s of cool)
     blocks.push({ bloque:++n, tipo:'Vuelta a la calma', ejercicios:[stepDTO(s)], descanso_entre_ejercicios:0, descanso_post_bloque:PHASE_REST });
 
@@ -254,7 +258,7 @@ export async function generateRoutine(params){
 
   const plan = buildGuidedPlan(params.group, params.equip, params.minutes, {
     goal: params.goal, level: params.level, age: params.age, sex: params.sex,
-    rest: params.rest, exclude, finisher: params.finisher,
+    rest: params.rest, exclude, finisher: params.finisher, cardio: params.cardio,
     objective: params.objective, populations: params.populations || [],
   });
 

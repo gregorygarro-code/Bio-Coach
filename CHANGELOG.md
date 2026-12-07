@@ -1,5 +1,15 @@
 # Registro de cambios — FitCoach Casa
 
+## Bloque funcional y cardio final, separados (v80)
+- Corrección metodológica: Tabata, HIIT, AMRAP, EMOM, «Por tiempo» (For Time) y EDT son **formatos de entrenamiento funcional**, no la parte de cardio. Ahora forman el «Bloque funcional» (opcional) y usan solo ejercicios funcionales; las máquinas de cardio ya no entran en él.
+- Nuevo «Cardio final» independiente: aeróbico continuo y suave (zona 2, «puedes hablar en frases») en caminata, bicicleta estática, elíptica o remo de aire, según el equipo. Una sesión puede llevar las dos cosas (p. ej. AMRAP y después 8 min de bici suave).
+- Orden de la sesión: calentamiento → fuerza → bloque funcional → abdomen → cardio final → estiramientos (fuerza antes que resistencia, como recomiendan los metaanálisis de orden concurrente).
+- App del cliente: dos filas de opciones («Bloque funcional» y «Cardio al final»), cada una con su explicación; el cardio se muestra en minutos.
+- Panel del coach: selectores separados en el Programa y en Planes («Automático», «Ninguno», Caminata, Bicicleta, Elíptica, Remo). Gustos «HIIT/CrossFit/Funcional» proponen un formato; «Indoor cycling» propone bici en el cardio final.
+- Condiciones con cardio obligatorio (hígado graso, cardiopatía…) siguen recibiendo cardio suave al final; si no hay máquina, caminata.
+- Planes ya publicados: el cardio continuo antiguo pasa a «Cardio final» antes de los estiramientos y los bloques se reordenan; en semanas de descarga se quita el bloque funcional y se mantiene el cardio suave.
+- Nuevo ejercicio «Caminata suave» (sin equipo) con animación.
+
 ## «Rutina guiada del día» más clara
 - Texto de introducción en lenguaje sencillo y preguntas directas: «¿Cuánto tiempo tienes?» y «¿Cómo quieres terminar?».
 - Debajo de las opciones se explica la elegida (qué es y cuánto dura); antes solo estaba en un texto emergente

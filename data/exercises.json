@@ -1,7 +1,7 @@
 {
   "version": 2,
   "generated": "2026-12-07",
-  "count": 153,
+  "count": 154,
   "exercises": [
     {
       "id": "squat",
@@ -5846,6 +5846,44 @@
       "dup": null
     },
     {
+      "id": "caminata",
+      "name": "Caminata suave",
+      "emoji": "🚶",
+      "type": "hold",
+      "equipment": [
+        "bodyweight"
+      ],
+      "muscles": "Aeróbico · recuperación",
+      "view": "Cámara opcional",
+      "group": "cardio",
+      "category": "cardio",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": false,
+      "lowImpact": true,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": 60,
+      "rep": null,
+      "gauges": [],
+      "cues": [
+        "Ritmo suave y constante: puedes hablar en frases",
+        "Postura erguida y respiración tranquila",
+        "Si es por intervalos: fuerte en el trabajo y recupera en la pausa",
+        "Termina bajando el ritmo poco a poco"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Caminata%20suave%20ejercicio%20en%20casa",
+      "methods": [
+        "cardio"
+      ],
+      "dup": null
+    },
+    {
       "id": "caminadora",
       "name": "Caminadora",
       "emoji": "🏃",
@@ -5871,10 +5909,10 @@
       "rep": null,
       "gauges": [],
       "cues": [
-        "Ritmo que te permita hablar en la entrada en calor",
-        "En intervalos: intensidad alta en el trabajo",
-        "Recupera en la pausa",
-        "Postura erguida"
+        "Ritmo suave y constante: puedes hablar en frases",
+        "Postura erguida y respiración tranquila",
+        "Si es por intervalos: fuerte en el trabajo y recupera en la pausa",
+        "Termina bajando el ritmo poco a poco"
       ],
       "youtube_id": null,
       "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Caminadora%20ejercicio%20en%20casa",
@@ -5910,10 +5948,10 @@
       "rep": null,
       "gauges": [],
       "cues": [
-        "Ritmo que te permita hablar en la entrada en calor",
-        "En intervalos: intensidad alta en el trabajo",
-        "Recupera en la pausa",
-        "Postura erguida"
+        "Ritmo suave y constante: puedes hablar en frases",
+        "Postura erguida y respiración tranquila",
+        "Si es por intervalos: fuerte en el trabajo y recupera en la pausa",
+        "Termina bajando el ritmo poco a poco"
       ],
       "youtube_id": null,
       "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Bicicleta%20est%C3%A1tica%20ejercicio%20en%20casa",
@@ -5949,10 +5987,10 @@
       "rep": null,
       "gauges": [],
       "cues": [
-        "Ritmo que te permita hablar en la entrada en calor",
-        "En intervalos: intensidad alta en el trabajo",
-        "Recupera en la pausa",
-        "Postura erguida"
+        "Ritmo suave y constante: puedes hablar en frases",
+        "Postura erguida y respiración tranquila",
+        "Si es por intervalos: fuerte en el trabajo y recupera en la pausa",
+        "Termina bajando el ritmo poco a poco"
       ],
       "youtube_id": null,
       "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20El%C3%ADptica%20ejercicio%20en%20casa",
@@ -5988,10 +6026,10 @@
       "rep": null,
       "gauges": [],
       "cues": [
-        "Ritmo que te permita hablar en la entrada en calor",
-        "En intervalos: intensidad alta en el trabajo",
-        "Recupera en la pausa",
-        "Postura erguida"
+        "Ritmo suave y constante: puedes hablar en frases",
+        "Postura erguida y respiración tranquila",
+        "Si es por intervalos: fuerte en el trabajo y recupera en la pausa",
+        "Termina bajando el ritmo poco a poco"
       ],
       "youtube_id": null,
       "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Remo%20erg%C3%B3metro%20ejercicio%20en%20casa",

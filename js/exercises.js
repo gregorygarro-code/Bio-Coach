@@ -1,5 +1,5 @@
 // ===== Biblioteca de ejercicios + motor biomecánico =====
-import { LM, angle, angleFromVertical, midpoint, vis, clamp } from './utils.js?v=79';
+import { LM, angle, angleFromVertical, midpoint, vis, clamp } from './utils.js?v=80';
 
 // --- helpers de ángulos sobre landmarks ---
 function tri(lm, a, b, c){
@@ -1043,12 +1043,13 @@ EXERCISES.push(...MACHINES);
 
 // Máquinas de cardio: trabajo por tiempo, sin cámara (entrada en calor y condición física).
 const CARDIO_MACHINES = [
+  { id:'caminata',    name:'Caminata suave',     emoji:'🚶', equipment:['bodyweight'], muscles:'Aeróbico · recuperación', steadyOnly:true },
   { id:'caminadora',  name:'Caminadora',         emoji:'🏃', equipment:['treadmill'],  muscles:'Cardio · tren inferior' },
   { id:'bici_estatica',name:'Bicicleta estática', emoji:'🚴', equipment:['bike'],       muscles:'Cardio · cuádriceps' },
   { id:'eliptica',    name:'Elíptica',           emoji:'🌀', equipment:['elliptical'], muscles:'Cardio · cuerpo completo' },
   { id:'remo_ergometro',name:'Remo ergómetro',   emoji:'🚣', equipment:['rower'],      muscles:'Cardio · espalda · piernas' },
 ].map(c=>({ ...c, group:'cardio', category:'cardio', type:'hold', camOptional:true, holdDefault:60, lowImpact:c.id!=='caminadora',
-  view:'Cámara opcional', gauges:[], cues:['Ritmo que te permita hablar en la entrada en calor','En intervalos: intensidad alta en el trabajo','Recupera en la pausa','Postura erguida'] }));
+  view:'Cámara opcional', gauges:[], cues:['Ritmo suave y constante: puedes hablar en frases','Postura erguida y respiración tranquila','Si es por intervalos: fuerte en el trabajo y recupera en la pausa','Termina bajando el ritmo poco a poco'] }));
 EXERCISES.push(...CARDIO_MACHINES);
 
 // ================= CALENTAMIENTO: MOVILIDAD Y ACTIVACIÓN =================
@@ -1242,7 +1243,7 @@ EXERCISES.forEach(e=>{
     if(!MACHINE_ONLY(e) && !NOT_WOD.has(e.id) && ((e.type!=='hold' && (e.compound || e.cardio || e.explosive)) || WOD_EXTRA.has(e.id))) m.push('wod');
     if(e.cardio) m.push('cardio');
   }
-  e.methods = m;
+  e.methods = e.steadyOnly ? ['cardio'] : m;
 });
 export const hasMethod = (e, m) => !!(e && e.methods && e.methods.includes(m));
 
@@ -1483,7 +1484,7 @@ export const OBJECTIVES = {
   hipertrofia:  { label:'Hipertrofia / culturismo', info:'Series efectivas en zona MAV, con compuestos y aislamiento.', zone:'progreso' },
   fuerza:       { label:'Fuerza / powerlifting', info:'Básicos (sentadilla, press, peso muerto) primero y con descanso completo.', zone:'progreso' },
   rendimiento:  { label:'Rendimiento deportivo', info:'Bloque de potencia y velocidad al inicio, fuerza general y condición física.', zone:'progreso' },
-  perdida_grasa:{ label:'Pérdida de grasa', info:'Fuerza para conservar músculo y un bloque final de condición física.', zone:'progreso', finisher:'hiit' },
+  perdida_grasa:{ label:'Pérdida de grasa', info:'Fuerza para conservar músculo, un bloque funcional por intervalos y cardio suave al final.', zone:'progreso', finisher:'hiit' },
 };
 export const DEFAULT_OBJECTIVE = 'salud';
 
@@ -1620,21 +1621,42 @@ function buildCoreBlock(equip, exclude, n, mk){
 //  tabata/hiit: intervalos fijos alternando 2 ejercicios (máximas reps o tiempo).
 //  amrap: máximas rondas en el tiempo · rft: rondas fijas lo antes posible (con tope).
 //  emom: cada minuto N reps y se descansa lo que sobra · edt: 2 ejercicios alternos, 5 reps.
+// Formatos del BLOQUE FUNCIONAL (entrenamiento funcional de alta intensidad o de densidad). No son
+// «cardio»: organizan el trabajo de varios ejercicios funcionales. Referencias: Tabata et al. 1996
+// (20 s/10 s × 8); Feito et al. 2018 (HIFT: AMRAP, rondas por tiempo…); Staley (EDT, densidad).
 export const FINISHERS = {
-  tabata: { label:'Tabata', info:'8 intervalos de 20 s de trabajo y 10 s de pausa (4 min)' },
-  hiit:   { label:'HIIT',   info:'6 intervalos de 30 s intensos y 30 s de pausa (6 min)' },
-  amrap:  { label:'AMRAP',  info:'Tantas rondas como puedas en el tiempo indicado' },
-  rft:    { label:'Rondas por tiempo', info:'3 rondas lo antes posible, con tiempo límite' },
-  emom:   { label:'EMOM',   info:'Cada minuto: las reps indicadas y descansas lo que sobre' },
-  edt:    { label:'EDT',    info:'Dos ejercicios alternos de 5 reps con tu 10 RM, el máximo de series' },
+  tabata: { label:'Tabata', info:'Protocolo de intervalos: 8 × (20 s de trabajo intenso + 10 s de pausa) = 4 min.' },
+  hiit:   { label:'HIIT por intervalos', info:'Intervalos de alta intensidad: 6 × (30 s de trabajo + 30 s de pausa) = 6 min.' },
+  amrap:  { label:'AMRAP', info:'Tantas rondas como sea posible de un circuito funcional en un tiempo fijo.' },
+  rft:    { label:'Por tiempo (For Time)', info:'Un número fijo de rondas de un circuito lo antes posible, con tiempo límite.' },
+  emom:   { label:'EMOM', info:'Cada minuto, al empezar, las repeticiones indicadas; el resto del minuto se descansa.' },
+  edt:    { label:'EDT (densidad)', info:'Dos ejercicios de fuerza alternos durante 10-15 min, buscando más repeticiones totales cada sesión.' },
 };
+export const FORMATS = FINISHERS;
+// CARDIO FINAL: trabajo aeróbico continuo de intensidad baja-moderada (puede hablar en frases) tras la
+// fuerza (ese orden favorece la fuerza: Murlasits 2018; Eddens 2018). Independiente del bloque funcional.
+export const CARDIO_FINAL = {
+  caminata: { label:'Caminata', ids:['caminadora','caminata'] },
+  bici:     { label:'Bicicleta estática', ids:['bici_estatica'] },
+  eliptica: { label:'Elíptica', ids:['eliptica'] },
+  remo:     { label:'Remo de aire', ids:['remo_ergometro'] },
+};
+export const CARDIO_HINT = 'Ritmo suave y constante: puedes hablar en frases (zona 2).';
+// Minutos del cardio final según la duración de la sesión (y más largo si la condición lo pide)
+export const cardioMinutes = (minutes, plus) => plus ? (minutes >= 60 ? 15 : minutes >= 45 ? 10 : 7) : (minutes >= 60 ? 12 : minutes >= 45 ? 8 : 5);
+// Ejercicio del cardio final: la modalidad pedida (o la primera máquina disponible en «auto»); caminata si no hay
+export function pickCardio(kind, equip, exclude = new Set()){
+  const ok = id => { const e = getExercise(id); return e && !exclude.has(id) && e.equipment.some(k => equip.has(k)) ? e : null; };
+  if(kind && CARDIO_FINAL[kind]) return CARDIO_FINAL[kind].ids.map(ok).find(Boolean) || ok('caminata');
+  return ['bici_estatica','eliptica','remo_ergometro','caminadora'].map(ok).find(Boolean) || null;
+}
 const METCON_GEAR_OK = e => !e.equipment.every(k=>['bar','smith','leg_press','machine'].includes(k));
 // Regresiones (bajo impacto o muy sencillas): en un WOD solo si no hay alternativa (p.ej. poblaciones de bajo impacto)
 const WOD_REGRESSION = new Set(['chair_squat','wall_pushup','marching','crunch','bicycle','seated_knee']);
 const byPriority = list => [...shuffle(list.filter(e=>!WOD_REGRESSION.has(e.id))), ...shuffle(list.filter(e=>WOD_REGRESSION.has(e.id)))];
 function buildConditioning(kind, equip, exclude, age, mk, used=new Set(), minutes=45){
   if(!FINISHERS[kind]) return [];
-  const has = e => !e.dup && !exclude.has(e.id) && !used.has(e.id) && e.equipment.some(k=>equip.has(k)) && !(age>=60 && e.explosive) && !e.bilateral;
+  const has = e => !e.dup && !e.steadyOnly && !exclude.has(e.id) && !used.has(e.id) && e.equipment.some(k=>equip.has(k)) && !(age>=60 && e.explosive) && !e.bilateral;
   const size = {30:0, 45:1, 60:2}[minutes] ?? 1;           // escala la duración al tiempo de sesión
   const label = FINISHERS[kind].label;
   const out = [];
@@ -1645,11 +1667,9 @@ function buildConditioning(kind, equip, exclude, age, mk, used=new Set(), minute
   };
   if(kind==='tabata' || kind==='hiit'){
     const f = kind==='tabata' ? { work:20, rest:10, intervals:8 } : { work:30, rest:30, intervals:6 };
-    const pool = byPriority(EXERCISES.filter(e=>hasMethod(e,'cardio') && has(e)));
-    // Con bici, remo, elíptica o caminadora, todos los intervalos van en la máquina
-    // (alternar máquina y suelo cada 20-30 s no es práctico).
-    const machine = pool.find(e=>e.group==='cardio');
-    (machine ? [machine] : pool.slice(0,2)).forEach(ex=>add(ex, 'hold', 0, f.work, f));
+    // Bloque funcional: ejercicios funcionales/WOD alternos (las máquinas de cardio van al cardio final)
+    const pool = byPriority(EXERCISES.filter(e=>hasMethod(e,'cardio') && has(e) && e.group!=='cardio'));
+    pool.slice(0,2).forEach(ex=>add(ex, 'hold', 0, f.work, f));
   }else if(kind==='edt'){
     const minEdt = [8,10,15][size];
     const gear = EXERCISES.filter(e=>has(e) && e.compound && e.type!=='hold' && e.group!=='cardio' && e.equipment.some(k=>k!=='bodyweight'));
@@ -1758,16 +1778,20 @@ export function buildGuidedPlan(group, equip, minutes, opts={}){
   const total=()=>steps.reduce((s,x)=>s+x.est,0);
   // Bloques posteriores a la parte central: core por funciones y condición física opcional.
   const coreBlock = g==='core' ? [] : buildCoreBlock(equip, exclude, {30:1,45:2,60:2}[minutes] || 2, mk);
-  let condBlock = buildConditioning(finisher, equip, exclude, age, mk, new Set(coreBlock.map(x=>x.id)), minutes);
-  // Sin WOD final: cardio continuo en máquina al terminar (si el cliente tiene una)
-  // Hígado graso / síndrome metabólico: siempre cardio al final, más largo y, sin máquina, de bajo impacto
-  if(!condBlock.length && (minutes>=45 || pop.cardioPlus)){
-    const machine = shuffle(EXERCISES.filter(e=>e.group==='cardio' && !exclude.has(e.id) && e.equipment.some(k=>equip.has(k))))[0]
-      || (pop.cardioPlus ? shuffle(EXERCISES.filter(e=>hasMethod(e,'cardio') && e.lowImpact && !e.explosive && !e.dup && !exclude.has(e.id) && e.equipment.some(k=>equip.has(k))))[0] : null);
-    if(machine){ const secs = pop.cardioPlus ? (minutes>=60 ? 900 : minutes>=45 ? 600 : 420) : minutes>=60 ? 600 : 360;
-      const st = mk(machine,'hold',1,0,secs,'cond'); st.fn = 'Cardio continuo'; st.rest = 0; st.est = secs + 15; condBlock = [st]; }
+  // Bloque funcional (formato: Tabata, HIIT, AMRAP, EMOM, por tiempo, EDT): opcional, tras la fuerza.
+  const condBlock = buildConditioning(finisher, equip, exclude, age, mk, new Set(coreBlock.map(x=>x.id)), minutes);
+  // Cardio final: aeróbico continuo suave, independiente del bloque funcional. opts.cardio: 'auto' (máquina
+  // disponible en sesiones de 45+ min; siempre si la condición lo pide), '' sin cardio, o una modalidad.
+  const cardioKind = opts.cardio === undefined ? 'auto' : opts.cardio;
+  let cardioBlock = [];
+  if(cardioKind){
+    const auto = cardioKind === 'auto';
+    const ex = auto ? (minutes >= 45 || pop.cardioPlus ? (pickCardio('', equip, exclude) || (pop.cardioPlus ? pickCardio('caminata', equip, exclude) : null)) : null)
+                    : pickCardio(cardioKind, equip, exclude);
+    if(ex){ const secs = cardioMinutes(minutes, pop.cardioPlus) * 60;
+      const st = mk(ex,'hold',1,0,secs,'cardio'); st.fn = 'Cardio final'; st.rest = 0; st.est = secs + 15; cardioBlock = [st]; }
   }
-  const coolReserve = cfgBase.cool*(30+15) + [...coreBlock, ...condBlock].reduce((a,x)=>a+x.est,0);
+  const coolReserve = cfgBase.cool*(30+15) + [...coreBlock, ...condBlock, ...cardioBlock].reduce((a,x)=>a+x.est,0);
   // Volumen dinámico REAL: el nº de ejercicios lo limita el TIEMPO disponible
   // (TUT + descansos ≤ minutos). Con más descanso/series → menos ejercicios.
   const MAX_MAIN = 16;   // tope alto; el límite efectivo es el presupuesto de tiempo
@@ -1834,7 +1858,7 @@ export function buildGuidedPlan(group, equip, minutes, opts={}){
     else break;
   }
 
-  steps.push(...coreBlock, ...condBlock);
+  steps.push(...condBlock, ...coreBlock, ...cardioBlock);
   for(let k=0;k<cfgBase.cool;k++){ const ex=byId(coolIds[k]); if(ex) steps.push(mk(ex,'hold',1,0,ex.holdDefault||30,'cooldown')); }
 
   // Recorta si se pasó del tiempo (respeta el rango; nunca baja de MIN_MAIN).
