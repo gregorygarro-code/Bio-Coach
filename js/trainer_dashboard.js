@@ -1,17 +1,18 @@
 // Panel del coach · un solo coach (rol 'coach' o 'admin', asignado en la consola de Firebase).
 // Expediente del cliente, programa (lo que usa la app del cliente), planes asignados,
 // valoración del estado físico y guía de nutrición.
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=74';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=75';
 import { EQUIPMENT_DETAIL, capsFromDetail, buildGuidedPlan, OBJECTIVES, DEFAULT_OBJECTIVE, POPULATIONS,
-         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL } from './exercises.js?v=74';
-import { injuriesToExclude } from './generator.js?v=74';
-import * as C from './coach_calc.js?v=74';
-import * as IQ from './intake.js?v=74';
-import * as PP from './proposal.js?v=74';
-import * as HB from './habits.js?v=74';
-import * as MN from './menu.js?v=74';
-import * as NV from './nutri_view.js?v=74';
-import * as A from './assess.js?v=74';
+         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL } from './exercises.js?v=75';
+import { injuriesToExclude } from './generator.js?v=75';
+import * as C from './coach_calc.js?v=75';
+import * as IQ from './intake.js?v=75';
+import * as PP from './proposal.js?v=75';
+import * as HB from './habits.js?v=75';
+import * as MN from './menu.js?v=75';
+import * as NV from './nutri_view.js?v=75';
+import * as A from './assess.js?v=75';
+import { mountJumpLab } from './jumplab_ui.js?v=75';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -164,6 +165,7 @@ async function openClient(id){
   renderDossier(); fillProgram(); resetPlanTab();
   await Promise.all([loadPlans(), loadEvals(), loadProposals(), loadHabitsCoach(), loadFeedback()]);
   renderTag(); renderHabitsCoach();   // con los planes ya cargados (días programados)
+  JL.open();
   fillEvalForm(cur.evals[0] || null); fillNutrition();
   if(!$('[data-pane="plan"].td-pane').hidden) ensureSuggestion();
 }
@@ -829,6 +831,9 @@ async function loadEvals(){
     </tbody></table><p class="td-hint">Pulsa una fila para verla o corregirla. Entre paréntesis, el cambio respecto a la anterior.</p>`;
   box.querySelectorAll('tr[data-id]').forEach(tr => tr.onclick = () => fillEvalForm(cur.evals.find(e => e.id === tr.dataset.id)));
 }
+
+// ---------- Laboratorio de saltos ----------
+const JL = mountJumpLab({ root: $('#jl-root'), getM: () => M, getCur: () => cur, esc, todayKey: () => todayKey(), meUid: () => meUid });
 
 // ---------- Evaluación de capacidades (guiada) ----------
 let as = { battery: 'salud', data: {}, skip: {}, cur: 0, guided: false };

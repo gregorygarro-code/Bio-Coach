@@ -9,7 +9,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=74" />
+  <link rel="stylesheet" href="css/styles.css?v=75" />
   <style>
     .td-wrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;max-width:1240px;margin:0 auto}
     @media(max-width:860px){ .td-wrap{grid-template-columns:minmax(0,1fr)} }
@@ -27,6 +27,34 @@
     @media(max-width:640px){ .td-pane .pf-grid{grid-template-columns:minmax(0,1fr)} }
     .td-pane .setting div[style*="flex"] > input{flex:1;width:0;min-width:0}
     .td-pane .setting{min-width:0} .td-pane .setting input,.td-pane .setting select{min-width:0;max-width:100%}
+    /* Laboratorio de saltos */
+    .jl-head h3{margin:0;font-size:18px}
+    .jl-base{margin-top:10px}
+    .jl-card{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--panel);margin-top:12px}
+    .jl-card h4{margin:0 0 8px;font-size:15px}
+    .jl-extra{margin-top:10px} .jl-extra[hidden]{display:none}
+    .jl-hint{margin:8px 0 0;font-size:13.5px}
+    .jl-help summary{cursor:pointer;font-size:13px;color:var(--muted);margin:6px 0}
+    .jl-help p{font-size:13px;margin:4px 0 8px}
+    .jl-file{display:inline-flex;margin:6px 0}
+    #jl-player video{display:block;width:100%;max-height:60vh;background:#000;border-radius:12px;margin-top:8px}
+    #jl-seek{width:100%;margin:8px 0;accent-color:var(--accent)}
+    .jl-ctrl,.jl-marks,.jl-fps{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+    .jl-ctrl .btn,.jl-marks .btn{padding:7px 12px;font-size:13px}
+    .jl-frame{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;margin-left:6px}
+    .jl-fps label{display:inline-flex !important;align-items:center;gap:6px;font-size:13px}
+    .jl-fps select,.jl-fps input{width:auto !important;padding:4px 6px}
+    .jl-fps input{width:72px !important}
+    .jl-events{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+    .jl-events p{flex-basis:100%;margin:0}
+    .jl-ev{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12.5px;background:var(--panel2);cursor:pointer}
+    .jl-ev.jl-off{border-color:var(--s1)} .jl-ev.jl-on{border-color:var(--s2)}
+    .jl-vres{margin-top:8px;font-size:14px} .jl-vres b{font-size:22px}
+    .jl-vres .btn{margin-top:8px}
+    tr.jl-best td{background:var(--panel2)}
+    .jl-fvbox{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+    .jl-fvbox h4{margin:0}
+    .jl-fvchart{max-width:620px}
     /* Evaluación de capacidades */
     .as-progress{display:flex;gap:3px;margin:10px 0 4px}
     .as-progress span{flex:1;height:6px;border-radius:3px;background:var(--line)}
@@ -214,7 +242,7 @@
   </style>
 </head>
 <body>
-  <header class="topbar"><div class="brand"><img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=74" alt="Grego Personal Coach" width="160" height="50" /><div class="brand-sub"><h1>Panel del coach</h1><p class="tagline" id="td-me"></p></div></div>
+  <header class="topbar"><div class="brand"><img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=75" alt="Grego Personal Coach" width="160" height="50" /><div class="brand-sub"><h1>Panel del coach</h1><p class="tagline" id="td-me"></p></div></div>
     <nav class="tabs"><a class="link" href="/">App de clientes</a><button id="td-logout" class="link" hidden>Cerrar sesión</button></nav>
   </header>
 
@@ -267,6 +295,7 @@
               <button class="tab" data-pane="eval">Valoración</button>
               <button class="tab" data-pane="nut">Nutrición</button>
               <button class="tab" data-pane="pn">Plan nutricional</button>
+              <button class="tab" data-pane="jl">Saltos</button>
               <button class="tab" data-pane="hab">Hábitos</button>
             </div>
 
@@ -491,6 +520,9 @@
               </div>
             </div>
 
+            <!-- Laboratorio de saltos (principios de My Jump Lab) -->
+            <div class="td-pane pn jl" data-pane="jl" hidden><div id="jl-root"></div></div>
+
             <!-- Hábitos diarios del cliente -->
             <div class="td-pane" data-pane="hab" hidden>
               <p class="td-hint">Metas diarias del cliente. Con ellas se mide su cumplimiento y las ve en su app. Por defecto salen de su cuestionario y su guía de nutrición.</p>
@@ -570,6 +602,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/trainer_dashboard.js?v=74"></script>
+  <script type="module" src="js/trainer_dashboard.js?v=75"></script>
 </body>
 </html>

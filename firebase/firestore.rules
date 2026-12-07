@@ -67,6 +67,11 @@ service cloud.firestore {
         allow update: if isCoach()
                       || (isSelf(clientId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readAt']));
       }
+      // Sesiones de saltos (altura, RSI, perfil fuerza-velocidad): las registra el coach.
+      match /jumps/{sessionId} {
+        allow read: if isSelf(clientId) || isCoach();
+        allow create, update, delete: if isCoach();
+      }
       // Valoraciones del estado físico (antropometría, pruebas, PAR-Q).
       match /evaluations/{evalId} {
         allow read: if isSelf(clientId) || isCoach();

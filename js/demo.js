@@ -5,7 +5,8 @@
 // arranca fuerte (semanas 1-2), tiene una semana de cierre contable con poco sueño, estrés alto,
 // sesiones perdidas y comida emocional (semana 3), y se está recuperando (semana 4) con una molestia
 // de rodilla puntual. Su coach ya le dejó dos mensajes. Contexto: Carlos (constante) y Marta (sin registrar).
-import { buildProposal, nextMonday } from './proposal.js?v=74';
+import { buildProposal, nextMonday } from './proposal.js?v=75';
+import { sessionSummary } from './jumplab.js?v=75';
 
 const FS = 'gp_demo_fs', USER = 'gp_demo_user';
 const pad = n => String(n).padStart(2, '0');
@@ -104,6 +105,23 @@ function seed(){
     s[`clients_dossier/cli-carlos/habits/${k}`] = { date: k, steps: Math.round((7800 + r2() * 3000) / 100) * 100, sleepH: 7 + Math.round(r2() * 2) / 2, waterMl: 2750 + Math.round(r2() * 4) * 250,
       nutrition: r2() < 0.8 ? 5 : 4, mobilityMin: 10, trained: carlosSched.has(k) ? r2() < 0.97 : false, energy: 4, mood: 4, stress: 2, sleepQ: 4 };
   }
+  // Saltos de Carlos: 4 sesiones (la tercera con fatiga) y un perfil fuerza-velocidad
+  const fl = cm => Math.round(Math.sqrt(8 * cm / 100 / 9.81) * 1000);
+  [[27, 40.1, 35.2], [20, 41.0, 35.8], [13, 37.6, 34.9], [6, 42.2, 36.4]].forEach(([ago, cmj, sj], i) => {
+    const date = key(daysAgo(ago)), id = n => `d${i}${n}`;
+    const attempts = [
+      { id: id(1), test: 'cmj', flightMs: fl(cmj - 0.8), src: 'video', fps: 240 }, { id: id(2), test: 'cmj', flightMs: fl(cmj), toTakeoffMs: 760, src: 'video', fps: 240 },
+      { id: id(3), test: 'sj', flightMs: fl(sj), src: 'video', fps: 240 }, { id: id(4), test: 'abk', flightMs: fl(cmj * 1.13), src: 'video', fps: 240 },
+      { id: id(5), test: 'cmj1', side: 'der', flightMs: fl(cmj * 0.52), src: 'video', fps: 240 }, { id: id(6), test: 'cmj1', side: 'izq', flightMs: fl(cmj * 0.45), src: 'video', fps: 240 },
+      { id: id(7), test: 'dj', boxCm: 30, flightMs: fl(cmj * 0.85), contactMs: 215, src: 'video', fps: 240 },
+    ];
+    if(i === 3) attempts.push({ id: id(8), test: 'fv', loadKg: 20, flightMs: fl(26.8), src: 'video', fps: 240 }, { id: id(9), test: 'fv', loadKg: 40, flightMs: fl(19.9), src: 'video', fps: 240 },
+      { id: id(10), test: 'fv', loadKg: 60, flightMs: fl(14.6), src: 'video', fps: 240 });
+    const S = sessionSummary(attempts, 76, 0.41, 'sj');
+    s[`clients_dossier/cli-carlos/jumps/${date}`] = { date, bodyKg: 76, legCm: 98, squatCm: 57, hpo: 0.41, fvJump: 'sj', attempts, updatedAt: daysAgo(ago).getTime(), coachId: 'coach-demo',
+      summary: { cmj: S.cmj, sj: S.sj, abk: S.abk, eur: S.eur, arms: S.arms, asym: S.asym, rsiMod: S.rsiMod ?? null, djRsi: S.dj && S.dj.rsi, rjRsi: null, broad: null, power: S.power,
+        fv: S.fv && !S.fv.error ? { F0: S.fv.F0, V0: S.fv.V0, Pmax: S.fv.Pmax, sfv: S.fv.sfv, sfvOpt: S.fv.sfvOpt, fvimb: S.fv.fvimb, ratio: S.fv.ratio, cat: S.fv.cat } : null } };
+  });
   // ===== Marta: no registra =====
   const martaCp = { objective: 'salud', level: 'principiante', age: 67, sex: 'F', daysPerWeek: 2, minutes: 30, populations: ['adulto_mayor', 'osteoporosis'], equipment: ['bands', 'bench'], weekdays: [2, 4], updatedAt: Date.now() };
   s['users/cli-marta'] = { uid: 'cli-marta', email: 'marta@demo.grego', name: 'Marta Solís', role: 'client' };

@@ -1,5 +1,20 @@
 # Registro de cambios — FitCoach Casa
 
+## Laboratorio de saltos (pestaña «Saltos» del panel del coach, principios de My Jump Lab)
+- **Analizador de vídeo** fotograma a fotograma: abre un vídeo a cámara lenta, avanza de 1 en 1 o de 10 en 10
+  (botones o flechas; D = despegue, A = aterrizaje) y la altura sale del tiempo de vuelo (h = g·t²/8).
+  Detecta los fps del archivo y admite vídeos a cámara lenta guardados a 30 fps (indicando «Grabado a 240»).
+  El vídeo no se sube: se analiza en el navegador. También se puede escribir el dato sin vídeo.
+- **Pruebas:** CMJ (con RSI modificado si se marca el inicio del movimiento), SJ, CMJ con brazos, CMJ a una
+  pierna (asimetría), drop jump (contacto y RSI), 10/5 (RSI medio de los 5 mejores), saltos con carga y
+  salto horizontal.
+- **Resultados:** mejor intento por prueba, índice CMJ/SJ, aporte de los brazos, asimetría, RSI con referencia
+  orientativa y potencia estimada (Sayers).
+- **Perfil fuerza-velocidad** (Samozino): F0, V0, Pmax, pendiente actual frente a la óptima, desequilibrio y
+  categoría (déficit de fuerza o de velocidad, Jiménez-Reyes) con recomendación de entrenamiento y gráfica.
+- **Historial** por sesión con gráfica del CMJ y aviso de posible fatiga (bajada > 5 % frente a su media).
+- Datos en `clients_dossier/{uid}/jumps/{fecha}`: **hay que publicar las reglas nuevas de Firestore**.
+
 ## Nuevas condiciones de salud (poblaciones especiales)
 - Ocho condiciones nuevas en el Programa del cliente: **hígado graso (MASLD)**, **fibrosis avanzada / cirrosis**,
   **prediabetes / colesterol alto / síndrome metabólico**, **SOP**, **hipotiroidismo**, **artrosis (rodilla o cadera)**,
