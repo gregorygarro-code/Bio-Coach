@@ -3,8 +3,8 @@
 // ejecuta el filtrado/selección según los parámetros del usuario. La parte
 // biomecánica (funciones de medición/checks) sigue viviendo en exercises.js;
 // aquí trabajamos solo con la parte declarativa + el historial (sobrecarga).
-import { buildGuidedPlan, getExercise } from './exercises.js?v=77';
-import { lastResultFor, loadPlans } from './storage.js?v=77';
+import { buildGuidedPlan, getExercise } from './exercises.js?v=78';
+import { lastResultFor, loadPlans } from './storage.js?v=78';
 
 // Semana del mesociclo (1..4+) a partir del primer día auto-planificado en el calendario
 function mesoWeek(){
@@ -29,7 +29,7 @@ let _catalog = null, _loading = null;
 export async function loadCatalog(){
   if(_catalog) return _catalog;
   if(_loading) return _loading;
-  _loading = fetch('data/exercises.json?v=77')
+  _loading = fetch('data/exercises.json?v=78')
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
     .then(j=>{ _catalog = j.exercises || []; return _catalog; })
     .catch(err=>{ console.warn('[generator] no se pudo cargar el catálogo JSON:', err.message); _catalog = []; return _catalog; });
@@ -42,8 +42,8 @@ export function getCatalog(){ return _catalog || []; }
 const INJURY_CONTRA = {
   rodilla:  ['jump_squat','thruster','bulgarian','lunge','push_press','landmine_reverse_lunge','landmine_thruster'],
   hombro:   ['ohp','push_press','upright_row','dip','thruster','lateral','pullup','landmine_thruster'],
-  espalda:  ['rdl','swing','thruster','superman','cobra','upright_row','deadlift','remo_pendlay','remo_barra_hexagonal'],
-  lumbar:   ['rdl','swing','thruster','superman','cobra','good_morning','buenos_dias','peso_muerto_convencional','sentadilla_trasera','remo_pendlay','row','russian_twists_disco','side_bends','landmine_rotation','landmine_row'],
+  espalda:  ['landmine_rdl','rdl','swing','thruster','superman','cobra','upright_row','deadlift','remo_pendlay','remo_barra_hexagonal'],
+  lumbar:   ['landmine_rdl','landmine_meadows_row','rdl','swing','thruster','superman','cobra','good_morning','buenos_dias','peso_muerto_convencional','sentadilla_trasera','remo_pendlay','row','russian_twists_disco','side_bends','landmine_rotation','landmine_row'],
   cadera:   ['swing','bulgarian','lunge','jump_squat'],
   tobillo:  ['jump_squat','thruster','marching'],
   muneca:   ['pushup','plank','mountain_climber','dip','scapular_pushup','bird_dog'],

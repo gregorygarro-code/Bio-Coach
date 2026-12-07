@@ -1,5 +1,19 @@
 # Registro de cambios — FitCoach Casa
 
+## Progresiones por nivel y rotación del equipo
+- **Escaleras de progresión** por patrón (5 escalones), p. ej. sentadilla: sin peso → goblet o landmine → sumo →
+  Smith o prensa → libre con barra; también zancada, bisagra de cadera, empuje y tracción horizontal y vertical.
+- El **nivel** fija el escalón de partida y el tope (principiante 1→2, intermedio 2→4, avanzado 4→5). En la
+  programación mensual se sube un escalón cada 2 semanas (semanas 3-4) y la descarga vuelve al de partida.
+- **Rotación del equipo**: dentro del escalón, cada día y cada semana alterna las variantes que permite el
+  equipo del cliente (p. ej. goblet con mancuerna un día, sentadilla landmine otro). Con equipo se prefiere
+  una variante con carga antes que una solo con peso corporal. Determinista: la propuesta no cambia al revisarla.
+- La revisión de la propuesta muestra el escalón de cada semana y el patrón/escalón de cada ejercicio.
+- **Corrección:** con solo landmine la rutina salía casi entera con peso corporal (los ejercicios de landmine no
+  estaban en los patrones de selección). Ahora sale completa con landmine (intermedio/avanzado: 100 % en full body).
+- 4 ejercicios nuevos con vídeo 3D: sentadilla sumo, peso muerto rumano con landmine, remo Meadows y press de pecho
+  con landmine (133 ejercicios con vídeo 3D).
+
 ## Landmine (instrumento nuevo) con vídeos 3D
 - Equipo nuevo «Landmine (barra anclada)» en el inventario del cliente y en el preset «Gimnasio completo».
 - 6 ejercicios: press landmine a una mano, sentadilla landmine, remo en T, rotaciones «arcoíris»,

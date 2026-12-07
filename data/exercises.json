@@ -1,7 +1,7 @@
 {
   "version": 2,
   "generated": "2026-12-07",
-  "count": 149,
+  "count": 153,
   "exercises": [
     {
       "id": "squat",
@@ -6751,6 +6751,56 @@
       "dup": null
     },
     {
+      "id": "sentadilla_sumo",
+      "name": "Sentadilla sumo con mancuerna",
+      "emoji": "🏋️",
+      "type": null,
+      "equipment": [
+        "dumbbell"
+      ],
+      "muscles": "Glúteo · aductores · cuádriceps",
+      "view": "De frente, cuerpo entero",
+      "group": "lower",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 110,
+        "resetThresh": 155
+      },
+      "gauges": [
+        {
+          "label": "Rodilla",
+          "min": 70,
+          "max": 175
+        }
+      ],
+      "cues": [
+        "Pies más abiertos que los hombros y puntas hacia fuera",
+        "Mancuerna o kettlebell colgando entre las piernas",
+        "Baja con el pecho alto y las rodillas siguiendo a los pies",
+        "Sube apretando glúteos"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Sentadilla%20sumo%20con%20mancuerna%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod"
+      ],
+      "dup": null
+    },
+    {
       "id": "sit_up",
       "name": "Abdominal completo (sit-up)",
       "emoji": "🙆",
@@ -7050,6 +7100,156 @@
       ],
       "youtube_id": null,
       "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Thruster%20con%20landmine%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod"
+      ],
+      "dup": null
+    },
+    {
+      "id": "landmine_rdl",
+      "name": "Peso muerto rumano con landmine",
+      "emoji": "📐",
+      "type": null,
+      "equipment": [
+        "landmine"
+      ],
+      "muscles": "Isquiotibiales · glúteo · espalda baja",
+      "view": "De lado, cuerpo entero",
+      "group": "lower",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 110,
+        "resetThresh": 160
+      },
+      "gauges": [
+        {
+          "label": "Cadera",
+          "min": 60,
+          "max": 180
+        }
+      ],
+      "cues": [
+        "De frente al anclaje, extremo de la barra con las dos manos frente a los muslos",
+        "Rodillas un poco flexionadas y fijas",
+        "Lleva la cadera atrás con la espalda neutra",
+        "Sube apretando glúteos"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Peso%20muerto%20rumano%20con%20landmine%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod"
+      ],
+      "dup": null
+    },
+    {
+      "id": "landmine_meadows_row",
+      "name": "Remo Meadows con landmine",
+      "emoji": "📐",
+      "type": null,
+      "equipment": [
+        "landmine"
+      ],
+      "muscles": "Dorsal · espalda media · bíceps · agarre",
+      "view": "De lado, medio cuerpo",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": true,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 80,
+        "resetThresh": 150
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 40,
+          "max": 175
+        }
+      ],
+      "cues": [
+        "De lado a la barra, piernas en zancada y cadera en bisagra",
+        "Agarra el extremo de la manga con una mano",
+        "Lleva el codo arriba y atrás",
+        "Baja estirando el dorsal sin girar el tronco"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Remo%20Meadows%20con%20landmine%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod"
+      ],
+      "dup": null
+    },
+    {
+      "id": "landmine_chest_press",
+      "name": "Press de pecho con landmine",
+      "emoji": "📐",
+      "type": null,
+      "equipment": [
+        "landmine"
+      ],
+      "muscles": "Pecho · hombro anterior · tríceps",
+      "view": "De lado, medio cuerpo",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "high",
+        "effortThresh": 150,
+        "resetThresh": 95
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 60,
+          "max": 180
+        }
+      ],
+      "cues": [
+        "De pie, extremo de la barra al pecho con las dos manos",
+        "Inclínate un poco hacia la barra",
+        "Empuja al frente y arriba hasta extender los codos",
+        "Vuelve al pecho controlando"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Press%20de%20pecho%20con%20landmine%20ejercicio%20en%20casa",
       "methods": [
         "fuerza",
         "funcional",

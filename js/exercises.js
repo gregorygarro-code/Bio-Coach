@@ -1,5 +1,5 @@
 // ===== Biblioteca de ejercicios + motor biomecánico =====
-import { LM, angle, angleFromVertical, midpoint, vis, clamp } from './utils.js?v=77';
+import { LM, angle, angleFromVertical, midpoint, vis, clamp } from './utils.js?v=78';
 
 // --- helpers de ángulos sobre landmarks ---
 function tri(lm, a, b, c){
@@ -1111,6 +1111,10 @@ const FUNCTIONAL = [
     cues:['Mancuernas a los lados, bisagra de cadera','Súbelas a los hombros con un impulso de cadera','Empuja por encima de la cabeza','Baja controlando'] },
   { id:'renegade_row', name:'Remo renegado', emoji:'🛡️', group:'upper', equipment:['dumbbell'], muscles:'Espalda · core (anti-rotación)', view:'De lado, cuerpo entero', rep:NOREP,
     cues:['Plancha sobre dos mancuernas, pies separados','Rema un brazo sin girar la cadera','Alterna lados','Abdomen y glúteo apretados'] },
+  { id:'sentadilla_sumo', name:'Sentadilla sumo con mancuerna', emoji:'🏋️', group:'lower', equipment:['dumbbell'],
+    muscles:'Glúteo · aductores · cuádriceps', view:'De frente, cuerpo entero',
+    rep:{ measure:knee, effort:'low', effortThresh:110, resetThresh:155 }, gauges:[{label:'Rodilla', get:knee, min:70, max:175}],
+    cues:['Pies más abiertos que los hombros y puntas hacia fuera','Mancuerna o kettlebell colgando entre las piernas','Baja con el pecho alto y las rodillas siguiendo a los pies','Sube apretando glúteos'] },
   { id:'sit_up', name:'Abdominal completo (sit-up)', emoji:'🙆', group:'core', equipment:['bodyweight'], muscles:'Abdomen · flexores de cadera', view:'De lado, tumbado',
     rep:{ measure:hipFlex, effort:'low', effortThresh:85, resetThresh:140 }, gauges:[{label:'Cadera', get:hipFlex, min:50, max:175}],
     cues:['Tumbado, plantas juntas o pies apoyados','Sube el tronco hasta sentarte','Baja controlando','Sin tirar del cuello'] },
@@ -1142,6 +1146,18 @@ const LANDMINE = [
     muscles:'Piernas · hombros · core (potencia)', view:'De lado, cuerpo entero',
     rep:{ measure:knee, effort:'low', effortThresh:115, resetThresh:160 }, gauges:[{label:'Rodilla', get:knee, min:70, max:175},{label:'Codo', get:elbow, min:60, max:180}],
     cues:['Barra al pecho con las dos manos','Sentadilla y, al subir, empuja la barra arriba y adelante','Un solo movimiento fluido','Vuelve la barra al pecho al bajar'] },
+  { id:'landmine_rdl', name:'Peso muerto rumano con landmine', emoji:'📐', group:'lower', equipment:['landmine'],
+    muscles:'Isquiotibiales · glúteo · espalda baja', view:'De lado, cuerpo entero',
+    rep:{ measure:hip, effort:'low', effortThresh:110, resetThresh:160 }, gauges:[{label:'Cadera', get:hip, min:60, max:180}],
+    cues:['De frente al anclaje, extremo de la barra con las dos manos frente a los muslos','Rodillas un poco flexionadas y fijas','Lleva la cadera atrás con la espalda neutra','Sube apretando glúteos'] },
+  { id:'landmine_meadows_row', name:'Remo Meadows con landmine', emoji:'📐', group:'upper', bilateral:true, equipment:['landmine'],
+    muscles:'Dorsal · espalda media · bíceps · agarre', view:'De lado, medio cuerpo',
+    rep:{ measure:elbow, effort:'low', effortThresh:80, resetThresh:150 }, gauges:[{label:'Codo', get:elbow, min:40, max:175}],
+    cues:['De lado a la barra, piernas en zancada y cadera en bisagra','Agarra el extremo de la manga con una mano','Lleva el codo arriba y atrás','Baja estirando el dorsal sin girar el tronco'] },
+  { id:'landmine_chest_press', name:'Press de pecho con landmine', emoji:'📐', group:'upper', equipment:['landmine'],
+    muscles:'Pecho · hombro anterior · tríceps', view:'De lado, medio cuerpo',
+    rep:{ measure:elbow, effort:'high', effortThresh:150, resetThresh:95 }, gauges:[{label:'Codo', get:elbow, min:60, max:180}],
+    cues:['De pie, extremo de la barra al pecho con las dos manos','Inclínate un poco hacia la barra','Empuja al frente y arriba hasta extender los codos','Vuelve al pecho controlando'] },
   { id:'landmine_reverse_lunge', name:'Zancada atrás con landmine', emoji:'📐', group:'lower', bilateral:true, equipment:['landmine'],
     muscles:'Glúteo · cuádriceps · equilibrio', view:'De lado, cuerpo entero',
     rep:{ measure:kneeMin, effort:'low', effortThresh:105, resetThresh:155 }, gauges:[{label:'Rodilla', get:kneeMin, min:70, max:175}],
@@ -1165,7 +1181,7 @@ const A_ISOLATION = new Set(['curl','lateral','triceps_ext','facepull','upright_
   'extension_tras_nuca','patada_triceps','curl_alterno_mancuernas','curl_martillo','curl_arana','curl_concentrado',
   'crunch_peso','russian_twists_disco','side_bends',
   'aperturas_maquina','extension_cuadriceps','curl_femoral','triceps_polea','curl_polea','face_pull_polea','elevacion_lateral_polea','cruce_poleas']);
-const A_COMPOUND  = new Set(['squat','lunge','rdl','bulgarian','glute_bridge','pushup','ohp','row','pullup','dip','bench','thruster','push_press','chair_squat','wall_pushup','jump_squat',
+const A_COMPOUND  = new Set(['sentadilla_sumo','landmine_rdl','landmine_meadows_row','landmine_chest_press','squat','lunge','rdl','bulgarian','glute_bridge','pushup','ohp','row','pullup','dip','bench','thruster','push_press','chair_squat','wall_pushup','jump_squat',
   'sentadilla_trasera','buenos_dias','peso_muerto_convencional','peso_muerto_hexagonal','sentadilla_copa','step_ups_peso','paseo_granjero',
   'press_banca_inclinado','press_banca_declinado','press_banca_cerrado','press_mancuernas',
   'remo_pendlay','remo_barra_hexagonal','remo_una_mano','remo_soporte_pecho','press_hombros_sentado',
@@ -1324,8 +1340,8 @@ export function getExercise(id){ return EXERCISES.find(e=>e.id===id); }
 
 // ===== Rutina guiada del día (ajustada al tiempo, al objetivo y con variedad) =====
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
-const PUSH_IDS=['pushup','ohp','lateral','dip','bench','triceps_ext','upright_row','push_press','wall_pushup'];
-const PULL_IDS=['row','facepull','pullup','curl'];
+const PUSH_IDS=['pushup','ohp','lateral','dip','bench','triceps_ext','upright_row','push_press','wall_pushup','landmine_press','landmine_chest_press'];
+const PULL_IDS=['row','facepull','pullup','curl','landmine_row','landmine_meadows_row'];
 
 // Selección de ejercicios principales con variedad (barajada) y sesgo según el objetivo
 function selectMain(pool, n, bias){
@@ -1361,16 +1377,16 @@ function selectMain(pool, n, bias){
 // tren_superior → 1 pecho, 1 espalda, 1 hombro, 1 bíceps, 1 tríceps (repite ciclo).
 // fullbody      → 1 rodilla, 1 bisagra, 1 empuje, 1 tracción, 1 core (repite ciclo).
 const M = {
-  chest:   new Set(['pushup','wall_pushup','bench','press_mancuernas','aperturas_mancuernas','pullover_mancuerna','press_banca_inclinado','press_banca_declinado','press_banca_cerrado','press_pecho_maquina','aperturas_maquina','press_banca_smith','cruce_poleas']),
-  back:    new Set(['row','pullup','facepull','trx_row','upright_row','remo_pendlay','remo_barra_hexagonal','remo_una_mano','remo_soporte_pecho','encogimientos_hexagonal','scap_dips','jalon_pecho','remo_polea_baja','face_pull_polea']),
-  shoulder:new Set(['ohp','lateral','push_press','thruster','press_hombros_sentado','elevaciones_frontales','pajaros','band_pull_apart','elevacion_lateral_polea']),
+  chest:   new Set(['landmine_chest_press','pushup','wall_pushup','bench','press_mancuernas','aperturas_mancuernas','pullover_mancuerna','press_banca_inclinado','press_banca_declinado','press_banca_cerrado','press_pecho_maquina','aperturas_maquina','press_banca_smith','cruce_poleas']),
+  back:    new Set(['landmine_row','landmine_meadows_row','row','pullup','facepull','trx_row','upright_row','remo_pendlay','remo_barra_hexagonal','remo_una_mano','remo_soporte_pecho','encogimientos_hexagonal','scap_dips','jalon_pecho','remo_polea_baja','face_pull_polea']),
+  shoulder:new Set(['landmine_press','ohp','lateral','push_press','thruster','press_hombros_sentado','elevaciones_frontales','pajaros','band_pull_apart','elevacion_lateral_polea']),
   biceps:  new Set(['curl','curl_alterno_mancuernas','curl_martillo','curl_arana','curl_concentrado','curl_polea']),
   triceps: new Set(['triceps_ext','extension_tras_nuca','patada_triceps','press_banca_cerrado','dip','triceps_polea']),
-  knee:    new Set(['squat','lunge','bulgarian','bulgarian_end','bulgarian_jump','deep_squat','front_squat','sentadilla_trasera','sentadilla_copa','trx_squat','single_leg_press','step_ups_peso','chair_squat','jump_squat','cossack','prensa_piernas','sentadilla_smith','extension_cuadriceps']),
-  hinge:   new Set(['rdl','hip_thrust','glute_bridge','single_leg_bridge','single_leg_dl','swing','kb_swing_end','peso_muerto_convencional','peso_muerto_hexagonal','buenos_dias','curl_femoral','pull_through_polea']),
-  push:    new Set(['pushup','wall_pushup','bench','ohp','dip','press_mancuernas','press_banca_inclinado','press_banca_declinado','press_banca_cerrado','press_hombros_sentado','thruster','push_press','scap_dips','press_pecho_maquina','press_banca_smith']),
-  pull:    new Set(['row','pullup','facepull','trx_row','upright_row','remo_pendlay','remo_barra_hexagonal','remo_una_mano','remo_soporte_pecho','encogimientos_hexagonal','jalon_pecho','remo_polea_baja','face_pull_polea']),
-  core:    new Set(['plank','crunch','leg_raise','mountain_climber','bicycle','side_plank','bird_dog','superman','dead_bug','bird_dog_adv','side_plank_rotation','plank_static','plank_dynamic','russian_twists_disco','crunch_peso','side_bends','pallof_press']),
+  knee:    new Set(['landmine_squat','landmine_reverse_lunge','sentadilla_sumo','squat','lunge','bulgarian','bulgarian_end','bulgarian_jump','deep_squat','front_squat','sentadilla_trasera','sentadilla_copa','trx_squat','single_leg_press','step_ups_peso','chair_squat','jump_squat','cossack','prensa_piernas','sentadilla_smith','extension_cuadriceps']),
+  hinge:   new Set(['landmine_rdl','rdl','hip_thrust','glute_bridge','single_leg_bridge','single_leg_dl','swing','kb_swing_end','peso_muerto_convencional','peso_muerto_hexagonal','buenos_dias','curl_femoral','pull_through_polea']),
+  push:    new Set(['landmine_press','landmine_chest_press','landmine_thruster','pushup','wall_pushup','bench','ohp','dip','press_mancuernas','press_banca_inclinado','press_banca_declinado','press_banca_cerrado','press_hombros_sentado','thruster','push_press','scap_dips','press_pecho_maquina','press_banca_smith']),
+  pull:    new Set(['landmine_row','landmine_meadows_row','row','pullup','facepull','trx_row','upright_row','remo_pendlay','remo_barra_hexagonal','remo_una_mano','remo_soporte_pecho','encogimientos_hexagonal','jalon_pecho','remo_polea_baja','face_pull_polea']),
+  core:    new Set(['landmine_rotation','plank','crunch','leg_raise','mountain_climber','bicycle','side_plank','bird_dog','superman','dead_bug','bird_dog_adv','side_plank_rotation','plank_static','plank_dynamic','russian_twists_disco','crunch_peso','side_bends','pallof_press']),
 };
 // Orden de preferencia dentro de un patrón: primero los compuestos y, si el cliente tiene
 // equipo (mancuernas, barra, máquinas), los que lo aprovechan antes que el peso corporal.
@@ -1378,6 +1394,66 @@ const usesGear = e => !e.equipment.includes('bodyweight');
 function prefer(list, compoundFirst=true){
   const key = e => (compoundFirst && e.compound ? 0 : 2) + (usesGear(e) ? 0 : 1);
   return shuffle(list.slice()).sort((a,b)=>key(a)-key(b));
+}
+
+// ===== Progresiones por patrón de movimiento (escalones 1-5) =====
+// De menor a mayor exigencia técnica y de carga. Sentadilla: sin peso → goblet/landmine → sumo →
+// Smith/prensa → libre con barra. El nivel del cliente fija el escalón de partida y el tope; la
+// programación mensual sube un escalón cada 2 semanas (la descarga vuelve al de partida) y, dentro
+// del mismo escalón, rota el equipo disponible entre sesiones y semanas.
+export const LADDERS = {
+  squat: [['chair_squat','squat','trx_squat'], ['sentadilla_copa','landmine_squat'], ['sentadilla_sumo'], ['sentadilla_smith','prensa_piernas'], ['front_squat','sentadilla_trasera']],
+  lunge: [['lunge'], ['step_ups_peso','landmine_reverse_lunge'], ['bulgarian'], [], []],
+  hinge: [['glute_bridge'], ['rdl','hip_thrust','landmine_rdl','pull_through_polea','single_leg_bridge'], ['single_leg_dl','swing'], ['peso_muerto_hexagonal','buenos_dias'], ['peso_muerto_convencional']],
+  hpush: [['wall_pushup'], ['pushup','press_pecho_maquina','landmine_chest_press'], ['press_mancuernas','press_banca_smith'], ['bench','press_banca_inclinado'], ['press_banca_cerrado','press_banca_declinado','dip']],
+  vpush: [['press_hombros_sentado'], ['landmine_press'], ['ohp'], ['push_press'], []],
+  hpull: [['trx_row','remo_polea_baja'], ['remo_soporte_pecho','row'], ['remo_una_mano','landmine_row'], ['landmine_meadows_row','remo_barra_hexagonal','renegade_row'], ['remo_pendlay']],
+  vpull: [['jalon_pecho'], [], [], ['pullup'], []],
+};
+export const PATTERN_LABEL = { squat:'Sentadilla', lunge:'Zancada', hinge:'Bisagra de cadera', hpush:'Empuje horizontal', vpush:'Empuje vertical', hpull:'Tracción horizontal', vpull:'Tracción vertical' };
+export const LEVEL_TIER = { principiante:{ base:1, max:2 }, intermedio:{ base:2, max:4 }, avanzado:{ base:4, max:5 } };
+const PAT_OF = {};
+for(const [p, tiers] of Object.entries(LADDERS)) tiers.forEach((ids, i) => ids.forEach(id => { if(!PAT_OF[id]) PAT_OF[id] = { pat:p, tier:i + 1 }; }));
+export const patternOf = id => PAT_OF[id] ? PAT_OF[id].pat : null;
+export const tierOf = id => PAT_OF[id] ? PAT_OF[id].tier : null;
+// Escalón para una semana del bloque (semana 1-2 → partida, 3-4 → +1, 5-6 → +2…, descarga → partida)
+export function tierFor(level, week = 1, phase){
+  const L = LEVEL_TIER[level] || LEVEL_TIER.intermedio;
+  if(phase === 'descarga') return L.base;
+  return Math.min(L.max, L.base + Math.floor((Math.max(1, week) - 1) / 2));
+}
+// Elige el ejercicio de un patrón: el escalón más cercano al objetivo (antes uno más fácil que uno
+// más difícil), con equipo antes que peso corporal en el mismo escalón y, entre los empatados,
+// rota según `rot` (determinista: la misma propuesta da siempre lo mismo).
+export function ladderPick(pat, { equip, exclude = new Set(), used = new Set(), group = 'full', level, tier, rot = 0, age = 0 } = {}){
+  const L = LEVEL_TIER[level] || LEVEL_TIER.intermedio, target = tier || L.base;
+  const hasGear = [...equip].some(k => k !== 'bodyweight');
+  const cands = [];
+  (LADDERS[pat] || []).forEach((ids, i) => ids.forEach(id => {
+    const e = getExercise(id);
+    if(!e || e.dup || used.has(id) || exclude.has(id) || !matchGroup(e, group) || !e.equipment.some(k => equip.has(k)) || (age >= 60 && e.explosive)) return;
+    const t = i + 1, d = t - target;
+    // Con equipo: mejor una variante con carga un escalón por debajo que una solo con peso corporal
+    const loadable = e.equipment.some(k => k !== 'bodyweight' && equip.has(k));
+    cands.push({ e, t, score: (d > 0 ? d * 12 : -d * 10) + (t > L.max ? 15 : 0) + (hasGear && !loadable ? 11 : 0) });
+  }));
+  if(!cands.length) return null;
+  const best = Math.min(...cands.map(c => c.score));
+  const top = cands.filter(c => c.score === best).sort((a, b) => a.e.id.localeCompare(b.e.id));
+  return top[((rot % top.length) + top.length) % top.length].e;
+}
+// Patrones principales de cada sesión (rot alterna variantes: sentadilla/zancada, horizontal/vertical)
+export function sessionPatterns(group, rot = 0){
+  const odd = Math.abs(rot) % 2 === 1;
+  if(group === 'full')  return odd ? ['lunge','hinge','vpush','hpull','squat','hpush','vpull'] : ['squat','hinge','hpush','hpull','lunge','vpush','vpull'];
+  if(group === 'lower') return odd ? ['squat','hinge','lunge'] : ['squat','lunge','hinge'];
+  if(group === 'upper') return odd ? ['vpush','hpull','hpush','vpull'] : ['hpush','hpull','vpush','vpull'];
+  return [];
+}
+// Dosis de un ejercicio para una población (la usa la programación al cambiar de variante)
+export function stepDose(ex, populations = []){
+  const pop = populationRules(populations), d = exerciseDosing(ex);
+  return { cat:d.cat, reps:d.reps, rir:shiftRir(d.rir, pop.rirPlus, pop.minRir), rest: pop.longRest ? Math.max(d.rest, 120) : d.rest };
 }
 function selectRotating(pool, g, n, bias){
   const seq = g==='upper' ? ['chest','back','shoulder','biceps','triceps']
@@ -1701,6 +1777,23 @@ export function buildGuidedPlan(group, equip, minutes, opts={}){
 
   // Selección por aislamiento rotativo (upper/full) o balanceada; ajuste fino por tiempo.
   let mainList = selectRotating(pool, g, MAX_MAIN, bias);
+  // Movimientos principales por escaleras de progresión: escalón según nivel y semana, y variante según
+  // el equipo disponible (rotando entre sesiones). El resto de huecos se rellena como antes.
+  const tierNow = opts.tier || tierFor(level, opts.week || 1, opts.phase);
+  const rot = Number.isFinite(opts.rot) ? opts.rot : Math.floor(Math.random() * 6);
+  const poolIds = new Set(pool.map(e => e.id)), picked = [], pickedPat = new Map();
+  sessionPatterns(g, rot).forEach((pat, k) => {
+    const e = ladderPick(pat, { equip, exclude, used: new Set([...warmIds, ...picked.map(x => x.id)]), group: g, level, tier: tierNow, rot: rot + k, age });
+    if(e && poolIds.has(e.id)){ picked.push(e); pickedPat.set(e.id, pat); }
+  });
+  if(picked.length){
+    const usedPats = new Set(pickedPat.values());
+    mainList = [...picked, ...mainList.filter(e => !pickedPat.has(e.id) && !usedPats.has(patternOf(e.id)))];
+  }
+  // El relleno también respeta el nivel: principiantes sin explosivos ni variantes de escalones altos
+  const LT = LEVEL_TIER[level] || LEVEL_TIER.intermedio;
+  const fits = e => pickedPat.has(e.id) || ((tierOf(e.id) || 0) <= LT.max + 1 && !(level === 'principiante' && e.explosive));
+  if(mainList.filter(fits).length >= MIN_MAIN) mainList = mainList.filter(fits);
   // Fuerza / powerlifting: los básicos primero (sentadilla, press, peso muerto con barra)
   if(objective==='fuerza') mainList = [...mainList].sort((a,b)=>(exerciseDosing(b).cat==='Básico')-(exerciseDosing(a).cat==='Básico'));
   // Rendimiento: bloque de potencia y velocidad al inicio (si la población lo permite)
@@ -1731,6 +1824,7 @@ export function buildGuidedPlan(group, equip, minutes, opts={}){
       st = mk(ex,'reps',sets,hi,0,'main', `${lo}-${hi}`);  // el contador usa el extremo alto
     }
     st.cat = dose.cat; st.rir = shiftRir(dose.rir, pop.rirPlus, pop.minRir); st.rest = pop.longRest ? Math.max(dose.rest, 120) : dose.rest;
+    if(pickedPat.has(ex.id)) st.pat = pickedPat.get(ex.id);   // la programación puede cambiar la variante por semana
     const mainCount = steps.filter(s=>s.phase==='main').length;
     const mainSets = steps.filter(s=>s.phase==='main').reduce((a,s)=>a+s.sets,0);
     if(mainCount>=MAX_MAIN) break;
@@ -1753,7 +1847,7 @@ export function buildGuidedPlan(group, equip, minutes, opts={}){
   // en bloques de 3, quita el último para dejar bloques limpios (3 o 3+2).
   const mainIdx = () => steps.map((s,i)=>s.phase==='main'?i:-1).filter(i=>i>=0);
   if(mainIdx().length % 3 === 1 && mainIdx().length > MIN_MAIN) steps.splice(mainIdx().pop(),1);
-  return { steps, estMin:Math.round(total()/60), minutes, goal:meta, objective, notes:pop.notes };
+  return { steps, estMin:Math.round(total()/60), minutes, goal:meta, objective, notes:pop.notes, tier:tierNow, exclude:[...exclude] };
 }
 
 // Filtra por equipamiento seleccionado (set de claves) y texto de búsqueda

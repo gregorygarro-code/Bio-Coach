@@ -7,7 +7,7 @@
 //  - Progresión semanal: Base (aprender y ajustar cargas, más RIR) → Progreso (series efectivas,
 //    +1 serie en los dos primeros ejercicios desde la 2.ª semana de progreso) → Descarga
 //    (la mitad de series, más RIR y sin bloque final) cuando el bloque dura 4 semanas o más.
-import { buildGuidedPlan, capsFromDetail, OBJECTIVES, GROUPS } from './exercises.js?v=77';
+import { buildGuidedPlan, capsFromDetail, OBJECTIVES, GROUPS, ladderPick, tierFor, getExercise, stepDose } from './exercises.js?v=78';
 
 export const WEEKDAY = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 export const SPLITS = {
@@ -59,7 +59,7 @@ export function shiftRir(rir, by){
 // Paso generado → JSON prescrito (lo que lee prescribed.js en la app del cliente)
 export function serializeStep(s){
   const hold = s.mode === 'hold';
-  const out = { id: s.id, phase: s.phase, mode: s.mode, sets: s.sets || 1, rest: s.rest, rir: s.rir, cat: s.cat, fn: s.fn, fmt: s.fmt };
+  const out = { id: s.id, phase: s.phase, mode: s.mode, sets: s.sets || 1, rest: s.rest, rir: s.rir, cat: s.cat, fn: s.fn, fmt: s.fmt, pat: s.pat };
   if(hold) out.secs = s.secs; else out.reps = String(s.repsLabel || s.reps);
   return JSON.parse(JSON.stringify(out));
 }
@@ -80,15 +80,41 @@ export function applyPhase(steps, phase, progIndex = 0){
     });
 }
 
-// Plantilla de un día (ejercicios fijos para todo el bloque)
-export function makeTemplate(cp, group, exclude = new Set()){
+// Plantilla de un día: estructura de la sesión (calentamiento, bloques, core, cardio). Los movimientos
+// principales llevan su patrón (`pat`) y la variante concreta se elige en cada semana (progresión y rotación).
+export function makeTemplate(cp, group, exclude = new Set(), slot = 0){
   const equip = capsFromDetail(new Set(['bodyweight', ...(cp.equipment || [])]));
   const goal = cp.zone || (OBJECTIVES[cp.objective] || {}).zone || 'progreso';
   const plan = buildGuidedPlan(group, equip, +cp.minutes || 45, {
     goal, level: cp.level, age: cp.age, sex: cp.sex, exclude,
     finisher: cp.finisher ?? undefined, objective: cp.objective, populations: cp.populations || [],
+    week: 1, rot: slot,
   });
-  return { group, steps: plan.steps.map(serializeStep), notes: plan.notes || [], estMin: plan.estMin || null };
+  return { group, steps: plan.steps.map(serializeStep), notes: plan.notes || [], estMin: plan.estMin || null,
+    pick: { caps: [...equip], exclude: plan.exclude || [], level: cp.level || 'intermedio', age: +cp.age || 0, populations: cp.populations || [], slot } };
+}
+
+// Variante de cada movimiento principal para una semana: escalón según nivel y semana, equipo rotando
+// por día y semana (sin azar: la misma propuesta da siempre el mismo resultado).
+export function stepsForWeek(t, week, phase){
+  const pk = t.pick;
+  if(!pk) return t.steps;
+  const equip = new Set(pk.caps), exclude = new Set(pk.exclude), tier = tierFor(pk.level, week, phase);
+  const used = new Set(t.steps.filter(s => !s.pat).map(s => s.id));
+  let k = 0;
+  return t.steps.map(s => {
+    if(!s.pat || s.phase !== 'main') return s;
+    const ex = ladderPick(s.pat, { equip, exclude, used, group: t.group, level: pk.level, tier, rot: pk.slot + (week - 1) + k++, age: pk.age }) || getExercise(s.id);
+    if(!ex) return s;
+    used.add(ex.id);
+    if(ex.id === s.id) return s;
+    const d = stepDose(ex, pk.populations);
+    const hold = ex.type === 'hold';
+    const out = { ...s, id: ex.id, mode: hold ? 'hold' : 'reps', rest: d.rest, rir: d.rir, cat: d.cat };
+    delete out.reps; delete out.secs;
+    if(hold) out.secs = ex.holdDefault || 40; else out.reps = `${d.reps[0]}-${d.reps[1]}`;
+    return out;
+  });
 }
 
 // Sesiones del bloque a partir de las plantillas
@@ -106,11 +132,11 @@ export function sessionsFrom(p){
       const t = p.templates[i];
       out.push({
         key: `s${w + 1}d${i + 1}`, date: keyOf(dt), week: w + 1, weekday: wd, slot: i,
-        phase: ph, phaseLabel: PHASES[ph].label, group: t.group,
+        phase: ph, phaseLabel: PHASES[ph].label, group: t.group, tier: t.pick ? tierFor(t.pick.level, w + 1, ph) : null,
         title: `Semana ${w + 1} · ${PHASES[ph].label} · ${GROUPS[t.group]?.label || t.group}`,
         minutes: p.minutes, estMin: t.estMin ? Math.round(t.estMin * (ph === 'descarga' ? 0.7 : 1)) : null,
         notes: [...(t.notes || []), PHASES[ph].note],
-        steps: applyPhase(t.steps, ph, ph === 'progreso' ? prog : 0),
+        steps: applyPhase(stepsForWeek(t, w + 1, ph), ph, ph === 'progreso' ? prog : 0),
       });
     });
   });
@@ -122,7 +148,7 @@ export function buildProposal(cp, { start = nextMonday(), weeks = 4, weekdays, e
   const n = Math.min(6, Math.max(1, (weekdays && weekdays.length) || +cp.daysPerWeek || 3));
   const days = (weekdays && weekdays.length ? weekdays : pickWeekdays(n, cp.weekdays || [])).slice().sort((a, b) => mondayOrder(a) - mondayOrder(b));
   const split = SPLITS[days.length] || SPLITS[3];
-  const templates = days.map((wd, i) => makeTemplate(cp, split[i], exclude));
+  const templates = days.map((wd, i) => makeTemplate(cp, split[i], exclude, i));
   const obj = OBJECTIVES[cp.objective];
   const p = {
     status: 'sugerida', start, weeks, weekdays: days, minutes: +cp.minutes || 45, zone: cp.zone || '',
@@ -135,7 +161,7 @@ export function buildProposal(cp, { start = nextMonday(), weeks = 4, weekdays, e
 
 // Regenera la plantilla de un día y actualiza ese día en todas las semanas (conserva el resto)
 export function regenerateSlot(p, slot, cp, exclude = new Set()){
-  const t = makeTemplate(cp, p.templates[slot].group, exclude);
+  const t = makeTemplate(cp, p.templates[slot].group, exclude, slot);
   p.templates[slot] = t;
   const fresh = sessionsFrom(p);
   p.sessions = p.sessions.map(s => s.slot === slot ? (fresh.find(f => f.key === s.key) || s) : s);

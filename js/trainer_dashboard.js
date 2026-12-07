@@ -1,18 +1,19 @@
 // Panel del coach · un solo coach (rol 'coach' o 'admin', asignado en la consola de Firebase).
 // Expediente del cliente, programa (lo que usa la app del cliente), planes asignados,
 // valoración del estado físico y guía de nutrición.
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=77';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=78';
+import { patternOf, tierOf, PATTERN_LABEL } from './exercises.js?v=78';
 import { EQUIPMENT_DETAIL, capsFromDetail, buildGuidedPlan, OBJECTIVES, DEFAULT_OBJECTIVE, POPULATIONS,
-         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL } from './exercises.js?v=77';
-import { injuriesToExclude } from './generator.js?v=77';
-import * as C from './coach_calc.js?v=77';
-import * as IQ from './intake.js?v=77';
-import * as PP from './proposal.js?v=77';
-import * as HB from './habits.js?v=77';
-import * as MN from './menu.js?v=77';
-import * as NV from './nutri_view.js?v=77';
-import * as A from './assess.js?v=77';
-import { mountJumpLab } from './jumplab_ui.js?v=77';
+         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL } from './exercises.js?v=78';
+import { injuriesToExclude } from './generator.js?v=78';
+import * as C from './coach_calc.js?v=78';
+import * as IQ from './intake.js?v=78';
+import * as PP from './proposal.js?v=78';
+import * as HB from './habits.js?v=78';
+import * as MN from './menu.js?v=78';
+import * as NV from './nutri_view.js?v=78';
+import * as A from './assess.js?v=78';
+import { mountJumpLab } from './jumplab_ui.js?v=78';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -494,7 +495,8 @@ function sessionStepsHTML(s, si){
     const ex = getExercise(st.id) || { name: st.id, emoji: '' };
     if(st.phase !== last){ html += `<div class="td-phase">${esc(PHASE_LABEL[st.phase] || st.phase)}</div>`; last = st.phase; }
     const hold = st.mode === 'hold';
-    const meta = [st.fmt && st.fmt.label, st.cat, st.rir && 'RIR ' + st.rir, !st.fmt && st.fn, ...(st.phase === 'main' ? methodTags(ex) : [])].filter(Boolean).join(' · ');
+    const pat = st.phase === 'main' && (st.pat || patternOf(st.id)), lvl = pat && tierOf(st.id);
+    const meta = [pat && `${PATTERN_LABEL[pat]} · escalón ${lvl}`, st.fmt && st.fmt.label, st.cat, st.rir && 'RIR ' + st.rir, !st.fmt && st.fn, ...(st.phase === 'main' ? methodTags(ex) : [])].filter(Boolean).join(' · ');
     html += `<div class="td-step" data-s="${si}" data-k="${k}">
       <span class="nm">${ex.emoji || ''} ${esc(ex.name)}<small>${esc(meta)}</small></span>
       <input type="number" min="1" max="10" data-f="sets" value="${st.sets || 1}" aria-label="Series" />
@@ -512,13 +514,15 @@ function renderReview(){
   $('#pp-status').textContent = STATUS_LABEL[p.status] || p.status;
   const ro = p.status === 'aprobada' || p.status === 'descartada';
   const dates = p.sessions.map(s => s.date).sort();
+  const tiers = [...new Set(p.sessions.map(s => s.tier).filter(Boolean))];
   $('#pp-summary').textContent = p.sessions.length
     ? `${p.sessions.length} sesiones · ${p.weekdays.map(d => PP.WEEKDAY[d]).join(', ')} · del ${fmtDay(dates[0])} al ${fmtDay(dates[dates.length - 1])}`
+      + (tiers.length ? ` · progresión por escalones ${Math.min(...tiers)}→${Math.max(...tiers)} con rotación del equipo disponible` : '')
     : 'Sin sesiones.';
   const weeks = [...new Set(p.sessions.map(s => s.week))].sort((a, b) => a - b);
   box.innerHTML = weeks.map(w => {
     const ss = p.sessions.map((s, i) => [s, i]).filter(([s]) => s.week === w);
-    return `<details class="td-week" ${w === weeks[0] ? 'open' : ''}><summary>Semana ${w} · ${esc(ss[0][0].phaseLabel)}<small>${ss.length} sesiones</small></summary>
+    return `<details class="td-week" ${w === weeks[0] ? 'open' : ''}><summary>Semana ${w} · ${esc(ss[0][0].phaseLabel)}${ss[0][0].tier ? ` · escalón ${ss[0][0].tier}` : ''}<small>${ss.length} sesiones</small></summary>
       ${ss.map(([s, i]) => `<details class="td-sess"><summary><b>${esc(fmtDay(s.date))}</b><span>${esc(GROUPS[s.group]?.label || s.group)}</span>
         <span class="muted small">${s.steps.length} ejercicios${s.estMin ? ' · ~' + s.estMin + ' min' : ''}</span></summary>
         <div class="td-sess-body">${(s.notes || []).map(n => `<p class="td-hint">${esc(n)}</p>`).join('')}

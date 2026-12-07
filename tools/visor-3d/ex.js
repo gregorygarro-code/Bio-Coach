@@ -210,4 +210,34 @@ export const EX = {
         ['hip' + b]:{ flex:-20, abd:4 }, ['kn' + b]:{ flex:102 }, ['an' + b]:{ flex:-48 } }); };
     return [{ t:0, p:stand }, { t:0.7, p:lunge('R') }, { t:1.5, p:stand }, { t:2.2, p:lunge('L') }];
   })() },
+
+  sentadilla_sumo:{ cam:{ az:-22, el:12 }, prop:'db', dur:3, keys:(() => {
+    const arms = { shL:{ flex:6, abd:-14 }, shR:{ flex:6, abd:-14 }, elL:{ flex:8 }, elR:{ flex:8 } };
+    const up = merge(arms, { root:{ pitch:4 }, hipL:{ abd:26, rot:28, flex:4 }, hipR:{ abd:26, rot:28, flex:4 }, knL:{ flex:6 }, knR:{ flex:6 } });
+    const down = merge({ shL:{ flex:22, abd:-12 }, shR:{ flex:22, abd:-12 }, elL:{ flex:8 }, elR:{ flex:8 } },
+      { root:{ pitch:16 }, hipL:{ abd:34, rot:30, flex:88 }, hipR:{ abd:34, rot:30, flex:88 }, knL:{ flex:104 }, knR:{ flex:104 }, anL:{ flex:14 }, anR:{ flex:14 }, chest:{ flex:-6 } });
+    return [{ t:0, p:up }, { t:1.1, p:down }, { t:1.5, p:down }, { t:2.5, p:up }];
+  })() },
+  landmine_rdl:{ cam:{ az:-78, el:10 }, prop:'landmine', lm:{ side:'front', dist:1.75 }, dur:3, keys:(() => {
+    const up = { root:{ pitch:4 }, hipL:{ flex:6, abd:5 }, hipR:{ flex:6, abd:5 }, knL:{ flex:12 }, knR:{ flex:12 }, anL:{ flex:4 }, anR:{ flex:4 },
+      shL:{ flex:8, abd:-8 }, shR:{ flex:8, abd:-8 }, elL:{ flex:6 }, elR:{ flex:6 } };
+    const down = { root:{ pitch:66 }, hipL:{ flex:72, abd:5 }, hipR:{ flex:72, abd:5 }, knL:{ flex:22 }, knR:{ flex:22 }, anL:{ flex:12 }, anR:{ flex:12 },
+      shL:{ flex:62, abd:-8 }, shR:{ flex:62, abd:-8 }, elL:{ flex:6 }, elR:{ flex:6 }, neck:{ flex:-14 } };
+    return [{ t:0, p:up }, { t:1.2, p:down }, { t:1.5, p:down }, { t:2.6, p:up }];
+  })() },
+  landmine_meadows_row:{ cam:{ az:-20, el:16 }, prop:'landmine', lm:{ side:'front', dist:0.42, lateral:1.55, hand:'R' }, dur:1.5, keys:(() => {
+    const base = { root:{ pitch:52 }, hipL:{ flex:80, abd:6 }, knL:{ flex:46 }, anL:{ flex:16 }, hipR:{ flex:38, abd:10 }, knR:{ flex:18 }, anR:{ flex:6 },
+      shL:{ flex:62, abd:8 }, elL:{ flex:88 }, neck:{ flex:-12 } };
+    return [
+      { t:0,   p:merge(base, { shR:{ flex:60, abd:6 }, elR:{ flex:6 }, chest:{ twist:-4 } }) },
+      { t:0.6, p:merge(base, { shR:{ flex:-8, abd:26 }, elR:{ flex:104 }, chest:{ twist:10 } }) },
+      { t:0.8, p:merge(base, { shR:{ flex:-10, abd:26 }, elR:{ flex:108 }, chest:{ twist:11 } }) },
+    ];
+  })() },
+  landmine_chest_press:{ cam:{ az:-76, el:10 }, prop:'landmine', lm:{ side:'front', dist:1.6 }, dur:1.5, keys:(() => {
+    const legs = { root:{ pitch:12 }, hipL:{ flex:24, abd:4 }, hipR:{ flex:-8, abd:4 }, knL:{ flex:20 }, knR:{ flex:6 }, anL:{ flex:8 }, anR:{ flex:-6 } };
+    const chest = merge(legs, { shL:{ flex:40, abd:14, hz:-24 }, shR:{ flex:40, abd:14, hz:-24 }, elL:{ flex:126 }, elR:{ flex:126 } });
+    const out = merge(legs, { shL:{ flex:96, abd:6, hz:-12 }, shR:{ flex:96, abd:6, hz:-12 }, elL:{ flex:6 }, elR:{ flex:6 } });
+    return [{ t:0, p:chest }, { t:0.6, p:out }, { t:0.8, p:out }];
+  })() },
 };
