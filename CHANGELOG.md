@@ -1,5 +1,10 @@
 # Registro de cambios — FitCoach Casa
 
+## «Rutina guiada del día» más clara
+- Texto de introducción en lenguaje sencillo y preguntas directas: «¿Cuánto tiempo tienes?» y «¿Cómo quieres terminar?».
+- Debajo de las opciones se explica la elegida (qué es y cuánto dura); antes solo estaba en un texto emergente
+  que en el móvil no se ve. «Sin WOD» pasa a «Cardio suave» (si hay máquina de cardio) o «Sin cardio».
+
 ## Progresiones por nivel y rotación del equipo
 - **Escaleras de progresión** por patrón (5 escalones), p. ej. sentadilla: sin peso → goblet o landmine → sumo →
   Smith o prensa → libre con barra; también zancada, bisagra de cadera, empuje y tracción horizontal y vertical.

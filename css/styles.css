@@ -1268,3 +1268,6 @@ a.btn{ text-decoration:none; display:inline-block; text-align:center; }
 @keyframes ar-blink{0%{opacity:1}50%{opacity:.4}}
 @media(max-width:420px){ .ar-main{grid-template-columns:1fr;justify-items:center} .ar-stats{width:100%} }
 @media(prefers-reduced-motion:reduce){ .ar-avatar svg,.ar-float.go,.ar-levelup{animation:none} .ar-float.go{opacity:1} }
+
+.finisher-info{margin:8px 0 0;font-size:13.5px;color:var(--muted);background:var(--panel2);border-radius:12px;padding:8px 12px}
+.finisher-info b{color:var(--txt)}
