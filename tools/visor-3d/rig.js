@@ -94,7 +94,7 @@ function dumbbell(hand){
   const g = new THREE.Group();
   const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.2, 14), black); bar.rotation.z = Math.PI / 2; g.add(bar);
   for(const x of [-0.085, 0.085]){ const p = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.06, 24), black); p.rotation.z = Math.PI / 2; p.position.x = x; p.castShadow = true; g.add(p); }
-  g.position.set(0, -0.035, 0); hand.add(g); return g;
+  g.position.set(0, dbOffset, 0); hand.add(g); return g;
 }
 const bandMat = new THREE.LineBasicMaterial({ color: 0xd93025 });
 const bandLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), bandMat);
@@ -145,6 +145,136 @@ function landmineUpdate(){
   cylBetween(lm.plates[1], at(-0.23), at(-0.19));
 }
 
+
+// ---------- equipo de gimnasio (ex.gear) ----------
+// ex.gear(R) → lista de piezas. R(nombre) da puntos del cuerpo en la postura inicial (t = 0) para
+// colocar bancos, columnas y máquinas. Estáticas: {k:'box', size:[x,y,z], at:[x,y,z], rot:[rx,ry,rz]},
+// {k:'cyl', r, a:[..], b:[..]}, {k:'disc', r, w, at:[..], axis:'x'|'y'|'z'}. Dinámicas (cada fotograma):
+// {k:'bar', at:'hands'|'traps'|'hips'|'clav', len, plate (radio), smith} barra libre, Z o de multipower;
+// {k:'cable', from:[..], to:punto, handle:'d'|'rope'|'bar'|'strap'|'none'} polea → mano/tobillo;
+// {k:'lever', pivot:[..], to:punto, pad:largo} brazo de máquina; {k:'follow', to:punto, size, off, rot} pieza
+// que acompaña a un punto (plataforma, carro, asiento); {k:'wheel', to:punto} rueda abdominal.
+// `f:1` en una pieza estática la incluye en el encuadre.
+const tmpV = new THREE.Vector3();
+const PTS = {
+  haL: () => wp(body.haL, 0, -0.045, 0), haR: () => wp(body.haR, 0, -0.045, 0),
+  hands: () => PTS.haL().add(PTS.haR()).multiplyScalar(0.5),
+  footL: () => wp(body.anL, 0, -0.065, 0.05), footR: () => wp(body.anR, 0, -0.065, 0.05),
+  feet: () => PTS.footL().add(PTS.footR()).multiplyScalar(0.5),
+  toeL: () => wp(body.anL, 0, -0.06, 0.15), toeR: () => wp(body.anR, 0, -0.06, 0.15),
+  toes: () => PTS.toeL().add(PTS.toeR()).multiplyScalar(0.5),
+  anL: () => wp(body.anL, 0, -0.02, 0), anR: () => wp(body.anR, 0, -0.02, 0),
+  shinL: () => wp(body.knL, 0, -0.34, 0.075), shinR: () => wp(body.knR, 0, -0.34, 0.075),
+  shins: () => PTS.shinL().add(PTS.shinR()).multiplyScalar(0.5),
+  calfL: () => wp(body.knL, 0, -0.34, -0.075), calfR: () => wp(body.knR, 0, -0.34, -0.075),
+  calves: () => PTS.calfL().add(PTS.calfR()).multiplyScalar(0.5),
+  thighL: () => wp(body.hipL, 0, -0.33, 0.1), thighR: () => wp(body.hipR, 0, -0.33, 0.1),
+  thighs: () => PTS.thighL().add(PTS.thighR()).multiplyScalar(0.5),
+  kneeOutL: () => wp(body.knL, 0.075, 0.02, 0), kneeOutR: () => wp(body.knR, -0.075, 0.02, 0),
+  kneeInL: () => wp(body.knL, -0.07, 0.02, 0), kneeInR: () => wp(body.knR, 0.07, 0.02, 0),
+  traps: () => wp(body.chest, 0, 0.29, -0.1), clav: () => wp(body.chest, 0, 0.27, 0.13),
+  hips: () => wp(root, 0, -0.02, 0.16), pelvis: () => wp(root, 0, -0.13, -0.01), seatBack: () => wp(root, 0, -0.04, -0.16),
+  back: () => wp(body.chest, 0, 0.14, -0.15), chestF: () => wp(body.chest, 0, 0.14, 0.15),
+  elL: () => wp(body.elL), elR: () => wp(body.elR), shL: () => wp(body.shL), shR: () => wp(body.shR),
+  head: () => wp(body.head, 0, 0.12, 0), root: () => wp(root),
+};
+const pt = (name) => Array.isArray(name) ? new THREE.Vector3(...name) : PTS[name]();
+const lateral = (node) => wp(node, 1, 0, 0).sub(wp(node)).normalize();
+const XAX = new THREE.Vector3(1, 0, 0);
+let gear = null;
+function gearClear(){ if(gear){ scene.remove(gear.g); gear = null; } }
+function mesh(geo, parent){ const m = new THREE.Mesh(geo, black); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; }
+function barGroup(len, plateR, nPlates){
+  const g = new THREE.Group();
+  const bar = mesh(new THREE.CylinderGeometry(0.014, 0.014, len, 14), g); bar.rotation.z = Math.PI / 2;
+  if(plateR){
+    for(const s of [1, -1]){
+      const sl = mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.36, 14), g); sl.rotation.z = Math.PI / 2; sl.position.x = s * (len / 2 - 0.18);
+      for(let i = 0; i < nPlates; i++){ const p = mesh(new THREE.CylinderGeometry(plateR - i * 0.04, plateR - i * 0.04, 0.045, 32), g);
+        p.rotation.z = Math.PI / 2; p.position.x = s * (len / 2 - 0.33 + i * 0.05); }
+      const c = mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.03, 18), g); c.rotation.z = Math.PI / 2; c.position.x = s * (len / 2 - 0.36);
+    }
+  }
+  return g;
+}
+function gearSetup(ex){
+  gearClear();
+  if(!ex.gear) return;
+  setPose(poseAt(ex, 0));
+  const g = new THREE.Group(); scene.add(g);
+  const dyn = [], frame = [];
+  const R = (n, dx = 0, dy = 0, dz = 0) => pt(n).add(new THREE.Vector3(dx, dy, dz)).toArray();
+  for(const it of ex.gear(R)){
+    if(it.k === 'box'){
+      const m = mesh(new THREE.BoxGeometry(...it.size), g); m.position.set(...it.at);
+      if(it.rot) m.rotation.set(...it.rot.map(a => a * D), 'YXZ');
+      if(it.f){ m.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(m); frame.push(bb.min.clone(), bb.max.clone()); }
+    }else if(it.k === 'cyl'){
+      const m = mesh(new THREE.CylinderGeometry(it.r, it.r, 1, 20), g); cylBetween(m, new THREE.Vector3(...it.a), new THREE.Vector3(...it.b));
+      if(it.f) frame.push(new THREE.Vector3(...it.a), new THREE.Vector3(...it.b));
+    }else if(it.k === 'disc'){
+      const m = mesh(new THREE.CylinderGeometry(it.r, it.r, it.w || 0.04, 28), g); m.position.set(...it.at);
+      if(it.axis === 'x') m.rotation.z = Math.PI / 2; else if(it.axis === 'z') m.rotation.x = Math.PI / 2;
+    }else if(it.k === 'bar'){
+      const len = it.len || 1.9, b = barGroup(len, it.plate ?? 0.21, it.plates || 2); g.add(b);
+      const node = it.at === 'traps' || it.at === 'clav' ? body.chest : root;
+      const place = () => {
+        const c = it.at && it.at !== 'hands' ? pt(it.at) : PTS.hands();
+        if(it.lock) { c.x = it.lock[0]; c.z = it.lock[1]; }
+        let d = it.at && it.at !== 'hands' ? lateral(node) : PTS.haL().sub(PTS.haR());
+        if(d.length() < 0.15) d = lateral(root); d.normalize();
+        b.position.copy(c); b.quaternion.setFromUnitVectors(XAX, d);
+        return { c, d };
+      };
+      const { c, d } = place();
+      if(it.smith){ it.lock = [c.x, c.z];
+        for(const s of [1, -1]){ const e = c.clone().addScaledVector(d, s * (len / 2 - 0.1)); e.y = 0;
+          const rail = mesh(new THREE.CylinderGeometry(0.022, 0.022, 2.2, 14), g); rail.position.set(e.x, 1.1, e.z);
+          const foot = mesh(new THREE.BoxGeometry(0.12, 0.04, 0.5), g); foot.position.set(e.x, 0.02, e.z); foot.quaternion.setFromUnitVectors(XAX, d); }
+        const top = mesh(new THREE.CylinderGeometry(0.025, 0.025, len - 0.2, 14), g); top.position.set(c.x, 2.2, c.z); top.quaternion.setFromUnitVectors(UP, d);
+      }
+      dyn.push(() => { const { c, d } = place(); frame.push(c.clone().addScaledVector(d, len / 2), c.clone().addScaledVector(d, -len / 2)); });
+    }else if(it.k === 'cable'){
+      const from = new THREE.Vector3(...it.from);
+      const pul = mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.03, 24), g); pul.position.copy(from);
+      const wire = mesh(new THREE.CylinderGeometry(0.005, 0.005, 1, 8), g);
+      const h = it.handle === 'none' ? null : mesh(it.handle === 'bar' ? new THREE.CylinderGeometry(0.014, 0.014, it.barLen || 0.5, 12)
+        : it.handle === 'rope' ? new THREE.CylinderGeometry(0.02, 0.02, 0.32, 12) : new THREE.CylinderGeometry(0.018, 0.018, 0.13, 12), g);
+      dyn.push(() => {
+        const to = pt(it.to); cylBetween(wire, from, to); wire.scale.x = wire.scale.z = 1;
+        const u = to.clone().sub(from).normalize();
+        pul.quaternion.setFromUnitVectors(UP, new THREE.Vector3(-u.z, 0, u.x).lengthSq() > 1e-4 ? new THREE.Vector3(-u.z, 0, u.x).normalize() : XAX);
+        if(h){ h.position.copy(to);
+          const ax = it.handle === 'bar' || it.handle === 'rope' ? (it.to === 'hands' ? PTS.haL().sub(PTS.haR()).normalize() : lateral(root)) : lateral(root);
+          if(it.handle === 'strap'){ h.position.copy(to); h.quaternion.setFromUnitVectors(UP, lateral(root)); }
+          else h.quaternion.setFromUnitVectors(UP, ax); }
+      });
+      if(it.f) frame.push(from.clone());
+    }else if(it.k === 'lever'){
+      const pv = new THREE.Vector3(...it.pivot);
+      const rod = mesh(new THREE.CylinderGeometry(it.r || 0.02, it.r || 0.02, 1, 12), g);
+      const hub = mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.06, 20), g); hub.position.copy(pv); hub.quaternion.setFromUnitVectors(UP, lateral(root));
+      const pad = it.pad ? mesh(new THREE.CylinderGeometry(it.padR || 0.05, it.padR || 0.05, it.pad, 20), g) : null;
+      dyn.push(() => { const to = pt(it.to); if(it.off) to.add(new THREE.Vector3(...it.off)); cylBetween(rod, pv, to);
+        if(pad){ pad.position.copy(to); pad.quaternion.setFromUnitVectors(UP, it.padAxis ? new THREE.Vector3(...it.padAxis).normalize() : lateral(root)); } });
+    }else if(it.k === 'follow'){
+      const m = mesh(new THREE.BoxGeometry(...it.size), g); if(it.rot) m.rotation.set(...it.rot.map(a => a * D), 'YXZ');
+      const fixed = it.axis ? new THREE.Vector3(...it.axis) : null;   // solo se mueve a lo largo de este eje
+      const p0 = pt(it.to).add(new THREE.Vector3(...(it.off || [0, 0, 0])));
+      dyn.push(() => { const p = pt(it.to).add(new THREE.Vector3(...(it.off || [0, 0, 0])));
+        if(fixed){ const n = fixed.clone().normalize(); p.copy(p0).addScaledVector(n, p.clone().sub(p0).dot(n)); }
+        m.position.copy(p); });
+    }else if(it.k === 'wheel'){
+      const w = mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.06, 28), g);
+      const ax = mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.36, 12), g);
+      dyn.push(() => { const p = pt(it.to || 'hands'); p.y = 0.09; w.position.copy(p); ax.position.copy(p);
+        const d = PTS.haL().sub(PTS.haR()).normalize(); w.quaternion.setFromUnitVectors(UP, d); ax.quaternion.setFromUnitVectors(UP, d); });
+    }
+  }
+  gear = { g, dyn, frame };
+}
+function gearUpdate(){ if(gear){ gear.frame.length = gear.frameStatic ?? gear.frame.length; gear.dyn.forEach(f => f()); } }
+
 // ---------- poses ----------
 // Ángulos en grados. flex>0 = hacia delante; abd>0 = hacia fuera; rot = giro sobre el eje del hueso.
 // Hombro/cadera: primero abducción (plano frontal), luego flexión (plano sagital); hz = giro
@@ -168,6 +298,8 @@ function setPose(P){
   body.neck.rotation.set(g('neck', 'flex') * D, g('neck', 'twist') * D, 0);
   for(const [k, s] of [['L', 1], ['R', -1]]){
     limbRot(body['sh' + k], g('sh' + k, 'flex'), g('sh' + k, 'abd'), g('sh' + k, 'rot'), g('sh' + k, 'hz'), s);
+    body['sh' + k].position.y = SH_Y + g('sh' + k, 'up');                 // encogimiento de hombros (m)
+    body['ha' + k].rotation.set(g('ha' + k, 'flex') * D, 0, 0);             // muñeca (>0 flexión palmar con la palma arriba)
     body['el' + k].rotation.set(-g('el' + k, 'flex') * D, 0, 0);
     limbRot(body['hip' + k], g('hip' + k, 'flex'), g('hip' + k, 'abd'), g('hip' + k, 'rot'), g('hip' + k, 'hz'), s);
     body['kn' + k].rotation.set(g('kn' + k, 'flex') * D, 0, 0);
@@ -175,12 +307,16 @@ function setPose(P){
   }
   scene.updateMatrixWorld(true);
   // apoyo en el suelo: el punto más bajo toca y = 0 (+ salto)
-  const pts = contactPoints();
-  const minY = Math.min(...pts.map(p => p.y));
-  root.position.y += -minY + (g('root', 'air') || 0);
+  if(absY) root.position.y = g('root', 'y');
+  else if(fixedY != null) root.position.y = fixedY + (g('root', 'air') || 0);
+  else { const pts = contactPoints(); const minY = Math.min(...pts.map(p => p.y)); root.position.y += -minY + (g('root', 'air') || 0) + liftY; }
   scene.updateMatrixWorld(true);
+  if(hangAt){ const h = wp(body.haL, 0, -0.045, 0).add(wp(body.haR, 0, -0.045, 0)).multiplyScalar(0.5);
+    root.position.add(hangAt.clone().sub(h)); scene.updateMatrixWorld(true); }
 }
 const tmp = new THREE.Vector3();
+let fixedY = null, liftY = 0, absY = false, hangAt = null;
+const SH_Y = 0.235;   // altura del hombro en el tórax (ver esqueleto)   // ex.lift: el suelo de apoyo está más alto (cinta de correr, step)    // ex.fixY: altura fija de la pelvis (apoyado en máquina/banco); ex.lockY: la de la postura inicial
 function wp(n, x = 0, y = 0, z = 0){ return n.localToWorld(new THREE.Vector3(x, y, z)); }
 function contactPoints(){
   const out = [];
@@ -222,7 +358,8 @@ function poseAt(ex, time){
 // ---------- cámara: encuadre fijo que abarca toda la animación ----------
 function frameCamera(ex){
   const box = new THREE.Box3();
-  for(let i = 0; i < 24; i++){ setPose(poseAt(ex, i / 24 * (ex.dur || 3))); propsUpdate(ex, i / 24 * (ex.dur || 3)); bodyPoints().forEach(p => box.expandByPoint(p)); }
+  for(let i = 0; i < 24; i++){ setPose(poseAt(ex, i / 24 * (ex.dur || 3))); propsUpdate(ex, i / 24 * (ex.dur || 3)); bodyPoints().forEach(p => box.expandByPoint(p));
+    if(gear) gear.frame.forEach(p => box.expandByPoint(p)); }
   if(lm && !(ex.lm && ex.lm.crop)) box.expandByPoint(lm.A);   // que se vea el anclaje del landmine
   box.expandByPoint(new THREE.Vector3(box.min.x, 0, box.min.z));
   const c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
@@ -235,7 +372,7 @@ function frameCamera(ex){
 }
 
 function propsUpdate(ex, time){
-  landmineUpdate();
+  landmineUpdate(); gearUpdate();
   bandLine.visible = ex.prop === 'band' || ex.prop === 'legband';
   if(bandLine.visible){
     const a = ex.prop === 'band' ? wp(body.haL, 0, -0.035, 0) : wp(body.knL, 0, -0.1, 0);
@@ -262,15 +399,28 @@ function propsUpdate(ex, time){
 }
 
 const dbs = [];
+let dbOffset = -0.035;
 export function setup(ex){
+  dbOffset = ex.dbOff ?? -0.035;
   dbs.forEach(g => g.parent.remove(g)); dbs.length = 0;
   if(ex.prop === 'db' || ex.prop === 'db2'){ dbs.push(dumbbell(body.haR)); if(ex.prop === 'db2') dbs.push(dumbbell(body.haL)); }
   if(rope){ scene.remove(rope); rope = null; }
+  fixedY = ex.fixY ?? null; liftY = ex.lift || 0; absY = !!ex.absY; hangAt = ex.hang ? new THREE.Vector3(...ex.hang) : null;
+  if(ex.lockY){ fixedY = null; setPose(poseAt(ex, 0)); fixedY = root.position.y; }
   landmineSetup(ex);
+  gearSetup(ex);
+  if(gear) gear.frameStatic = gear.frame.length;
   frameCamera(ex);
 }
 export function draw(ex, time){
   setPose(poseAt(ex, time)); propsUpdate(ex, time);
   renderer.render(scene, camera);
   return renderer.domElement.toDataURL('image/png');
+}
+
+// Control de calidad: punto más bajo del cuerpo y valores no finitos en el instante `time`
+export function probe(ex, time){
+  setPose(poseAt(ex, time)); propsUpdate(ex, time);
+  const pts = bodyPoints();
+  return { minY: Math.min(...pts.map(p => p.y)), nan: pts.some(p => !isFinite(p.x + p.y + p.z)) };
 }

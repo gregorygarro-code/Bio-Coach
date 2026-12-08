@@ -2,7 +2,7 @@
 // Cachea los estáticos locales (HTML, CSS, JS, JSON de ejercicios, iconos) para
 // funcionar sin conexión y sin servidor. Los recursos externos (MediaPipe, fuentes,
 // Supabase) se cachean bajo demanda tras el primer uso.
-const V = 'v81';
+const V = 'v82';
 const CACHE = 'fitcoach-' + V;
 
 // Estáticos locales a precachear. Las rutas con ?v= deben coincidir con index.html.
@@ -14,24 +14,24 @@ const ASSETS = [
   'apple-touch-icon.png',
   'icon-192.png',
   'og-image.svg',
-  'brand/logo/grego-horizontal-corto-color.svg?v=81',
-  'css/styles.css?v=81',
-  'js/app.js?v=81',
-  'js/exercises.js?v=81',
-  'js/biomech.js?v=81',
-  'js/generator.js?v=81',
-  'js/demos.js?v=81',
-  'js/pose.js?v=81',
-  'js/utils.js?v=81',
-  'js/menu.js?v=81',
-  'js/meals.js?v=81',
-  'js/arcade.js?v=81',
-  'js/audio.js?v=81',
-  'js/storage.js?v=81',
-  'js/api.js?v=81',
-  'js/config.js?v=81',
-  'data/exercises.json?v=81',
-  'media/3d/index.json?v=81',   // los vídeos 3D se cachean al verlos (app.js los pide enteros)
+  'brand/logo/grego-horizontal-corto-color.svg?v=82',
+  'css/styles.css?v=82',
+  'js/app.js?v=82',
+  'js/exercises.js?v=82',
+  'js/biomech.js?v=82',
+  'js/generator.js?v=82',
+  'js/demos.js?v=82',
+  'js/pose.js?v=82',
+  'js/utils.js?v=82',
+  'js/menu.js?v=82',
+  'js/meals.js?v=82',
+  'js/arcade.js?v=82',
+  'js/audio.js?v=82',
+  'js/storage.js?v=82',
+  'js/api.js?v=82',
+  'js/config.js?v=82',
+  'data/exercises.json?v=82',
+  'media/3d/index.json?v=82',   // los vídeos 3D se cachean al verlos (app.js los pide enteros)
 ];
 
 self.addEventListener('install', e=>{

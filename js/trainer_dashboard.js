@@ -1,19 +1,19 @@
 // Panel del coach · un solo coach (rol 'coach' o 'admin', asignado en la consola de Firebase).
 // Expediente del cliente, programa (lo que usa la app del cliente), planes asignados,
 // valoración del estado físico y guía de nutrición.
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=81';
-import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL } from './exercises.js?v=81';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=82';
+import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL } from './exercises.js?v=82';
 import { EQUIPMENT_DETAIL, capsFromDetail, buildGuidedPlan, OBJECTIVES, DEFAULT_OBJECTIVE, POPULATIONS,
-         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL } from './exercises.js?v=81';
-import { injuriesToExclude } from './generator.js?v=81';
-import * as C from './coach_calc.js?v=81';
-import * as IQ from './intake.js?v=81';
-import * as PP from './proposal.js?v=81';
-import * as HB from './habits.js?v=81';
-import * as MN from './menu.js?v=81';
-import * as NV from './nutri_view.js?v=81';
-import * as A from './assess.js?v=81';
-import { mountJumpLab } from './jumplab_ui.js?v=81';
+         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL } from './exercises.js?v=82';
+import { injuriesToExclude } from './generator.js?v=82';
+import * as C from './coach_calc.js?v=82';
+import * as IQ from './intake.js?v=82';
+import * as PP from './proposal.js?v=82';
+import * as HB from './habits.js?v=82';
+import * as MN from './menu.js?v=82';
+import * as NV from './nutri_view.js?v=82';
+import * as A from './assess.js?v=82';
+import { mountJumpLab } from './jumplab_ui.js?v=82';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -67,7 +67,7 @@ const EQUIP_PRESETS = {
   none:  ['yoga_mat'],
   home:  ['yoga_mat','dumbbells','bands'],
   condo: ['yoga_mat','dumbbells','bench','multigym','cable_station','treadmill','bike'],
-  full:  ['yoga_mat','dumbbells','kettlebell','bands','bench','squat_rack','barbell','plates','pullup_bar','landmine','multigym','cable_station','smith','leg_press','treadmill','bike','rower'],
+  full:  ['yoga_mat','dumbbells','kettlebell','bands','bench','squat_rack','barbell','plates','pullup_bar','landmine','multigym','cable_station','smith','leg_press','gym_machines','dip_station','hyper_bench','ab_wheel','treadmill','bike','elliptical','rower'],
 };
 const LIKES = [
   ['fuerza','Fuerza / pesas'], ['funcional','Entrenamiento funcional'], ['crossfit','Crossfitness / WOD'],

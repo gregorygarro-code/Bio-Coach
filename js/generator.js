@@ -3,8 +3,8 @@
 // ejecuta el filtrado/selección según los parámetros del usuario. La parte
 // biomecánica (funciones de medición/checks) sigue viviendo en exercises.js;
 // aquí trabajamos solo con la parte declarativa + el historial (sobrecarga).
-import { buildGuidedPlan, getExercise } from './exercises.js?v=81';
-import { lastResultFor, loadPlans } from './storage.js?v=81';
+import { buildGuidedPlan, getExercise, IPT_CONTRA } from './exercises.js?v=82';
+import { lastResultFor, loadPlans } from './storage.js?v=82';
 
 // Semana del mesociclo (1..4+) a partir del primer día auto-planificado en el calendario
 function mesoWeek(){
@@ -29,7 +29,7 @@ let _catalog = null, _loading = null;
 export async function loadCatalog(){
   if(_catalog) return _catalog;
   if(_loading) return _loading;
-  _loading = fetch('data/exercises.json?v=81')
+  _loading = fetch('data/exercises.json?v=82')
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
     .then(j=>{ _catalog = j.exercises || []; return _catalog; })
     .catch(err=>{ console.warn('[generator] no se pudo cargar el catálogo JSON:', err.message); _catalog = []; return _catalog; });
@@ -50,6 +50,7 @@ const INJURY_CONTRA = {
   cuello:   ['crunch','bicycle','upright_row'],
   codo:     ['dip','pullup','triceps_ext'],
 };
+for(const [k, ids] of Object.entries(IPT_CONTRA)) (INJURY_CONTRA[k] ||= []).push(...ids);   // ejercicios de la guía IPT 2026
 // Normaliza texto de lesión (minúsculas, sin acentos) para casar con las claves
 const norm = s => (s||'').toString().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 

@@ -220,6 +220,26 @@ const DEMO_ALIAS = {
   landmine_press:'ohp', landmine_squat:'sentadilla_copa', landmine_row:'row', landmine_rotation:'russian_twists_disco',
   landmine_thruster:'thruster', landmine_reverse_lunge:'lunge', landmine_rdl:'rdl', landmine_meadows_row:'row',
   landmine_chest_press:'bench', sentadilla_sumo:'sentadilla_copa',
+  // Máquinas, poleas y cardio (respaldo 2D si no carga el vídeo 3D)
+  press_pecho_maquina:'bench', aperturas_maquina:'pajaros', jalon_pecho:'pullup', remo_polea_baja:'row', extension_cuadriceps:'seated_knee',
+  curl_femoral:'nordic_curl', prensa_piernas:'squat', sentadilla_smith:'sentadilla_trasera', press_banca_smith:'bench', pull_through_polea:'rdl',
+  triceps_polea:'triceps_ext', curl_polea:'curl', face_pull_polea:'facepull', elevacion_lateral_polea:'lateral', cruce_poleas:'pajaros',
+  pallof_press:'ext_rotation', caminadora:'marching', bici_estatica:'seated_knee', eliptica:'marching', remo_ergometro:'row',
+  // Guía IPT 2026
+  press_inclinado_mancuernas:'press_banca_inclinado', press_inclinado_maquina:'press_banca_inclinado', press_declinado_maquina:'press_banca_declinado',
+  fondos_paralelas:'dip', fondos_maquina:'dip', jalon_neutro:'pullup', remo_alto_unilateral_polea:'pullup', jalon_unilateral_maquina:'pullup',
+  jalon_unilateral_rodilla:'pullup', pullover_polea_rodillas:'pullover_mancuerna', pullover_unilateral_polea:'pullover_mancuerna',
+  remo_unilateral_rodilla_polea:'remo_una_mano', encogimientos_polea:'upright_row', jalon_maquina:'pullup', remo_polea_prono:'row',
+  remo_barra_prono:'row', remo_smith:'row', remo_invertido:'row', triceps_polea_unilateral:'triceps_ext', triceps_katana:'triceps_ext',
+  extension_unilateral_mancuerna:'triceps_ext', press_frances_mancuernas:'triceps_ext', press_frances_barra:'triceps_ext', press_jm:'bench',
+  curl_barra_z:'curl', curl_inclinado:'curl', curl_predicador:'curl', curl_predicador_unilateral:'curl', curl_bayesian:'curl',
+  press_militar_barra:'press_hombros_sentado', press_hombro_maquina:'press_hombros_sentado', press_militar_smith:'press_hombros_sentado',
+  landmine_press_rodillas:'ohp', elevacion_lateral_apoyado:'lateral', elevacion_lateral_sentado:'lateral', pajaros_polea:'pajaros',
+  pajaros_maquina:'pajaros', curl_muneca:'curl', extension_muneca:'curl', sentadilla_hack:'squat', sentadilla_pendular:'deep_squat',
+  sissy_squat:'squat', curl_femoral_sentado:'seated_knee', hip_thrust_smith:'hip_thrust', hiperextension_gluteo:'superman',
+  bulgara_smith:'bulgarian', patada_gluteo_polea:'glute_bridge', patada_lateral_polea:'glute_med_raise', abduccion_maquina:'clamshell',
+  aduccion_maquina:'clamshell', talones_prensa:'calf_raise_prehab', talones_sentado_maquina:'calf_raise_prehab', talones_smith:'calf_raise_prehab',
+  crunch_polea:'crunch', elevacion_rodillas:'leg_raise', rueda_abdominal:'plank', hiperextension:'superman',
 };
 // Devuelve la clave de animación válida para un id (directa o por alias), o null.
 export function resolveDemo(id){

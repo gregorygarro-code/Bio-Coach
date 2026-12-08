@@ -1,5 +1,22 @@
 # Registro de cambios — FitCoach Casa
 
+## Guía de ejercicios IPT 2026 y previews 3D de gimnasio (v82)
+- **57 ejercicios nuevos** de la guía que faltaban en la base (el catálogo pasa de 154 a 211):
+  - Pecho: press inclinado con mancuernas, press inclinado y declinado en máquina, fondos en paralelas y en máquina.
+  - Espalda: jalón con agarre neutro, prono en máquina, unilateral (máquina y de rodillas), remo alto unilateral, pullover en polea (de rodillas y unilateral), remo unilateral de rodillas, encogimientos en polea, remo Gironda prono, remo con barra prono, remo en multipower y remo invertido.
+  - Tríceps: extensión unilateral en polea, Katana, unilateral con mancuerna, press francés con mancuernas y con barra Z, press JM.
+  - Bíceps: curl con barra Z, inclinado, predicador (barra Z y unilateral) y Bayesian.
+  - Hombro: press militar con barra, en máquina y en multipower; press landmine de rodillas; elevaciones laterales apoyado y sentado; pájaros en polea y en máquina.
+  - Antebrazo: flexión y extensión de muñeca.
+  - Pierna y glúteo: sentadilla hack, pendular y sissy; curl femoral sentado; hip thrust y búlgara en multipower; hiperextensión para glúteos; patada de glúteo y patada lateral en polea; abducción y aducción en máquina; elevación de talones en prensa, sentado y en multipower.
+  - Abdomen y erectores: crunch en polea, elevación de rodillas, rueda abdominal e hiperextensiones.
+- Cada ejercicio entra en la programación: grupo muscular, patrón y escalón de progresión, contraindicaciones por lesión, consignas y animación 2D de respaldo.
+- **Repeticiones de la guía**: los ejercicios de la guía usan su rango (p. ej. básicos con barra 3-8, mancuernas 6-10, máquinas 8-15, laterales 12-20). Los principiantes no bajan de 8 repeticiones. Se dejaron con el rango anterior el cruce de poleas y la extensión de rodilla, que la guía pone a 3-8.
+- **Equipo nuevo**: «Máquinas de gimnasio» (hombro, cadera, gemelo, hack, péndulo…), «Paralelas», «Banco de hiperextensiones» y «Rueda abdominal». Se añadieron al perfil «Gimnasio completo» del coach.
+- **80 previews 3D nuevos** con la estética de los actuales (maniquí claro, equipo negro). Incluyen los 57 de la guía y los 21 ejercicios de máquina, polea y cardio que solo mostraban un emoji, entre ellos el pull-through de glúteo en polea. El maniquí suma barras, multipower, poleas, palancas de máquina, bancos y máquinas de cardio.
+- **Previews corregidos**: «Aperturas con banda», cuya banda salía hacia un punto flotante, y «Cossack squats», donde el muñeco flotaba en la segunda mitad.
+- **Control automático**: `node tools/check-previews.mjs --videos` comprueba que todo ejercicio (actual o futuro) tenga vídeo 3D o animación 2D válida y que los vídeos estén completos. `node render.js all --check` (visor 3D) detecta posturas que atraviesan el suelo.
+
 ## Caminata por defecto en el cardio final (v81)
 - «Automático» (la opción por defecto) pone siempre cardio final suave: la máquina de cardio si el cliente tiene una y, si no, caminata. Vale para cualquier duración: 5 min en sesiones de 30, 8 en las de 45 y 12 en las de 60 (más con hígado graso, cardiopatía, etc.).
 - Para que la sesión respete el tiempo elegido, si con el mínimo de ejercicios no cabe, se quita una serie empezando por el último ejercicio de fuerza (nunca por debajo de 2 series).

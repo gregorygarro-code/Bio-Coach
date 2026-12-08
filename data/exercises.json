@@ -1,7 +1,7 @@
 {
   "version": 2,
   "generated": "2026-12-07",
-  "count": 154,
+  "count": 211,
   "exercises": [
     {
       "id": "squat",
@@ -7342,6 +7342,2700 @@
         "fuerza",
         "funcional",
         "wod"
+      ],
+      "dup": null
+    },
+    {
+      "id": "press_inclinado_mancuernas",
+      "name": "Press inclinado con mancuernas",
+      "emoji": "📐",
+      "type": null,
+      "equipment": [
+        "dumbbell"
+      ],
+      "muscles": "Pecho superior · hombro · tríceps",
+      "view": "De lado, medio cuerpo",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 95,
+        "resetThresh": 150
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 55,
+          "max": 175
+        }
+      ],
+      "cues": [
+        "Banco a 30-45°",
+        "Escápulas juntas y pies firmes en el suelo",
+        "Baja las mancuernas a la altura del pecho alto",
+        "Empuja arriba acercándolas sin chocarlas"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Press%20inclinado%20con%20mancuernas%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
+    },
+    {
+      "id": "press_inclinado_maquina",
+      "name": "Press inclinado en máquina",
+      "emoji": "🏗️",
+      "type": null,
+      "equipment": [
+        "gym_machine"
+      ],
+      "muscles": "Pecho superior · hombro · tríceps",
+      "view": "De lado, medio cuerpo",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 95,
+        "resetThresh": 155
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 60,
+          "max": 180
+        }
+      ],
+      "cues": [
+        "Asiento con los agarres a la altura del pecho alto",
+        "Espalda y cabeza pegadas al respaldo",
+        "Empuja sin bloquear de golpe",
+        "Vuelve controlando hasta notar el estiramiento"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Press%20inclinado%20en%20m%C3%A1quina%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "press_declinado_maquina",
+      "name": "Press declinado en máquina",
+      "emoji": "🏗️",
+      "type": null,
+      "equipment": [
+        "gym_machine"
+      ],
+      "muscles": "Pecho inferior · tríceps",
+      "view": "De lado, medio cuerpo",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 95,
+        "resetThresh": 155
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 60,
+          "max": 180
+        }
+      ],
+      "cues": [
+        "Agarres a la altura del pecho bajo",
+        "Escápulas juntas contra el respaldo",
+        "Empuja hacia delante y abajo",
+        "Vuelve lento sin perder la postura"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Press%20declinado%20en%20m%C3%A1quina%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "fondos_paralelas",
+      "name": "Fondos en paralelas",
+      "emoji": "🤸",
+      "type": null,
+      "equipment": [
+        "dip"
+      ],
+      "muscles": "Pecho · tríceps · hombro",
+      "view": "De lado, cuerpo entero",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": false,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 100,
+        "resetThresh": 155
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 60,
+          "max": 175
+        }
+      ],
+      "cues": [
+        "Hombros lejos de las orejas",
+        "Tronco algo inclinado adelante para el pecho",
+        "Baja hasta ~90° de codo sin dolor",
+        "Sube empujando las paralelas"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Fondos%20en%20paralelas%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
+    },
+    {
+      "id": "fondos_maquina",
+      "name": "Fondos en máquina",
+      "emoji": "🏗️",
+      "type": null,
+      "equipment": [
+        "gym_machine"
+      ],
+      "muscles": "Tríceps · pecho",
+      "view": "De lado, medio cuerpo",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 100,
+        "resetThresh": 155
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 60,
+          "max": 175
+        }
+      ],
+      "cues": [
+        "Espalda pegada al respaldo",
+        "Codos atrás, cerca del cuerpo",
+        "Empuja hasta extender los brazos",
+        "Sube controlando sin encoger los hombros"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Fondos%20en%20m%C3%A1quina%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "jalon_neutro",
+      "name": "Jalón al pecho con agarre neutro",
+      "emoji": "⬇️",
+      "type": null,
+      "equipment": [
+        "machine",
+        "cable"
+      ],
+      "muscles": "Dorsal · bíceps",
+      "view": "De frente, medio cuerpo",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 80,
+        "resetThresh": 160
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 40,
+          "max": 180
+        }
+      ],
+      "cues": [
+        "Palmas enfrentadas, pecho alto",
+        "Lleva el agarre a la parte alta del pecho",
+        "Codos hacia abajo y atrás",
+        "Sube estirando los dorsales sin soltar la tensión"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Jal%C3%B3n%20al%20pecho%20con%20agarre%20neutro%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "remo_alto_unilateral_polea",
+      "name": "Remo alto unilateral en polea (sentado)",
+      "emoji": "🪢",
+      "type": null,
+      "equipment": [
+        "cable"
+      ],
+      "muscles": "Dorsal · redondo mayor · bíceps",
+      "view": "De lado, medio cuerpo",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": true,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 80,
+        "resetThresh": 160
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 40,
+          "max": 180
+        }
+      ],
+      "cues": [
+        "Polea alta por delante, sentado",
+        "Tira del codo hacia la cadera",
+        "Pecho alto, sin girar el tronco",
+        "Estira el brazo arriba y adelante al volver"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Remo%20alto%20unilateral%20en%20polea%20(sentado)%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "jalon_unilateral_maquina",
+      "name": "Jalón unilateral en máquina",
+      "emoji": "🏗️",
+      "type": null,
+      "equipment": [
+        "gym_machine"
+      ],
+      "muscles": "Dorsal",
+      "view": "De frente, medio cuerpo",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": true,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 80,
+        "resetThresh": 160
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 40,
+          "max": 180
+        }
+      ],
+      "cues": [
+        "Muslos bajo el rodillo",
+        "Baja el codo hacia el costado",
+        "Sin inclinarte hacia el lado que tira",
+        "Sube hasta estirar del todo"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Jal%C3%B3n%20unilateral%20en%20m%C3%A1quina%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "jalon_unilateral_rodilla",
+      "name": "Jalón unilateral en polea de rodillas",
+      "emoji": "🪢",
+      "type": null,
+      "equipment": [
+        "cable"
+      ],
+      "muscles": "Dorsal",
+      "view": "De frente, cuerpo entero",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": true,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 80,
+        "resetThresh": 160
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 40,
+          "max": 180
+        }
+      ],
+      "cues": [
+        "De rodillas frente a la polea alta",
+        "Tira del codo hacia la cadera",
+        "Tronco firme, sin rotar",
+        "Deja subir el brazo estirando el dorsal"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Jal%C3%B3n%20unilateral%20en%20polea%20de%20rodillas%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "pullover_polea_rodillas",
+      "name": "Pullover en polea de rodillas",
+      "emoji": "🪢",
+      "type": null,
+      "equipment": [
+        "cable"
+      ],
+      "muscles": "Dorsal · redondo mayor",
+      "view": "De lado, cuerpo entero",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": true,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 0,
+        "resetThresh": 999
+      },
+      "gauges": [],
+      "cues": [
+        "De rodillas, cadera atrás y tronco inclinado",
+        "Brazos casi rectos",
+        "Lleva la barra o cuerda hacia los muslos",
+        "Sube balanceando el tronco con control, sin doblar codos"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Pullover%20en%20polea%20de%20rodillas%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "pullover_unilateral_polea",
+      "name": "Pullover unilateral en polea",
+      "emoji": "🪢",
+      "type": null,
+      "equipment": [
+        "cable"
+      ],
+      "muscles": "Dorsal",
+      "view": "De lado, cuerpo entero",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": true,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": true,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 0,
+        "resetThresh": 999
+      },
+      "gauges": [],
+      "cues": [
+        "Polea alta, brazo casi recto",
+        "Lleva la mano hasta el muslo",
+        "Siente el dorsal, no el tríceps",
+        "Sube lento hasta estirar"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Pullover%20unilateral%20en%20polea%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "remo_unilateral_rodilla_polea",
+      "name": "Remo unilateral en polea de rodillas",
+      "emoji": "🪢",
+      "type": null,
+      "equipment": [
+        "cable"
+      ],
+      "muscles": "Dorsal · romboides · bíceps",
+      "view": "De lado, cuerpo entero",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": true,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 75,
+        "resetThresh": 150
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 40,
+          "max": 175
+        },
+        {
+          "label": "Cadera",
+          "min": 60,
+          "max": 180
+        }
+      ],
+      "cues": [
+        "Rodilla del lado que tira en el suelo",
+        "Tira del codo hacia atrás y abajo",
+        "Tronco quieto",
+        "Estira el brazo adelante al volver"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Remo%20unilateral%20en%20polea%20de%20rodillas%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "encogimientos_polea",
+      "name": "Encogimientos en polea",
+      "emoji": "🤷",
+      "type": null,
+      "equipment": [
+        "cable"
+      ],
+      "muscles": "Trapecio superior",
+      "view": "De frente, medio cuerpo",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": true,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 0,
+        "resetThresh": 999
+      },
+      "gauges": [],
+      "cues": [
+        "Una polea baja en cada mano",
+        "Sube los hombros hacia las orejas",
+        "Pausa arriba",
+        "Baja lento, sin girar los hombros"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Encogimientos%20en%20polea%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "jalon_maquina",
+      "name": "Jalón al pecho en máquina (agarre prono)",
+      "emoji": "🏗️",
+      "type": null,
+      "equipment": [
+        "gym_machine"
+      ],
+      "muscles": "Dorsal · bíceps",
+      "view": "De frente, medio cuerpo",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 80,
+        "resetThresh": 160
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 40,
+          "max": 180
+        }
+      ],
+      "cues": [
+        "Agarre prono, algo más ancho que los hombros",
+        "Pecho alto",
+        "Baja los codos hacia los costados",
+        "Sube controlando"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Jal%C3%B3n%20al%20pecho%20en%20m%C3%A1quina%20(agarre%20prono)%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "remo_polea_prono",
+      "name": "Remo Gironda con agarre prono",
+      "emoji": "🚣",
+      "type": null,
+      "equipment": [
+        "machine",
+        "cable"
+      ],
+      "muscles": "Espalda alta · deltoides posterior · bíceps",
+      "view": "De lado, medio cuerpo",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 75,
+        "resetThresh": 150
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 40,
+          "max": 175
+        }
+      ],
+      "cues": [
+        "Barra ancha con agarre prono",
+        "Tronco erguido y quieto",
+        "Lleva la barra al abdomen alto con codos abiertos",
+        "Estira los brazos sin redondear"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Remo%20Gironda%20con%20agarre%20prono%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "remo_barra_prono",
+      "name": "Remo con barra (agarre prono)",
+      "emoji": "🏋️",
+      "type": null,
+      "equipment": [
+        "bar"
+      ],
+      "muscles": "Dorsal · espalda alta · bíceps",
+      "view": "De lado, cuerpo entero",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 75,
+        "resetThresh": 150
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 40,
+          "max": 175
+        },
+        {
+          "label": "Cadera",
+          "min": 60,
+          "max": 180
+        }
+      ],
+      "cues": [
+        "Bisagra de cadera, espalda neutra",
+        "Barra cerca de los muslos",
+        "Tira hacia el ombligo",
+        "Baja sin perder la inclinación"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Remo%20con%20barra%20(agarre%20prono)%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
+    },
+    {
+      "id": "remo_smith",
+      "name": "Remo prono en multipower",
+      "emoji": "🏗️",
+      "type": null,
+      "equipment": [
+        "smith"
+      ],
+      "muscles": "Dorsal · espalda alta",
+      "view": "De lado, cuerpo entero",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 75,
+        "resetThresh": 150
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 40,
+          "max": 175
+        },
+        {
+          "label": "Cadera",
+          "min": 60,
+          "max": 180
+        }
+      ],
+      "cues": [
+        "Bisagra de cadera bajo la barra",
+        "Agarre prono al ancho de hombros",
+        "Tira hacia el abdomen",
+        "Baja controlando"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Remo%20prono%20en%20multipower%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "remo_invertido",
+      "name": "Remo invertido con peso corporal",
+      "emoji": "🙃",
+      "type": null,
+      "equipment": [
+        "bar",
+        "smith"
+      ],
+      "muscles": "Espalda · bíceps · core",
+      "view": "De lado, cuerpo entero",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 75,
+        "resetThresh": 150
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 40,
+          "max": 175
+        },
+        {
+          "label": "Cadera",
+          "min": 60,
+          "max": 180
+        }
+      ],
+      "cues": [
+        "Barra a la altura de la cadera (rack o multipower)",
+        "Cuerpo recto como una plancha",
+        "Lleva el pecho a la barra",
+        "Baja estirando los brazos"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Remo%20invertido%20con%20peso%20corporal%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod"
+      ],
+      "dup": null
+    },
+    {
+      "id": "triceps_polea_unilateral",
+      "name": "Extensión de tríceps unilateral en polea alta",
+      "emoji": "🔨",
+      "type": null,
+      "equipment": [
+        "cable"
+      ],
+      "muscles": "Tríceps",
+      "view": "De lado, medio cuerpo",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": true,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": true,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "high",
+        "effortThresh": 160,
+        "resetThresh": 85
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 40,
+          "max": 180
+        }
+      ],
+      "cues": [
+        "Codo pegado al costado",
+        "Extiende hasta abajo",
+        "Sube hasta 90° sin mover el hombro",
+        "Sin balancear el cuerpo"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Extensi%C3%B3n%20de%20tr%C3%ADceps%20unilateral%20en%20polea%20alta%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "triceps_katana",
+      "name": "Extensión de tríceps Katana (polea)",
+      "emoji": "⚔️",
+      "type": null,
+      "equipment": [
+        "cable"
+      ],
+      "muscles": "Tríceps (porción larga)",
+      "view": "De frente, medio cuerpo",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": true,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": true,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 0,
+        "resetThresh": 999
+      },
+      "gauges": [],
+      "cues": [
+        "De espaldas a una polea baja, mano junto al hombro contrario",
+        "Extiende el brazo en diagonal hacia arriba",
+        "Codo quieto apuntando al frente",
+        "Baja controlando"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Extensi%C3%B3n%20de%20tr%C3%ADceps%20Katana%20(polea)%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "extension_unilateral_mancuerna",
+      "name": "Extensión de tríceps unilateral con mancuerna",
+      "emoji": "🔨",
+      "type": null,
+      "equipment": [
+        "dumbbell"
+      ],
+      "muscles": "Tríceps (porción larga)",
+      "view": "De lado, medio cuerpo",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": true,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": true,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 70,
+        "resetThresh": 155
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 40,
+          "max": 175
+        }
+      ],
+      "cues": [
+        "Mancuerna sobre la cabeza",
+        "Codo apuntando al techo",
+        "Baja detrás de la cabeza",
+        "Extiende sin abrir el codo"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Extensi%C3%B3n%20de%20tr%C3%ADceps%20unilateral%20con%20mancuerna%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "press_frances_mancuernas",
+      "name": "Press francés con mancuernas",
+      "emoji": "🔨",
+      "type": null,
+      "equipment": [
+        "dumbbell"
+      ],
+      "muscles": "Tríceps",
+      "view": "De lado, medio cuerpo",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": true,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "high",
+        "effortThresh": 160,
+        "resetThresh": 85
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 40,
+          "max": 180
+        }
+      ],
+      "cues": [
+        "Tumbado en el banco, brazos verticales",
+        "Baja las mancuernas junto a la cabeza",
+        "Codos quietos y cerrados",
+        "Extiende sin chocar arriba"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Press%20franc%C3%A9s%20con%20mancuernas%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "press_frances_barra",
+      "name": "Press francés con barra Z",
+      "emoji": "🔨",
+      "type": null,
+      "equipment": [
+        "bar"
+      ],
+      "muscles": "Tríceps",
+      "view": "De lado, medio cuerpo",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": true,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "high",
+        "effortThresh": 160,
+        "resetThresh": 85
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 40,
+          "max": 180
+        }
+      ],
+      "cues": [
+        "Tumbado, barra sobre los ojos",
+        "Baja hacia la frente doblando solo los codos",
+        "Codos al ancho de hombros",
+        "Extiende controlando"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Press%20franc%C3%A9s%20con%20barra%20Z%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "press_jm",
+      "name": "Press JM",
+      "emoji": "🔨",
+      "type": null,
+      "equipment": [
+        "bar"
+      ],
+      "muscles": "Tríceps · pecho",
+      "view": "De lado, medio cuerpo",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 90,
+        "resetThresh": 150
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 50,
+          "max": 175
+        }
+      ],
+      "cues": [
+        "Agarre cerrado en el banco",
+        "Baja la barra hacia la barbilla doblando codos",
+        "Codos al frente, no abiertos",
+        "Empuja hasta extender"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Press%20JM%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
+    },
+    {
+      "id": "curl_barra_z",
+      "name": "Curl con barra Z",
+      "emoji": "💪",
+      "type": null,
+      "equipment": [
+        "bar"
+      ],
+      "muscles": "Bíceps · braquial",
+      "view": "De lado, medio cuerpo",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": true,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 60,
+        "resetThresh": 150
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 30,
+          "max": 175
+        }
+      ],
+      "cues": [
+        "Codos fijos a los costados",
+        "Sube sin balancear",
+        "Aprieta arriba",
+        "Baja hasta extender"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Curl%20con%20barra%20Z%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "curl_inclinado",
+      "name": "Curl con mancuernas en banco inclinado",
+      "emoji": "💪",
+      "type": null,
+      "equipment": [
+        "dumbbell"
+      ],
+      "muscles": "Bíceps (porción larga)",
+      "view": "De lado, medio cuerpo",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": true,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 60,
+        "resetThresh": 150
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 30,
+          "max": 175
+        }
+      ],
+      "cues": [
+        "Banco a 45-60°, brazos colgando",
+        "Sube sin adelantar los codos",
+        "Gira la palma hacia arriba",
+        "Baja hasta estirar del todo"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Curl%20con%20mancuernas%20en%20banco%20inclinado%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "curl_predicador",
+      "name": "Curl predicador con barra Z",
+      "emoji": "💪",
+      "type": null,
+      "equipment": [
+        "bar"
+      ],
+      "muscles": "Bíceps · braquial",
+      "view": "De lado, medio cuerpo",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": true,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 60,
+        "resetThresh": 150
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 30,
+          "max": 175
+        }
+      ],
+      "cues": [
+        "Axilas apoyadas en el cojín",
+        "Sube sin levantar los codos",
+        "Baja lento casi hasta extender",
+        "No rebotes abajo"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Curl%20predicador%20con%20barra%20Z%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "curl_predicador_unilateral",
+      "name": "Curl predicador unilateral con mancuerna",
+      "emoji": "💪",
+      "type": null,
+      "equipment": [
+        "dumbbell"
+      ],
+      "muscles": "Bíceps",
+      "view": "De lado, medio cuerpo",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": true,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": true,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 60,
+        "resetThresh": 150
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 30,
+          "max": 175
+        }
+      ],
+      "cues": [
+        "Brazo apoyado en el cojín",
+        "Sube sin despegar el codo",
+        "Aprieta arriba",
+        "Baja controlando"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Curl%20predicador%20unilateral%20con%20mancuerna%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "curl_bayesian",
+      "name": "Curl Bayesian (polea por detrás)",
+      "emoji": "💪",
+      "type": null,
+      "equipment": [
+        "cable"
+      ],
+      "muscles": "Bíceps (porción larga)",
+      "view": "De lado, medio cuerpo",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": true,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": true,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 60,
+        "resetThresh": 150
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 30,
+          "max": 175
+        }
+      ],
+      "cues": [
+        "De espaldas a la polea baja, un paso adelante",
+        "Brazo detrás del cuerpo",
+        "Sube sin adelantar el codo",
+        "Baja hasta estirar el bíceps"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Curl%20Bayesian%20(polea%20por%20detr%C3%A1s)%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "press_militar_barra",
+      "name": "Press militar con barra sentado",
+      "emoji": "🏋️",
+      "type": null,
+      "equipment": [
+        "bar"
+      ],
+      "muscles": "Deltoides anterior · tríceps",
+      "view": "De frente, medio cuerpo",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "high",
+        "effortThresh": 155,
+        "resetThresh": 100
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 70,
+          "max": 180
+        }
+      ],
+      "cues": [
+        "Sentado, espalda apoyada",
+        "Barra a la altura de la clavícula",
+        "Empuja vertical y mete la cabeza al pasar",
+        "Baja controlando a la clavícula"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Press%20militar%20con%20barra%20sentado%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
+    },
+    {
+      "id": "press_hombro_maquina",
+      "name": "Press militar en máquina sentado",
+      "emoji": "🏗️",
+      "type": null,
+      "equipment": [
+        "gym_machine"
+      ],
+      "muscles": "Deltoides anterior · tríceps",
+      "view": "De frente, medio cuerpo",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "high",
+        "effortThresh": 155,
+        "resetThresh": 100
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 70,
+          "max": 180
+        }
+      ],
+      "cues": [
+        "Agarres a la altura de los hombros",
+        "Espalda pegada al respaldo",
+        "Empuja sin bloquear de golpe",
+        "Baja hasta la altura de la barbilla"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Press%20militar%20en%20m%C3%A1quina%20sentado%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "press_militar_smith",
+      "name": "Press militar en multipower sentado",
+      "emoji": "🏗️",
+      "type": null,
+      "equipment": [
+        "smith"
+      ],
+      "muscles": "Deltoides anterior · tríceps",
+      "view": "De frente, medio cuerpo",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "high",
+        "effortThresh": 155,
+        "resetThresh": 100
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 70,
+          "max": 180
+        }
+      ],
+      "cues": [
+        "Banco bajo la barra, respaldo vertical",
+        "Barra delante de la cara",
+        "Empuja arriba sin arquear la espalda",
+        "Baja a la altura de la barbilla"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Press%20militar%20en%20multipower%20sentado%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "landmine_press_rodillas",
+      "name": "Press landmine de rodillas",
+      "emoji": "📐",
+      "type": null,
+      "equipment": [
+        "landmine"
+      ],
+      "muscles": "Deltoides anterior · pecho alto · core",
+      "view": "De lado, cuerpo entero",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": true,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "high",
+        "effortThresh": 150,
+        "resetThresh": 95
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 60,
+          "max": 180
+        }
+      ],
+      "cues": [
+        "De rodillas, glúteos apretados",
+        "Extremo de la barra junto al hombro",
+        "Empuja arriba y adelante",
+        "Baja sin arquear la espalda"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Press%20landmine%20de%20rodillas%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod"
+      ],
+      "dup": null
+    },
+    {
+      "id": "elevacion_lateral_apoyado",
+      "name": "Elevación lateral con mancuernas apoyado en banco",
+      "emoji": "🕊️",
+      "type": null,
+      "equipment": [
+        "dumbbell"
+      ],
+      "muscles": "Deltoides medial",
+      "view": "De frente, cuerpo entero",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": true,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "high",
+        "effortThresh": 78,
+        "resetThresh": 40
+      },
+      "gauges": [
+        {
+          "label": "Hombro",
+          "min": 10,
+          "max": 110
+        }
+      ],
+      "cues": [
+        "Pecho apoyado en un banco inclinado",
+        "Sube los brazos hacia los lados",
+        "Hasta la altura de los hombros",
+        "Baja lento, sin impulso"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Elevaci%C3%B3n%20lateral%20con%20mancuernas%20apoyado%20en%20banco%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "elevacion_lateral_sentado",
+      "name": "Elevación lateral sentado con mancuernas",
+      "emoji": "🕊️",
+      "type": null,
+      "equipment": [
+        "dumbbell"
+      ],
+      "muscles": "Deltoides medial",
+      "view": "De frente, medio cuerpo",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": true,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "high",
+        "effortThresh": 78,
+        "resetThresh": 40
+      },
+      "gauges": [
+        {
+          "label": "Hombro",
+          "min": 10,
+          "max": 110
+        }
+      ],
+      "cues": [
+        "Sentado, espalda recta",
+        "Codos ligeramente flexionados",
+        "Sube hasta la altura de los hombros",
+        "Baja lento"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Elevaci%C3%B3n%20lateral%20sentado%20con%20mancuernas%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "pajaros_polea",
+      "name": "Abducción horizontal en polea (pájaros)",
+      "emoji": "🪢",
+      "type": null,
+      "equipment": [
+        "cable"
+      ],
+      "muscles": "Deltoides posterior",
+      "view": "De frente, medio cuerpo",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": true,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "high",
+        "effortThresh": 75,
+        "resetThresh": 35
+      },
+      "gauges": [
+        {
+          "label": "Hombro",
+          "min": 10,
+          "max": 110
+        }
+      ],
+      "cues": [
+        "Poleas cruzadas a la altura de los hombros",
+        "Abre los brazos hacia atrás",
+        "Codos casi rectos",
+        "Vuelve controlando"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Abducci%C3%B3n%20horizontal%20en%20polea%20(p%C3%A1jaros)%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "pajaros_maquina",
+      "name": "Abducción horizontal en máquina (contractor inverso)",
+      "emoji": "🏗️",
+      "type": null,
+      "equipment": [
+        "gym_machine"
+      ],
+      "muscles": "Deltoides posterior",
+      "view": "De frente, medio cuerpo",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": true,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "high",
+        "effortThresh": 75,
+        "resetThresh": 35
+      },
+      "gauges": [
+        {
+          "label": "Hombro",
+          "min": 10,
+          "max": 110
+        }
+      ],
+      "cues": [
+        "Pecho contra el respaldo",
+        "Abre los brazos hacia atrás",
+        "No encojas los hombros",
+        "Vuelve lento"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Abducci%C3%B3n%20horizontal%20en%20m%C3%A1quina%20(contractor%20inverso)%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "curl_muneca",
+      "name": "Flexión de muñeca con mancuerna",
+      "emoji": "✊",
+      "type": null,
+      "equipment": [
+        "dumbbell"
+      ],
+      "muscles": "Flexores del antebrazo",
+      "view": "De lado, medio cuerpo",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": true,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 0,
+        "resetThresh": 999
+      },
+      "gauges": [],
+      "cues": [
+        "Antebrazo apoyado en el muslo o banco, palma arriba",
+        "Deja bajar la mancuerna hacia los dedos",
+        "Sube flexionando la muñeca",
+        "Movimiento corto y controlado"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Flexi%C3%B3n%20de%20mu%C3%B1eca%20con%20mancuerna%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "extension_muneca",
+      "name": "Extensión de muñeca con mancuerna",
+      "emoji": "✊",
+      "type": null,
+      "equipment": [
+        "dumbbell"
+      ],
+      "muscles": "Extensores del antebrazo",
+      "view": "De lado, medio cuerpo",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": true,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 0,
+        "resetThresh": 999
+      },
+      "gauges": [],
+      "cues": [
+        "Antebrazo apoyado, palma abajo",
+        "Sube el dorso de la mano",
+        "Pausa arriba",
+        "Baja lento"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Extensi%C3%B3n%20de%20mu%C3%B1eca%20con%20mancuerna%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "sentadilla_hack",
+      "name": "Sentadilla hack",
+      "emoji": "🏗️",
+      "type": null,
+      "equipment": [
+        "gym_machine"
+      ],
+      "muscles": "Cuádriceps · glúteo",
+      "view": "De lado, cuerpo entero",
+      "group": "lower",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 105,
+        "resetThresh": 158
+      },
+      "gauges": [
+        {
+          "label": "Rodilla",
+          "min": 60,
+          "max": 175
+        }
+      ],
+      "cues": [
+        "Espalda pegada al respaldo",
+        "Pies al ancho de cadera en la plataforma",
+        "Baja hasta muslos paralelos o más",
+        "Empuja sin bloquear las rodillas"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Sentadilla%20hack%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "sentadilla_pendular",
+      "name": "Sentadilla pendular",
+      "emoji": "🏗️",
+      "type": null,
+      "equipment": [
+        "gym_machine"
+      ],
+      "muscles": "Cuádriceps · glúteo",
+      "view": "De lado, cuerpo entero",
+      "group": "lower",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 105,
+        "resetThresh": 158
+      },
+      "gauges": [
+        {
+          "label": "Rodilla",
+          "min": 60,
+          "max": 175
+        }
+      ],
+      "cues": [
+        "Hombros bajo los cojines",
+        "Baja profundo con rodillas hacia delante",
+        "Talones apoyados",
+        "Sube empujando la plataforma"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Sentadilla%20pendular%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "sissy_squat",
+      "name": "Sentadilla sissy",
+      "emoji": "🦵",
+      "type": null,
+      "equipment": [
+        "bodyweight"
+      ],
+      "muscles": "Cuádriceps (recto femoral)",
+      "view": "De lado, cuerpo entero",
+      "group": "lower",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": false,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": true,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 110,
+        "resetThresh": 155
+      },
+      "gauges": [
+        {
+          "label": "Rodilla",
+          "min": 70,
+          "max": 175
+        },
+        {
+          "label": "Cadera",
+          "min": 60,
+          "max": 180
+        }
+      ],
+      "cues": [
+        "Sujétate a un apoyo",
+        "Sube a puntillas y lleva las rodillas adelante",
+        "Cadera y tronco en línea, inclinándote atrás",
+        "Sube empujando con los cuádriceps"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Sentadilla%20sissy%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "curl_femoral_sentado",
+      "name": "Curl femoral sentado",
+      "emoji": "🦵",
+      "type": null,
+      "equipment": [
+        "gym_machine"
+      ],
+      "muscles": "Isquiosurales",
+      "view": "De lado, cuerpo entero",
+      "group": "lower",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": true,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 85,
+        "resetThresh": 150
+      },
+      "gauges": [
+        {
+          "label": "Rodilla",
+          "min": 40,
+          "max": 180
+        }
+      ],
+      "cues": [
+        "Rodilla alineada con el eje de la máquina",
+        "Muslos sujetos por el rodillo",
+        "Lleva los talones hacia abajo y atrás",
+        "Vuelve lento sin dejar caer el peso"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Curl%20femoral%20sentado%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "hip_thrust_smith",
+      "name": "Hip thrust en multipower",
+      "emoji": "🍑",
+      "type": null,
+      "equipment": [
+        "smith"
+      ],
+      "muscles": "Glúteo mayor",
+      "view": "De lado, cuerpo entero",
+      "group": "lower",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "high",
+        "effortThresh": 168,
+        "resetThresh": 120
+      },
+      "gauges": [
+        {
+          "label": "Cadera",
+          "min": 90,
+          "max": 185
+        }
+      ],
+      "cues": [
+        "Espalda alta en el banco, barra sobre la cadera",
+        "Pies al ancho de cadera",
+        "Sube la cadera hasta alinear tronco y muslos",
+        "Aprieta glúteos arriba y baja controlando"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Hip%20thrust%20en%20multipower%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "hiperextension_gluteo",
+      "name": "Hiperextensión para glúteos",
+      "emoji": "🍑",
+      "type": null,
+      "equipment": [
+        "hyper"
+      ],
+      "muscles": "Glúteo mayor · isquios",
+      "view": "De lado, cuerpo entero",
+      "group": "lower",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 120,
+        "resetThresh": 165
+      },
+      "gauges": [
+        {
+          "label": "Cadera",
+          "min": 60,
+          "max": 185
+        }
+      ],
+      "cues": [
+        "Cadera justo sobre el borde del cojín",
+        "Espalda alta redondeada, mirada abajo",
+        "Baja flexionando la cadera",
+        "Sube apretando glúteos, sin hiperextender la lumbar"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Hiperextensi%C3%B3n%20para%20gl%C3%BAteos%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
+    },
+    {
+      "id": "bulgara_smith",
+      "name": "Sentadilla búlgara en multipower",
+      "emoji": "🏗️",
+      "type": null,
+      "equipment": [
+        "smith"
+      ],
+      "muscles": "Cuádriceps · glúteo",
+      "view": "De lado, cuerpo entero",
+      "group": "lower",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": true,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 105,
+        "resetThresh": 155
+      },
+      "gauges": [
+        {
+          "label": "Rodilla",
+          "min": 70,
+          "max": 175
+        }
+      ],
+      "cues": [
+        "Pie trasero en el banco",
+        "Barra sobre los trapecios",
+        "Baja recto hasta casi tocar el suelo con la rodilla",
+        "Empuja con el pie delantero"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Sentadilla%20b%C3%BAlgara%20en%20multipower%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "patada_gluteo_polea",
+      "name": "Patada de glúteo en polea con banco",
+      "emoji": "🍑",
+      "type": null,
+      "equipment": [
+        "cable"
+      ],
+      "muscles": "Glúteo mayor",
+      "view": "De lado, cuerpo entero",
+      "group": "lower",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": true,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": true,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 0,
+        "resetThresh": 999
+      },
+      "gauges": [],
+      "cues": [
+        "Tronco apoyado en un banco inclinado, tobillera en la polea baja",
+        "Empuja el talón atrás y arriba",
+        "Aprieta el glúteo sin arquear la lumbar",
+        "Vuelve lento"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Patada%20de%20gl%C3%BAteo%20en%20polea%20con%20banco%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "patada_lateral_polea",
+      "name": "Patada lateral de glúteo en polea",
+      "emoji": "🍑",
+      "type": null,
+      "equipment": [
+        "cable"
+      ],
+      "muscles": "Glúteo medio",
+      "view": "De frente, cuerpo entero",
+      "group": "lower",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": true,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": true,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 0,
+        "resetThresh": 999
+      },
+      "gauges": [],
+      "cues": [
+        "De lado a la polea baja, tobillera en la pierna lejana",
+        "Lleva la pierna hacia fuera",
+        "Tronco quieto, puntera al frente",
+        "Vuelve controlando"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Patada%20lateral%20de%20gl%C3%BAteo%20en%20polea%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "abduccion_maquina",
+      "name": "Abducción de cadera en máquina",
+      "emoji": "🏗️",
+      "type": null,
+      "equipment": [
+        "gym_machine"
+      ],
+      "muscles": "Glúteo medio y menor",
+      "view": "De frente, cuerpo entero",
+      "group": "lower",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": true,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 0,
+        "resetThresh": 999
+      },
+      "gauges": [],
+      "cues": [
+        "Espalda apoyada",
+        "Abre las piernas contra los cojines",
+        "Pausa fuera",
+        "Cierra lento sin chocar el peso"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Abducci%C3%B3n%20de%20cadera%20en%20m%C3%A1quina%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "aduccion_maquina",
+      "name": "Aducción de cadera en máquina",
+      "emoji": "🏗️",
+      "type": null,
+      "equipment": [
+        "gym_machine"
+      ],
+      "muscles": "Aductores",
+      "view": "De frente, cuerpo entero",
+      "group": "lower",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": true,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 0,
+        "resetThresh": 999
+      },
+      "gauges": [],
+      "cues": [
+        "Espalda apoyada, rodillas contra los cojines",
+        "Junta las piernas",
+        "Pausa dentro",
+        "Abre lento hasta notar el estiramiento"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Aducci%C3%B3n%20de%20cadera%20en%20m%C3%A1quina%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "talones_prensa",
+      "name": "Elevación de talones en prensa",
+      "emoji": "🦶",
+      "type": null,
+      "equipment": [
+        "leg_press"
+      ],
+      "muscles": "Gemelos",
+      "view": "De lado, cuerpo entero",
+      "group": "lower",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": true,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 0,
+        "resetThresh": 999
+      },
+      "gauges": [],
+      "cues": [
+        "Puntas de los pies en el borde bajo de la plataforma",
+        "Rodillas casi rectas",
+        "Empuja con las puntas lo más alto posible",
+        "Baja hasta estirar el gemelo"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Elevaci%C3%B3n%20de%20talones%20en%20prensa%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "talones_sentado_maquina",
+      "name": "Elevación de talones sentado en máquina",
+      "emoji": "🦶",
+      "type": null,
+      "equipment": [
+        "gym_machine"
+      ],
+      "muscles": "Sóleo · gemelos",
+      "view": "De lado, cuerpo entero",
+      "group": "lower",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": true,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 0,
+        "resetThresh": 999
+      },
+      "gauges": [],
+      "cues": [
+        "Rodillas bajo el cojín",
+        "Puntas en el escalón",
+        "Sube los talones del todo",
+        "Baja lento hasta estirar"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Elevaci%C3%B3n%20de%20talones%20sentado%20en%20m%C3%A1quina%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "talones_smith",
+      "name": "Elevación de talones en multipower",
+      "emoji": "🦶",
+      "type": null,
+      "equipment": [
+        "smith"
+      ],
+      "muscles": "Gemelos",
+      "view": "De lado, cuerpo entero",
+      "group": "lower",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": true,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "high",
+        "effortThresh": 176,
+        "resetThresh": 172
+      },
+      "gauges": [
+        {
+          "label": "Rodilla",
+          "min": 160,
+          "max": 185
+        }
+      ],
+      "cues": [
+        "Barra sobre los trapecios, puntas en un escalón",
+        "Rodillas casi rectas",
+        "Sube a puntillas",
+        "Baja hasta estirar el gemelo"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Elevaci%C3%B3n%20de%20talones%20en%20multipower%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "crunch_polea",
+      "name": "Crunch abdominal en polea",
+      "emoji": "🔻",
+      "type": null,
+      "equipment": [
+        "cable"
+      ],
+      "muscles": "Recto abdominal",
+      "view": "De lado, cuerpo entero",
+      "group": "core",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": true,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 0,
+        "resetThresh": 999
+      },
+      "gauges": [],
+      "cues": [
+        "De rodillas, cuerda junto a la cabeza",
+        "Enrolla la columna llevando los codos a los muslos",
+        "La cadera no se mueve",
+        "Sube lento estirando el abdomen"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Crunch%20abdominal%20en%20polea%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "elevacion_rodillas",
+      "name": "Elevación de rodillas (colgado o en paralelas)",
+      "emoji": "🦵",
+      "type": null,
+      "equipment": [
+        "bar",
+        "dip"
+      ],
+      "muscles": "Recto abdominal · flexores de cadera",
+      "view": "De lado, cuerpo entero",
+      "group": "core",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 115,
+        "resetThresh": 150
+      },
+      "gauges": [
+        {
+          "label": "Cadera",
+          "min": 80,
+          "max": 175
+        }
+      ],
+      "cues": [
+        "Hombros activos, sin balancearte",
+        "Sube las rodillas hacia el pecho",
+        "Enrolla la pelvis arriba",
+        "Baja controlando"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Elevaci%C3%B3n%20de%20rodillas%20(colgado%20o%20en%20paralelas)%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
+    },
+    {
+      "id": "rueda_abdominal",
+      "name": "Rueda abdominal",
+      "emoji": "🛞",
+      "type": null,
+      "equipment": [
+        "ab_wheel"
+      ],
+      "muscles": "Recto abdominal · core",
+      "view": "De lado, cuerpo entero",
+      "group": "core",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": false,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 0,
+        "resetThresh": 999
+      },
+      "gauges": [],
+      "cues": [
+        "De rodillas, rueda bajo los hombros",
+        "Rueda hacia delante con el abdomen apretado",
+        "Sin hundir la zona lumbar",
+        "Vuelve tirando con el abdomen"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Rueda%20abdominal%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
+    },
+    {
+      "id": "hiperextension",
+      "name": "Hiperextensiones (erectores)",
+      "emoji": "🧱",
+      "type": null,
+      "equipment": [
+        "hyper"
+      ],
+      "muscles": "Erectores espinales · glúteo",
+      "view": "De lado, cuerpo entero",
+      "group": "lower",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 120,
+        "resetThresh": 165
+      },
+      "gauges": [
+        {
+          "label": "Cadera",
+          "min": 60,
+          "max": 185
+        }
+      ],
+      "cues": [
+        "Cadera sobre el cojín, tobillos sujetos",
+        "Baja con la espalda neutra",
+        "Sube hasta alinear el cuerpo",
+        "No pases de la línea recta"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Hiperextensiones%20(erectores)%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
       ],
       "dup": null
     }

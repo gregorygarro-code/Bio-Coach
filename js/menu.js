@@ -1,7 +1,7 @@
 // Menú costarricense personalizado: motor puro (sin DOM) que escala platos típicos a las metas
 // de kcal y macros de cada cliente, respetando alergias/intolerancias, y proyección de peso.
 // Lo usan el panel del coach (editar y previsualizar) y la app del cliente (pestaña Comida).
-import * as C from './coach_calc.js?v=81';
+import * as C from './coach_calc.js?v=82';
 
 const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
 

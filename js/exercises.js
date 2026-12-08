@@ -1,5 +1,5 @@
 // ===== Biblioteca de ejercicios + motor biomecánico =====
-import { LM, angle, angleFromVertical, midpoint, vis, clamp } from './utils.js?v=81';
+import { LM, angle, angleFromVertical, midpoint, vis, clamp } from './utils.js?v=82';
 
 // --- helpers de ángulos sobre landmarks ---
 function tri(lm, a, b, c){
@@ -116,6 +116,11 @@ export const EQUIPMENT_DETAIL = [
   { id:'cable_station',label:'Polea / estación de cables', ic:'🪢', caps:['cable'], weight:true, unit:'lb', wl:'Placas de la polea (lb)', ph:'ej. 5, 10, 15, 20' },
   { id:'smith',        label:'Máquina Smith',         ic:'🏗️', caps:['smith'], weight:true, unit:'lb', wl:'Discos por par (lb)', ph:'ej. 10, 25, 45' },
   { id:'leg_press',    label:'Prensa de piernas',     ic:'🦵', caps:['leg_press'], weight:true, unit:'lb', wl:'Discos por lado (lb)', ph:'ej. 25, 45' },
+  // Gimnasio completo: máquinas específicas y estaciones
+  { id:'gym_machines', label:'Máquinas de gimnasio (hombro, cadera, gemelo, hack…)', ic:'🏢', caps:['machine','gym_machine'], weight:true, unit:'lb', wl:'Placas del stack (lb)', ph:'ej. 10, 20, 30, 40, 50' },
+  { id:'dip_station',  label:'Paralelas (fondos)',    ic:'🤸', caps:['dip'] },
+  { id:'hyper_bench',  label:'Banco de hiperextensiones', ic:'🪑', caps:['hyper'] },
+  { id:'ab_wheel',     label:'Rueda abdominal',       ic:'🛞', caps:['ab_wheel'] },
   { id:'treadmill',    label:'Caminadora',            ic:'🏃', caps:['treadmill'] },
   { id:'bike',         label:'Bicicleta estática',    ic:'🚴', caps:['bike'] },
   { id:'elliptical',   label:'Elíptica',              ic:'🌀', caps:['elliptical'] },
@@ -124,7 +129,7 @@ export const EQUIPMENT_DETAIL = [
 // Equipo de cardio (máquinas): se usa en entrada en calor y en condición física
 export const CARDIO_MACHINE_CAPS = ['treadmill','bike','elliptical','rower'];
 // Equipo guiado con stack/discos propios (la escalera de pesos sale de su inventario)
-export const MACHINE_CAPS = { machine:'multigym', cable:'cable_station', smith:'smith', leg_press:'leg_press' };
+export const MACHINE_CAPS = { machine:'multigym', gym_machine:'gym_machines', cable:'cable_station', smith:'smith', leg_press:'leg_press' };
 // Deriva las capacidades (bodyweight/dumbbell/band/bar) desde la selección detallada
 export function capsFromDetail(detailSet){
   const caps=new Set(['bodyweight']);          // el peso corporal siempre está disponible
@@ -1167,6 +1172,277 @@ const LANDMINE = [
 LANDMINE.forEach(e=>{ e.category = 'fuerza'; e.gauges = e.gauges || []; e.checks = e.checks || (()=>[ok('Sigue el arco de la barra, sin prisa')]); });
 EXERCISES.push(...LANDMINE);
 
+// ================= GUÍA DE EJERCICIOS IPT 2026: VARIANTES QUE FALTABAN =================
+// `guia`: repeticiones sugeridas por la guía (ver exerciseDosing). Las máquinas «de gimnasio»
+// (hombro, cadera, gemelo, hack, péndulo…) usan la capacidad `gym_machine`; la multifuncional
+// de casa/condominio sigue siendo `machine`.
+const likeRep = id => { const e = EXERCISES.find(x => x.id === id); return e ? { rep:e.rep, gauges:e.gauges } : { rep:NOREP, gauges:[] }; };
+const MANUAL = { rep:NOREP, gauges:[] };
+const HINGE_REP = { rep:{ measure:hip, effort:'low', effortThresh:120, resetThresh:165 }, gauges:[{ label:'Cadera', get:hip, min:60, max:185 }] };
+const IPT = [
+  // --- Pectoral ---
+  { id:'press_inclinado_mancuernas', name:'Press inclinado con mancuernas', emoji:'📐', group:'upper', equipment:['dumbbell'], guia:[6,10],
+    muscles:'Pecho superior · hombro · tríceps', view:'De lado, medio cuerpo', ...likeRep('press_mancuernas'),
+    cues:['Banco a 30-45°','Escápulas juntas y pies firmes en el suelo','Baja las mancuernas a la altura del pecho alto','Empuja arriba acercándolas sin chocarlas'] },
+  { id:'press_inclinado_maquina', name:'Press inclinado en máquina', emoji:'🏗️', group:'upper', equipment:['gym_machine'], guia:[8,15],
+    muscles:'Pecho superior · hombro · tríceps', view:'De lado, medio cuerpo', ...likeRep('press_pecho_maquina'),
+    cues:['Asiento con los agarres a la altura del pecho alto','Espalda y cabeza pegadas al respaldo','Empuja sin bloquear de golpe','Vuelve controlando hasta notar el estiramiento'] },
+  { id:'press_declinado_maquina', name:'Press declinado en máquina', emoji:'🏗️', group:'upper', equipment:['gym_machine'], guia:[8,15],
+    muscles:'Pecho inferior · tríceps', view:'De lado, medio cuerpo', ...likeRep('press_pecho_maquina'),
+    cues:['Agarres a la altura del pecho bajo','Escápulas juntas contra el respaldo','Empuja hacia delante y abajo','Vuelve lento sin perder la postura'] },
+  { id:'fondos_paralelas', name:'Fondos en paralelas', emoji:'🤸', group:'upper', equipment:['dip'], guia:[3,8],
+    muscles:'Pecho · tríceps · hombro', view:'De lado, cuerpo entero', ...likeRep('dip'),
+    cues:['Hombros lejos de las orejas','Tronco algo inclinado adelante para el pecho','Baja hasta ~90° de codo sin dolor','Sube empujando las paralelas'] },
+  { id:'fondos_maquina', name:'Fondos en máquina', emoji:'🏗️', group:'upper', equipment:['gym_machine'], guia:[6,10],
+    muscles:'Tríceps · pecho', view:'De lado, medio cuerpo', ...likeRep('dip'),
+    cues:['Espalda pegada al respaldo','Codos atrás, cerca del cuerpo','Empuja hasta extender los brazos','Sube controlando sin encoger los hombros'] },
+  // --- Espalda: dorsal ancho y trapecios ---
+  { id:'jalon_neutro', name:'Jalón al pecho con agarre neutro', emoji:'⬇️', group:'upper', equipment:['machine','cable'], guia:[8,15],
+    muscles:'Dorsal · bíceps', view:'De frente, medio cuerpo', ...likeRep('jalon_pecho'),
+    cues:['Palmas enfrentadas, pecho alto','Lleva el agarre a la parte alta del pecho','Codos hacia abajo y atrás','Sube estirando los dorsales sin soltar la tensión'] },
+  { id:'remo_alto_unilateral_polea', name:'Remo alto unilateral en polea (sentado)', emoji:'🪢', group:'upper', equipment:['cable'], guia:[6,10], bilateral:true,
+    muscles:'Dorsal · redondo mayor · bíceps', view:'De lado, medio cuerpo', ...likeRep('jalon_pecho'),
+    cues:['Polea alta por delante, sentado','Tira del codo hacia la cadera','Pecho alto, sin girar el tronco','Estira el brazo arriba y adelante al volver'] },
+  { id:'jalon_unilateral_maquina', name:'Jalón unilateral en máquina', emoji:'🏗️', group:'upper', equipment:['gym_machine'], guia:[6,10], bilateral:true,
+    muscles:'Dorsal', view:'De frente, medio cuerpo', ...likeRep('jalon_pecho'),
+    cues:['Muslos bajo el rodillo','Baja el codo hacia el costado','Sin inclinarte hacia el lado que tira','Sube hasta estirar del todo'] },
+  { id:'jalon_unilateral_rodilla', name:'Jalón unilateral en polea de rodillas', emoji:'🪢', group:'upper', equipment:['cable'], guia:[6,10], bilateral:true,
+    muscles:'Dorsal', view:'De frente, cuerpo entero', ...likeRep('jalon_pecho'),
+    cues:['De rodillas frente a la polea alta','Tira del codo hacia la cadera','Tronco firme, sin rotar','Deja subir el brazo estirando el dorsal'] },
+  { id:'pullover_polea_rodillas', name:'Pullover en polea de rodillas', emoji:'🪢', group:'upper', equipment:['cable'], guia:[8,15],
+    muscles:'Dorsal · redondo mayor', view:'De lado, cuerpo entero', ...MANUAL,
+    cues:['De rodillas, cadera atrás y tronco inclinado','Brazos casi rectos','Lleva la barra o cuerda hacia los muslos','Sube balanceando el tronco con control, sin doblar codos'] },
+  { id:'pullover_unilateral_polea', name:'Pullover unilateral en polea', emoji:'🪢', group:'upper', equipment:['cable'], guia:[8,15], bilateral:true,
+    muscles:'Dorsal', view:'De lado, cuerpo entero', ...MANUAL,
+    cues:['Polea alta, brazo casi recto','Lleva la mano hasta el muslo','Siente el dorsal, no el tríceps','Sube lento hasta estirar'] },
+  { id:'remo_unilateral_rodilla_polea', name:'Remo unilateral en polea de rodillas', emoji:'🪢', group:'upper', equipment:['cable'], guia:[8,15], bilateral:true,
+    muscles:'Dorsal · romboides · bíceps', view:'De lado, cuerpo entero', ...likeRep('row'),
+    cues:['Rodilla del lado que tira en el suelo','Tira del codo hacia atrás y abajo','Tronco quieto','Estira el brazo adelante al volver'] },
+  { id:'encogimientos_polea', name:'Encogimientos en polea', emoji:'🤷', group:'upper', equipment:['cable'], guia:[6,10],
+    muscles:'Trapecio superior', view:'De frente, medio cuerpo', ...MANUAL,
+    cues:['Una polea baja en cada mano','Sube los hombros hacia las orejas','Pausa arriba','Baja lento, sin girar los hombros'] },
+  { id:'jalon_maquina', name:'Jalón al pecho en máquina (agarre prono)', emoji:'🏗️', group:'upper', equipment:['gym_machine'], guia:[8,15],
+    muscles:'Dorsal · bíceps', view:'De frente, medio cuerpo', ...likeRep('jalon_pecho'),
+    cues:['Agarre prono, algo más ancho que los hombros','Pecho alto','Baja los codos hacia los costados','Sube controlando'] },
+  { id:'remo_polea_prono', name:'Remo Gironda con agarre prono', emoji:'🚣', group:'upper', equipment:['machine','cable'], guia:[8,15],
+    muscles:'Espalda alta · deltoides posterior · bíceps', view:'De lado, medio cuerpo', ...likeRep('remo_polea_baja'),
+    cues:['Barra ancha con agarre prono','Tronco erguido y quieto','Lleva la barra al abdomen alto con codos abiertos','Estira los brazos sin redondear'] },
+  { id:'remo_barra_prono', name:'Remo con barra (agarre prono)', emoji:'🏋️', group:'upper', equipment:['bar'], guia:[3,8],
+    muscles:'Dorsal · espalda alta · bíceps', view:'De lado, cuerpo entero', ...likeRep('row'),
+    cues:['Bisagra de cadera, espalda neutra','Barra cerca de los muslos','Tira hacia el ombligo','Baja sin perder la inclinación'] },
+  { id:'remo_smith', name:'Remo prono en multipower', emoji:'🏗️', group:'upper', equipment:['smith'], guia:[6,10],
+    muscles:'Dorsal · espalda alta', view:'De lado, cuerpo entero', ...likeRep('row'),
+    cues:['Bisagra de cadera bajo la barra','Agarre prono al ancho de hombros','Tira hacia el abdomen','Baja controlando'] },
+  { id:'remo_invertido', name:'Remo invertido con peso corporal', emoji:'🙃', group:'upper', equipment:['bar','smith'], guia:[8,15],
+    muscles:'Espalda · bíceps · core', view:'De lado, cuerpo entero', ...likeRep('row'),
+    cues:['Barra a la altura de la cadera (rack o multipower)','Cuerpo recto como una plancha','Lleva el pecho a la barra','Baja estirando los brazos'] },
+  // --- Tríceps ---
+  { id:'triceps_polea_unilateral', name:'Extensión de tríceps unilateral en polea alta', emoji:'🔨', group:'upper', equipment:['cable'], guia:[8,15], bilateral:true,
+    muscles:'Tríceps', view:'De lado, medio cuerpo', ...likeRep('triceps_polea'),
+    cues:['Codo pegado al costado','Extiende hasta abajo','Sube hasta 90° sin mover el hombro','Sin balancear el cuerpo'] },
+  { id:'triceps_katana', name:'Extensión de tríceps Katana (polea)', emoji:'⚔️', group:'upper', equipment:['cable'], guia:[8,15], bilateral:true,
+    muscles:'Tríceps (porción larga)', view:'De frente, medio cuerpo', ...MANUAL,
+    cues:['De espaldas a una polea baja, mano junto al hombro contrario','Extiende el brazo en diagonal hacia arriba','Codo quieto apuntando al frente','Baja controlando'] },
+  { id:'extension_unilateral_mancuerna', name:'Extensión de tríceps unilateral con mancuerna', emoji:'🔨', group:'upper', equipment:['dumbbell'], guia:[8,15], bilateral:true,
+    muscles:'Tríceps (porción larga)', view:'De lado, medio cuerpo', ...likeRep('extension_tras_nuca'),
+    cues:['Mancuerna sobre la cabeza','Codo apuntando al techo','Baja detrás de la cabeza','Extiende sin abrir el codo'] },
+  { id:'press_frances_mancuernas', name:'Press francés con mancuernas', emoji:'🔨', group:'upper', equipment:['dumbbell'], guia:[8,15],
+    muscles:'Tríceps', view:'De lado, medio cuerpo', ...likeRep('triceps_polea'),
+    cues:['Tumbado en el banco, brazos verticales','Baja las mancuernas junto a la cabeza','Codos quietos y cerrados','Extiende sin chocar arriba'] },
+  { id:'press_frances_barra', name:'Press francés con barra Z', emoji:'🔨', group:'upper', equipment:['bar'], guia:[8,15],
+    muscles:'Tríceps', view:'De lado, medio cuerpo', ...likeRep('triceps_polea'),
+    cues:['Tumbado, barra sobre los ojos','Baja hacia la frente doblando solo los codos','Codos al ancho de hombros','Extiende controlando'] },
+  { id:'press_jm', name:'Press JM', emoji:'🔨', group:'upper', equipment:['bar'], guia:[8,15],
+    muscles:'Tríceps · pecho', view:'De lado, medio cuerpo', ...likeRep('press_banca_cerrado'),
+    cues:['Agarre cerrado en el banco','Baja la barra hacia la barbilla doblando codos','Codos al frente, no abiertos','Empuja hasta extender'] },
+  // --- Bíceps ---
+  { id:'curl_barra_z', name:'Curl con barra Z', emoji:'💪', group:'upper', equipment:['bar'], guia:[8,15],
+    muscles:'Bíceps · braquial', view:'De lado, medio cuerpo', ...likeRep('curl'),
+    cues:['Codos fijos a los costados','Sube sin balancear','Aprieta arriba','Baja hasta extender'] },
+  { id:'curl_inclinado', name:'Curl con mancuernas en banco inclinado', emoji:'💪', group:'upper', equipment:['dumbbell'], guia:[8,15],
+    muscles:'Bíceps (porción larga)', view:'De lado, medio cuerpo', ...likeRep('curl'),
+    cues:['Banco a 45-60°, brazos colgando','Sube sin adelantar los codos','Gira la palma hacia arriba','Baja hasta estirar del todo'] },
+  { id:'curl_predicador', name:'Curl predicador con barra Z', emoji:'💪', group:'upper', equipment:['bar'], guia:[8,15],
+    muscles:'Bíceps · braquial', view:'De lado, medio cuerpo', ...likeRep('curl'),
+    cues:['Axilas apoyadas en el cojín','Sube sin levantar los codos','Baja lento casi hasta extender','No rebotes abajo'] },
+  { id:'curl_predicador_unilateral', name:'Curl predicador unilateral con mancuerna', emoji:'💪', group:'upper', equipment:['dumbbell'], guia:[8,15], bilateral:true,
+    muscles:'Bíceps', view:'De lado, medio cuerpo', ...likeRep('curl'),
+    cues:['Brazo apoyado en el cojín','Sube sin despegar el codo','Aprieta arriba','Baja controlando'] },
+  { id:'curl_bayesian', name:'Curl Bayesian (polea por detrás)', emoji:'💪', group:'upper', equipment:['cable'], guia:[8,15], bilateral:true,
+    muscles:'Bíceps (porción larga)', view:'De lado, medio cuerpo', ...likeRep('curl'),
+    cues:['De espaldas a la polea baja, un paso adelante','Brazo detrás del cuerpo','Sube sin adelantar el codo','Baja hasta estirar el bíceps'] },
+  // --- Deltoides ---
+  { id:'press_militar_barra', name:'Press militar con barra sentado', emoji:'🏋️', group:'upper', equipment:['bar'], guia:[3,8],
+    muscles:'Deltoides anterior · tríceps', view:'De frente, medio cuerpo', ...likeRep('ohp'),
+    cues:['Sentado, espalda apoyada','Barra a la altura de la clavícula','Empuja vertical y mete la cabeza al pasar','Baja controlando a la clavícula'] },
+  { id:'press_hombro_maquina', name:'Press militar en máquina sentado', emoji:'🏗️', group:'upper', equipment:['gym_machine'], guia:[8,15],
+    muscles:'Deltoides anterior · tríceps', view:'De frente, medio cuerpo', ...likeRep('ohp'),
+    cues:['Agarres a la altura de los hombros','Espalda pegada al respaldo','Empuja sin bloquear de golpe','Baja hasta la altura de la barbilla'] },
+  { id:'press_militar_smith', name:'Press militar en multipower sentado', emoji:'🏗️', group:'upper', equipment:['smith'], guia:[8,15],
+    muscles:'Deltoides anterior · tríceps', view:'De frente, medio cuerpo', ...likeRep('ohp'),
+    cues:['Banco bajo la barra, respaldo vertical','Barra delante de la cara','Empuja arriba sin arquear la espalda','Baja a la altura de la barbilla'] },
+  { id:'landmine_press_rodillas', name:'Press landmine de rodillas', emoji:'📐', group:'upper', equipment:['landmine'], guia:[8,15], bilateral:true,
+    muscles:'Deltoides anterior · pecho alto · core', view:'De lado, cuerpo entero', ...likeRep('landmine_press'),
+    cues:['De rodillas, glúteos apretados','Extremo de la barra junto al hombro','Empuja arriba y adelante','Baja sin arquear la espalda'] },
+  { id:'elevacion_lateral_apoyado', name:'Elevación lateral con mancuernas apoyado en banco', emoji:'🕊️', group:'upper', equipment:['dumbbell'], guia:[12,20],
+    muscles:'Deltoides medial', view:'De frente, cuerpo entero', ...likeRep('lateral'),
+    cues:['Pecho apoyado en un banco inclinado','Sube los brazos hacia los lados','Hasta la altura de los hombros','Baja lento, sin impulso'] },
+  { id:'elevacion_lateral_sentado', name:'Elevación lateral sentado con mancuernas', emoji:'🕊️', group:'upper', equipment:['dumbbell'], guia:[12,20],
+    muscles:'Deltoides medial', view:'De frente, medio cuerpo', ...likeRep('lateral'),
+    cues:['Sentado, espalda recta','Codos ligeramente flexionados','Sube hasta la altura de los hombros','Baja lento'] },
+  { id:'pajaros_polea', name:'Abducción horizontal en polea (pájaros)', emoji:'🪢', group:'upper', equipment:['cable'], guia:[12,20],
+    muscles:'Deltoides posterior', view:'De frente, medio cuerpo', ...likeRep('pajaros'),
+    cues:['Poleas cruzadas a la altura de los hombros','Abre los brazos hacia atrás','Codos casi rectos','Vuelve controlando'] },
+  { id:'pajaros_maquina', name:'Abducción horizontal en máquina (contractor inverso)', emoji:'🏗️', group:'upper', equipment:['gym_machine'], guia:[12,20],
+    muscles:'Deltoides posterior', view:'De frente, medio cuerpo', ...likeRep('pajaros'),
+    cues:['Pecho contra el respaldo','Abre los brazos hacia atrás','No encojas los hombros','Vuelve lento'] },
+  // --- Antebrazo ---
+  { id:'curl_muneca', name:'Flexión de muñeca con mancuerna', emoji:'✊', group:'upper', equipment:['dumbbell'], guia:[8,15],
+    muscles:'Flexores del antebrazo', view:'De lado, medio cuerpo', ...MANUAL,
+    cues:['Antebrazo apoyado en el muslo o banco, palma arriba','Deja bajar la mancuerna hacia los dedos','Sube flexionando la muñeca','Movimiento corto y controlado'] },
+  { id:'extension_muneca', name:'Extensión de muñeca con mancuerna', emoji:'✊', group:'upper', equipment:['dumbbell'], guia:[8,15],
+    muscles:'Extensores del antebrazo', view:'De lado, medio cuerpo', ...MANUAL,
+    cues:['Antebrazo apoyado, palma abajo','Sube el dorso de la mano','Pausa arriba','Baja lento'] },
+  // --- Cuádriceps ---
+  { id:'sentadilla_hack', name:'Sentadilla hack', emoji:'🏗️', group:'lower', equipment:['gym_machine'], guia:[6,10],
+    muscles:'Cuádriceps · glúteo', view:'De lado, cuerpo entero', ...likeRep('sentadilla_smith'),
+    cues:['Espalda pegada al respaldo','Pies al ancho de cadera en la plataforma','Baja hasta muslos paralelos o más','Empuja sin bloquear las rodillas'] },
+  { id:'sentadilla_pendular', name:'Sentadilla pendular', emoji:'🏗️', group:'lower', equipment:['gym_machine'], guia:[6,10],
+    muscles:'Cuádriceps · glúteo', view:'De lado, cuerpo entero', ...likeRep('sentadilla_smith'),
+    cues:['Hombros bajo los cojines','Baja profundo con rodillas hacia delante','Talones apoyados','Sube empujando la plataforma'] },
+  { id:'sissy_squat', name:'Sentadilla sissy', emoji:'🦵', group:'lower', equipment:['bodyweight'], guia:[12,20],
+    muscles:'Cuádriceps (recto femoral)', view:'De lado, cuerpo entero', ...likeRep('squat'),
+    cues:['Sujétate a un apoyo','Sube a puntillas y lleva las rodillas adelante','Cadera y tronco en línea, inclinándote atrás','Sube empujando con los cuádriceps'] },
+  // --- Isquiosurales ---
+  { id:'curl_femoral_sentado', name:'Curl femoral sentado', emoji:'🦵', group:'lower', equipment:['gym_machine'], guia:[12,20],
+    muscles:'Isquiosurales', view:'De lado, cuerpo entero', ...likeRep('curl_femoral'),
+    cues:['Rodilla alineada con el eje de la máquina','Muslos sujetos por el rodillo','Lleva los talones hacia abajo y atrás','Vuelve lento sin dejar caer el peso'] },
+  // --- Glúteo ---
+  { id:'hip_thrust_smith', name:'Hip thrust en multipower', emoji:'🍑', group:'lower', equipment:['smith'], guia:[6,10],
+    muscles:'Glúteo mayor', view:'De lado, cuerpo entero', ...likeRep('hip_thrust'),
+    cues:['Espalda alta en el banco, barra sobre la cadera','Pies al ancho de cadera','Sube la cadera hasta alinear tronco y muslos','Aprieta glúteos arriba y baja controlando'] },
+  { id:'hiperextension_gluteo', name:'Hiperextensión para glúteos', emoji:'🍑', group:'lower', equipment:['hyper'], guia:[8,15],
+    muscles:'Glúteo mayor · isquios', view:'De lado, cuerpo entero', ...HINGE_REP,
+    cues:['Cadera justo sobre el borde del cojín','Espalda alta redondeada, mirada abajo','Baja flexionando la cadera','Sube apretando glúteos, sin hiperextender la lumbar'] },
+  { id:'bulgara_smith', name:'Sentadilla búlgara en multipower', emoji:'🏗️', group:'lower', equipment:['smith'], guia:[8,15], bilateral:true,
+    muscles:'Cuádriceps · glúteo', view:'De lado, cuerpo entero', ...likeRep('bulgarian'),
+    cues:['Pie trasero en el banco','Barra sobre los trapecios','Baja recto hasta casi tocar el suelo con la rodilla','Empuja con el pie delantero'] },
+  { id:'patada_gluteo_polea', name:'Patada de glúteo en polea con banco', emoji:'🍑', group:'lower', equipment:['cable'], guia:[12,20], bilateral:true,
+    muscles:'Glúteo mayor', view:'De lado, cuerpo entero', ...MANUAL,
+    cues:['Tronco apoyado en un banco inclinado, tobillera en la polea baja','Empuja el talón atrás y arriba','Aprieta el glúteo sin arquear la lumbar','Vuelve lento'] },
+  { id:'patada_lateral_polea', name:'Patada lateral de glúteo en polea', emoji:'🍑', group:'lower', equipment:['cable'], guia:[12,20], bilateral:true,
+    muscles:'Glúteo medio', view:'De frente, cuerpo entero', ...MANUAL,
+    cues:['De lado a la polea baja, tobillera en la pierna lejana','Lleva la pierna hacia fuera','Tronco quieto, puntera al frente','Vuelve controlando'] },
+  { id:'abduccion_maquina', name:'Abducción de cadera en máquina', emoji:'🏗️', group:'lower', equipment:['gym_machine'], guia:[12,20],
+    muscles:'Glúteo medio y menor', view:'De frente, cuerpo entero', ...MANUAL,
+    cues:['Espalda apoyada','Abre las piernas contra los cojines','Pausa fuera','Cierra lento sin chocar el peso'] },
+  // --- Aductor ---
+  { id:'aduccion_maquina', name:'Aducción de cadera en máquina', emoji:'🏗️', group:'lower', equipment:['gym_machine'], guia:[12,20],
+    muscles:'Aductores', view:'De frente, cuerpo entero', ...MANUAL,
+    cues:['Espalda apoyada, rodillas contra los cojines','Junta las piernas','Pausa dentro','Abre lento hasta notar el estiramiento'] },
+  // --- Gemelo ---
+  { id:'talones_prensa', name:'Elevación de talones en prensa', emoji:'🦶', group:'lower', equipment:['leg_press'], guia:[8,15],
+    muscles:'Gemelos', view:'De lado, cuerpo entero', ...MANUAL,
+    cues:['Puntas de los pies en el borde bajo de la plataforma','Rodillas casi rectas','Empuja con las puntas lo más alto posible','Baja hasta estirar el gemelo'] },
+  { id:'talones_sentado_maquina', name:'Elevación de talones sentado en máquina', emoji:'🦶', group:'lower', equipment:['gym_machine'], guia:[12,20],
+    muscles:'Sóleo · gemelos', view:'De lado, cuerpo entero', ...MANUAL,
+    cues:['Rodillas bajo el cojín','Puntas en el escalón','Sube los talones del todo','Baja lento hasta estirar'] },
+  { id:'talones_smith', name:'Elevación de talones en multipower', emoji:'🦶', group:'lower', equipment:['smith'], guia:[8,15],
+    muscles:'Gemelos', view:'De lado, cuerpo entero', ...likeRep('calf_raise_prehab'),
+    cues:['Barra sobre los trapecios, puntas en un escalón','Rodillas casi rectas','Sube a puntillas','Baja hasta estirar el gemelo'] },
+  // --- Recto abdominal ---
+  { id:'crunch_polea', name:'Crunch abdominal en polea', emoji:'🔻', group:'core', equipment:['cable'], guia:[8,15],
+    muscles:'Recto abdominal', view:'De lado, cuerpo entero', ...MANUAL,
+    cues:['De rodillas, cuerda junto a la cabeza','Enrolla la columna llevando los codos a los muslos','La cadera no se mueve','Sube lento estirando el abdomen'] },
+  { id:'elevacion_rodillas', name:'Elevación de rodillas (colgado o en paralelas)', emoji:'🦵', group:'core', equipment:['bar','dip'], guia:[12,20],
+    muscles:'Recto abdominal · flexores de cadera', view:'De lado, cuerpo entero', ...likeRep('leg_raise'),
+    cues:['Hombros activos, sin balancearte','Sube las rodillas hacia el pecho','Enrolla la pelvis arriba','Baja controlando'] },
+  { id:'rueda_abdominal', name:'Rueda abdominal', emoji:'🛞', group:'core', equipment:['ab_wheel'], guia:[8,15],
+    muscles:'Recto abdominal · core', view:'De lado, cuerpo entero', ...MANUAL,
+    cues:['De rodillas, rueda bajo los hombros','Rueda hacia delante con el abdomen apretado','Sin hundir la zona lumbar','Vuelve tirando con el abdomen'] },
+  // --- Erectores ---
+  { id:'hiperextension', name:'Hiperextensiones (erectores)', emoji:'🧱', group:'lower', equipment:['hyper'], guia:[8,15],
+    muscles:'Erectores espinales · glúteo', view:'De lado, cuerpo entero', ...HINGE_REP,
+    cues:['Cadera sobre el cojín, tobillos sujetos','Baja con la espalda neutra','Sube hasta alinear el cuerpo','No pases de la línea recta'] },
+];
+EXERCISES.push(...IPT);
+// Clasificación de los ejercicios de la guía (aplicada más abajo, cuando existen los catálogos):
+// m: grupos de rotación (M), pat: [patrón, escalón], iso: aislamiento, contra: lesiones (generator.js)
+const IPT_META = {
+  press_inclinado_mancuernas:{ m:['chest','push'], pat:['hpush',3] },
+  press_inclinado_maquina:{ m:['chest','push'], pat:['hpush',2] },
+  press_declinado_maquina:{ m:['chest','push'], pat:['hpush',2] },
+  fondos_paralelas:{ m:['chest','push','triceps'], pat:['hpush',5], contra:['hombro','codo','muneca'] },
+  fondos_maquina:{ m:['triceps','push'], contra:['hombro','codo'] },
+  jalon_neutro:{ m:['back','pull'], pat:['vpull',1] },
+  remo_alto_unilateral_polea:{ m:['back','pull'], pat:['vpull',2] },
+  jalon_unilateral_maquina:{ m:['back','pull'], pat:['vpull',2] },
+  jalon_unilateral_rodilla:{ m:['back','pull'], pat:['vpull',2] },
+  pullover_polea_rodillas:{ m:['back'], iso:true },
+  pullover_unilateral_polea:{ m:['back'], iso:true },
+  remo_unilateral_rodilla_polea:{ m:['back','pull'], pat:['hpull',2] },
+  encogimientos_polea:{ m:['back'], iso:true },
+  jalon_maquina:{ m:['back','pull'], pat:['vpull',1] },
+  remo_polea_prono:{ m:['back','pull'], pat:['hpull',1] },
+  remo_barra_prono:{ m:['back','pull'], pat:['hpull',4], contra:['espalda','lumbar'] },
+  remo_smith:{ m:['back','pull'], pat:['hpull',3], contra:['lumbar'] },
+  remo_invertido:{ m:['back','pull'], pat:['hpull',2] },
+  triceps_polea_unilateral:{ m:['triceps'], iso:true },
+  triceps_katana:{ m:['triceps'], iso:true, contra:['codo'] },
+  extension_unilateral_mancuerna:{ m:['triceps'], iso:true, contra:['codo','hombro'] },
+  press_frances_mancuernas:{ m:['triceps'], iso:true, contra:['codo'] },
+  press_frances_barra:{ m:['triceps'], iso:true, contra:['codo'] },
+  press_jm:{ m:['triceps','push'], contra:['codo','hombro'] },
+  curl_barra_z:{ m:['biceps'], iso:true },
+  curl_inclinado:{ m:['biceps'], iso:true },
+  curl_predicador:{ m:['biceps'], iso:true, contra:['codo'] },
+  curl_predicador_unilateral:{ m:['biceps'], iso:true, contra:['codo'] },
+  curl_bayesian:{ m:['biceps'], iso:true },
+  press_militar_barra:{ m:['shoulder','push'], pat:['vpush',4], contra:['hombro'] },
+  press_hombro_maquina:{ m:['shoulder','push'], pat:['vpush',1], contra:['hombro'] },
+  press_militar_smith:{ m:['shoulder','push'], pat:['vpush',2], contra:['hombro'] },
+  landmine_press_rodillas:{ m:['shoulder','push'], pat:['vpush',2] },
+  elevacion_lateral_apoyado:{ m:['shoulder'], iso:true },
+  elevacion_lateral_sentado:{ m:['shoulder'], iso:true },
+  pajaros_polea:{ m:['shoulder'], iso:true },
+  pajaros_maquina:{ m:['shoulder'], iso:true },
+  curl_muneca:{ iso:true, contra:['muneca'] },
+  extension_muneca:{ iso:true, contra:['muneca'] },
+  sentadilla_hack:{ m:['knee'], pat:['squat',4], contra:['rodilla'] },
+  sentadilla_pendular:{ m:['knee'], pat:['squat',4], contra:['rodilla'] },
+  sissy_squat:{ m:['knee'], iso:true, contra:['rodilla'] },
+  curl_femoral_sentado:{ m:['hinge'], iso:true },
+  hip_thrust_smith:{ m:['hinge'], pat:['hinge',2] },
+  hiperextension_gluteo:{ m:['hinge'], pat:['hinge',2], contra:['lumbar'] },
+  bulgara_smith:{ m:['knee'], pat:['lunge',3], contra:['rodilla','cadera'] },
+  patada_gluteo_polea:{ m:['hinge'], iso:true },
+  patada_lateral_polea:{ iso:true },
+  abduccion_maquina:{ iso:true },
+  aduccion_maquina:{ iso:true },
+  talones_prensa:{ iso:true },
+  talones_sentado_maquina:{ iso:true },
+  talones_smith:{ iso:true },
+  crunch_polea:{ m:['core'], iso:true, contra:['cuello'] },
+  elevacion_rodillas:{ m:['core'] },
+  rueda_abdominal:{ m:['core'], contra:['lumbar','muneca'] },
+  hiperextension:{ m:['hinge'], iso:true, contra:['lumbar','espalda'] },
+};
+// Contraindicaciones por lesión de los ejercicios de la guía (se suman a las de generator.js)
+export const IPT_CONTRA = {};
+for(const [id, m] of Object.entries(IPT_META)) (m.contra || []).forEach(k => (IPT_CONTRA[k] ||= []).push(id));
+// Repeticiones sugeridas por la guía para ejercicios que ya estaban en el catálogo.
+// (Omitidos a propósito: cruce de poleas y extensión de rodilla, que la guía pone a 3-8.)
+const GUIA_REPS = {
+  bench:[3,8], press_banca_inclinado:[3,8], press_banca_declinado:[3,8], press_mancuernas:[6,10], press_banca_smith:[8,15],
+  press_pecho_maquina:[8,15], aperturas_maquina:[12,20], pushup:[6,10], jalon_pecho:[8,15], remo_soporte_pecho:[8,15],
+  remo_polea_baja:[6,10], landmine_row:[6,10], landmine_meadows_row:[6,10], remo_una_mano:[6,10], pullup:[6,10],
+  triceps_polea:[8,15], dip:[8,15], curl_alterno_mancuernas:[8,15], curl_polea:[8,15], curl_arana:[8,15],
+  press_hombros_sentado:[8,15], elevacion_lateral_polea:[8,15], lateral:[12,20], front_squat:[3,8], sentadilla_trasera:[3,8],
+  sentadilla_copa:[8,15], lunge:[8,15], rdl:[6,10], curl_femoral:[12,20], peso_muerto_convencional:[3,8], prensa_piernas:[8,15],
+  crunch:[8,15], leg_raise:[8,15], pallof_press:[8,15],
+};
+for(const [id, r] of Object.entries(GUIA_REPS)){ const e = EXERCISES.find(x => x.id === id); if(e && !e.guia) e.guia = r; }
+
 // --- Grupo muscular, categoría, atributos y enlace de vídeo por ejercicio ---
 const GROUP_MAP = {
   squat:'lower', pushup:'upper', lunge:'lower', plank:'core', curl:'upper',
@@ -1192,6 +1468,7 @@ const A_COMPOUND  = new Set(['sentadilla_sumo','landmine_rdl','landmine_meadows_
   'burpee','db_snatch','db_clean_press','renegade_row',
   'landmine_press','landmine_squat','landmine_row','landmine_thruster','landmine_reverse_lunge']);
 // Ejercicios unilaterales: se ejecutan y cuentan por cada lado (izquierdo y derecho).
+for(const [id, m] of Object.entries(IPT_META)) (m.iso ? A_ISOLATION : A_COMPOUND).add(id);
 const A_BILATERAL = new Set([
   'lunge','bulgarian','seated_knee','side_plank',
   'hamstring','quad','hip_flexor','calf','lat_side','glute_fig4','thoracic_rot','neck',
@@ -1199,7 +1476,7 @@ const A_BILATERAL = new Set([
 EXERCISES.forEach(e=>{
   e.group = e.group || GROUP_MAP[e.id] || 'full';
   e.category = e.category || 'fuerza';
-  e.weighted = ['dumbbell','bar','landmine','machine','cable','smith','leg_press'].some(k=>e.equipment.includes(k));  // admite registrar peso
+  e.weighted = ['dumbbell','bar','landmine','machine','gym_machine','cable','smith','leg_press','hyper'].some(k=>e.equipment.includes(k));  // admite registrar peso
   e.lowImpact = !!e.lowImpact;
   e.explosive = A_EXPLOSIVE.has(e.id);
   e.cardio    = A_CARDIO.has(e.id);
@@ -1220,11 +1497,11 @@ EXERCISES.forEach(e=>{
 const NOT_WOD = new Set(['sentadilla_trasera','buenos_dias','peso_muerto_convencional','peso_muerto_hexagonal','front_squat','deep_squat',
   'bench','press_banca_inclinado','press_banca_declinado','press_banca_cerrado','press_mancuernas','press_hombros_sentado',
   'remo_pendlay','remo_barra_hexagonal','remo_soporte_pecho','hip_thrust','single_leg_press','pullup','dip','nordic_curl',
-  'paseo_granjero','glute_bridge','bulgarian_jump','scap_dips']);
+  'paseo_granjero','glute_bridge','bulgarian_jump','scap_dips','remo_barra_prono','press_militar_barra','press_jm','press_inclinado_mancuernas','fondos_paralelas','hiperextension','hiperextension_gluteo','rueda_abdominal','elevacion_rodillas']);
 const WOD_EXTRA = new Set(['plank_dynamic','sit_up','crunch','bicycle','mountain_climber','marching','jump_rope','shadow_boxing','bear_crawl']);
 const FUNC_CORE = new Set(['plank','plank_static','plank_dynamic','dead_bug','pallof_press','bird_dog','bird_dog_adv','side_plank',
   'side_plank_rotation','mountain_climber','bear_crawl','renegade_row','superman','paseo_granjero','landmine_rotation']);
-const MACHINE_ONLY = e => e.equipment.every(k=>['machine','cable','smith','leg_press','treadmill','bike','elliptical','rower'].includes(k));
+const MACHINE_ONLY = e => e.equipment.every(k=>['machine','gym_machine','cable','smith','leg_press','treadmill','bike','elliptical','rower'].includes(k));
 // Variantes repetidas del mismo ejercicio: se conservan (planes ya publicados) pero no se eligen.
 const DUPLICATES = { bulgarian_end:'bulgarian', kb_swing_end:'swing' };
 export const METHOD_LABEL = { fuerza:'Fuerza', funcional:'Funcional', wod:'WOD', cardio:'Cardio', movilidad:'Movilidad',
@@ -1296,11 +1573,18 @@ export function getGoal(id){ return TRAIN_GOALS[resolveGoalId(id)]; }
 // Prescripción por TIPO de ejercicio (no por objetivo): básicos con menos reps y RIR
 // más alto, aislamiento con más reps cerca del fallo. Descanso completo (≥2 min) en
 // series efectivas pesadas; 60-90 s en ejercicios sencillos (estrés metabólico).
-export function exerciseDosing(ex){
-  if(ex.isolation) return { cat:'Aislamiento', reps:[12,20], rir:'0-1', rest:75 };
-  if(ex.type!=='hold' && ex.compound && ex.weighted && (ex.equipment||[]).includes('bar') && !(ex.equipment||[]).includes('bodyweight'))
-    return { cat:'Básico', reps:[6,8], rir:'2-3', rest:150 };
-  return { cat:'Accesorio', reps:[8,15], rir:'1-2', rest:120 };
+export function exerciseDosing(ex, level){
+  const d = ex.isolation ? { cat:'Aislamiento', reps:[12,20], rir:'0-1', rest:75 }
+    : (ex.type!=='hold' && ex.compound && ex.weighted && (ex.equipment||[]).includes('bar') && !(ex.equipment||[]).includes('bodyweight'))
+      ? { cat:'Básico', reps:[6,8], rir:'2-3', rest:150 }
+      : { cat:'Accesorio', reps:[8,15], rir:'1-2', rest:120 };
+  // Rango de la guía IPT 2026 si el ejercicio lo trae; los principiantes no bajan de 8 repeticiones
+  if(ex.guia){
+    let [lo, hi] = ex.guia;
+    if(level === 'principiante' && lo < 8){ lo = 8; hi = Math.max(hi, 12); }
+    d.reps = [lo, hi];
+  }
+  return d;
 }
 
 function matchGroup(e, group){
@@ -1411,6 +1695,10 @@ export const LADDERS = {
   hpull: [['trx_row','remo_polea_baja'], ['remo_soporte_pecho','row'], ['remo_una_mano','landmine_row'], ['landmine_meadows_row','remo_barra_hexagonal','renegade_row'], ['remo_pendlay']],
   vpull: [['jalon_pecho'], [], [], ['pullup'], []],
 };
+for(const [id, m] of Object.entries(IPT_META)){
+  (m.m || []).forEach(k => M[k].add(id));
+  if(m.pat) LADDERS[m.pat[0]][m.pat[1] - 1].push(id);
+}
 export const PATTERN_LABEL = { squat:'Sentadilla', lunge:'Zancada', hinge:'Bisagra de cadera', hpush:'Empuje horizontal', vpush:'Empuje vertical', hpull:'Tracción horizontal', vpull:'Tracción vertical' };
 export const LEVEL_TIER = { principiante:{ base:1, max:2 }, intermedio:{ base:2, max:4 }, avanzado:{ base:4, max:5 } };
 const PAT_OF = {};
@@ -1452,8 +1740,8 @@ export function sessionPatterns(group, rot = 0){
   return [];
 }
 // Dosis de un ejercicio para una población (la usa la programación al cambiar de variante)
-export function stepDose(ex, populations = []){
-  const pop = populationRules(populations), d = exerciseDosing(ex);
+export function stepDose(ex, populations = [], level){
+  const pop = populationRules(populations), d = exerciseDosing(ex, level);
   return { cat:d.cat, reps:d.reps, rir:shiftRir(d.rir, pop.rirPlus, pop.minRir), rest: pop.longRest ? Math.max(d.rest, 120) : d.rest };
 }
 function selectRotating(pool, g, n, bias){
@@ -1840,7 +2128,7 @@ export function buildGuidedPlan(group, equip, minutes, opts={}){
   }
   for(const ex of mainList){
     let st;
-    const dose = exerciseDosing(ex);
+    const dose = exerciseDosing(ex, level);
     if(ex.type==='hold'){
       st = mk(ex,'hold',sets,0,ex.holdDefault||40,'main');
     }else{
