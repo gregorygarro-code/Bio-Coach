@@ -1,5 +1,5 @@
 // ===== Biblioteca de ejercicios + motor biomecánico =====
-import { LM, angle, angleFromVertical, midpoint, vis, clamp } from './utils.js?v=80';
+import { LM, angle, angleFromVertical, midpoint, vis, clamp } from './utils.js?v=81';
 
 // --- helpers de ángulos sobre landmarks ---
 function tri(lm, a, b, c){
@@ -1780,13 +1780,13 @@ export function buildGuidedPlan(group, equip, minutes, opts={}){
   const coreBlock = g==='core' ? [] : buildCoreBlock(equip, exclude, {30:1,45:2,60:2}[minutes] || 2, mk);
   // Bloque funcional (formato: Tabata, HIIT, AMRAP, EMOM, por tiempo, EDT): opcional, tras la fuerza.
   const condBlock = buildConditioning(finisher, equip, exclude, age, mk, new Set(coreBlock.map(x=>x.id)), minutes);
-  // Cardio final: aeróbico continuo suave, independiente del bloque funcional. opts.cardio: 'auto' (máquina
-  // disponible en sesiones de 45+ min; siempre si la condición lo pide), '' sin cardio, o una modalidad.
+  // Cardio final: aeróbico continuo suave, independiente del bloque funcional. opts.cardio: 'auto' (por defecto:
+  // máquina si hay; si no, caminata, en cualquier duración), '' sin cardio, o una modalidad.
   const cardioKind = opts.cardio === undefined ? 'auto' : opts.cardio;
   let cardioBlock = [];
   if(cardioKind){
     const auto = cardioKind === 'auto';
-    const ex = auto ? (minutes >= 45 || pop.cardioPlus ? (pickCardio('', equip, exclude) || (pop.cardioPlus ? pickCardio('caminata', equip, exclude) : null)) : null)
+    const ex = auto ? (pickCardio('', equip, exclude) || pickCardio('caminata', equip, exclude))
                     : pickCardio(cardioKind, equip, exclude);
     if(ex){ const secs = cardioMinutes(minutes, pop.cardioPlus) * 60;
       const st = mk(ex,'hold',1,0,secs,'cardio'); st.fn = 'Cardio final'; st.rest = 0; st.est = secs + 15; cardioBlock = [st]; }
@@ -1871,6 +1871,13 @@ export function buildGuidedPlan(group, equip, minutes, opts={}){
   // en bloques de 3, quita el último para dejar bloques limpios (3 o 3+2).
   const mainIdx = () => steps.map((s,i)=>s.phase==='main'?i:-1).filter(i=>i>=0);
   if(mainIdx().length % 3 === 1 && mainIdx().length > MIN_MAIN) steps.splice(mainIdx().pop(),1);
+  // Si aun con el mínimo de ejercicios no cabe (p. ej. 30 min + cardio final), quita series empezando por
+  // el último ejercicio principal, nunca por debajo de 2 series.
+  for(let guard = 0; total() > budget*1.05 && guard < 12; guard++){
+    const st = steps.filter(s=>s.phase==='main' && s.sets>2).pop();
+    if(!st) break;
+    st.sets--; st.est = estOf(st.mode, st.sets, st.reps, st.secs, 'main', st.sides);
+  }
   return { steps, estMin:Math.round(total()/60), minutes, goal:meta, objective, notes:pop.notes, tier:tierNow, exclude:[...exclude] };
 }
 

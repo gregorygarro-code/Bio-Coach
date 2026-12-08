@@ -1,5 +1,10 @@
 # Registro de cambios — FitCoach Casa
 
+## Caminata por defecto en el cardio final (v81)
+- «Automático» (la opción por defecto) pone siempre cardio final suave: la máquina de cardio si el cliente tiene una y, si no, caminata. Vale para cualquier duración: 5 min en sesiones de 30, 8 en las de 45 y 12 en las de 60 (más con hígado graso, cardiopatía, etc.).
+- Para que la sesión respete el tiempo elegido, si con el mínimo de ejercicios no cabe, se quita una serie empezando por el último ejercicio de fuerza (nunca por debajo de 2 series).
+- El coach o el cliente pueden seguir eligiendo «Ninguno» u otra modalidad.
+
 ## Bloque funcional y cardio final, separados (v80)
 - Corrección metodológica: Tabata, HIIT, AMRAP, EMOM, «Por tiempo» (For Time) y EDT son **formatos de entrenamiento funcional**, no la parte de cardio. Ahora forman el «Bloque funcional» (opcional) y usan solo ejercicios funcionales; las máquinas de cardio ya no entran en él.
 - Nuevo «Cardio final» independiente: aeróbico continuo y suave (zona 2, «puedes hablar en frases») en caminata, bicicleta estática, elíptica o remo de aire, según el equipo. Una sesión puede llevar las dos cosas (p. ej. AMRAP y después 8 min de bici suave).

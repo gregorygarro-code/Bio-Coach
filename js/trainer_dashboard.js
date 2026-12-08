@@ -1,19 +1,19 @@
 // Panel del coach · un solo coach (rol 'coach' o 'admin', asignado en la consola de Firebase).
 // Expediente del cliente, programa (lo que usa la app del cliente), planes asignados,
 // valoración del estado físico y guía de nutrición.
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=80';
-import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL } from './exercises.js?v=80';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=81';
+import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL } from './exercises.js?v=81';
 import { EQUIPMENT_DETAIL, capsFromDetail, buildGuidedPlan, OBJECTIVES, DEFAULT_OBJECTIVE, POPULATIONS,
-         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL } from './exercises.js?v=80';
-import { injuriesToExclude } from './generator.js?v=80';
-import * as C from './coach_calc.js?v=80';
-import * as IQ from './intake.js?v=80';
-import * as PP from './proposal.js?v=80';
-import * as HB from './habits.js?v=80';
-import * as MN from './menu.js?v=80';
-import * as NV from './nutri_view.js?v=80';
-import * as A from './assess.js?v=80';
-import { mountJumpLab } from './jumplab_ui.js?v=80';
+         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL } from './exercises.js?v=81';
+import { injuriesToExclude } from './generator.js?v=81';
+import * as C from './coach_calc.js?v=81';
+import * as IQ from './intake.js?v=81';
+import * as PP from './proposal.js?v=81';
+import * as HB from './habits.js?v=81';
+import * as MN from './menu.js?v=81';
+import * as NV from './nutri_view.js?v=81';
+import * as A from './assess.js?v=81';
+import { mountJumpLab } from './jumplab_ui.js?v=81';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -89,7 +89,7 @@ function initStatic(){
   $('#cp-zone').innerHTML = opt('', 'Según el objetivo') + Object.entries(TRAIN_GOALS).map(([k, g]) => opt(k, g.label)).join('');
   const fin = opt('', 'Ninguno (solo fuerza)') + Object.entries(FINISHERS).map(([k, f]) => opt(k, f.label)).join('');
   $('#cp-finisher').innerHTML = fin; $('#pl-finisher').innerHTML = fin;
-  const car = opt('auto', 'Automático (máquina si hay; 45-60 min)') + opt('', 'Ninguno') + Object.entries(CARDIO_FINAL).map(([k, c]) => opt(k, c.label)).join('');
+  const car = opt('auto', 'Automático (máquina si hay; si no, caminata)') + opt('', 'Ninguno') + Object.entries(CARDIO_FINAL).map(([k, c]) => opt(k, c.label)).join('');
   $('#cp-cardio').innerHTML = car; $('#pl-cardio').innerHTML = car;
   const finInfo = () => { const f = FINISHERS[$('#cp-finisher').value]; $('#cp-finisher-info').textContent = f ? `${f.label}: ${f.info}` : ''; };
   $('#cp-finisher').addEventListener('change', finInfo);

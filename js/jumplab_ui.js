@@ -2,7 +2,7 @@
 // intentos, resultados (CMJ, SJ, RSI, asimetría, perfil fuerza-velocidad) e historial por sesión.
 // El vídeo se analiza en el navegador y no se sube a ningún sitio.
 // Datos: clients_dossier/{uid}/jumps/{fecha}.
-import * as J from './jumplab.js?v=80';
+import * as J from './jumplab.js?v=81';
 
 const nf1 = v => v == null ? '—' : String(Math.round(v * 10) / 10).replace('.', ',');
 const nf2 = v => v == null ? '—' : (Math.round(v * 100) / 100).toFixed(2).replace('.', ',');

@@ -1,7 +1,7 @@
 // Modo arcade de Hábitos: un avatar pixel-art que gana experiencia (XP) y sube de nivel cuando el cliente
 // registra y cumple sueño, alimentación e hidratación. Todo se calcula a partir de los registros diarios
 // que ya existen (no se guarda nada nuevo). Módulo sin estado global salvo la última XP mostrada.
-import { ratio } from './habits.js?v=80';
+import { ratio } from './habits.js?v=81';
 
 const QUESTS = [
   { id: 'sleep',     label: 'Dormir',      stat: 'SUEÑO',  color: '#ff4d6d', goal: g => `${String(g.sleep).replace('.', ',')} h` },
