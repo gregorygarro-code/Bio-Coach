@@ -3,8 +3,8 @@
 // ejecuta el filtrado/selección según los parámetros del usuario. La parte
 // biomecánica (funciones de medición/checks) sigue viviendo en exercises.js;
 // aquí trabajamos solo con la parte declarativa + el historial (sobrecarga).
-import { buildGuidedPlan, getExercise, IPT_CONTRA } from './exercises.js?v=85';
-import { lastResultFor, loadPlans } from './storage.js?v=85';
+import { buildGuidedPlan, getExercise, IPT_CONTRA, BLOCK_SIZE, INTRA_REST, clampRest } from './exercises.js?v=86';
+import { lastResultFor, loadPlans } from './storage.js?v=86';
 
 // Semana del mesociclo (1..4+) a partir del primer día auto-planificado en el calendario
 function mesoWeek(){
@@ -29,7 +29,7 @@ let _catalog = null, _loading = null;
 export async function loadCatalog(){
   if(_catalog) return _catalog;
   if(_loading) return _loading;
-  _loading = fetch('data/exercises.json?v=85')
+  _loading = fetch('data/exercises.json?v=86')
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
     .then(j=>{ _catalog = j.exercises || []; return _catalog; })
     .catch(err=>{ console.warn('[generator] no se pudo cargar el catálogo JSON:', err.message); _catalog = []; return _catalog; });
@@ -211,20 +211,20 @@ function buildBlocks(plan, restPost, opts={}){
   const PHASE_REST = 10;
   const endurance = !!opts.endurance;
   const reps = endurance ? enduranceReps(opts.week||1) : null;
-  const mainIntra = endurance ? 180 : 15;   // descanso_entre_ejercicios
-  const mainPost  = endurance ? 180 : restPost;   // descanso_entre_series / post-bloque
+  // Igual que se ejecuta en la app: bloques de 3 ejercicios en circuito, 20 s entre estaciones y 90-120 s entre vueltas
+  const mainIntra = INTRA_REST;
 
   for(const s of warm)
     blocks.push({ bloque:++n, tipo: s.fn || 'Calentamiento', ejercicios:[stepDTO(s)], descanso_entre_ejercicios:0, descanso_post_bloque:PHASE_REST });
 
-  // Empareja principales de dos en dos (antagonista por la alternancia de la selección)
-  for(let i=0; i<main.length; i+=2){
-    const par = main.slice(i, i+2).map(s=>stepDTO(s, reps));
+  for(let i=0; i<main.length; i+=BLOCK_SIZE){
+    const grp = main.slice(i, i+BLOCK_SIZE), par = grp.map(s=>stepDTO(s, reps));
+    const mainPost = clampRest(Math.max(...grp.map(s => s.rest || 0)) || restPost);
     blocks.push({
       bloque: ++n,
-      tipo: par.length===2 ? 'Superserie' : 'Serie',
+      tipo: par.length>1 ? `Bloque de ${par.length} ejercicios` : 'Serie',
       ejercicios: par,
-      descanso_entre_ejercicios: par.length===2 ? mainIntra : 0,
+      descanso_entre_ejercicios: par.length>1 ? mainIntra : 0,
       descanso_entre_series: mainPost,
       descanso_post_bloque: mainPost,
     });

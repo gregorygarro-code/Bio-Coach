@@ -19,7 +19,7 @@ en español; el código también comenta en español.
  backend/video-engine  (fuera de la web: genera y controla esos vídeos; ver su LEEME.md)
 ```
 
-- **Sin paso de compilación.** HTML + CSS + módulos ES nativos (`import … from './x.js?v=85'`). Lo que hay en
+- **Sin paso de compilación.** HTML + CSS + módulos ES nativos (`import … from './x.js?v=86'`). Lo que hay en
   el repositorio es exactamente lo que se publica (menos lo listado en `.vercelignore`).
 - **Sin servidor propio.** Los datos viven en Firestore; la seguridad la dan las reglas de Firestore, no el
   código del navegador. La IA de visión (MediaPipe) corre en el dispositivo: la imagen nunca sale de él.
@@ -91,11 +91,17 @@ la consola. Se publican con `firebase deploy --only firestore:rules` (cuenta del
    - El contador filtra picos (mediana de 5), exige fases ≥120-200 ms, y si el recorrido visible es amplio
      pero no llega al umbral (cámara en ángulo) usa umbrales relativos; con señal errática no cuenta.
    - `view` de cada ejercicio dice al cliente dónde poner la cámara; el banco de pruebas usa esa vista.
-4. **Flexibilidad (final de la sesión):** `flexBlock()` (exercises.js) calcula los grupos musculares de los
+4. **Estructura de la sesión (`buildGuidedPlan`, exercises.js):** calentamiento → **fuerza** (prioridad) →
+   funcional/abdomen → caminata opcional → flexibilidad. Los principales se hacen en circuitos de
+   `BLOCK_SIZE = 3` ejercicios, `INTRA_REST = 20` s entre estaciones y descanso entre vueltas acotado por
+   `clampRest()` a `REST_MIN`–`REST_MAX` (90-120 s). `mainSeconds()` estima el tiempo con esa misma estructura
+   (la usan el generador, `generator.js` y `prescribed.js`). Una prueba exige que la fuerza (principal + abdomen)
+   sea ≥ 50 % del tiempo y que cada fase secundaria ocupe menos que ella.
+5. **Flexibilidad (final de la sesión):** `flexBlock()` (exercises.js) calcula los grupos musculares de los
    ejercicios de la sesión (`regionsOf`: músculos principales + patrón) y elige el mínimo de estiramientos que
    los cubren (`STRETCH_TARGETS`), con estiramientos de 20 s (30 s en mayores). Propósito: rango de movimiento (no recuperación ni
    prevención de lesiones; ver la ficha técnica y CHANGELOG v84). Una prueba verifica la cobertura completa.
-5. **Saltos (panel del coach):** pestaña Saltos → «Empezar en vivo» (`jumplive.js`): calibra 1 s de pie, detecta
+6. **Saltos (panel del coach):** pestaña Saltos → «Empezar en vivo» (`jumplive.js`): calibra 1 s de pie, detecta
    cada salto y añade el intento. El vídeo a cámara lenta queda como alternativa (y para el drop jump).
 
 ## 5. Versiones y caché
@@ -103,7 +109,7 @@ la consola. Se publican con `firebase deploy --only firestore:rules` (cuenta del
 Cada `import`/`<script>` lleva `?v=NN` y `sw.js` tiene `const V = 'vNN'`. **Al publicar cambios, sube el número
 en todos los archivos a la vez** (si no, los clientes con la PWA instalada seguirán con la versión anterior):
 ```bash
-grep -rl "?v=85" --include=*.html --include=*.js . | xargs sed -i 's/?v=85/?v=86/g'; sed -i "s/const V = 'v85'/const V = 'v86'/" sw.js
+grep -rl "?v=86" --include=*.html --include=*.js . | xargs sed -i 's/?v=86/?v=87/g'; sed -i "s/const V = 'v86'/const V = 'v87'/" sw.js
 ```
 `data/exercises.json` es una exportación del catálogo para usos externos; regenérala si cambias ejercicios.
 

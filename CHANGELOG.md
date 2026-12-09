@@ -1,5 +1,22 @@
 # Registro de cambios — FitCoach Casa
 
+## La fuerza es la prioridad de la sesión; descansos de 90-120 s (v86)
+- **Descansos entre vueltas de los bloques de fuerza: siempre entre 1:30 y 2:00 min** (antes había 75 s y 150 s).
+  Es el rango del ACSM para 6-12 repeticiones (Ratamess 2009) y por encima de 90 s no hay más ganancia de
+  hipertrofia (metaanálisis de Singer 2024). Lo aplican igual la rutina guiada, el generador del panel y las
+  sesiones que publica el coach (`clampRest`, 90-120 s).
+- **El tiempo de la parte principal se calcula como se ejecuta:** circuitos de 3 ejercicios, 20 s entre
+  estaciones y el descanso solo al final de cada vuelta. Antes se contaba un descanso tras cada serie y se
+  sobrestimaba; ese tiempo ahora se usa para hacer más vueltas de fuerza.
+- **Menos tiempo para lo secundario:** la caminata final por defecto pasa a 4/6/8 min (30/45/60 min; antes
+  5/8/12) y en sesiones de 30-45 min que ya tienen bloque funcional no se añade.
+- **Serie de aproximación:** el primer ejercicio de fuerza lleva «Antes: 1 serie ligera de aproximación»
+  (calentamiento específico; Ribeiro 2021).
+- **Resultado (media de 3.240 sesiones simuladas):** fuerza 55/56/54 % → **59/66/64 %** del tiempo en
+  sesiones de 30/45/60 min; la sesión de 30 min ya no se pasa del tiempo elegido (116 % → 104 %).
+- La ficha técnica explica el reparto por fases con sus fuentes. Una prueba automática exige descansos de 90-120
+  s, que la fuerza sea ≥ 50 % de la sesión y que cada fase secundaria ocupe menos que ella.
+
 ## Bloque de flexibilidad más corto (v85)
 - Cada estiramiento dura 20 s por lado, una vez (dentro de los 10-30 s que recomienda el ACSM). En mayores de 65
   se mantienen 30 s, el mínimo de los 30-60 s que el ACSM indica para ellos. Sin repeticiones dobles en las

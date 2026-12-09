@@ -1,5 +1,5 @@
 // Fase 4 · Consulta del plan prescrito por el entrenador e inyección en el motor.
-import { getExercise } from './exercises.js?v=85';
+import { getExercise, clampRest } from './exercises.js?v=86';
 
 const todayKey = () => new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD local
 
@@ -26,7 +26,7 @@ export function buildPlanFromPrescription(planDoc){
       secs: mode === 'hold' ? (s.secs || ex.holdDefault || 40) : 0,
       phase: s.phase || 'main',
       bilateral: !!ex.bilateral, sides: ex.bilateral ? 2 : 1,
-      rest: s.rest, est: 0, rir: s.rir || null, cat: s.cat || null, fn: s.fn || null, fmt: s.fmt || null,
+      rest: (s.phase || 'main') === 'main' ? clampRest(s.rest) : s.rest, est: 0, rir: s.rir || null,   // fuerza: 90-120 s (también en planes antiguos) cat: s.cat || null, fn: s.fn || null, fmt: s.fmt || null,
     };
   }).filter(Boolean);
   // Planes publicados con la estructura antigua: el cardio en máquina del calentamiento y el cardio continuo
@@ -42,7 +42,7 @@ export function buildPlanFromPrescription(planDoc){
   const ORDER = { warmup:0, main:1, cond:2, core:3, cardio:4, cooldown:5 };
   steps.sort((a, b) => (ORDER[a.phase] ?? 1) - (ORDER[b.phase] ?? 1));
 
-  const rest = (planDoc.steps && planDoc.steps[0] && planDoc.steps[0].rest) || 90;
+  const rest = clampRest((planDoc.steps && planDoc.steps[0] && planDoc.steps[0].rest) || 90);
   return {
     steps,
     minutes: planDoc.minutes || 45,

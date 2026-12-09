@@ -1,5 +1,5 @@
 // ===== Biblioteca de ejercicios + motor biomecánico =====
-import { LM, angle, angleFromVertical, midpoint, vis, clamp, X } from './utils.js?v=85';
+import { LM, angle, angleFromVertical, midpoint, vis, clamp, X } from './utils.js?v=86';
 
 // --- helpers de ángulos sobre landmarks ---
 function tri(lm, a, b, c){
@@ -1832,6 +1832,24 @@ export function suggestRoutine(group, equip){
 
 export function getExercise(id){ return EXERCISES.find(e=>e.id===id); }
 
+// ===== Estructura de la sesión: la fuerza es la prioridad =====
+// Bloques de fuerza en circuito de 3 ejercicios: 20 s entre estaciones y descanso de 90-120 s entre vueltas
+// (ACSM 2009: 1-2 min en la zona de 6-12 repeticiones; Singer 2024: ventaja pequeña por encima de 60 s y
+// sin diferencias más allá de 90 s). Las fases de apoyo tienen un tope para que la fuerza ocupe el resto:
+// calentamiento ~10 % (ACSM 5-10 min; en fuerza, lo más útil es el calentamiento específico: una serie de
+// aproximación ligera del primer ejercicio), flexibilidad ~10 %, cardio final corto.
+export const BLOCK_SIZE = 3, INTRA_REST = 20, REST_MIN = 90, REST_MAX = 120;
+export const clampRest = r => Math.max(REST_MIN, Math.min(REST_MAX, r || REST_MIN));
+// Tiempo real de los ejercicios principales ejecutados en bloques de 3 (como los hace la app)
+export function mainSeconds(mainSteps, workOf){
+  let t = 0;
+  for(let i = 0; i < mainSteps.length; i += BLOCK_SIZE){
+    const b = mainSteps.slice(i, i + BLOCK_SIZE), rounds = Math.max(...b.map(s => s.sets || 1)), R = Math.max(...b.map(s => s.rest || REST_MIN));
+    t += rounds * (b.reduce((a, s) => a + workOf(s.mode, s.reps, s.secs, s.sides), 0) + INTRA_REST * (b.length - 1) + R) + 20;
+  }
+  return t;
+}
+
 // ===== Flexibilidad al final de la sesión: estirar lo que se ha trabajado =====
 // Qué dice la evidencia (fuentes en js/ficha.js, REFS):
 //  · NO: estirar después de entrenar no reduce las agujetas de forma relevante (Cochrane, Herbert 2011), no
@@ -1879,18 +1897,20 @@ export function flexBlock(steps, { minutes = 45, older = false, available, mk })
   const pool = available.filter(e => STRETCH_TARGETS[e.id]);
   const chosen = [], left = new Set(need);
   while(left.size){
+    // grupos cubiertos por segundo: prefiere los que estiran varios grupos y los que no van por lados
     let best = null, gain = 0;
     for(const e of pool){ if(chosen.includes(e)) continue;
-      const g = STRETCH_TARGETS[e.id].filter(r => left.has(r)).length - (e.bilateral ? 0.1 : 0);   // a igualdad, sin lados (más corto)
-      if(g > gain){ gain = g; best = e; } }
+      const n = STRETCH_TARGETS[e.id].filter(r => left.has(r)).length, g = n / (e.bilateral ? 2 : 1.2);
+      if(n && g > gain){ gain = g; best = e; } }
     if(!best) break;                                   // grupo sin estiramiento disponible (p. ej. excluido por lesión)
     chosen.push(best); STRETCH_TARGETS[best.id].forEach(r => left.delete(r));
   }
-  // Dosis: 20 s por estiramiento y por lado, una vez (dentro de los 10-30 s del ACSM; bloque corto, decisión del
-  // coach). Mayores de 65: 30 s, el mínimo de los 30-60 s que el ACSM indica para ellos.
+  // Dosis (decisión del coach): 20 s por estiramiento y por lado, una vez (dentro de los 10-30 s del ACSM);
+  // mayores de 65: 30 s (su rango es 30-60 s). Para no restar tiempo a la fuerza, la selección usa el mínimo
+  // de tiempo que cubre todos los grupos (estiramientos que cubren varios grupos y sin lados primero).
   const secs = older ? 30 : 20, reps = 1;
   return chosen.map(e => { const st = mk(e, 'hold', reps, 0, secs, 'cooldown');
-    st.est = reps * secs * (e.bilateral ? 2 : 1) + 15; st.fn = 'Flexibilidad';
+    st.est = reps * secs * (e.bilateral ? 2 : 1) + 10; st.fn = 'Flexibilidad';
     st.covers = STRETCH_TARGETS[e.id].filter(r => need.has(r)); return st; });
 }
 // Tiempo aproximado del bloque de flexibilidad para reservarlo al elegir ejercicios (grupos típicos por zona)
@@ -2015,7 +2035,7 @@ export function sessionPatterns(group, rot = 0){
 // Dosis de un ejercicio para una población (la usa la programación al cambiar de variante)
 export function stepDose(ex, populations = [], level){
   const pop = populationRules(populations), d = exerciseDosing(ex, level);
-  return { cat:d.cat, reps:d.reps, rir:shiftRir(d.rir, pop.rirPlus, pop.minRir), rest: pop.longRest ? Math.max(d.rest, 120) : d.rest };
+  return { cat:d.cat, reps:d.reps, rir:shiftRir(d.rir, pop.rirPlus, pop.minRir), rest: clampRest(pop.longRest ? Math.max(d.rest, REST_MAX) : d.rest) };
 }
 function selectRotating(pool, g, n, bias){
   const seq = g==='upper' ? ['chest','back','shoulder','biceps','triceps']
@@ -2204,7 +2224,9 @@ export const CARDIO_FINAL = {
 };
 export const CARDIO_HINT = 'Ritmo suave y constante: puedes hablar en frases (zona 2).';
 // Minutos del cardio final según la duración de la sesión (y más largo si la condición lo pide)
-export const cardioMinutes = (minutes, plus) => plus ? (minutes >= 60 ? 15 : minutes >= 45 ? 10 : 7) : (minutes >= 60 ? 12 : minutes >= 45 ? 8 : 5);
+// Cardio final suave: corto por defecto (la sesión prioriza la fuerza; el volumen aeróbico semanal se completa
+// fuera de la sesión). Con condiciones que lo requieren (hígado graso, cardiopatía…), más largo.
+export const cardioMinutes = (minutes, plus) => plus ? (minutes >= 60 ? 15 : minutes >= 45 ? 10 : 7) : (minutes >= 60 ? 8 : minutes >= 45 ? 6 : 4);
 // Ejercicio del cardio final: la modalidad pedida (o la primera máquina disponible en «auto»); caminata si no hay
 export function pickCardio(kind, equip, exclude = new Set()){
   const ok = id => { const e = getExercise(id); return e && !exclude.has(id) && e.equipment.some(k => equip.has(k)) ? e : null; };
@@ -2335,7 +2357,9 @@ export function buildGuidedPlan(group, equip, minutes, opts={}){
   const older = (opts.populations || []).includes('adulto_mayor') || age >= 65;
 
   const budget=minutes*60;
-  const total=()=>steps.reduce((s,x)=>s+x.est,0);
+  // Tiempo total: fases de apoyo por su duración y los principales por bloques (ver mainSeconds)
+  const nonMain=()=>steps.filter(s=>s.phase!=='main').reduce((s,x)=>s+x.est,0);
+  const total=()=>nonMain()+mainSeconds(steps.filter(s=>s.phase==='main'), workOf);
   // Bloques posteriores a la parte central: core por funciones y condición física opcional.
   const coreBlock = g==='core' ? [] : buildCoreBlock(equip, exclude, {30:1,45:2,60:2}[minutes] || 2, mk);
   // Bloque funcional (formato: Tabata, HIIT, AMRAP, EMOM, por tiempo, EDT): opcional, tras la fuerza.
@@ -2344,14 +2368,17 @@ export function buildGuidedPlan(group, equip, minutes, opts={}){
   // máquina si hay; si no, caminata, en cualquier duración), '' sin cardio, o una modalidad.
   const cardioKind = opts.cardio === undefined ? 'auto' : opts.cardio;
   let cardioBlock = [];
-  if(cardioKind){
+  // Sesiones de hasta 45 min con bloque funcional: ese bloque ya es el trabajo de condición; el cardio final automático
+  // se omite para no restar tiempo a la fuerza (salvo que lo elija el coach o lo pida la condición del cliente)
+  const skipAutoCardio = cardioKind === 'auto' && minutes <= 45 && condBlock.length && !pop.cardioPlus;
+  if(cardioKind && !skipAutoCardio){
     const auto = cardioKind === 'auto';
     const ex = auto ? (pickCardio('', equip, exclude) || pickCardio('caminata', equip, exclude))
                     : pickCardio(cardioKind, equip, exclude);
     if(ex){ const secs = cardioMinutes(minutes, pop.cardioPlus) * 60;
       const st = mk(ex,'hold',1,0,secs,'cardio'); st.fn = 'Cardio final'; st.rest = 0; st.est = secs + 15; cardioBlock = [st]; }
   }
-  const flexEach = (older ? 30 : 20) * 1.6 + 15;   // ~media con lados
+  const flexEach = (older ? 30 : 20) * 1.6 + 10;   // ~media con lados
   const coolReserve = (FLEX_RESERVE[g] || 4) * flexEach + [...coreBlock, ...condBlock, ...cardioBlock].reduce((a,x)=>a+x.est,0);
   // Volumen dinámico REAL: el nº de ejercicios lo limita el TIEMPO disponible
   // (TUT + descansos ≤ minutos). Con más descanso/series → menos ejercicios.
@@ -2411,14 +2438,16 @@ export function buildGuidedPlan(group, equip, minutes, opts={}){
       const [lo,hi] = dose.reps;
       st = mk(ex,'reps',sets,hi,0,'main', `${lo}-${hi}`);  // el contador usa el extremo alto
     }
-    st.cat = dose.cat; st.rir = shiftRir(dose.rir, pop.rirPlus, pop.minRir); st.rest = pop.longRest ? Math.max(dose.rest, 120) : dose.rest;
+    st.cat = dose.cat; st.rir = shiftRir(dose.rir, pop.rirPlus, pop.minRir);
+    st.rest = clampRest(pop.longRest ? Math.max(dose.rest, REST_MAX) : dose.rest);   // 90-120 s entre vueltas
     if(pickedPat.has(ex.id)) st.pat = pickedPat.get(ex.id);   // la programación puede cambiar la variante por semana
     const mainCount = steps.filter(s=>s.phase==='main').length;
     const mainSets = steps.filter(s=>s.phase==='main').reduce((a,s)=>a+s.sets,0);
     if(mainCount>=MAX_MAIN) break;
     if(mainCount>=MIN_MAIN && mainSets+st.sets > maxMainSets) break;   // tope de volumen de la zona
-    // Ajuste estricto al tiempo: solo añade si cabe en el presupuesto (mín MIN_MAIN).
-    if(mainCount < MIN_MAIN || total()+st.est+coolReserve <= budget) steps.push(st);
+    // Ajuste estricto al tiempo (en bloques de 3, como se ejecuta): solo añade si cabe (mín MIN_MAIN).
+    const withIt = nonMain() + mainSeconds([...steps.filter(s=>s.phase==='main'), st], workOf);
+    if(mainCount < MIN_MAIN || withIt+coolReserve <= budget) steps.push(st);
     else break;
   }
 
@@ -2445,6 +2474,21 @@ export function buildGuidedPlan(group, equip, minutes, opts={}){
   }
   // Los recortes pueden haber quitado algún grupo: se recalcula la flexibilidad con la sesión final
   const rest = steps.filter(s => s.phase !== 'cooldown'); steps.length = 0; steps.push(...rest); steps.push(...flex());
+  // Si sobra tiempo, va a la fuerza: una vuelta más a un bloque (una serie más a cada uno de sus ejercicios),
+  // sin pasar del tope de volumen de la zona ni de una serie por encima de lo previsto
+  { const mains = steps.filter(s => s.phase === 'main');
+    for(let i = 0; i < mains.length; i += BLOCK_SIZE){
+      const b = mains.slice(i, i + BLOCK_SIZE);
+      const setsNow = mains.reduce((a, s) => a + s.sets, 0);
+      if(b.some(s => s.mode !== 'reps' || s.sets >= sets + 1) || setsNow + b.length > maxMainSets) continue;
+      b.forEach(s => s.sets++);
+      if(total() > budget * 1.03) b.forEach(s => s.sets--);
+    } }
+  // Minutos de cada principal = su parte del bloque; el primero lleva una serie de aproximación ligera
+  // (calentamiento específico: lo que más prepara para la fuerza)
+  const mains = steps.filter(s => s.phase === 'main');
+  for(let i = 0; i < mains.length; i += BLOCK_SIZE){ const b = mains.slice(i, i + BLOCK_SIZE), t = mainSeconds(b, workOf); b.forEach(s => { s.est = t / b.length; }); }
+  if(mains[0] && mains[0].mode === 'reps' && mains[0].ex && !mains[0].ex.explosive) mains[0].approach = true;
   return { steps, estMin:Math.round(total()/60), minutes, goal:meta, objective, notes:pop.notes, tier:tierNow, exclude:[...exclude] };
 }
 

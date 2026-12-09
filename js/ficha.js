@@ -4,9 +4,9 @@
 // Solo describe reglas que existen en exercises.js / proposal.js; si cambia una regla, cambia aquí su texto.
 // buildFicha() devuelve datos; fichaHTML() los pinta (panel del coach y versión imprimible).
 import { OBJECTIVES, TRAIN_GOALS, POPULATIONS, populationRules, EQUIPMENT_DETAIL, capsFromDetail, getExercise,
-  LEVEL_TIER, LADDERS, PATTERN_LABEL, patternOf, tierOf, buildGuidedPlan, FINISHERS, EXERCISES, GROUPS, REGION_LABEL } from './exercises.js?v=85';
-import { injuriesToExclude } from './generator.js?v=85';
-import { PHASES, WEEKDAY } from './proposal.js?v=85';
+  LEVEL_TIER, LADDERS, PATTERN_LABEL, patternOf, tierOf, buildGuidedPlan, FINISHERS, EXERCISES, GROUPS, REGION_LABEL } from './exercises.js?v=86';
+import { injuriesToExclude } from './generator.js?v=86';
+import { PHASES, WEEKDAY } from './proposal.js?v=86';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const exName = id => getExercise(id)?.name || id;
@@ -22,6 +22,10 @@ const REFS = {
   eddens:   { t:'Eddens et al. (2018). Orden de los ejercicios en el entrenamiento concurrente (metaanálisis). Sports Med 48:177-88.', u:'https://pubmed.ncbi.nlm.nih.gov/28917030/' },
   feito:    { t:'Feito et al. (2018). Entrenamiento funcional de alta intensidad (HIFT): definición y formatos (AMRAP, por tiempo, intervalos). Sports 6(3):76.', u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC6162410/' },
   ipt:      { t:'Guía de Ejercicios IPT 2026: rangos de repeticiones sugeridos por ejercicio.', u:'' },
+  // Estructura de la sesión y descansos
+  ratamess: { t:'Ratamess et al. / ACSM (2009). Modelos de progresión en el entrenamiento de fuerza: 1-2 min de descanso en la zona de 6-12 repeticiones (3-5 min solo con cargas muy pesadas de 1-6). Med Sci Sports Exerc 41:687-708.', u:'https://pubmed.ncbi.nlm.nih.gov/19204579/' },
+  singer:   { t:'Singer et al. (2024). Descanso entre series e hipertrofia (metaanálisis bayesiano): pequeña ventaja por encima de 60 s y sin diferencias apreciables más allá de 90 s. Front Sports Act Living (2024).', u:'https://pubmed.ncbi.nlm.nih.gov/39205815/' },
+  ribeiro:  { t:'Ribeiro et al. (2021). Calentamiento y rendimiento en fuerza (revisión sistemática): el calentamiento específico (series ligeras del ejercicio) es el que más prepara; añadir uno general no aporta de forma consistente. Motricidade (2021).', u:'https://revistas.rcaap.pt/motricidade/article/view/21143' },
   // Flexibilidad al final de la sesión
   acsm:     { t:'Garber et al. / ACSM (2011). Posición sobre cantidad y calidad del ejercicio: flexibilidad para cada grupo músculo-tendinoso principal ≥ 2 días/semana, unos 60 s por ejercicio (estiramientos de 10-30 s; 30-60 s en mayores). Med Sci Sports Exerc 43:1334-59.', u:'https://pubmed.ncbi.nlm.nih.gov/21694556/' },
   konrad:   { t:'Konrad, …, Behm (2024). Efectos crónicos del estiramiento sobre el rango de movimiento (metaanálisis, 77 estudios): lo aumenta con práctica regular; los estáticos y FNP más que los dinámicos. J Sport Health Sci 13:186-94.', u:'https://pubmed.ncbi.nlm.nih.gov/37301370/' },
@@ -196,6 +200,13 @@ export function buildFicha({ cp = {}, derived = {}, proposal = null, clientName 
   }
   if(fin) { used.add('feito'); notas.push({ t:`Bloque funcional: ${fin.label}`, p:`Formato de entrenamiento funcional, no la parte de cardio: organiza ejercicios funcionales en tiempo o rondas. ${fin.info}`, refs:['feito'] }); }
   if(target) used.add(pr.cardioPlus && (cp.populations || []).includes('higado_graso') ? 'easl' : 'who');
+  // Estructura: la fuerza es la prioridad (minutos por fase del día 1)
+  { const by = shape.by, tot = Object.values(by).reduce((a, b) => a + b, 0) || 1, pct = k => Math.round((by[k] || 0) / tot * 100);
+    ['ratamess', 'singer', 'ribeiro'].forEach(r => used.add(r));
+    notas.push({ t:'Estructura de la sesión: prioridad a la fuerza',
+      p:`Fuerza y abdomen ocupan el ${pct('main') + pct('core')} % de la sesión; calentamiento ${pct('warmup')} %, flexibilidad ${pct('cooldown')} % y cardio final ${pct('cardio')} %. Los ejercicios de fuerza van en bloques de 3 en circuito: 20 s entre ejercicios y 90-120 s de descanso entre vueltas. El primer ejercicio lleva una serie ligera de aproximación.`,
+      e:'Descanso de 1-2 min en la zona de 6-12 repeticiones (ACSM 2009); por encima de 90 s no se gana más hipertrofia (Singer 2024). Para fuerza, el calentamiento que más rinde es el específico, con series ligeras del propio ejercicio (Ribeiro 2021): por eso el calentamiento general es corto y el tiempo va a la fuerza. Si sobra tiempo se añade una serie, sin pasar del volumen semanal del objetivo.',
+      refs:['ratamess', 'singer', 'ribeiro'] }); }
   // Flexibilidad: qué grupos se estiran (los trabajados en la sesión) y para qué sirve realmente
   const flexSteps = shape.plan.steps.filter(s => s.phase === 'cooldown');
   if(flexSteps.length){

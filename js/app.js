@@ -1,19 +1,19 @@
 // ===== FitCoach Casa · app principal =====
-import { REGION_LABEL, CARDIO_FINAL, CARDIO_HINT, cardioMinutes, pickCardio, MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=85';
-import { createDemoPlayer, resolveDemo } from './demos.js?v=85';
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=85';
-import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=85';
-import { createPoseLandmarker } from './pose.js?v=85';
-import * as generator from './generator.js?v=85';
-import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=85';
-import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=85';
-import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=85';
-import * as api from './api.js?v=85';
-import * as store from './storage.js?v=85';
-import * as HB from './habits.js?v=85';
-import * as AR from './arcade.js?v=85';
-import * as ML from './meals.js?v=85';
-import { TechniqueMonitor, signatureOf, MovementMatcher } from './biomech.js?v=85';
+import { REGION_LABEL, BLOCK_SIZE, INTRA_REST, clampRest, CARDIO_FINAL, CARDIO_HINT, cardioMinutes, pickCardio, MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=86';
+import { createDemoPlayer, resolveDemo } from './demos.js?v=86';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=86';
+import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=86';
+import { createPoseLandmarker } from './pose.js?v=86';
+import * as generator from './generator.js?v=86';
+import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=86';
+import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=86';
+import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=86';
+import * as api from './api.js?v=86';
+import * as store from './storage.js?v=86';
+import * as HB from './habits.js?v=86';
+import * as AR from './arcade.js?v=86';
+import * as ML from './meals.js?v=86';
+import { TechniqueMonitor, signatureOf, MovementMatcher } from './biomech.js?v=86';
 
 const $  = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -120,11 +120,11 @@ const webmOk=()=> document.createElement('video').canPlayType('video/webm; codec
   const fig=document.querySelector('.hero-figure'), reps=document.getElementById('hero-reps');
   if(!fig) return;
   const base='media/3d/squat';
-  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=85`, alt:'', className:'hero-3d' });
+  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=86`, alt:'', className:'hero-3d' });
   img.onload=()=>fig.replaceWith(img);
   if(settings.reduceMotion) return;
   // Descarga completa como blob (igual que en la previsualización) para que el service worker la cachee
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=85`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=86`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       const v=Object.assign(document.createElement('video'), { src:URL.createObjectURL(blob), muted:true, loop:true, autoplay:true, playsInline:true, className:'hero-3d' });
@@ -512,10 +512,11 @@ function gpItemHTML(s, n, chip){
   const cues = s.ex.cues.map(c=>`<li>${c}</li>`).join('');
   const tag = n ? `<span class="gp-station">${n}</span>` : '';
   const rir = s.rir ? `<span class="gp-phase" title="Elige un peso con el que podrías hacer ${s.rir} repeticiones más al acabar la serie">Termina con ${s.rir} de sobra</span>` : '';
+  const appr = s.approach ? `<span class="gp-phase" title="Calentamiento específico: prepara el ejercicio mejor que el calentamiento general">Antes: 1 serie ligera de aproximación</span>` : '';
   return `<details class="gp-item">
     <summary class="gp-sum">
       ${tag}<span class="gp-emoji">${s.emoji}</span>
-      <span class="gp-main"><span class="gp-name">${s.name}</span> ${chip?`<span class="gp-phase">${chip}</span>`:''} ${rir} ${ov}</span>
+      <span class="gp-main"><span class="gp-name">${s.name}</span> ${chip?`<span class="gp-phase">${chip}</span>`:''} ${appr} ${rir} ${ov}</span>
       <span class="gp-sets">${dose}</span>
       <span class="gp-chevron">▾</span>
     </summary>
@@ -608,15 +609,15 @@ function renderGuidedPreview(){
 // Construye la COLA de ejecución por super-series. Cada celda = una serie a
 // realizar, con el descanso que va DESPUÉS (corto dentro del par, completo tras él).
 // En una superserie [A,B] el orden es A(r1)→B(r1)→A(r2)→B(r2)… alternando.
-const INTRA_REST = 20;   // descanso al pasar de una estación a otra dentro de la ronda
+// BLOCK_SIZE (3 ejercicios por bloque) e INTRA_REST (20 s entre estaciones) vienen de exercises.js: el
+// generador calcula el tiempo de la sesión con la misma estructura con la que se ejecuta aquí.
 const PHASE_REST = 10;   // descanso tras calentamiento/movilidad
-const BLOCK_SIZE = 3;    // ejercicios por bloque (formato circuito: 3 bloques de 3×3)
 // Fase principal en formato CIRCUITO: se agrupan los ejercicios en bloques de hasta 3.
 // En cada ronda se hace una serie de cada ejercicio del bloque (A→B→C) con un descanso
 // corto entre estaciones y un descanso COMPLETO entre rondas (el del ejercicio más
 // exigente del bloque): los descansos largos favorecen la tensión mecánica.
 function blockRest(block, fallback){
-  return Math.max(...block.map(s=>s.rest||0), 0) || fallback;
+  return clampRest(Math.max(...block.map(s=>s.rest||0), 0) || fallback);   // fuerza: 90-120 s entre vueltas
 }
 function buildSupersetQueue(steps, fullRest){
   const warm = steps.filter(s=>s.phase==='warmup');
@@ -850,7 +851,7 @@ $('#gb-quit').addEventListener('click', ()=>{ if(setActive) endSet(false); guide
 let previewEx=null, previewDemo=null, previewToken=0, previewBlobUrl=null;
 // Demos 3D pregrabadas (visor-3d → media/3d/<id>.webm|mp4|jpg); index.json lista los ids disponibles.
 let video3d=null;
-const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=85')
+const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=86')
   .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(a=>new Set(a))
   .catch(()=>{ video3d=null; return new Set(); });   // sin memorizar el fallo: se reintenta en la siguiente demo
 
@@ -870,11 +871,11 @@ function renderPreviewVideo(ex){
 function renderPreview3d(box, ex, token){
   const base=`media/3d/${ex.id}`;
   const img=document.createElement('img');
-  img.className='demo-video'; img.src=`${base}.jpg?v=85`; img.alt=`Demostración 3D: ${ex.name}`;
+  img.className='demo-video'; img.src=`${base}.jpg?v=86`; img.alt=`Demostración 3D: ${ex.name}`;
   box.appendChild(img);                         // póster inmediato (y único fotograma con movimiento reducido)
   if(settings.reduceMotion) return;
   // Se descarga entero como blob: <video> pide rangos (206) que el service worker no puede cachear
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=85`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=86`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       if(token!==previewToken) return;
