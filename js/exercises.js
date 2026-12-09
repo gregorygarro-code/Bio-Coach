@@ -1,5 +1,5 @@
 // ===== Biblioteca de ejercicios + motor biomecánico =====
-import { LM, angle, angleFromVertical, midpoint, vis, clamp, X } from './utils.js?v=84';
+import { LM, angle, angleFromVertical, midpoint, vis, clamp, X } from './utils.js?v=85';
 
 // --- helpers de ángulos sobre landmarks ---
 function tri(lm, a, b, c){
@@ -1840,6 +1840,7 @@ export function getExercise(id){ return EXERCISES.find(e=>e.id===id); }
 //  · SÍ: con práctica regular aumenta el rango de movimiento (Konrad 2024, 77 estudios). El ACSM recomienda
 //    estirar cada grupo músculo-tendinoso principal ≥2-3 días/semana, 10-30 s por estiramiento (30-60 s en
 //    mayores de 65), unos 60 s por ejercicio; es más eficaz con el músculo caliente (al final de la sesión).
+//    Aquí: 20 s por lado (30 s en mayores) para un bloque corto; la ficha propone repetirlo en casa.
 // Por eso el bloque elige los estiramientos que cubren TODOS los grupos trabajados en la sesión (el mínimo
 // número de estiramientos, prefiriendo los que estiran varios grupos a la vez).
 export const REGION_LABEL = { pecho:'pecho', hombro_ant:'hombro (delante)', hombro_post:'hombro (detrás)', dorsal:'dorsal',
@@ -1885,11 +1886,9 @@ export function flexBlock(steps, { minutes = 45, older = false, available, mk })
     if(!best) break;                                   // grupo sin estiramiento disponible (p. ej. excluido por lesión)
     chosen.push(best); STRETCH_TARGETS[best.id].forEach(r => left.delete(r));
   }
-  // Dosis ACSM: 30 s por estiramiento (20 s en sesiones de 30 min; mayores de 65: 30 s, y 45 s en sesiones de
-  // 60 min). En sesiones de 60 min, 2 repeticiones (60 s, la dosis completa) si el bloque no pasa de ~8 min.
-  const secs = older ? (minutes >= 60 ? 45 : 30) : (minutes <= 30 ? 20 : 30);
-  const oneRep = chosen.reduce((a, e) => a + secs * (e.bilateral ? 2 : 1) + 15, 0);
-  const reps = minutes >= 60 && !older && oneRep * 2 <= 8 * 60 ? 2 : 1;
+  // Dosis: 20 s por estiramiento y por lado, una vez (dentro de los 10-30 s del ACSM; bloque corto, decisión del
+  // coach). Mayores de 65: 30 s, el mínimo de los 30-60 s que el ACSM indica para ellos.
+  const secs = older ? 30 : 20, reps = 1;
   return chosen.map(e => { const st = mk(e, 'hold', reps, 0, secs, 'cooldown');
     st.est = reps * secs * (e.bilateral ? 2 : 1) + 15; st.fn = 'Flexibilidad';
     st.covers = STRETCH_TARGETS[e.id].filter(r => need.has(r)); return st; });
@@ -2352,7 +2351,7 @@ export function buildGuidedPlan(group, equip, minutes, opts={}){
     if(ex){ const secs = cardioMinutes(minutes, pop.cardioPlus) * 60;
       const st = mk(ex,'hold',1,0,secs,'cardio'); st.fn = 'Cardio final'; st.rest = 0; st.est = secs + 15; cardioBlock = [st]; }
   }
-  const flexEach = (older ? (minutes >= 60 ? 45 : 30) : minutes <= 30 ? 20 : 30) * 1.6 + 15;   // ~media con lados
+  const flexEach = (older ? 30 : 20) * 1.6 + 15;   // ~media con lados
   const coolReserve = (FLEX_RESERVE[g] || 4) * flexEach + [...coreBlock, ...condBlock, ...cardioBlock].reduce((a,x)=>a+x.est,0);
   // Volumen dinámico REAL: el nº de ejercicios lo limita el TIEMPO disponible
   // (TUT + descansos ≤ minutos). Con más descanso/series → menos ejercicios.

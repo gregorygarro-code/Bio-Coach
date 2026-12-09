@@ -2,9 +2,9 @@
 // vídeo fotograma a fotograma como alternativa, registro de intentos, resultados (CMJ, SJ, RSI,
 // asimetría, perfil fuerza-velocidad) e historial por sesión.
 // Ni la imagen de la cámara ni el vídeo salen del navegador. Datos: clients_dossier/{uid}/jumps/{fecha}.
-import * as J from './jumplab.js?v=84';
-import { startLiveJump } from './jumplive.js?v=84';
-import { createPoseLandmarker } from './pose.js?v=84';
+import * as J from './jumplab.js?v=85';
+import { startLiveJump } from './jumplive.js?v=85';
+import { createPoseLandmarker } from './pose.js?v=85';
 
 const nf1 = v => v == null ? '—' : String(Math.round(v * 10) / 10).replace('.', ',');
 const nf2 = v => v == null ? '—' : (Math.round(v * 100) / 100).toFixed(2).replace('.', ',');

@@ -1,5 +1,13 @@
 # Registro de cambios — FitCoach Casa
 
+## Bloque de flexibilidad más corto (v85)
+- Cada estiramiento dura 20 s por lado, una vez (dentro de los 10-30 s que recomienda el ACSM). En mayores de 65
+  se mantienen 30 s, el mínimo de los 30-60 s que el ACSM indica para ellos. Sin repeticiones dobles en las
+  sesiones de 60 min. Se siguen estirando todos los grupos trabajados.
+- El bloque pasa a 4-7 min (antes 5-12 min en las sesiones completas); ese tiempo vuelve a la parte principal.
+- La ficha técnica lo explica y propone repetir el bloque en casa los días sin entrenamiento para acercarse a la
+  dosis completa (60 s por grupo).
+
 ## Flexibilidad según la evidencia y tren superior con peso corporal (v84)
 
 **Revisión de la evidencia sobre estirar al final de la sesión.** Estirar después de entrenar no reduce las

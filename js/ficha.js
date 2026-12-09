@@ -4,9 +4,9 @@
 // Solo describe reglas que existen en exercises.js / proposal.js; si cambia una regla, cambia aquí su texto.
 // buildFicha() devuelve datos; fichaHTML() los pinta (panel del coach y versión imprimible).
 import { OBJECTIVES, TRAIN_GOALS, POPULATIONS, populationRules, EQUIPMENT_DETAIL, capsFromDetail, getExercise,
-  LEVEL_TIER, LADDERS, PATTERN_LABEL, patternOf, tierOf, buildGuidedPlan, FINISHERS, EXERCISES, GROUPS, REGION_LABEL } from './exercises.js?v=84';
-import { injuriesToExclude } from './generator.js?v=84';
-import { PHASES, WEEKDAY } from './proposal.js?v=84';
+  LEVEL_TIER, LADDERS, PATTERN_LABEL, patternOf, tierOf, buildGuidedPlan, FINISHERS, EXERCISES, GROUPS, REGION_LABEL } from './exercises.js?v=85';
+import { injuriesToExclude } from './generator.js?v=85';
+import { PHASES, WEEKDAY } from './proposal.js?v=85';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const exName = id => getExercise(id)?.name || id;
@@ -203,7 +203,7 @@ export function buildFicha({ cp = {}, derived = {}, proposal = null, clientName 
     const groups = [...new Set(flexSteps.flatMap(s => s.covers || []))].map(r => REGION_LABEL[r] || r);
     notas.push({ t:'Flexibilidad al final de la sesión',
       p:`Se estiran todos los grupos trabajados ese día (${groups.join(', ')}) con ${flexSteps.length} estiramientos de ${flexSteps[0].secs} s${flexSteps[0].sets > 1 ? ` × ${flexSteps[0].sets}` : ''} (por lado en los de un solo lado), con el músculo caliente. Se eligen los mínimos que cubren todos esos grupos.`,
-      e:'Estirar al terminar no reduce las agujetas, no previene lesiones ni acelera la recuperación (Herbert 2011; Lauersen 2014; Van Hooren y Peake 2018). Sí mejora el rango de movimiento con la práctica regular (Konrad 2024), y el ACSM lo recomienda ≥ 2 días/semana para cada grupo principal. La fuerza con recorrido completo también lo mejora (Afonso 2021): por eso los ejercicios se hacen con todo el recorrido. Para la dosis completa del ACSM (60 s por grupo), repetir el bloque en casa los días sin entrenamiento.',
+      e:'Estirar al terminar no reduce las agujetas, no previene lesiones ni acelera la recuperación (Herbert 2011; Lauersen 2014; Van Hooren y Peake 2018). Sí mejora el rango de movimiento con la práctica regular (Konrad 2024), y el ACSM lo recomienda ≥ 2 días/semana para cada grupo principal. La fuerza con recorrido completo también lo mejora (Afonso 2021): por eso los ejercicios se hacen con todo el recorrido. En la sesión se usan 20 s por estiramiento (30 s en mayores de 65) para que el bloque sea corto; para acercarse a la dosis completa del ACSM (60 s por grupo), repetir el bloque en casa los días sin entrenamiento.',
       refs:['acsm', 'konrad', 'herbert', 'lauersen', 'vanhooren', 'afonso'] });
   }
   const flags = derived.flags || [];

@@ -1,7 +1,7 @@
 // Cuestionario de conocimiento del cliente (anamnesis ampliada).
 // Un único esquema alimenta el asistente del cliente (onboarding.html) y el editor del coach
 // (panel). Las respuestas se guardan en clients_dossier/{uid}.intake = { seccion: { campo: valor } }.
-import { EQUIPMENT_DETAIL } from './exercises.js?v=84';
+import { EQUIPMENT_DETAIL } from './exercises.js?v=85';
 
 const o = (...pairs) => pairs.map(p => Array.isArray(p) ? p : [p, p]);
 const ZONES = o(['rodilla','Rodilla'],['hombro','Hombro'],['espalda','Espalda alta'],['lumbar','Zona lumbar'],['cadera','Cadera'],

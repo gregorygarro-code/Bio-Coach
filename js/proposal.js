@@ -7,7 +7,7 @@
 //  - Progresión semanal: Base (aprender y ajustar cargas, más RIR) → Progreso (series efectivas,
 //    +1 serie en los dos primeros ejercicios desde la 2.ª semana de progreso) → Descarga
 //    (la mitad de series, más RIR y sin bloque final) cuando el bloque dura 4 semanas o más.
-import { buildGuidedPlan, capsFromDetail, OBJECTIVES, GROUPS, ladderPick, tierFor, getExercise, stepDose } from './exercises.js?v=84';
+import { buildGuidedPlan, capsFromDetail, OBJECTIVES, GROUPS, ladderPick, tierFor, getExercise, stepDose } from './exercises.js?v=85';
 
 export const WEEKDAY = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 export const SPLITS = {
