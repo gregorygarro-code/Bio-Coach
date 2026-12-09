@@ -1,5 +1,5 @@
 // ===== Biblioteca de ejercicios + motor biomecánico =====
-import { LM, angle, angleFromVertical, midpoint, vis, clamp, X } from './utils.js?v=83';
+import { LM, angle, angleFromVertical, midpoint, vis, clamp, X } from './utils.js?v=84';
 
 // --- helpers de ángulos sobre landmarks ---
 function tri(lm, a, b, c){
@@ -702,9 +702,21 @@ const STRETCHES = [
     cues:['De pie, piernas casi rectas','Baja el tronco hacia los pies','Relaja cuello y brazos','Rodillas ligeramente flexionadas']},
   {id:'shoulder_circles', name:'Círculos de hombros', emoji:'🔃', muscles:'Calentamiento · hombro', view:'Cámara opcional', holdDefault:30,
     cues:['De pie, brazos extendidos','Círculos amplios adelante y atrás','Movimiento continuo','Calienta el hombro']},
+  // Para cubrir todos los grupos que se entrenan (bloque de flexibilidad): tríceps, hombro posterior, aductores, antebrazo
+  {id:'triceps_stretch', name:'Estiramiento de tríceps', emoji:'💪', muscles:'Tríceps · dorsal', view:'Cámara opcional', holdDefault:30,
+    cues:['Brazo por encima de la cabeza, codo doblado','La otra mano empuja el codo hacia atrás','Tronco erguido, sin arquear la espalda','Respira, sin rebotes']},
+  {id:'shoulder_cross', name:'Estiramiento de hombro cruzado', emoji:'🤲', muscles:'Hombro posterior · trapecio medio', view:'Cámara opcional', holdDefault:30,
+    cues:['Cruza un brazo estirado por delante del pecho','La otra mano lo acerca por encima del codo','Hombro abajo, lejos de la oreja','Nota el estiramiento detrás del hombro']},
+  {id:'adductor_stretch', name:'Estiramiento de aductores (mariposa)', emoji:'🦋', muscles:'Aductores', view:'Cámara opcional', holdDefault:30,
+    cues:['Sentado, plantas de los pies juntas','Rodillas hacia fuera, hacia el suelo','Espalda recta, inclínate un poco al frente','Sin empujar las rodillas con fuerza']},
+  {id:'forearm_stretch', name:'Estiramiento de antebrazo', emoji:'🤚', muscles:'Antebrazo · flexores de muñeca · bíceps', view:'Cámara opcional', holdDefault:30,
+    cues:['Brazo estirado al frente, palma hacia arriba','La otra mano lleva los dedos hacia abajo','Codo recto, hombro relajado','Luego con la palma hacia abajo']},
 ];
+// Estiramientos por lados (se hace uno y luego el otro)
+const SIDED_STRETCH = new Set(['quad','hip_flexor','calf','chest_open','lat_side','glute_fig4','neck','triceps_stretch','shoulder_cross','forearm_stretch','hamstring']);
 STRETCHES.forEach(s=>{
   s.type='hold'; s.group='stretch'; s.category='estiramiento'; s.camOptional=true;
+  if(SIDED_STRETCH.has(s.id)) s.bilateral = true;
   s.equipment = s.equipment || ['bodyweight'];
   s.gauges = s.gauges || [];
   s.rep = s.rep || { measure:()=>null, effort:'low', effortThresh:0, resetThresh:999 };
@@ -1462,6 +1474,54 @@ const IPT = [
 ];
 EXERCISES.push(...IPT);
 
+// ================= TREN SUPERIOR CON PESO CORPORAL (sin material, o con una silla/mesa de casa) =================
+// Completa la escalera de empuje y tracción para quien entrena en casa: antes, una sesión de tren superior con
+// solo peso corporal tenía 4 ejercicios y se quedaba corta de tiempo.
+const kneeLine = lm => { const sh = midpoint(lm[LM.L_SHOULDER], lm[LM.R_SHOULDER]), hp = midpoint(lm[LM.L_HIP], lm[LM.R_HIP]), kn = midpoint(lm[LM.L_KNEE], lm[LM.R_KNEE]); return angle(sh, hp, kn); };
+const pushChecks = (line = bodyLineAngle, depthOk = 95) => (lm, c) => {
+  const out = [], depth = c.lastRepMin ?? c.repMin;
+  if(isFinite(depth)) out.push(depth <= depthOk ? ok('Buen rango de bajada') : warn('Baja más, dobla más los codos'));
+  const bl = line(lm); if(bl != null) out.push(bl >= 160 ? ok('Cuerpo recto') : bad('Mantén el cuerpo recto (cadera en línea)'));
+  return out;
+};
+const BW_UPPER = [
+  { id:'pushup_knees', name:'Flexión con rodillas apoyadas', emoji:'🧎', group:'upper', equipment:['bodyweight'], guia:[8,15],
+    muscles:'Pecho · tríceps · hombro', view:'De lado, cuerpo entero',
+    rep:{ measure:elbow, effort:'low', effortThresh:100, resetThresh:150 }, gauges:[{ label:'Codo', get:elbow, min:60, max:175 }, { label:'Cuerpo', get:kneeLine, min:130, max:185 }],
+    cues:['Rodillas en el suelo (sobre una toalla)','Línea recta de hombros a rodillas','Codos a ~45° del cuerpo','Baja el pecho cerca del suelo'],
+    checks:pushChecks(kneeLine) },
+  { id:'pushup_diamond', name:'Flexión diamante', emoji:'💎', group:'upper', equipment:['bodyweight'], guia:[6,12],
+    muscles:'Tríceps · pecho · hombro', view:'De lado, cuerpo entero', ...likeRep('pushup'),
+    cues:['Manos juntas bajo el pecho (pulgares e índices forman un rombo)','Codos pegados al cuerpo, hacia atrás','Cuerpo recto','Si cuesta: con rodillas apoyadas'],
+    checks:pushChecks(bodyLineAngle, 100) },
+  { id:'pushup_decline', name:'Flexión declinada (pies en una silla)', emoji:'🪑', group:'upper', equipment:['bodyweight'], guia:[6,12],
+    muscles:'Pecho superior · hombro · tríceps', view:'De lado, cuerpo entero', ...likeRep('pushup'),
+    cues:['Pies sobre una silla estable contra la pared','Manos algo más anchas que los hombros','Cuerpo recto, sin hundir la cadera','Baja la cabeza por delante de las manos'],
+    checks:pushChecks() },
+  { id:'pushup_archer', name:'Flexión arquero', emoji:'🏹', group:'upper', equipment:['bodyweight'], guia:[4,8], bilateral:true,
+    muscles:'Pecho · tríceps · hombro', view:'De frente, desde arriba, cuerpo entero',
+    rep:{ measure:lm => { const l = tri(lm, ...ELBOW_L), r = tri(lm, ...ELBOW_R); return l != null && r != null ? Math.min(l, r) : l ?? r; }, effort:'low', effortThresh:100, resetThresh:150 },
+    gauges:[{ label:'Codo', get:lm => { const l = tri(lm, ...ELBOW_L), r = tri(lm, ...ELBOW_R); return l != null && r != null ? Math.min(l, r) : l ?? r; }, min:60, max:175 }],
+    cues:['Manos muy separadas','Baja sobre un brazo; el otro se estira hacia el lado','Cuerpo recto y cadera quieta','Alterna los lados'],
+    checks:pushChecks() },
+  { id:'pike_pushup', name:'Flexión en pica (pike)', emoji:'🔺', group:'upper', equipment:['bodyweight'], guia:[6,12],
+    muscles:'Hombro · tríceps · trapecio', view:'De lado, cuerpo entero',
+    rep:{ measure:elbow, effort:'low', effortThresh:105, resetThresh:150 }, gauges:[{ label:'Codo', get:elbow, min:60, max:175 }, { label:'Cadera', get:hip, min:50, max:180 }],
+    cues:['Cadera alta, el cuerpo forma una V invertida','Baja la cabeza entre las manos','Codos hacia atrás, no hacia fuera','Empuja hasta estirar los brazos'],
+    checks(lm, c){ const out = [], depth = c.lastRepMin ?? c.repMin, h = hip(lm);
+      if(isFinite(depth)) out.push(depth <= 100 ? ok('Buen rango de bajada') : warn('Baja más la cabeza hacia el suelo'));
+      if(h != null) out.push(h <= 120 ? ok('Cadera alta') : warn('Sube la cadera: forma una V invertida'));
+      return out; } },
+  { id:'table_row', name:'Remo invertido bajo una mesa', emoji:'🪵', group:'upper', equipment:['bodyweight'], guia:[8,15],
+    muscles:'Dorsal · romboides · bíceps', view:'De lado, cuerpo entero', ...likeRep('row'),
+    cues:['Mesa firme que no se vuelque (prueba antes con las manos)','Agarra el borde, rodillas dobladas y pies apoyados','Cuerpo recto de hombros a rodillas','Lleva el pecho al borde y baja controlando'],
+    checks(lm, c){ const out = [], top = c.lastRepMin ?? c.repMin, bl = kneeLine(lm);
+      if(isFinite(top)) out.push(top <= 85 ? ok('Buen recorrido') : warn('Lleva el pecho más cerca de la mesa'));
+      if(bl != null) out.push(bl >= 155 ? ok('Cuerpo recto') : warn('No dejes caer la cadera'));
+      return out; } },
+];
+EXERCISES.push(...BW_UPPER);
+
 // ===== Conteo automático de los ejercicios sin ángulo principal =====
 // joint: articulación para el clasificador de movimiento ('body' = no comparar). unit: unidad del ROM.
 // Validado con los vídeos 3D: tools/rep-bench (MediaPipe sobre el maniquí, ver LEEME).
@@ -1511,6 +1571,13 @@ for(const [j, ids] of Object.entries(ONE_ARM)) for(const id of ids){
 // Clasificación de los ejercicios de la guía (aplicada más abajo, cuando existen los catálogos):
 // m: grupos de rotación (M), pat: [patrón, escalón], iso: aislamiento, contra: lesiones (generator.js)
 const IPT_META = {
+  // tren superior con peso corporal
+  pushup_knees:{ m:['chest','push'], pat:['hpush',1], contra:['muneca'] },
+  pushup_diamond:{ m:['triceps','push','chest'], pat:['hpush',3], contra:['muneca','codo','hombro'] },
+  pushup_decline:{ m:['chest','push'], pat:['hpush',3], contra:['muneca','hombro'] },
+  pushup_archer:{ m:['chest','push'], pat:['hpush',5], contra:['muneca','hombro'] },
+  pike_pushup:{ m:['shoulder','push'], pat:['vpush',2], contra:['hombro','muneca','cuello'] },
+  table_row:{ m:['back','pull'], pat:['hpull',2] },
   press_inclinado_mancuernas:{ m:['chest','push'], pat:['hpush',3] },
   press_inclinado_maquina:{ m:['chest','push'], pat:['hpush',2] },
   press_declinado_maquina:{ m:['chest','push'], pat:['hpush',2] },
@@ -1765,6 +1832,71 @@ export function suggestRoutine(group, equip){
 
 export function getExercise(id){ return EXERCISES.find(e=>e.id===id); }
 
+// ===== Flexibilidad al final de la sesión: estirar lo que se ha trabajado =====
+// Qué dice la evidencia (fuentes en js/ficha.js, REFS):
+//  · NO: estirar después de entrenar no reduce las agujetas de forma relevante (Cochrane, Herbert 2011), no
+//    previene lesiones (Lauersen 2014; Behm 2016) y la vuelta a la calma no acelera la recuperación
+//    (Van Hooren y Peake 2018). No se presenta como «recuperación».
+//  · SÍ: con práctica regular aumenta el rango de movimiento (Konrad 2024, 77 estudios). El ACSM recomienda
+//    estirar cada grupo músculo-tendinoso principal ≥2-3 días/semana, 10-30 s por estiramiento (30-60 s en
+//    mayores de 65), unos 60 s por ejercicio; es más eficaz con el músculo caliente (al final de la sesión).
+// Por eso el bloque elige los estiramientos que cubren TODOS los grupos trabajados en la sesión (el mínimo
+// número de estiramientos, prefiriendo los que estiran varios grupos a la vez).
+export const REGION_LABEL = { pecho:'pecho', hombro_ant:'hombro (delante)', hombro_post:'hombro (detrás)', dorsal:'dorsal',
+  trapecio:'trapecio', triceps:'tríceps', biceps:'bíceps', antebrazo:'antebrazo', abdomen:'abdomen', espalda_baja:'zona lumbar',
+  gluteo:'glúteo', flexor_cadera:'flexores de cadera', cuadriceps:'cuádriceps', isquios:'isquiosurales', aductores:'aductores', gemelos:'gemelos' };
+export const STRETCH_TARGETS = {
+  chest_open:['pecho','hombro_ant','biceps'], triceps_stretch:['triceps','dorsal'], shoulder_cross:['hombro_post','trapecio'],
+  lat_side:['dorsal','abdomen'], child_pose:['dorsal','espalda_baja'], forearm_stretch:['antebrazo','biceps'], neck:['trapecio'],
+  cobra:['abdomen'], forward_fold:['isquios','espalda_baja','gemelos'], hamstring:['isquios'], quad:['cuadriceps','flexor_cadera'],
+  hip_flexor:['flexor_cadera','cuadriceps'], glute_fig4:['gluteo'], adductor_stretch:['aductores'], calf:['gemelos'],
+};
+const strip = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const REGION_WORDS = [
+  [/pecho|pectoral/, ['pecho']], [/tricep/, ['triceps']], [/bicep|braquial/, ['biceps']], [/antebrazo|muneca|agarre/, ['antebrazo']],
+  [/posterior|romboide|manguito|rotador|escapul/, ['hombro_post']], [/hombro|deltoide/, ['hombro_ant']], [/dorsal|espalda|redondo/, ['dorsal']],
+  [/trapecio/, ['trapecio']], [/lumbar|erector/, ['espalda_baja']], [/abdom|core|oblicuo/, ['abdomen']], [/gluteo/, ['gluteo']],
+  [/cuadricep/, ['cuadriceps']], [/isquio|femoral/, ['isquios']], [/aductor/, ['aductores']], [/gemelo|soleo|pantorrilla/, ['gemelos']],
+  [/flexor(es)? de cadera|psoas/, ['flexor_cadera']], [/cadena posterior/, ['isquios', 'gluteo', 'espalda_baja']],
+  [/tren inferior|piernas?\b/, ['cuadriceps', 'gluteo', 'isquios']],
+];
+// Grupos por patrón de movimiento, por si la descripción de músculos se queda corta
+const PATTERN_REGIONS = { squat:['cuadriceps','gluteo','aductores'], lunge:['cuadriceps','gluteo','flexor_cadera'], hinge:['isquios','gluteo','espalda_baja'],
+  hpush:['pecho','hombro_ant','triceps'], vpush:['hombro_ant','triceps','trapecio'], hpull:['dorsal','hombro_post','biceps'], vpull:['dorsal','biceps','antebrazo'] };
+export function regionsOf(ex){
+  // Músculos principales: los 3 primeros de la descripción («Cuádriceps · glúteo · core»); el agarre no cuenta
+  const out = new Set(), m = strip(ex.muscles).split(/[·,]/).slice(0, 3).filter(t => !/agarre/.test(t)).join(' · ');
+  for(const [rx, rs] of REGION_WORDS) if(rx.test(m)) rs.forEach(r => out.add(r));
+  const pat = PAT_OF[ex.id] && PAT_OF[ex.id].pat;
+  if(pat) PATTERN_REGIONS[pat].forEach(r => out.add(r));
+  return out;
+}
+// steps de la sesión → estiramientos (fase 'cooldown') que cubren todos sus grupos
+export function flexBlock(steps, { minutes = 45, older = false, available, mk }){
+  const need = new Set();
+  for(const s of steps) if(['main', 'cond', 'core'].includes(s.phase) && s.ex) regionsOf(s.ex).forEach(r => need.add(r));
+  const pool = available.filter(e => STRETCH_TARGETS[e.id]);
+  const chosen = [], left = new Set(need);
+  while(left.size){
+    let best = null, gain = 0;
+    for(const e of pool){ if(chosen.includes(e)) continue;
+      const g = STRETCH_TARGETS[e.id].filter(r => left.has(r)).length - (e.bilateral ? 0.1 : 0);   // a igualdad, sin lados (más corto)
+      if(g > gain){ gain = g; best = e; } }
+    if(!best) break;                                   // grupo sin estiramiento disponible (p. ej. excluido por lesión)
+    chosen.push(best); STRETCH_TARGETS[best.id].forEach(r => left.delete(r));
+  }
+  // Dosis ACSM: 30 s por estiramiento (20 s en sesiones de 30 min; mayores de 65: 30 s, y 45 s en sesiones de
+  // 60 min). En sesiones de 60 min, 2 repeticiones (60 s, la dosis completa) si el bloque no pasa de ~8 min.
+  const secs = older ? (minutes >= 60 ? 45 : 30) : (minutes <= 30 ? 20 : 30);
+  const oneRep = chosen.reduce((a, e) => a + secs * (e.bilateral ? 2 : 1) + 15, 0);
+  const reps = minutes >= 60 && !older && oneRep * 2 <= 8 * 60 ? 2 : 1;
+  return chosen.map(e => { const st = mk(e, 'hold', reps, 0, secs, 'cooldown');
+    st.est = reps * secs * (e.bilateral ? 2 : 1) + 15; st.fn = 'Flexibilidad';
+    st.covers = STRETCH_TARGETS[e.id].filter(r => need.has(r)); return st; });
+}
+// Tiempo aproximado del bloque de flexibilidad para reservarlo al elegir ejercicios (grupos típicos por zona)
+const FLEX_RESERVE = { upper:4, lower:4, full:6, core:3 };
+
 // ===== Rutina guiada del día (ajustada al tiempo, al objetivo y con variedad) =====
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 const PUSH_IDS=['pushup','ohp','lateral','dip','bench','triceps_ext','upright_row','push_press','wall_pushup','landmine_press','landmine_chest_press'];
@@ -1933,7 +2065,7 @@ export const POPULATIONS = {
   posparto:     { label:'Posparto', lowImpact:true, rirPlus:1, maxZone:'base',
     exclude:[...FLEXION_CORE,'mountain_climber','plank_dynamic'],
     note:'Con alta médica. Reintroduce el core desde la respiración y el suelo pélvico; valora diástasis antes de cargar.' },
-  hipertension: { label:'Hipertensión', rirPlus:1, minRir:2, longRest:true,
+  hipertension: { label:'Hipertensión', rirPlus:1, minRir:2, longRest:true, exclude:['pushup_decline','pike_pushup'],   // cabeza por debajo del corazón
     note:'Evita el fallo y la apnea (Valsalva). Mide la presión antes de entrenar; no entrenes si está descontrolada.' },
   diabetes:     { label:'Diabetes', rirPlus:0,
     note:'Controla la glucosa antes y después; ten a mano un carbohidrato rápido. Revisa los pies si hay neuropatía.' },
@@ -2177,7 +2309,6 @@ export function buildGuidedPlan(group, equip, minutes, opts={}){
     return { steps, estMin:Math.round(totP()/60), minutes, goal:{...meta, label:'Prevención de lesiones', load:'Ligero y controlado', tempo:'Lento, sin dolor'}, objective, notes:pop.notes };
   }
 
-  const cfgBase = {30:{warm:0,cool:1}, 45:{warm:1,cool:2}, 60:{warm:2,cool:3}}[minutes] || {warm:1,cool:2};
   const baseSets = {30:3,45:3,60:4}[minutes] || 3;
   // Personalización por edad (impacto/potencia) — no restrictiva, solo ajusta la selección
   const age = +opts.age || 0, sex = opts.sex || '';
@@ -2202,7 +2333,7 @@ export function buildGuidedPlan(group, equip, minutes, opts={}){
   const warmIds = new Set(warmSteps.map(s=>s.id));
   let pool = exercisesForGroup(g, equip).filter(e=>e.group!=='stretch' && e.group!=='prevencion' && e.group!=='cardio' && (g==='core' || e.group!=='core') && !exclude.has(e.id) && !warmIds.has(e.id));
   if(age>=60) pool = pool.filter(e=>!e.explosive) .length ? pool.filter(e=>!e.explosive) : pool;  // mayores: evita explosivos si hay alternativa
-  const coolIds=['hamstring','quad','chest_open','forward_fold','child_pose','glute_fig4'];
+  const older = (opts.populations || []).includes('adulto_mayor') || age >= 65;
 
   const budget=minutes*60;
   const total=()=>steps.reduce((s,x)=>s+x.est,0);
@@ -2221,7 +2352,8 @@ export function buildGuidedPlan(group, equip, minutes, opts={}){
     if(ex){ const secs = cardioMinutes(minutes, pop.cardioPlus) * 60;
       const st = mk(ex,'hold',1,0,secs,'cardio'); st.fn = 'Cardio final'; st.rest = 0; st.est = secs + 15; cardioBlock = [st]; }
   }
-  const coolReserve = cfgBase.cool*(30+15) + [...coreBlock, ...condBlock, ...cardioBlock].reduce((a,x)=>a+x.est,0);
+  const flexEach = (older ? (minutes >= 60 ? 45 : 30) : minutes <= 30 ? 20 : 30) * 1.6 + 15;   // ~media con lados
+  const coolReserve = (FLEX_RESERVE[g] || 4) * flexEach + [...coreBlock, ...condBlock, ...cardioBlock].reduce((a,x)=>a+x.est,0);
   // Volumen dinámico REAL: el nº de ejercicios lo limita el TIEMPO disponible
   // (TUT + descansos ≤ minutos). Con más descanso/series → menos ejercicios.
   const MAX_MAIN = 16;   // tope alto; el límite efectivo es el presupuesto de tiempo
@@ -2241,8 +2373,11 @@ export function buildGuidedPlan(group, equip, minutes, opts={}){
     if(e && poolIds.has(e.id)){ picked.push(e); pickedPat.set(e.id, pat); }
   });
   if(picked.length){
-    const usedPats = new Set(pickedPat.values());
-    mainList = [...picked, ...mainList.filter(e => !pickedPat.has(e.id) && !usedPats.has(patternOf(e.id)))];
+    const usedPats = new Set(pickedPat.values()), others = mainList.filter(e => !pickedPat.has(e.id));
+    // Otra variante de un patrón ya elegido solo al final: entra si queda tiempo y no hay más opciones
+    // (p. ej. tren superior solo con peso corporal: flexión + flexión diamante)
+    const near = e => Math.abs((tierOf(e.id) || tierNow) - tierNow);       // variantes del nivel del cliente primero
+    mainList = [...picked, ...others.filter(e => !usedPats.has(patternOf(e.id))), ...others.filter(e => usedPats.has(patternOf(e.id))).sort((a, b) => near(a) - near(b))];
   }
   // El relleno también respeta el nivel: principiantes sin explosivos ni variantes de escalones altos
   const LT = LEVEL_TIER[level] || LEVEL_TIER.intermedio;
@@ -2289,7 +2424,8 @@ export function buildGuidedPlan(group, equip, minutes, opts={}){
   }
 
   steps.push(...condBlock, ...coreBlock, ...cardioBlock);
-  for(let k=0;k<cfgBase.cool;k++){ const ex=byId(coolIds[k]); if(ex) steps.push(mk(ex,'hold',1,0,ex.holdDefault||30,'cooldown')); }
+  const flex = () => flexBlock(steps, { minutes, older, available:stretchPool, mk });
+  steps.push(...flex());
 
   // Recorta si se pasó del tiempo (respeta el rango; nunca baja de MIN_MAIN).
   while(total() > budget*1.05){
@@ -2308,6 +2444,8 @@ export function buildGuidedPlan(group, equip, minutes, opts={}){
     if(!st) break;
     st.sets--; st.est = estOf(st.mode, st.sets, st.reps, st.secs, 'main', st.sides);
   }
+  // Los recortes pueden haber quitado algún grupo: se recalcula la flexibilidad con la sesión final
+  const rest = steps.filter(s => s.phase !== 'cooldown'); steps.length = 0; steps.push(...rest); steps.push(...flex());
   return { steps, estMin:Math.round(total()/60), minutes, goal:meta, objective, notes:pop.notes, tier:tierNow, exclude:[...exclude] };
 }
 

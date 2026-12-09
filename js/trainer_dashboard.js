@@ -1,20 +1,20 @@
 // Panel del coach · un solo coach (rol 'coach' o 'admin', asignado en la consola de Firebase).
 // Expediente del cliente, programa (lo que usa la app del cliente), planes asignados,
 // valoración del estado físico y guía de nutrición.
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=83';
-import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL } from './exercises.js?v=83';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=84';
+import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL } from './exercises.js?v=84';
 import { EQUIPMENT_DETAIL, capsFromDetail, buildGuidedPlan, OBJECTIVES, DEFAULT_OBJECTIVE, POPULATIONS,
-         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL } from './exercises.js?v=83';
-import { injuriesToExclude } from './generator.js?v=83';
-import * as C from './coach_calc.js?v=83';
-import * as IQ from './intake.js?v=83';
-import * as PP from './proposal.js?v=83';
-import * as HB from './habits.js?v=83';
-import * as MN from './menu.js?v=83';
-import * as NV from './nutri_view.js?v=83';
-import * as A from './assess.js?v=83';
-import { mountJumpLab } from './jumplab_ui.js?v=83';
-import { buildFicha, fichaHTML } from './ficha.js?v=83';
+         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL } from './exercises.js?v=84';
+import { injuriesToExclude } from './generator.js?v=84';
+import * as C from './coach_calc.js?v=84';
+import * as IQ from './intake.js?v=84';
+import * as PP from './proposal.js?v=84';
+import * as HB from './habits.js?v=84';
+import * as MN from './menu.js?v=84';
+import * as NV from './nutri_view.js?v=84';
+import * as A from './assess.js?v=84';
+import { mountJumpLab } from './jumplab_ui.js?v=84';
+import { buildFicha, fichaHTML } from './ficha.js?v=84';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -79,7 +79,7 @@ const LIKES = [
 // Gustos → formato del bloque funcional; los gustos de cardio eligen la modalidad del cardio final (no un formato)
 const LIKE_FINISHER = { crossfit:'amrap', hiit:'tabata', funcional:'emom' };
 const LIKE_CARDIO = { ciclismo:'bici' };
-const PHASE_LABEL = { warmup:'Calentamiento · movilidad y activación', main:'Bloque principal (fuerza)', cond:'Bloque funcional', core:'Core', cardio:'Cardio final (aeróbico suave)', cooldown:'Vuelta a la calma' };
+const PHASE_LABEL = { warmup:'Calentamiento · movilidad y activación', main:'Bloque principal (fuerza)', cond:'Bloque funcional', core:'Core', cardio:'Cardio final (aeróbico suave)', cooldown:'Flexibilidad (estiramientos de lo trabajado)' };
 // Métodos del catálogo que se muestran junto a cada ejercicio (fuerza se da por hecho)
 const methodTags = ex => ((ex && ex.methods) || []).filter(m => m === 'funcional' || m === 'wod').map(m => METHOD_LABEL[m]);
 

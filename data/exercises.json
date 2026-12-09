@@ -1,7 +1,7 @@
 {
   "version": 2,
   "generated": "2026-12-09",
-  "count": 211,
+  "count": 221,
   "exercises": [
     {
       "id": "squat",
@@ -1450,7 +1450,7 @@
       "group": "stretch",
       "category": "estiramiento",
       "objetivo": null,
-      "bilateral": false,
+      "bilateral": true,
       "weighted": false,
       "lowImpact": false,
       "explosive": false,
@@ -1856,6 +1856,174 @@
       "methods": [
         "estiramiento",
         "movilidad"
+      ],
+      "dup": null
+    },
+    {
+      "id": "triceps_stretch",
+      "name": "Estiramiento de tríceps",
+      "emoji": "💪",
+      "type": "hold",
+      "equipment": [
+        "bodyweight"
+      ],
+      "muscles": "Tríceps · dorsal",
+      "view": "Cámara opcional",
+      "group": "stretch",
+      "category": "estiramiento",
+      "objetivo": null,
+      "bilateral": true,
+      "weighted": false,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": 30,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 0,
+        "resetThresh": 999
+      },
+      "gauges": [],
+      "cues": [
+        "Brazo por encima de la cabeza, codo doblado",
+        "La otra mano empuja el codo hacia atrás",
+        "Tronco erguido, sin arquear la espalda",
+        "Respira, sin rebotes"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Estiramiento%20de%20tr%C3%ADceps%20ejercicio%20en%20casa",
+      "methods": [
+        "estiramiento"
+      ],
+      "dup": null
+    },
+    {
+      "id": "shoulder_cross",
+      "name": "Estiramiento de hombro cruzado",
+      "emoji": "🤲",
+      "type": "hold",
+      "equipment": [
+        "bodyweight"
+      ],
+      "muscles": "Hombro posterior · trapecio medio",
+      "view": "Cámara opcional",
+      "group": "stretch",
+      "category": "estiramiento",
+      "objetivo": null,
+      "bilateral": true,
+      "weighted": false,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": 30,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 0,
+        "resetThresh": 999
+      },
+      "gauges": [],
+      "cues": [
+        "Cruza un brazo estirado por delante del pecho",
+        "La otra mano lo acerca por encima del codo",
+        "Hombro abajo, lejos de la oreja",
+        "Nota el estiramiento detrás del hombro"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Estiramiento%20de%20hombro%20cruzado%20ejercicio%20en%20casa",
+      "methods": [
+        "estiramiento"
+      ],
+      "dup": null
+    },
+    {
+      "id": "adductor_stretch",
+      "name": "Estiramiento de aductores (mariposa)",
+      "emoji": "🦋",
+      "type": "hold",
+      "equipment": [
+        "bodyweight"
+      ],
+      "muscles": "Aductores",
+      "view": "Cámara opcional",
+      "group": "stretch",
+      "category": "estiramiento",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": false,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": 30,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 0,
+        "resetThresh": 999
+      },
+      "gauges": [],
+      "cues": [
+        "Sentado, plantas de los pies juntas",
+        "Rodillas hacia fuera, hacia el suelo",
+        "Espalda recta, inclínate un poco al frente",
+        "Sin empujar las rodillas con fuerza"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Estiramiento%20de%20aductores%20(mariposa)%20ejercicio%20en%20casa",
+      "methods": [
+        "estiramiento"
+      ],
+      "dup": null
+    },
+    {
+      "id": "forearm_stretch",
+      "name": "Estiramiento de antebrazo",
+      "emoji": "🤚",
+      "type": "hold",
+      "equipment": [
+        "bodyweight"
+      ],
+      "muscles": "Antebrazo · flexores de muñeca · bíceps",
+      "view": "Cámara opcional",
+      "group": "stretch",
+      "category": "estiramiento",
+      "objetivo": null,
+      "bilateral": true,
+      "weighted": false,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": false,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": 30,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 0,
+        "resetThresh": 999
+      },
+      "gauges": [],
+      "cues": [
+        "Brazo estirado al frente, palma hacia arriba",
+        "La otra mano lleva los dedos hacia abajo",
+        "Codo recto, hombro relajado",
+        "Luego con la palma hacia abajo"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Estiramiento%20de%20antebrazo%20ejercicio%20en%20casa",
+      "methods": [
+        "estiramiento"
       ],
       "dup": null
     },
@@ -10065,6 +10233,331 @@
       "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Hiperextensiones%20(erectores)%20ejercicio%20en%20casa",
       "methods": [
         "fuerza"
+      ],
+      "dup": null
+    },
+    {
+      "id": "pushup_knees",
+      "name": "Flexión con rodillas apoyadas",
+      "emoji": "🧎",
+      "type": null,
+      "equipment": [
+        "bodyweight"
+      ],
+      "muscles": "Pecho · tríceps · hombro",
+      "view": "De lado, cuerpo entero",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": false,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 100,
+        "resetThresh": 150
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 60,
+          "max": 175
+        },
+        {
+          "label": "Cuerpo",
+          "min": 130,
+          "max": 185
+        }
+      ],
+      "cues": [
+        "Rodillas en el suelo (sobre una toalla)",
+        "Línea recta de hombros a rodillas",
+        "Codos a ~45° del cuerpo",
+        "Baja el pecho cerca del suelo"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Flexi%C3%B3n%20con%20rodillas%20apoyadas%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod"
+      ],
+      "dup": null
+    },
+    {
+      "id": "pushup_diamond",
+      "name": "Flexión diamante",
+      "emoji": "💎",
+      "type": null,
+      "equipment": [
+        "bodyweight"
+      ],
+      "muscles": "Tríceps · pecho · hombro",
+      "view": "De lado, cuerpo entero",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": false,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 100,
+        "resetThresh": 150
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 60,
+          "max": 175
+        },
+        {
+          "label": "Cuerpo",
+          "min": 130,
+          "max": 185
+        }
+      ],
+      "cues": [
+        "Manos juntas bajo el pecho (pulgares e índices forman un rombo)",
+        "Codos pegados al cuerpo, hacia atrás",
+        "Cuerpo recto",
+        "Si cuesta: con rodillas apoyadas"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Flexi%C3%B3n%20diamante%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod"
+      ],
+      "dup": null
+    },
+    {
+      "id": "pushup_decline",
+      "name": "Flexión declinada (pies en una silla)",
+      "emoji": "🪑",
+      "type": null,
+      "equipment": [
+        "bodyweight"
+      ],
+      "muscles": "Pecho superior · hombro · tríceps",
+      "view": "De lado, cuerpo entero",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": false,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 100,
+        "resetThresh": 150
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 60,
+          "max": 175
+        },
+        {
+          "label": "Cuerpo",
+          "min": 130,
+          "max": 185
+        }
+      ],
+      "cues": [
+        "Pies sobre una silla estable contra la pared",
+        "Manos algo más anchas que los hombros",
+        "Cuerpo recto, sin hundir la cadera",
+        "Baja la cabeza por delante de las manos"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Flexi%C3%B3n%20declinada%20(pies%20en%20una%20silla)%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod"
+      ],
+      "dup": null
+    },
+    {
+      "id": "pushup_archer",
+      "name": "Flexión arquero",
+      "emoji": "🏹",
+      "type": null,
+      "equipment": [
+        "bodyweight"
+      ],
+      "muscles": "Pecho · tríceps · hombro",
+      "view": "De frente, desde arriba, cuerpo entero",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": true,
+      "weighted": false,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 100,
+        "resetThresh": 150
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 60,
+          "max": 175
+        }
+      ],
+      "cues": [
+        "Manos muy separadas",
+        "Baja sobre un brazo; el otro se estira hacia el lado",
+        "Cuerpo recto y cadera quieta",
+        "Alterna los lados"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Flexi%C3%B3n%20arquero%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod"
+      ],
+      "dup": null
+    },
+    {
+      "id": "pike_pushup",
+      "name": "Flexión en pica (pike)",
+      "emoji": "🔺",
+      "type": null,
+      "equipment": [
+        "bodyweight"
+      ],
+      "muscles": "Hombro · tríceps · trapecio",
+      "view": "De lado, cuerpo entero",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": false,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 105,
+        "resetThresh": 150
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 60,
+          "max": 175
+        },
+        {
+          "label": "Cadera",
+          "min": 50,
+          "max": 180
+        }
+      ],
+      "cues": [
+        "Cadera alta, el cuerpo forma una V invertida",
+        "Baja la cabeza entre las manos",
+        "Codos hacia atrás, no hacia fuera",
+        "Empuja hasta estirar los brazos"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Flexi%C3%B3n%20en%20pica%20(pike)%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod"
+      ],
+      "dup": null
+    },
+    {
+      "id": "table_row",
+      "name": "Remo invertido bajo una mesa",
+      "emoji": "🪵",
+      "type": null,
+      "equipment": [
+        "bodyweight"
+      ],
+      "muscles": "Dorsal · romboides · bíceps",
+      "view": "De lado, cuerpo entero",
+      "group": "upper",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": false,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 75,
+        "resetThresh": 150
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 40,
+          "max": 175
+        },
+        {
+          "label": "Cadera",
+          "min": 60,
+          "max": 180
+        }
+      ],
+      "cues": [
+        "Mesa firme que no se vuelque (prueba antes con las manos)",
+        "Agarra el borde, rodillas dobladas y pies apoyados",
+        "Cuerpo recto de hombros a rodillas",
+        "Lleva el pecho al borde y baja controlando"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Remo%20invertido%20bajo%20una%20mesa%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod"
       ],
       "dup": null
     }

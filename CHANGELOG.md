@@ -1,5 +1,38 @@
 # Registro de cambios — FitCoach Casa
 
+## Flexibilidad según la evidencia y tren superior con peso corporal (v84)
+
+**Revisión de la evidencia sobre estirar al final de la sesión.** Estirar después de entrenar no reduce las
+agujetas de forma relevante (revisión Cochrane, Herbert 2011), no previene lesiones (metaanálisis de Lauersen
+2014; Behm 2016) y la vuelta a la calma no acelera la recuperación (Van Hooren y Peake 2018). Lo que sí está
+demostrado es que el estiramiento regular aumenta el rango de movimiento (metaanálisis de Konrad y Behm 2024,
+77 estudios), y el ACSM lo recomienda ≥ 2 días por semana para cada grupo músculo-tendinoso principal, con
+estiramientos de 10-30 s (30-60 s en mayores) y unos 60 s por ejercicio. Por eso la sección se mantiene, pero:
+- Se llama **Flexibilidad** (antes «Vuelta a la calma» / «Estiramientos») y explica su propósito real: ganar
+  movilidad, no evitar agujetas.
+- **Estira todos los grupos trabajados ese día.** Antes era una lista fija (isquios, cuádriceps, pecho…) aunque
+  la sesión fuera de tren superior. Ahora se calculan los grupos de cada ejercicio de la sesión (principal,
+  funcional y abdomen) y se eligen los mínimos estiramientos que los cubren, prefiriendo los que estiran varios
+  grupos a la vez. Una prueba automática comprueba que no quede ningún grupo sin estirar en 72 combinaciones.
+- **Dosis del ACSM:** 30 s por estiramiento y por lado (20 s en sesiones de 30 min; mayores de 65: 30-45 s);
+  en sesiones de 60 min, 2 repeticiones (60 s) cuando el bloque es corto.
+- **4 estiramientos nuevos** para poder cubrir todo: tríceps, hombro cruzado (hombro posterior), aductores
+  (mariposa) y antebrazo. Los estiramientos de un solo lado se hacen ahora por lados.
+- La ficha técnica del coach incluye la justificación con las seis fuentes y la recomendación de repetir el
+  bloque en casa los días sin entrenamiento para alcanzar la dosis completa.
+
+**Tren superior con peso corporal.** 6 ejercicios nuevos con vídeo 3D, contador y control de técnica:
+flexión con rodillas apoyadas, flexión diamante, flexión declinada (pies en una silla), flexión arquero,
+flexión en pica (empuje vertical) y remo invertido bajo una mesa (tracción). Entran en las escaleras de
+progresión por nivel (de la flexión con rodillas a la arquero), con contraindicaciones (muñeca, codo, hombro,
+cuello) y sin posiciones con la cabeza por debajo del corazón en hipertensión. Una sesión de tren superior de
+60 min solo con peso corporal pasa de 35 a 54-57 min de trabajo. Cuando no hay más ejercicios del grupo, la
+rutina puede usar una segunda variante del mismo patrón (la más cercana al nivel del cliente).
+
+Vídeos generados con el motor (`build changed --publish --bench`): 11/11 correctos en 3 min; el contador
+cuenta bien 5 de los 6 ejercicios nuevos en el banco de pruebas (la flexión arquero no es verificable con el
+maniquí). Catálogo: 221 ejercicios, todos con vídeo 3D. 54 pruebas automáticas.
+
 ## Saltos en vivo, contador y técnica para todo el catálogo, motor de vídeo, seguridad (v83)
 
 **Ficha técnica del programa (panel del coach → Propuesta).** Botón «Ficha técnica» con imprimir/PDF: para

@@ -4,9 +4,9 @@
 // Solo describe reglas que existen en exercises.js / proposal.js; si cambia una regla, cambia aquí su texto.
 // buildFicha() devuelve datos; fichaHTML() los pinta (panel del coach y versión imprimible).
 import { OBJECTIVES, TRAIN_GOALS, POPULATIONS, populationRules, EQUIPMENT_DETAIL, capsFromDetail, getExercise,
-  LEVEL_TIER, LADDERS, PATTERN_LABEL, patternOf, tierOf, buildGuidedPlan, FINISHERS, EXERCISES, GROUPS } from './exercises.js?v=83';
-import { injuriesToExclude } from './generator.js?v=83';
-import { PHASES, WEEKDAY } from './proposal.js?v=83';
+  LEVEL_TIER, LADDERS, PATTERN_LABEL, patternOf, tierOf, buildGuidedPlan, FINISHERS, EXERCISES, GROUPS, REGION_LABEL } from './exercises.js?v=84';
+import { injuriesToExclude } from './generator.js?v=84';
+import { PHASES, WEEKDAY } from './proposal.js?v=84';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const exName = id => getExercise(id)?.name || id;
@@ -22,6 +22,13 @@ const REFS = {
   eddens:   { t:'Eddens et al. (2018). Orden de los ejercicios en el entrenamiento concurrente (metaanálisis). Sports Med 48:177-88.', u:'https://pubmed.ncbi.nlm.nih.gov/28917030/' },
   feito:    { t:'Feito et al. (2018). Entrenamiento funcional de alta intensidad (HIFT): definición y formatos (AMRAP, por tiempo, intervalos). Sports 6(3):76.', u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC6162410/' },
   ipt:      { t:'Guía de Ejercicios IPT 2026: rangos de repeticiones sugeridos por ejercicio.', u:'' },
+  // Flexibilidad al final de la sesión
+  acsm:     { t:'Garber et al. / ACSM (2011). Posición sobre cantidad y calidad del ejercicio: flexibilidad para cada grupo músculo-tendinoso principal ≥ 2 días/semana, unos 60 s por ejercicio (estiramientos de 10-30 s; 30-60 s en mayores). Med Sci Sports Exerc 43:1334-59.', u:'https://pubmed.ncbi.nlm.nih.gov/21694556/' },
+  konrad:   { t:'Konrad, …, Behm (2024). Efectos crónicos del estiramiento sobre el rango de movimiento (metaanálisis, 77 estudios): lo aumenta con práctica regular; los estáticos y FNP más que los dinámicos. J Sport Health Sci 13:186-94.', u:'https://pubmed.ncbi.nlm.nih.gov/37301370/' },
+  herbert:  { t:'Herbert, de Noronha y Kamper (2011). Estirar antes o después del ejercicio no reduce de forma relevante las agujetas (revisión Cochrane, 12 estudios).', u:'https://pubmed.ncbi.nlm.nih.gov/21735398/' },
+  lauersen: { t:'Lauersen, Bertelsen y Andersen (2014). Prevención de lesiones deportivas: la fuerza reduce las lesiones a menos de un tercio; el estiramiento no tuvo efecto protector (metaanálisis). Br J Sports Med 48:871-7.', u:'https://pubmed.ncbi.nlm.nih.gov/24100287/' },
+  vanhooren:{ t:'Van Hooren y Peake (2018). ¿Hace falta vuelta a la calma? La vuelta a la calma activa apenas mejora la recuperación y no previene lesiones (revisión). Sports Med 48:1575-95.', u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC5999142/' },
+  afonso:   { t:'Afonso et al. (2021). El entrenamiento de fuerza con recorrido completo mejora el rango de movimiento igual que el estiramiento (metaanálisis, 11 estudios). Healthcare 9:427.', u:'https://pubmed.ncbi.nlm.nih.gov/33917036/' },
 };
 // Evidencia por condición: qué recomienda la fuente y cómo se traduce en el plan
 const EVIDENCE = {
@@ -148,7 +155,7 @@ export function buildFicha({ cp = {}, derived = {}, proposal = null, clientName 
   const dosis = [
     ['Sesiones', `${nSess} por semana · ~${shape.total} min cada una`],
     ['Fuerza', `${weekSets || '—'} series de trabajo en la semana 1 (${zone?.label || ''}; las semanas de progreso suman series en los dos primeros ejercicios)`],
-    ['Minutos por fase (día 1)', Object.entries({ warmup:'calentamiento', main:'fuerza', cond:'funcional', core:'core', cardio:'cardio', cooldown:'estiramientos' })
+    ['Minutos por fase (día 1)', Object.entries({ warmup:'calentamiento', main:'fuerza', cond:'funcional', core:'core', cardio:'cardio', cooldown:'flexibilidad' })
       .filter(([k]) => shape.by[k]).map(([k, l]) => `${l} ${shape.by[k].toFixed(1).replace('.', ',')}`).join(' · ')],
     ['Cardio semanal en sesión', `${Math.round(cardioMin)} min moderados${vigMin ? ` + ${Math.round(vigMin)} min vigorosos` : ''} ≈ ${modEq} min equivalentes`],
   ];
@@ -189,6 +196,16 @@ export function buildFicha({ cp = {}, derived = {}, proposal = null, clientName 
   }
   if(fin) { used.add('feito'); notas.push({ t:`Bloque funcional: ${fin.label}`, p:`Formato de entrenamiento funcional, no la parte de cardio: organiza ejercicios funcionales en tiempo o rondas. ${fin.info}`, refs:['feito'] }); }
   if(target) used.add(pr.cardioPlus && (cp.populations || []).includes('higado_graso') ? 'easl' : 'who');
+  // Flexibilidad: qué grupos se estiran (los trabajados en la sesión) y para qué sirve realmente
+  const flexSteps = shape.plan.steps.filter(s => s.phase === 'cooldown');
+  if(flexSteps.length){
+    ['acsm', 'konrad', 'herbert', 'lauersen', 'vanhooren', 'afonso'].forEach(r => used.add(r));
+    const groups = [...new Set(flexSteps.flatMap(s => s.covers || []))].map(r => REGION_LABEL[r] || r);
+    notas.push({ t:'Flexibilidad al final de la sesión',
+      p:`Se estiran todos los grupos trabajados ese día (${groups.join(', ')}) con ${flexSteps.length} estiramientos de ${flexSteps[0].secs} s${flexSteps[0].sets > 1 ? ` × ${flexSteps[0].sets}` : ''} (por lado en los de un solo lado), con el músculo caliente. Se eligen los mínimos que cubren todos esos grupos.`,
+      e:'Estirar al terminar no reduce las agujetas, no previene lesiones ni acelera la recuperación (Herbert 2011; Lauersen 2014; Van Hooren y Peake 2018). Sí mejora el rango de movimiento con la práctica regular (Konrad 2024), y el ACSM lo recomienda ≥ 2 días/semana para cada grupo principal. La fuerza con recorrido completo también lo mejora (Afonso 2021): por eso los ejercicios se hacen con todo el recorrido. Para la dosis completa del ACSM (60 s por grupo), repetir el bloque en casa los días sin entrenamiento.',
+      refs:['acsm', 'konrad', 'herbert', 'lauersen', 'vanhooren', 'afonso'] });
+  }
   const flags = derived.flags || [];
 
   // ---- 6. Mensajes clave para explicar el plan en la sesión ----

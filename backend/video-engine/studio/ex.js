@@ -240,4 +240,72 @@ export const EX = {
     const out = merge(legs, { shL:{ flex:96, abd:6, hz:-12 }, shR:{ flex:96, abd:6, hz:-12 }, elL:{ flex:6 }, elR:{ flex:6 } });
     return [{ t:0, p:chest }, { t:0.6, p:out }, { t:0.8, p:out }];
   })() },
+
+  // ===================== TREN SUPERIOR CON PESO CORPORAL =====================
+  // Flexiones: plancha arriba y abajo como en el burpee; el punto más bajo (manos/pies) toca el suelo.
+  pushup_knees:{ cam:{ az:-80, el:10 }, dur:3, keys:(() => {
+    const knees = { hipL:{ flex:0, abd:6 }, hipR:{ flex:0, abd:6 }, knL:{ flex:95 }, knR:{ flex:95 }, anL:{ flex:-20 }, anR:{ flex:-20 } };
+    const top = merge(knees, { root:{ pitch:66 }, shL:{ flex:66, abd:8 }, shR:{ flex:66, abd:8 }, elL:{ flex:2 }, elR:{ flex:2 }, neck:{ flex:-8 } });
+    const low = merge(knees, { root:{ pitch:84 }, shL:{ flex:34, abd:20 }, shR:{ flex:34, abd:20 }, elL:{ flex:100 }, elR:{ flex:100 }, neck:{ flex:-12 } });
+    return [{ t:0, p:top }, { t:1.3, p:low }, { t:1.6, p:low }];
+  })() },
+  pushup_diamond:{ cam:{ az:-72, el:12 }, dur:3, keys:(() => {
+    const legs = { hipL:{ abd:2 }, hipR:{ abd:2 }, anL:{ flex:-45 }, anR:{ flex:-45 } };
+    const top = merge(legs, { root:{ pitch:76 }, shL:{ flex:78, abd:-6 }, shR:{ flex:78, abd:-6 }, elL:{ flex:4 }, elR:{ flex:4 }, neck:{ flex:-6 } });
+    const low = merge(legs, { root:{ pitch:86 }, shL:{ flex:38, abd:-2, hz:-14 }, shR:{ flex:38, abd:-2, hz:-14 }, elL:{ flex:104 }, elR:{ flex:104 }, anL:{ flex:-55 }, anR:{ flex:-55 }, neck:{ flex:-12 } });
+    return [{ t:0, p:top }, { t:1.3, p:low }, { t:1.6, p:low }];
+  })() },
+  pushup_decline:{ cam:{ az:-80, el:10 }, dur:3, keys:(() => {
+    // Pies sobre una silla (caja de 45 cm): el cuerpo queda con la cabeza más baja que los pies
+    const legs = { hipL:{ abd:3 }, hipR:{ abd:3 }, anL:{ flex:-30 }, anR:{ flex:-30 } };
+    const top = merge(legs, { root:{ pitch:98 }, shL:{ flex:96, abd:8 }, shR:{ flex:96, abd:8 }, elL:{ flex:3 }, elR:{ flex:3 }, neck:{ flex:-4 } });
+    const low = merge(legs, { root:{ pitch:106 }, shL:{ flex:52, abd:20 }, shR:{ flex:52, abd:20 }, elL:{ flex:100 }, elR:{ flex:100 }, neck:{ flex:-10 } });
+    return [{ t:0, p:top }, { t:1.3, p:low }, { t:1.6, p:low }];
+  })(), gear:R => [{ k:'box', size:[0.46, 0.44, 0.4], at:R('toes', 0, -0.22, -0.08), f:1 }] },
+  pushup_archer:{ cam:{ az:-10, el:34 }, dur:3, keys:(() => {
+    // Manos muy separadas; baja sobre un brazo mientras el otro se estira hacia el lado
+    const legs = { hipL:{ abd:7 }, hipR:{ abd:7 }, anL:{ flex:-45 }, anR:{ flex:-45 } };
+    const top = merge(legs, { root:{ pitch:76 }, shL:{ flex:72, abd:42 }, shR:{ flex:72, abd:42 }, elL:{ flex:4 }, elR:{ flex:4 }, neck:{ flex:-6 } });
+    const low = s => { const o = s === 'L' ? 'R' : 'L';
+      return merge(legs, { root:{ pitch:85, x:(s === 'L' ? 0.16 : -0.16) }, ['sh' + s]:{ flex:34, abd:30 }, ['el' + s]:{ flex:105 }, ['sh' + o]:{ flex:58, abd:82 }, ['el' + o]:{ flex:2 }, neck:{ flex:-10 }, anL:{ flex:-52 }, anR:{ flex:-52 } }); };
+    return [{ t:0, p:top }, { t:0.6, p:low('L') }, { t:0.8, p:low('L') }, { t:1.5, p:top }, { t:2.1, p:low('R') }, { t:2.3, p:low('R') }];
+  })() },
+  // Flexión en pica: cadera alta (V invertida); la cabeza baja entre las manos (empuje vertical)
+  pike_pushup:{ cam:{ az:-82, el:8 }, dur:3, keys:(() => {
+    const legs = { hipL:{ flex:96, abd:4 }, hipR:{ flex:96, abd:4 }, knL:{ flex:4 }, knR:{ flex:4 }, anL:{ flex:-22 }, anR:{ flex:-22 } };
+    const top = merge(legs, { root:{ pitch:132 }, shL:{ flex:168, abd:10 }, shR:{ flex:168, abd:10 }, elL:{ flex:2 }, elR:{ flex:2 }, neck:{ flex:-10 } });
+    const low = merge(legs, { root:{ pitch:146 }, hipL:{ flex:82 }, hipR:{ flex:82 }, shL:{ flex:130, abd:26 }, shR:{ flex:130, abd:26 }, elL:{ flex:96 }, elR:{ flex:96 }, neck:{ flex:-4 } });
+    return [{ t:0, p:top }, { t:1.3, p:low }, { t:1.6, p:low }];
+  })() },
+  // Remo invertido bajo una mesa: manos fijas en el borde (hang), talones en el suelo
+  table_row:{ cam:{ az:-80, el:10 }, dur:3, hang:[0, 0.77, 0], keys:((TR = { p1:-104, k1:70, p2:-92, k2:70 }) => {   // ajustado: pies en el suelo arriba y abajo
+    // Rodillas dobladas y pies apoyados (la versión habitual bajo una mesa de 75 cm); cuerpo recto de hombros a rodillas
+    const body = a => ({ hipL:{ flex:0, abd:6 }, hipR:{ flex:0, abd:6 }, knL:{ flex:a }, knR:{ flex:a }, anL:{ flex:a - 90 }, anR:{ flex:a - 90 } });
+    const low = merge(body(TR.k1), { root:{ pitch:TR.p1 }, shL:{ flex:90, abd:16 }, shR:{ flex:90, abd:16 }, elL:{ flex:4 }, elR:{ flex:4 } });
+    const high = merge(body(TR.k2), { root:{ pitch:TR.p2 }, shL:{ flex:24, abd:40, hz:6 }, shR:{ flex:24, abd:40, hz:6 }, elL:{ flex:112 }, elR:{ flex:112 } });
+    return [{ t:0, p:low }, { t:1.2, p:high }, { t:1.6, p:high }];
+  })(), gear:() => [{ k:'box', size:[1.3, 0.05, 0.8], at:[0, 0.795, 0.3], f:1 },
+    { k:'box', size:[0.06, 0.77, 0.06], at:[0.6, 0.385, -0.05] }, { k:'box', size:[0.06, 0.77, 0.06], at:[-0.6, 0.385, -0.05] },
+    { k:'box', size:[0.06, 0.77, 0.06], at:[0.6, 0.385, 0.65] }, { k:'box', size:[0.06, 0.77, 0.06], at:[-0.6, 0.385, 0.65] }] },
+
+  // ===================== ESTIRAMIENTOS (bloque de flexibilidad) =====================
+  // Posturas sostenidas con una respiración suave (el ciclo de 3 s cierra el bucle sin salto)
+  triceps_stretch:{ cam:{ az:-35, el:8 }, dur:3, keys:(() => {
+    const p = d => merge(STAND, { shR:{ flex:172 + d, abd:8 }, elR:{ flex:150 }, shL:{ flex:150 + d, abd:-18, hz:20 }, elL:{ flex:115 }, neck:{ flex:6 } });
+    return [{ t:0, p:p(0) }, { t:1.5, p:p(4) }];
+  })() },
+  shoulder_cross:{ cam:{ az:-30, el:8 }, dur:3, keys:(() => {
+    const p = d => merge(STAND, { shR:{ flex:88, abd:-38 - d, hz:-40 }, elR:{ flex:4 }, shL:{ flex:62, abd:-8, hz:-30 }, elL:{ flex:112 } });
+    return [{ t:0, p:p(0) }, { t:1.5, p:p(6) }];
+  })() },
+  forearm_stretch:{ cam:{ az:-78, el:8 }, dur:3, keys:(() => {
+    const p = d => merge(STAND, { shR:{ flex:88, abd:6, rot:90 }, elR:{ flex:2 }, haR:{ flex:-55 - d }, shL:{ flex:66, abd:-4, hz:-18 }, elL:{ flex:58 } });
+    return [{ t:0, p:p(0) }, { t:1.5, p:p(8) }];
+  })() },
+  adductor_stretch:{ cam:{ az:-20, el:14 }, dur:3, keys:(() => {
+    // Mariposa: sentado en el suelo, plantas juntas, rodillas hacia fuera
+    const p = d => ({ root:{ pitch:12 + d }, spine:{ flex:4 + d }, hipL:{ flex:62, abd:52, rot:40 }, hipR:{ flex:62, abd:52, rot:40 },
+      knL:{ flex:128 }, knR:{ flex:128 }, anL:{ flex:12 }, anR:{ flex:12 }, shL:{ flex:40, abd:10 }, shR:{ flex:40, abd:10 }, elL:{ flex:30 }, elR:{ flex:30 } });
+    return [{ t:0, p:p(0) }, { t:1.5, p:p(5) }];
+  })() },
 };

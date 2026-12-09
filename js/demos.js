@@ -230,7 +230,10 @@ const DEMO_ALIAS = {
   fondos_paralelas:'dip', fondos_maquina:'dip', jalon_neutro:'pullup', remo_alto_unilateral_polea:'pullup', jalon_unilateral_maquina:'pullup',
   jalon_unilateral_rodilla:'pullup', pullover_polea_rodillas:'pullover_mancuerna', pullover_unilateral_polea:'pullover_mancuerna',
   remo_unilateral_rodilla_polea:'remo_una_mano', encogimientos_polea:'upright_row', jalon_maquina:'pullup', remo_polea_prono:'row',
-  remo_barra_prono:'row', remo_smith:'row', remo_invertido:'row', triceps_polea_unilateral:'triceps_ext', triceps_katana:'triceps_ext',
+  remo_barra_prono:'row', remo_smith:'row', remo_invertido:'row',
+  // Tren superior con peso corporal y estiramientos del bloque de flexibilidad
+  pushup_knees:'pushup', pushup_diamond:'pushup', pushup_decline:'pushup', pushup_archer:'pushup', pike_pushup:'pushup', table_row:'row',
+  triceps_stretch:'lat_side', shoulder_cross:'chest_open', forearm_stretch:'chest_open', adductor_stretch:'hamstring', triceps_polea_unilateral:'triceps_ext', triceps_katana:'triceps_ext',
   extension_unilateral_mancuerna:'triceps_ext', press_frances_mancuernas:'triceps_ext', press_frances_barra:'triceps_ext', press_jm:'bench',
   curl_barra_z:'curl', curl_inclinado:'curl', curl_predicador:'curl', curl_predicador_unilateral:'curl', curl_bayesian:'curl',
   press_militar_barra:'press_hombros_sentado', press_hombro_maquina:'press_hombros_sentado', press_militar_smith:'press_hombros_sentado',

@@ -23,3 +23,18 @@ for(const group of ['full', 'upper', 'lower', 'core']) for(const min of [30, 45,
     assert.ok(plan.estMin > min * 0.5 && plan.estMin < min * 1.4, `duración ${plan.estMin} min para ${min}`);
   });
 }
+
+// Flexibilidad: los estiramientos del final cubren TODOS los grupos musculares trabajados en la sesión
+const { regionsOf, STRETCH_TARGETS } = await import('../js/exercises.js');
+const EQUIPS = [['bodyweight'], ['bodyweight', 'dumbbell'], ['bodyweight', 'dumbbell', 'band', 'bar', 'machine', 'cable']];
+for(const eq of EQUIPS) for(const group of ['full', 'upper', 'lower', 'core']) for(const level of ['principiante', 'avanzado']){
+  test(`flexibilidad cubre lo trabajado: ${group} · ${level} · ${eq.length} equipos`, () => {
+    for(const minutes of [30, 45, 60]){
+      const plan = buildGuidedPlan(group, new Set(eq), minutes, { level });
+      const need = new Set(); plan.steps.filter(s => ['main', 'cond', 'core'].includes(s.phase)).forEach(s => regionsOf(s.ex).forEach(r => need.add(r)));
+      const covered = new Set(plan.steps.filter(s => s.phase === 'cooldown').flatMap(s => STRETCH_TARGETS[s.id] || []));
+      const missing = [...need].filter(r => !covered.has(r));
+      assert.deepEqual(missing, [], `${minutes} min: sin estirar ${missing.join(', ')}`);
+    }
+  });
+}
