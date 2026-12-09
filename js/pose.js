@@ -10,7 +10,8 @@ const MODELS = {
 
 let PoseLandmarker, FilesetResolver;
 
-export async function createPoseLandmarker(model='lite', onProgress=()=>{}){
+// delegate: 'GPU' (por defecto, con respaldo a CPU) o 'CPU'. En algunos equipos la GPU va por software y la CPU es más rápida.
+export async function createPoseLandmarker(model='lite', onProgress=()=>{}, delegate='GPU'){
   onProgress('Descargando runtime de visión…');
   const vision = await import(/* @vite-ignore */ `${CDN}/vision_bundle.mjs`);
   PoseLandmarker = vision.PoseLandmarker;
@@ -22,14 +23,15 @@ export async function createPoseLandmarker(model='lite', onProgress=()=>{}){
   onProgress('Cargando modelo de pose…');
   let landmarker;
   try{
+    if(delegate === 'CPU') throw new Error('cpu');
     landmarker = await PoseLandmarker.createFromOptions(fileset, {
       baseOptions:{ modelAssetPath: MODELS[model]||MODELS.lite, delegate:'GPU' },
       runningMode:'VIDEO', numPoses:1,
       minPoseDetectionConfidence:0.5, minPosePresenceConfidence:0.5, minTrackingConfidence:0.5,
     });
   }catch(e){
-    // Fallback a CPU si la GPU no está disponible
-    onProgress('GPU no disponible, usando CPU…');
+    // CPU si se pide o si la GPU no está disponible
+    if(delegate !== 'CPU') onProgress('GPU no disponible, usando CPU…');
     landmarker = await PoseLandmarker.createFromOptions(fileset, {
       baseOptions:{ modelAssetPath: MODELS[model]||MODELS.lite, delegate:'CPU' },
       runningMode:'VIDEO', numPoses:1,

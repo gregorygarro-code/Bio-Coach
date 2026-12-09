@@ -1,19 +1,20 @@
 // Panel del coach · un solo coach (rol 'coach' o 'admin', asignado en la consola de Firebase).
 // Expediente del cliente, programa (lo que usa la app del cliente), planes asignados,
 // valoración del estado físico y guía de nutrición.
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=82';
-import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL } from './exercises.js?v=82';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=83';
+import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL } from './exercises.js?v=83';
 import { EQUIPMENT_DETAIL, capsFromDetail, buildGuidedPlan, OBJECTIVES, DEFAULT_OBJECTIVE, POPULATIONS,
-         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL } from './exercises.js?v=82';
-import { injuriesToExclude } from './generator.js?v=82';
-import * as C from './coach_calc.js?v=82';
-import * as IQ from './intake.js?v=82';
-import * as PP from './proposal.js?v=82';
-import * as HB from './habits.js?v=82';
-import * as MN from './menu.js?v=82';
-import * as NV from './nutri_view.js?v=82';
-import * as A from './assess.js?v=82';
-import { mountJumpLab } from './jumplab_ui.js?v=82';
+         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL } from './exercises.js?v=83';
+import { injuriesToExclude } from './generator.js?v=83';
+import * as C from './coach_calc.js?v=83';
+import * as IQ from './intake.js?v=83';
+import * as PP from './proposal.js?v=83';
+import * as HB from './habits.js?v=83';
+import * as MN from './menu.js?v=83';
+import * as NV from './nutri_view.js?v=83';
+import * as A from './assess.js?v=83';
+import { mountJumpLab } from './jumplab_ui.js?v=83';
+import { buildFicha, fichaHTML } from './ficha.js?v=83';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -127,6 +128,7 @@ function initStatic(){
 function selectPane(p){
   $$('.td-tabs .tab').forEach(t => t.classList.toggle('active', t.dataset.pane === p));
   $$('.td-pane').forEach(el => el.hidden = el.dataset.pane !== p);
+  if(p !== 'jl') JL.stop();          // apaga la cámara del laboratorio de saltos al cambiar de pestaña
 }
 
 // ---------- Lista de clientes ----------
@@ -520,10 +522,22 @@ function sessionStepsHTML(s, si){
   });
   return html;
 }
+// Ficha técnica: por qué el plan es así (parámetros, lógica de selección, dosis, progresión y evidencia)
+function renderFicha(){
+  const box = $('#pp-ficha'), open = !!review && !box.hidden;
+  $('#pp-ficha-btn').setAttribute('aria-expanded', String(open)); $('#pp-ficha-print').hidden = !open;
+  if(!open){ box.innerHTML = ''; return; }
+  try{
+    box.innerHTML = fichaHTML(buildFicha({ cp: effectiveProgram(), derived: IQ.derive(cur.intake), proposal: review, clientName: cur.user.name || cur.user.email || '' }));
+  }catch(err){ box.innerHTML = `<p class="muted small">No se pudo generar la ficha: ${esc(err.message)}</p>`; }
+}
+$('#pp-ficha-btn').onclick = () => { $('#pp-ficha').hidden = !$('#pp-ficha').hidden; renderFicha(); };
+$('#pp-ficha-print').onclick = () => window.print();
 function renderReview(){
   const p = review, box = $('#pp-weeks-box');
   show('#pp-review', !!p);
   if(!p){ return; }
+  renderFicha();
   $('#pp-title').value = p.title || '';
   $('#pp-status').textContent = STATUS_LABEL[p.status] || p.status;
   const ro = p.status === 'aprobada' || p.status === 'descartada';

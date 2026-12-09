@@ -9,7 +9,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=82" />
+  <link rel="stylesheet" href="css/styles.css?v=83" />
   <style>
     .td-wrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;max-width:1240px;margin:0 auto}
     @media(max-width:860px){ .td-wrap{grid-template-columns:minmax(0,1fr)} }
@@ -39,6 +39,17 @@
     .jl-file{display:inline-flex;margin:6px 0}
     #jl-player video{display:block;width:100%;max-height:60vh;background:#000;border-radius:12px;margin-top:8px}
     #jl-seek{width:100%;margin:8px 0;accent-color:var(--accent)}
+    .jl-stage{position:relative;margin-top:8px;border-radius:12px;overflow:hidden;background:#000}
+    .jl-stage[hidden]{display:none}
+    .jl-stage video,.jl-stage canvas{display:block;width:100%;max-height:62vh;object-fit:contain}
+    .jl-stage canvas{position:absolute;inset:0;height:100%;pointer-events:none}
+    .jl-stage.mirror video,.jl-stage.mirror canvas{transform:scaleX(-1)}
+    .jl-lstate{position:absolute;left:10px;top:10px;padding:6px 10px;border-radius:999px;background:rgba(0,0,0,.62);color:#fff;font-size:13px;font-weight:600}
+    .jl-lstate[data-state="listo"]{background:#1F7A4D}
+    .jl-lstate[data-state="en-el-aire"]{background:var(--accent)}
+    .jl-lnote{font-size:14px;margin:8px 0 0;min-height:1.3em}
+    .jl-q{font-weight:600} .jl-q-alta{color:#1F7A4D} .jl-q-media{color:#9A6A00} .jl-q-baja{color:#C4382C}
+    #jl-live-box[hidden],#jl-live-na[hidden]{display:none}
     .jl-ctrl,.jl-marks,.jl-fps{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
     .jl-ctrl .btn,.jl-marks .btn{padding:7px 12px;font-size:13px}
     .jl-frame{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;margin-left:6px}
@@ -191,6 +202,26 @@
     .td-parq label{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin:6px 0}
     .td-parq input{margin-top:3px}
     .td-plans .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+    /* Ficha técnica del programa (para el coach) */
+    .ficha{border:1px solid var(--line);border-radius:14px;padding:18px clamp(12px,2.5vw,24px);margin:12px 0 18px;background:var(--panel)}
+    .ficha h2{font-family:var(--font-display);font-style:italic;font-weight:800;text-transform:uppercase;font-size:30px;line-height:1;margin:0}
+    .ficha h3{font-size:16px;margin:20px 0 6px}
+    .ficha h4{font-size:15px;margin:0 0 4px}
+    .fi-head p{color:var(--muted);margin:4px 0 0;font-size:14px}
+    .fi-flags{background:var(--accent-soft);border-radius:10px;padding:8px 12px;margin-top:12px;font-size:14px}
+    .fi-flags p{margin:2px 0}
+    .fi-scroll{overflow-x:auto}
+    .fi-table{width:100%;border-collapse:collapse;font-size:14px}
+    .fi-table th{text-align:left;font-size:12.5px;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+    .fi-table td{vertical-align:top;padding:8px;border-bottom:1px solid var(--line)}
+    .fi-table td:first-child{font-weight:600;min-width:8.5em}
+    .fi-notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 20px}
+    .fi-note{border-left:3px solid var(--accent);padding:2px 0 2px 12px;font-size:14px}
+    .fi-note p{margin:3px 0}
+    .fi-msgs,.fi-refs{font-size:14px;padding-left:20px;margin:4px 0}
+    .fi-msgs li,.fi-refs li{margin-bottom:4px}
+    @media (max-width:640px){.fi-table thead{display:none}.fi-table tr{display:grid;padding:6px 0;border-bottom:1px solid var(--line)}.fi-table td{border:0;padding:2px 0}.fi-table td::before{content:attr(data-l);display:block;font-size:12px;color:var(--muted);font-weight:500}}
+    @media print{body *{visibility:hidden}#pp-ficha,#pp-ficha *{visibility:visible}#pp-ficha{position:absolute;inset:0 auto auto 0;width:100%}.ficha{border:0;padding:0}.fi-table{font-size:11.5px}a{color:inherit}}
     #td-plan-json{width:100%;min-height:140px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
     .td-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
     .td-search{width:100%;margin:4px 0 10px}
@@ -242,7 +273,7 @@
   </style>
 </head>
 <body>
-  <header class="topbar"><div class="brand"><img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=82" alt="Grego Personal Coach" width="160" height="50" /><div class="brand-sub"><h1>Panel del coach</h1><p class="tagline" id="td-me"></p></div></div>
+  <header class="topbar"><div class="brand"><img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=83" alt="Grego Personal Coach" width="160" height="50" /><div class="brand-sub"><h1>Panel del coach</h1><p class="tagline" id="td-me"></p></div></div>
     <nav class="tabs"><a class="link" href="/">App de clientes</a><button id="td-logout" class="link" hidden>Cerrar sesión</button></nav>
   </header>
 
@@ -371,6 +402,9 @@
               <div id="pp-review" class="td-review" hidden>
                 <div class="td-review-head"><input id="pp-title" type="text" aria-label="Título del bloque" /><span id="pp-status" class="pill"></span></div>
                 <p id="pp-summary" class="td-hint"></p>
+                <div class="td-actions"><button id="pp-ficha-btn" class="btn ghost" aria-expanded="false" aria-controls="pp-ficha">Ficha técnica</button>
+                  <button id="pp-ficha-print" class="btn ghost" hidden>Imprimir / PDF</button></div>
+                <div id="pp-ficha" hidden></div>
                 <div id="pp-weeks-box"></div>
                 <div class="td-review-bar">
                   <button id="pp-approve" class="btn accent">Aprobar y publicar</button>
@@ -606,6 +640,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/trainer_dashboard.js?v=82"></script>
+  <script type="module" src="js/trainer_dashboard.js?v=83"></script>
 </body>
 </html>

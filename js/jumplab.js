@@ -17,7 +17,7 @@ export const TESTS = {
   abk:   { label: 'CMJ con brazos', name: 'CMJ con brazos libres (Abalakov)', hint: 'Igual que el CMJ pero con impulso de brazos.', events: ['off', 'on'] },
   cmj1:  { label: 'CMJ 1 pierna', name: 'CMJ a una pierna', hint: 'Sobre una pierna, manos en la cadera; aterriza con la misma pierna.', side: true, events: ['off', 'on'] },
   dj:    { label: 'Drop jump', name: 'Salto en caída (drop jump)', hint: 'Déjate caer del cajón (no saltes) y rebota lo más alto y rápido posible.', box: true, events: ['on', 'off', 'on'] },
-  rj105: { label: '10/5', name: 'Saltos repetidos 10/5', hint: '10 saltos seguidos, rápidos y altos, rodillas casi rectas. Marca todos los despegues y aterrizajes.', events: ['off', 'on', '…'] },
+  rj105: { label: '10/5', name: 'Saltos repetidos 10/5', hint: '10 saltos seguidos, rápidos y altos, rodillas casi rectas (cuentan los 5 mejores).', events: ['off', 'on', '…'] },
   fv:    { label: 'Saltos con carga', name: 'Saltos con carga (perfil F-V)', hint: 'SJ o CMJ con 0 kg y 3-4 cargas crecientes (mochila, mancuernas o chaleco).', load: true, events: ['off', 'on'] },
   broad: { label: 'Salto horizontal', name: 'Salto horizontal a pies juntos', hint: 'Mide con cinta desde la línea hasta el talón más atrasado.', distance: true, events: [] },
 };

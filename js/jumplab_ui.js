@@ -1,22 +1,37 @@
-// Pestaña «Saltos» del panel del coach: analizador de vídeo fotograma a fotograma, registro de
-// intentos, resultados (CMJ, SJ, RSI, asimetría, perfil fuerza-velocidad) e historial por sesión.
-// El vídeo se analiza en el navegador y no se sube a ningún sitio.
-// Datos: clients_dossier/{uid}/jumps/{fecha}.
-import * as J from './jumplab.js?v=82';
+// Pestaña «Saltos» del panel del coach: medición en vivo con la cámara (jumplive.js), analizador de
+// vídeo fotograma a fotograma como alternativa, registro de intentos, resultados (CMJ, SJ, RSI,
+// asimetría, perfil fuerza-velocidad) e historial por sesión.
+// Ni la imagen de la cámara ni el vídeo salen del navegador. Datos: clients_dossier/{uid}/jumps/{fecha}.
+import * as J from './jumplab.js?v=83';
+import { startLiveJump } from './jumplive.js?v=83';
+import { createPoseLandmarker } from './pose.js?v=83';
 
 const nf1 = v => v == null ? '—' : String(Math.round(v * 10) / 10).replace('.', ',');
 const nf2 = v => v == null ? '—' : (Math.round(v * 100) / 100).toFixed(2).replace('.', ',');
 const FPS_STD = [24, 25, 30, 48, 50, 60, 90, 120, 240];
 const snapFps = f => FPS_STD.reduce((a, b) => Math.abs(b - f) < Math.abs(a - f) ? b : a, 30);
 const uid = () => Math.random().toString(36).slice(2, 9);
+// Pruebas que se miden en vivo (un vuelo desde el suelo, o la serie 10/5). El drop jump necesita ver la
+// caída desde el cajón y el horizontal es una distancia: esos van por vídeo o a mano.
+const LIVE = new Set(['cmj', 'sj', 'abk', 'cmj1', 'fv', 'rj105']);
+const LIVE_STATE = {
+  iniciando: 'Abriendo la cámara y cargando el detector…',
+  'sin-persona': 'No se ve a nadie: que el cliente aparezca de cuerpo entero.',
+  encuadre: 'Que se vean la cadera y los dos pies en la imagen.',
+  calibrando: 'De pie y quieto 1 segundo para calibrar…',
+  listo: '¡Listo! Puede saltar.',
+  'en-el-aire': 'En el aire…',
+};
+const QUALITY = { alta: 'fiable', media: 'aceptable', baja: 'dudosa: repítelo' };
 
 export function mountJumpLab({ root, getM, getCur, esc, todayKey, meUid }){
   const $ = s => root.querySelector(s), $$ = s => [...root.querySelectorAll(s)];
   let sessions = [], sess = null, test = 'cmj', vid = { url: null, ffps: 30, cfps: 240, events: [] };
+  let liveRun = null, rj = null, rjTimer = 0;          // medición en vivo en curso y serie 10/5 abierta
 
   root.innerHTML = `
   <div class="jl-head"><div><h3>Laboratorio de saltos</h3>
-    <p class="td-hint">Mide el salto con un vídeo a cámara lenta: marca el fotograma del despegue y el del aterrizaje y la app calcula la altura por el tiempo de vuelo (h = g·t²/8), con los mismos principios que My Jump Lab. El vídeo se analiza en este navegador y no se sube.</p></div></div>
+    <p class="td-hint">Mide el salto en vivo con la cámara, como el contador de repeticiones: la app sigue pies y cadera, detecta cada salto y calcula la altura por el tiempo de vuelo (h = g·t²/8, el principio de My Jump Lab y de las plataformas de contacto). La imagen se procesa en este navegador y no se graba ni se sube.</p></div></div>
   <div class="pf-grid jl-base">
     <div class="setting"><label for="jl-date">Fecha de la sesión</label><input id="jl-date" type="date" /></div>
     <div class="setting"><label for="jl-mass">Masa corporal (kg)</label><input id="jl-mass" type="number" step="0.1" /></div>
@@ -33,7 +48,22 @@ export function mountJumpLab({ root, getM, getCur, esc, todayKey, meUid }){
     <p id="jl-hint" class="jl-hint"></p>
   </section>
 
-  <section class="jl-card"><h4>2. Analiza el vídeo</h4>
+  <section class="jl-card"><h4>2. Mide el salto</h4>
+    <div id="jl-live-box">
+      <div class="pf-grid jl-live-set">
+        <div class="setting"><label for="jl-stature">Estatura del cliente (cm)</label><input id="jl-stature" type="number" step="0.5" min="100" max="230" /></div>
+        <div class="setting"><label for="jl-cam">Cámara</label><select id="jl-cam"><option value="environment">Trasera</option><option value="user">Frontal</option></select></div>
+      </div>
+      <div class="td-actions"><button id="jl-live" type="button" class="btn accent">Empezar en vivo</button></div>
+      <details class="jl-help"><summary>Cómo colocar la cámara</summary>
+        <p>Teléfono o portátil quieto (apoyado o en trípode) a 2,5-3,5 m, a la altura de la cadera, con el cliente de cuerpo entero y algo de margen por arriba para el salto. De frente o de lado, con buena luz. Al empezar, el cliente se queda de pie y quieto 1 segundo: la app traza la línea del suelo y usa la estatura como escala. Después salta las veces que quieras: cada salto se añade solo a los intentos.</p>
+        <p>La estatura solo mejora el control de calidad; la altura del salto sale del tiempo de vuelo. Si un intento sale como «dudoso», bórralo y repítelo.</p></details>
+      <div id="jl-stage" class="jl-stage" hidden><video id="jl-lvideo" playsinline muted></video><canvas id="jl-lcanvas"></canvas>
+        <div id="jl-lstate" class="jl-lstate" role="status" aria-live="polite"></div></div>
+      <p id="jl-lnote" class="jl-lnote"></p>
+    </div>
+    <p id="jl-live-na" class="muted small" hidden></p>
+    <details class="jl-help" id="jl-video-box"><summary>Alternativa: analizar un vídeo a cámara lenta</summary>
     <details class="jl-help"><summary>Cómo grabar</summary>
       <p>Usa la cámara lenta del teléfono (120 o 240 fps). Teléfono quieto en el suelo o un trípode, a 1-1,5 m, enfocando los pies de lado o de frente, con buena luz. Graba un poco antes del salto y hasta que vuelva a apoyar. Después abre aquí el vídeo (desde el teléfono, el ordenador o una carpeta compartida).</p></details>
     <label class="btn ghost jl-file">Abrir vídeo<input id="jl-file" type="file" accept="video/*" hidden /></label>
@@ -56,7 +86,7 @@ export function mountJumpLab({ root, getM, getCur, esc, todayKey, meUid }){
       <div class="jl-marks" id="jl-marks"></div>
       <div id="jl-events" class="jl-events"></div>
       <div id="jl-vres" class="jl-vres"></div>
-    </div>
+    </div></details>
     <details class="jl-help" id="jl-manual-box"><summary>Sin vídeo: escribe el dato</summary><div id="jl-manual" class="pf-grid"></div>
       <div class="td-actions"><button id="jl-add-manual" type="button" class="btn ghost">Añadir intento</button></div></details>
     <p id="jl-addmsg" class="muted small"></p>
@@ -79,15 +109,18 @@ export function mountJumpLab({ root, getM, getCur, esc, todayKey, meUid }){
     const c = getCur(), last = sessions[0] || {};
     const ev = (c.evals || []).find(e => e.weightKg);
     return { date: todayKey(), bodyKg: (ev && ev.weightKg) || (c.intake && c.intake.personal && c.intake.personal.weightKg) || last.bodyKg || null,
-      legCm: last.legCm ?? null, squatCm: last.squatCm ?? null, fvJump: last.fvJump || 'sj', attempts: [] };
+      legCm: last.legCm ?? null, squatCm: last.squatCm ?? null, fvJump: last.fvJump || 'sj', attempts: [],
+      statureCm: last.statureCm || (c.intake && c.intake.personal && c.intake.personal.heightCm) || null };
   }
   function loadSess(s){
     sess = JSON.parse(JSON.stringify(s));
     $('#jl-date').value = sess.date; $('#jl-mass').value = sess.bodyKg ?? ''; $('#jl-leg').value = sess.legCm ?? ''; $('#jl-squat').value = sess.squatCm ?? '';
+    if(!sess.statureCm){ const c = getCur(); sess.statureCm = (c.intake && c.intake.personal && c.intake.personal.heightCm) || null; }
+    $('#jl-stature').value = sess.statureCm ?? '';
     $('#jl-msg').textContent = s.updatedAt ? `Sesión guardada el ${new Date(s.updatedAt).toLocaleDateString('es')}.` : '';
     renderAll();
   }
-  const readBase = () => { sess.date = $('#jl-date').value || todayKey(); sess.bodyKg = num('#jl-mass'); sess.legCm = num('#jl-leg'); sess.squatCm = num('#jl-squat'); };
+  const readBase = () => { sess.date = $('#jl-date').value || todayKey(); sess.bodyKg = num('#jl-mass'); sess.legCm = num('#jl-leg'); sess.squatCm = num('#jl-squat'); sess.statureCm = num('#jl-stature'); };
 
   // ---------- Prueba ----------
   function renderTest(){
@@ -104,6 +137,14 @@ export function mountJumpLab({ root, getM, getCur, esc, todayKey, meUid }){
       : test === 'rj105' ? ms('jl-m-rsi', 'RSI medio de los 5 mejores (×100)', 'p. ej. 185 = 1,85') + ms('jl-m-h', 'Altura media (cm)')
       : ms('jl-m-flight', 'Tiempo de vuelo (ms)', 'p. ej. 520') + ms('jl-m-h', 'o altura (cm)', 'de otra app o plataforma') + (t.box ? ms('jl-m-contact', 'Tiempo de contacto (ms)') : '');
     if(t.distance) $('#jl-manual-box').open = true;
+    const live = LIVE.has(test);
+    $('#jl-live-box').hidden = !live;
+    $('#jl-live-na').hidden = live;
+    $('#jl-live-na').textContent = t.distance ? 'El salto horizontal se mide con cinta: escribe la distancia abajo.'
+      : 'El drop jump no se mide en vivo (hay que ver la caída desde el cajón y el contacto): usa un vídeo a cámara lenta o escribe el dato.';
+    if(!live){ stopLive(); if(!t.distance) $('#jl-video-box').open = true; }
+    else $('#jl-lnote').textContent = live && liveRun ? liveHint() : '';
+    rjFlush();
     $('#jl-player').closest('section').querySelector('.jl-file').hidden = !!t.distance;
     if(t.distance) $('#jl-player').hidden = true; else if(vid.url) $('#jl-player').hidden = false;
     vid.events = []; renderMarks();
@@ -192,6 +233,61 @@ export function mountJumpLab({ root, getM, getCur, esc, todayKey, meUid }){
     const add = $('#jl-add-video'); if(add) add.onclick = () => addAttempt({ ...r, src: 'video', fps: vid.cfps });
   }
 
+  // ---------- En vivo ----------
+  const liveHint = () => test === 'rj105' ? '10 saltos seguidos, rápidos y con las rodillas casi rectas: la serie se guarda al terminar.'
+    : `${J.TESTS[test].name}: cada salto se añade a los intentos.`;
+  async function startLive(){
+    readBase();
+    if(!sess.statureCm || sess.statureCm < 100 || sess.statureCm > 230){ $('#jl-lnote').textContent = 'Indica la estatura del cliente (cm).'; $('#jl-stature').focus(); return; }
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ $('#jl-lnote').textContent = 'Este navegador no da acceso a la cámara (hace falta https).'; return; }
+    const btn = $('#jl-live'), stage = $('#jl-stage'), facing = $('#jl-cam').value;
+    btn.disabled = true; stage.hidden = false; stage.classList.toggle('mirror', facing === 'user'); setLiveState('iniciando');
+    try{
+      liveRun = await startLiveJump({ video: $('#jl-lvideo'), canvas: $('#jl-lcanvas'), statureCm: sess.statureCm, facingMode: facing,
+        createLandmarker: d => createPoseLandmarker('lite', () => {}, d), onState: setLiveState, onJump: liveJump });
+      btn.textContent = 'Detener cámara'; $('#jl-lnote').textContent = liveHint();
+    }catch(err){
+      stage.hidden = true; liveRun = null;
+      $('#jl-lnote').textContent = err && err.name === 'NotAllowedError' ? 'Permiso de cámara denegado: actívalo en el navegador para medir en vivo.'
+        : `No se pudo iniciar la cámara: ${err && err.message || err}`;
+    }finally{ btn.disabled = false; }
+  }
+  function stopLive(){
+    if(!liveRun) return;
+    liveRun.stop(); liveRun = null; rjFlush();
+    $('#jl-stage').hidden = true; $('#jl-live').textContent = 'Empezar en vivo'; $('#jl-lnote').textContent = '';
+  }
+  function setLiveState(st){
+    const el = $('#jl-lstate'); el.textContent = test === 'rj105' && st === 'listo' && rj ? `Serie: ${rj.jumps.length} salto${rj.jumps.length > 1 ? 's' : ''}` : LIVE_STATE[st] || st;
+    el.dataset.state = st;
+  }
+  function liveJump(r){
+    const q = r.quality, fpsTxt = r.fps ? ` · ${r.fps} fps` : '';
+    if(test === 'rj105'){                       // serie: contacto = despegue siguiente − aterrizaje anterior
+      clearTimeout(rjTimer);
+      if(rj && r.tOff - rj.lastOn < 1.0) rj.jumps.push({ flightMs: r.flightMs, contactMs: Math.round((r.tOff - rj.lastOn) * 1000) });
+      else { rjFlush(); rj = { jumps: [{ flightMs: r.flightMs, contactMs: null }], q: [], fps: r.fps }; }
+      rj.lastOn = r.tOn; rj.q.push(q);
+      $('#jl-lnote').textContent = `Serie 10/5: salto ${rj.jumps.length} · ${nf1(r.heightCm)} cm${fpsTxt}`;
+      if(rj.jumps.length >= 10) rjFlush(); else rjTimer = setTimeout(rjFlush, 1500);
+      return;
+    }
+    addAttempt({ flightMs: r.flightMs, src: 'live', fps: r.fps, quality: q });
+    $('#jl-lnote').innerHTML = `<b>${nf1(r.heightCm)} cm</b> · vuelo ${r.flightMs} ms · <span class="jl-q jl-q-${q}">${esc(QUALITY[q])}</span>${fpsTxt}`
+      + (r.fps && r.fps < 25 ? ' · <span class="td-flag">pocos fps: más luz o cierra otras apps</span>' : '');
+  }
+  function rjFlush(){
+    clearTimeout(rjTimer);
+    if(!rj) return;
+    const s = rj; rj = null;
+    if(s.jumps.length < 3){ $('#jl-lnote').textContent = 'Serie demasiado corta (menos de 3 saltos seguidos): repítela.'; return; }
+    const quality = s.q.includes('baja') ? 'baja' : s.q.includes('media') ? 'media' : 'alta';
+    const prev = test; test = 'rj105'; addAttempt({ jumps: s.jumps, src: 'live', fps: s.fps, quality }); test = prev;
+  }
+  $('#jl-live').onclick = () => liveRun ? stopLive() : startLive();
+  $('#jl-stature').addEventListener('input', () => { readBase(); if(liveRun){ liveRun.tracker.stature = (sess.statureCm || 170) / 100; liveRun.tracker.reset(); } });
+  document.addEventListener('visibilitychange', () => { if(document.hidden) stopLive(); });
+
   // ---------- Intentos ----------
   function addAttempt(data){
     readBase();
@@ -219,7 +315,7 @@ export function mountJumpLab({ root, getM, getCur, esc, todayKey, meUid }){
       ${sess.attempts.map(a => { const m = J.attemptMetrics(a) || {};
         return `<tr class="${bestIds.has(a.id) ? 'jl-best' : ''}"><td><b>${esc(J.TESTS[a.test].label)}</b>${bestIds.has(a.id) ? ' <span class="pill">mejor</span>' : ''}</td><td>${esc(det(a))}</td>
           <td>${a.test === 'broad' ? `${nf1(m.distanceCm)} cm` : `${nf1(m.heightCm)} cm`}</td><td>${m.flightMs ? m.flightMs + ' ms' : '—'}</td><td>${m.contactMs || a.contactMs ? (m.contactMs || a.contactMs) + ' ms' : '—'}</td>
-          <td>${m.rsi != null ? nf2(m.rsi) : m.rsiMod != null ? nf2(m.rsiMod) + ' (mod.)' : '—'}</td><td>${a.src === 'video' ? `vídeo ${a.fps} fps` : 'manual'}</td>
+          <td>${m.rsi != null ? nf2(m.rsi) : m.rsiMod != null ? nf2(m.rsiMod) + ' (mod.)' : '—'}</td><td>${a.src === 'video' ? `vídeo ${a.fps} fps` : a.src === 'live' ? `cámara${a.fps ? ` ${a.fps} fps` : ''}${a.quality ? ` · ${esc(QUALITY[a.quality] || a.quality)}` : ''}` : 'manual'}</td>
           <td><button type="button" class="link" data-del="${a.id}" aria-label="Borrar intento">✕</button></td></tr>`; }).join('')}</tbody></table>`;
     $$('[data-del]').forEach(b => b.onclick = () => { sess.attempts = sess.attempts.filter(a => a.id !== b.dataset.del); renderAll(false); });
     return S;
@@ -338,7 +434,9 @@ export function mountJumpLab({ root, getM, getCur, esc, todayKey, meUid }){
   $('#jl-tests').addEventListener('click', e => { const b = e.target.closest('[data-test]'); if(!b) return; test = b.dataset.test; renderTest(); });
 
   return {
+    stop: stopLive,
     async open(){
+      stopLive();
       const M = getM(), c = getCur();
       sessions = [];
       try{ const snap = await M.getDocs(M.collection(M.db, 'clients_dossier', c.id, 'jumps'));
