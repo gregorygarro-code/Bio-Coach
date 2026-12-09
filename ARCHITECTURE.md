@@ -51,7 +51,7 @@ Módulos (`js/`), agrupados por responsabilidad. Los marcados *puro* no tocan el
 | | `jumplive.js` *puro + cámara* | Salto en vivo: tiempo de vuelo con parábola de gravedad conocida |
 | | `jumplab.js` *puro*, `jumplab_ui.js` | Cálculos de saltos (CMJ, RSI, perfil F-V) y su pestaña en el panel |
 | Cliente | `app.js` | La app del cliente (grande: ver índice de secciones con `grep -n "^// ===" js/app.js`) |
-| | `habits.js`, `arcade.js`, `meals.js`, `menu.js` | Hábitos, avatar, menú personalizado |
+| | `habits.js`, `arcade.js`, `meals.js`, `menu.js` | Hábitos, avatar (día, semana, mes e índice compuesto; se calcula de los registros diarios), menú personalizado |
 | | `demos.js` | Animaciones 2D de respaldo cuando no hay vídeo 3D |
 | | `audio.js`, `storage.js` | Sonidos; historial local (`localStorage`) |
 | Coach | `trainer_dashboard.js` | Panel del coach (pestañas) |
@@ -109,7 +109,7 @@ la consola. Se publican con `firebase deploy --only firestore:rules` (cuenta del
 Cada `import`/`<script>` lleva `?v=NN` y `sw.js` tiene `const V = 'vNN'`. **Al publicar cambios, sube el número
 en todos los archivos a la vez** (si no, los clientes con la PWA instalada seguirán con la versión anterior):
 ```bash
-grep -rl "?v=86" --include=*.html --include=*.js . | xargs sed -i 's/?v=86/?v=87/g'; sed -i "s/const V = 'v86'/const V = 'v87'/" sw.js
+grep -rl "?v=87" --include=*.html --include=*.js . | xargs sed -i 's/?v=87/?v=88/g'; sed -i "s/const V = 'v87'/const V = 'v88'/" sw.js
 ```
 `data/exercises.json` es una exportación del catálogo para usos externos; regenérala si cambias ejercicios.
 
@@ -117,7 +117,7 @@ grep -rl "?v=86" --include=*.html --include=*.js . | xargs sed -i 's/?v=86/?v=87
 
 ```bash
 python3 server.py                     # http://localhost:8000 (o iniciar.bat en Windows); ?demo=1 sin Firebase
-node --test tests/*.test.mjs          # pruebas: contador, técnica, saltos, catálogo y rutinas (Node ≥ 20, sin instalar nada)
+node --test tests/*.test.mjs          # pruebas: contador, técnica, saltos, catálogo, rutinas y modo arcade (Node ≥ 20, sin instalar nada)
 node tools/check-previews.mjs --videos --style   # cada ejercicio tiene vídeo/animación y los vídeos cumplen el estilo
 git push origin main                  # Vercel despliega solo (bio-coach.vercel.app)
 ```

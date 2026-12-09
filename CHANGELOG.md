@@ -1,5 +1,21 @@
 # Registro de cambios — FitCoach Casa
 
+## Modo arcade: progreso semanal y mensual con efecto compuesto (v87)
+Antes el avatar solo medía el día (misiones de hoy, racha y XP total). Ahora sigue también la semana y el mes,
+con la idea del efecto compuesto: pequeñas acciones diarias, mantenidas, se multiplican; y los descuidos también.
+- **Índice compuesto:** empieza en 100 el primer día con registro. Cada día se multiplica por 1 + 1 % × (2c − 1),
+  con c = cumplimiento medio de sueño, comida y agua: día cumplido +1 %, día sin registro −1 %, a medias en
+  proporción. El día de hoy no resta mientras no se registre nada. Se muestra con su evolución de los últimos
+  30 días y la proyección a un año según el ritmo real del cliente (referencia: cumplirlo todo = ×37,8).
+- **Esta semana y este mes:** calendario por días (sin registro, < 50 %, 50-79 %, en meta ≥ 80 %), crecimiento
+  del índice, XP ganada y comparación con la semana y el mes anteriores.
+- **Misiones:** semanal = 5 días en meta de lunes a domingo (+50 XP); del mes = 20 días en meta (+200 XP).
+- **Multiplicador de constancia:** cada semana seguida con la misión cumplida hace que la XP de la semana
+  siguiente valga ×1,1 más (×1,1 · ×1,21 · ×1,33…, máximo ×2); si una semana falla, vuelve a ×1.
+- 4 logros nuevos: misión semanal, 4 semanas seguidas, misión del mes e índice +10 %.
+- Se calcula todo a partir de los registros diarios que ya existían: no se guarda nada nuevo ni cambian las
+  reglas de Firestore. Nuevas pruebas en `tests/arcade.test.mjs`.
+
 ## La fuerza es la prioridad de la sesión; descansos de 90-120 s (v86)
 - **Descansos entre vueltas de los bloques de fuerza: siempre entre 1:30 y 2:00 min** (antes había 75 s y 150 s).
   Es el rango del ACSM para 6-12 repeticiones (Ratamess 2009) y por encima de 90 s no hay más ganancia de
