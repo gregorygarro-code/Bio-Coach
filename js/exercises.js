@@ -1,5 +1,5 @@
 // ===== Biblioteca de ejercicios + motor biomecánico =====
-import { LM, angle, angleFromVertical, midpoint, vis, clamp } from './utils.js?v=82';
+import { LM, angle, angleFromVertical, midpoint, vis, clamp, X } from './utils.js?v=83';
 
 // --- helpers de ángulos sobre landmarks ---
 function tri(lm, a, b, c){
@@ -33,6 +33,57 @@ const elbow = lm => bilateral(lm, ELBOW_L, ELBOW_R);
 const knee  = lm => bilateral(lm, KNEE_L, KNEE_R);
 const hip   = lm => bilateral(lm, HIP_L, HIP_R);
 
+// --- Medidas para ejercicios sin un ángulo principal claro (poleas, máquinas, muñeca, rotaciones…) ---
+// Las distancias se normalizan por la longitud del tronco (hombros→cadera), que apenas cambia con el
+// ángulo de cámara; así valen igual de frente, de lado o a 45°.
+// (X(p): x en unidades de y, corregido por la proporción de la imagen)
+const midp = (a, b) => (vis(a) && vis(b)) ? { x:(a.x + b.x) / 2, y:(a.y + b.y) / 2, ar:a.ar } : vis(a) ? a : vis(b) ? b : null;
+const dst = (a, b) => Math.hypot(X(a) - X(b), a.y - b.y);
+const torsoLen = lm => { const sh = midp(lm[LM.L_SHOULDER], lm[LM.R_SHOULDER]), hp = midp(lm[LM.L_HIP], lm[LM.R_HIP]);
+  return sh && hp ? dst(sh, hp) || null : null; };
+const pairDist = (lm, a, b) => { const T = torsoLen(lm); return T && vis(lm[a]) && vis(lm[b]) ? dst(lm[a], lm[b]) / T : null; };
+const pairDx = (lm, a, b) => { const T = torsoLen(lm); return T && vis(lm[a]) && vis(lm[b]) ? Math.abs(X(lm[a]) - X(lm[b])) / T : null; };
+const minOf = (l, r) => l != null && r != null ? Math.min(l, r) : l ?? r;
+const maxOf = (l, r) => l != null && r != null ? Math.max(l, r) : l ?? r;
+// Ejercicios a un brazo: seguir el lado que se mueve (más variación reciente). La media de los dos
+// brazos se queda en la mitad del recorrido, y el «lado más visible» puede ser el brazo quieto.
+// Cambia de lado solo si el otro se mueve claramente más (histéresis).
+const activeSide = (L, Rt) => { let pl = null, pr = null, el = 0, er = 0, side = null;
+  return lm => { const l = tri(lm, ...L), r = tri(lm, ...Rt);
+    if(l != null && pl != null) el = el * 0.97 + Math.abs(l - pl) * 0.03;
+    if(r != null && pr != null) er = er * 0.97 + Math.abs(r - pr) * 0.03;
+    if(l != null) pl = l; if(r != null) pr = r;
+    if(l == null || r == null) return l ?? r;
+    if(side == null || (side === 'L' ? er > el * 2.5 : el > er * 2.5)) side = el >= er ? 'L' : 'R';
+    return side === 'L' ? l : r; }; };
+const MEASURE = {
+  shoulder:   lm => bilateral(lm, SHLDR_L, SHLDR_R),                                   // brazo vs tronco (°)
+  shoulder1:  lm => bestSide(lm, SHLDR_L, SHLDR_R),
+  elbow1:     lm => bestSide(lm, ELBOW_L, ELBOW_R),
+  elbowMin:   lm => minOf(tri(lm, ...ELBOW_L), tri(lm, ...ELBOW_R)),                    // el brazo que trabaja (remo renegado)
+  kneeMin:    lm => minOf(tri(lm, ...KNEE_L), tri(lm, ...KNEE_R)),                      // la pierna que flexiona (cossack)
+  hipMax:     lm => maxOf(tri(lm, ...HIP_L), tri(lm, ...HIP_R)),                        // la pierna que extiende (patada)
+  ankle:      lm => bilateral(lm, [LM.L_KNEE, LM.L_ANKLE, LM.L_FOOT], [LM.R_KNEE, LM.R_ANKLE, LM.R_FOOT]),   // flexión plantar (°)
+  wrist:      lm => bestSide(lm, [LM.L_ELBOW, LM.L_WRIST, 19], [LM.R_ELBOW, LM.R_WRIST, 20]),              // codo-muñeca-índice (°)
+  kneeSpread: lm => pairDx(lm, LM.L_KNEE, LM.R_KNEE),
+  footSpread: lm => pairDx(lm, LM.L_ANKLE, LM.R_ANKLE),
+  handSpread: lm => pairDist(lm, LM.L_WRIST, LM.R_WRIST),
+  // altura de la mano más alta: 0 = cadera, 1 = hombros, ~1,8 = brazo estirado arriba
+  handLift:   lm => { const T = torsoLen(lm), hp = midp(lm[LM.L_HIP], lm[LM.R_HIP]); const w = [lm[LM.L_WRIST], lm[LM.R_WRIST]].filter(vis);
+    return T && hp && w.length ? (hp.y - Math.min(...w.map(p => p.y))) / T : null; },
+  // hombros → orejas (encogimiento: la distancia baja)
+  shrug:      lm => { const T = torsoLen(lm), sh = midp(lm[LM.L_SHOULDER], lm[LM.R_SHOULDER]), ear = midp(lm[7], lm[8]); return T && sh && ear ? (sh.y - ear.y) / T : null; },
+  // inclinación lateral del tronco y rotación (manos a un lado de la cadera)
+  sideLean:   lm => { const T = torsoLen(lm), sh = midp(lm[LM.L_SHOULDER], lm[LM.R_SHOULDER]), hp = midp(lm[LM.L_HIP], lm[LM.R_HIP]); return T && sh && hp ? Math.abs(X(sh) - X(hp)) / T : null; },
+  twist:      lm => { const T = torsoLen(lm), w = midp(lm[LM.L_WRIST], lm[LM.R_WRIST]), hp = midp(lm[LM.L_HIP], lm[LM.R_HIP]); return T && w && hp ? Math.abs(X(w) - X(hp)) / T : null; },
+  // rodilla que más sube, respecto a la cadera (−0,9 = de pie, ~0 = rodilla a la altura de la cadera).
+  // Vale de frente y de lado (de frente, el ángulo de cadera apenas se ve al subir la rodilla hacia la cámara)
+  kneeLift:   lm => { const T = torsoLen(lm), hp = midp(lm[LM.L_HIP], lm[LM.R_HIP]); const k = [lm[LM.L_KNEE], lm[LM.R_KNEE]].filter(vis);
+    return T && hp && k.length ? (hp.y - Math.min(...k.map(p => p.y))) / T : null; },
+  // tronco respecto a la vertical (0 = de pie, ~90 = tumbado o en plancha)
+  trunkTilt:  lm => { const sh = midp(lm[LM.L_SHOULDER], lm[LM.R_SHOULDER]), hp = midp(lm[LM.L_HIP], lm[LM.R_HIP]); return sh && hp ? Math.abs(Math.atan2(X(sh) - X(hp), hp.y - sh.y)) * 180 / Math.PI : null; },
+};
+
 // clave de check
 const ok   = m => ({level:'good', msg:m});
 const warn = m => ({level:'warn', msg:m});
@@ -52,15 +103,59 @@ export class RepCounter{
   reset(){
     this.reps=0; this.phase='reset';
     this.repMin=Infinity; this.repMax=-Infinity;
-    this.lastRepMin=null; this.lastRepMax=null; this.lastRom=null;
+    this.lastRepMin=null; this.lastRepMax=null; this.lastRom=null; this.roms=[];
+    this.lo=null; this.hi=null; this.win=[]; this.prev=null; this.prev2=null; this.jit=0;
     this.phaseStart=performance.now(); this.tempo={down:null,up:null};
   }
-  update(val){
-    if(val==null) return {rep:false, phase:this.phase, reps:this.reps};
+  // Umbrales de cada repetición. Se sigue la envolvente de lo que se mueve el cliente (lo-hi, se relaja
+  // despacio si cambia la postura o la cámara) y:
+  //  · rep.adaptive (poleas, máquinas, muñeca, encogimientos…: el valor absoluto depende de la cámara):
+  //    umbrales al 70 % y 30 % del recorrido observado; no cuenta si el recorrido < rep.minRange.
+  //  · umbrales fijos (ángulos de diseño, medidos de lado): si la cámara está en ángulo o la persona
+  //    tiene menos movilidad, el ángulo visible puede no llegar al umbral aunque la repetición sea
+  //    buena. Si el recorrido visible es amplio (≥ 80 % del de diseño), se relajan los umbrales a ese
+  //    recorrido. Las medias repeticiones siguen sin contar; la profundidad la vigila la técnica.
+  thresholds(val){
+    const r=this.ex.rep;
+    if(this.lo==null){ this.lo=val; this.hi=val; }
+    this.lo = val<this.lo ? val : this.lo+(val-this.lo)*0.004;   // ~8 s
+    this.hi = val>this.hi ? val : this.hi+(val-this.hi)*0.004;
+    const R=this.hi-this.lo;
+    // Calidad de la señal: si el valor salta mucho entre fotogramas (detector perdido, brazo tapado)
+    // respecto al recorrido, no se cuenta con umbrales relativos: contarían ruido.
+    const noisy = this.jit > 0.15*R;
+    if(r.adaptive){
+      if(R<r.minRange || noisy) return null;
+      return r.effort==='low' ? { effort:'low', effortThresh:this.hi-0.7*R, resetThresh:this.hi-0.3*R }
+                              : { effort:'high', effortThresh:this.lo+0.7*R, resetThresh:this.lo+0.3*R };
+    }
+    const design=Math.abs(r.resetThresh-r.effortThresh);
+    if(!noisy && R>=Math.max(25, 0.8*design)){
+      const t = r.effort==='low'
+        ? { effort:'low', effortThresh:Math.max(r.effortThresh, this.hi-0.6*R), resetThresh:Math.min(r.resetThresh, this.hi-0.2*R) }
+        : { effort:'high', effortThresh:Math.min(r.effortThresh, this.lo+0.6*R), resetThresh:Math.max(r.resetThresh, this.lo+0.2*R) };
+      if(Math.abs(t.resetThresh-t.effortThresh)>=10) return t;
+    }
+    return r;
+  }
+  update(raw){
+    if(raw==null) return {rep:false, phase:this.phase, reps:this.reps};
+    // Mediana de los 5 últimos valores: elimina los saltos de un fotograma del detector (brazo tapado
+    // por el cuerpo o la máquina) sin apenas retraso (~2 fotogramas)
+    this.win.push(raw); if(this.win.length>5) this.win.shift();
+    const val=[...this.win].sort((a,b)=>a-b)[this.win.length>>1];
+    // Irregularidad: segunda diferencia (un movimiento rápido pero suave la tiene pequeña; el ruido, grande)
+    if(this.prev2!=null) this.jit = this.jit*0.9 + Math.abs(val-2*this.prev+this.prev2)*0.1;
+    this.prev2=this.prev; this.prev=val;
     this.repMin=Math.min(this.repMin,val);
     this.repMax=Math.max(this.repMax,val);
-    const {effort, effortThresh, resetThresh}=this.ex.rep;
+    const th=this.thresholds(val), r0=this.ex.rep;
+    if(!th) return {rep:false, phase:this.phase, reps:this.reps};
+    const {effort, effortThresh, resetThresh}=th;
     let rep=false;
+    // Cada fase dura al menos 120 ms (200 ms con umbrales relativos): el temblor del detector alrededor
+    // de un umbral no suma repeticiones
+    if(performance.now()-this.phaseStart<(th===r0 ? 120 : 200)) return {rep:false, phase:this.phase, reps:this.reps};
     if(this.phase==='reset'){
       const entered = effort==='low' ? val<effortThresh : val>effortThresh;
       if(entered){
@@ -75,7 +170,7 @@ export class RepCounter{
         this.tempo.up=(performance.now()-this.phaseStart)/1000;
         this.phaseStart=performance.now();
         this.lastRepMin=this.repMin; this.lastRepMax=this.repMax;
-        this.lastRom=this.repMax-this.repMin;
+        this.lastRom=this.repMax-this.repMin; this.roms.push(this.lastRom);
         this.reps++; rep=true;
         this.repMin=Infinity; this.repMax=-Infinity;
       }
@@ -1366,6 +1461,53 @@ const IPT = [
     cues:['Cadera sobre el cojín, tobillos sujetos','Baja con la espalda neutra','Sube hasta alinear el cuerpo','No pases de la línea recta'] },
 ];
 EXERCISES.push(...IPT);
+
+// ===== Conteo automático de los ejercicios sin ángulo principal =====
+// joint: articulación para el clasificador de movimiento ('body' = no comparar). unit: unidad del ROM.
+// Validado con los vídeos 3D: tools/rep-bench (MediaPipe sobre el maniquí, ver LEEME).
+const ad = (measure, effort, minRange, joint, unit = '°') => ({ rep:{ measure, effort, adaptive:true, minRange, joint, unit }, gauges:[] });
+const AUTO_REP = {
+  encogimientos_hexagonal:  ad(MEASURE.shrug, 'low', 0.06, 'body', ''),
+  encogimientos_polea:      ad(MEASURE.shrug, 'low', 0.06, 'body', ''),
+  russian_twists_disco:     ad(MEASURE.twist, 'high', 0.25, 'body', ''),
+  landmine_rotation:        ad(MEASURE.twist, 'high', 0.3, 'body', ''),
+  side_bends:               ad(MEASURE.sideLean, 'high', 0.1, 'body', ''),
+  aperturas_maquina:        ad(MEASURE.handSpread, 'low', 0.35, 'shoulder', ''),
+  cruce_poleas:             ad(MEASURE.handSpread, 'low', 0.35, 'shoulder', ''),
+  burpee:                   ad(MEASURE.trunkTilt, 'high', 45, 'body'),
+  skater:                   ad(MEASURE.kneeMin, 'low', 25, 'knee'),            // cada aterrizaje flexiona una rodilla
+  db_snatch:                ad(MEASURE.handLift, 'high', 0.8, 'shoulder', ''),
+  db_clean_press:           ad(MEASURE.handLift, 'high', 0.8, 'shoulder', ''),
+  renegade_row:             ad(MEASURE.elbowMin, 'low', 35, 'elbow'),
+  pullover_polea_rodillas:  ad(MEASURE.shoulder, 'low', 40, 'shoulder'),
+  pullover_unilateral_polea:ad(MEASURE.shoulder1, 'low', 40, 'shoulder'),
+  triceps_katana:           ad(MEASURE.elbow1, 'high', 35, 'elbow'),
+  curl_muneca:              ad(MEASURE.wrist, 'high', 15, 'body'),
+  extension_muneca:         ad(MEASURE.wrist, 'high', 15, 'body'),
+  patada_gluteo_polea:      ad(MEASURE.hipMax, 'high', 30, 'hip'),
+  patada_lateral_polea:     ad(MEASURE.footSpread, 'high', 0.15, 'body', ''),
+  abduccion_maquina:        ad(MEASURE.kneeSpread, 'high', 0.12, 'body', ''),
+  aduccion_maquina:         ad(MEASURE.kneeSpread, 'low', 0.12, 'body', ''),
+  talones_prensa:           ad(MEASURE.ankle, 'high', 12, 'body'),
+  talones_sentado_maquina:  ad(MEASURE.ankle, 'high', 12, 'body'),
+  crunch_polea:             ad(hip, 'low', 20, 'hip'),
+  rueda_abdominal:          ad(hip, 'high', 35, 'hip'),
+};
+for(const e of EXERCISES){ const a = AUTO_REP[e.id]; if(a && e.rep === NOREP) Object.assign(e, a); }
+// Rodillas arriba y marcha: cada paso cuenta; se mide la altura de la rodilla (ver MEASURE.kneeLift)
+for(const id of ['high_knees', 'marching']){ const e = EXERCISES.find(x => x.id === id); if(e) Object.assign(e, ad(MEASURE.kneeLift, 'high', 0.15, 'hip', '')); }
+// A un brazo: mismo umbral que su versión a dos brazos, pero midiendo el brazo que trabaja
+const ONE_ARM = { elbow:['remo_una_mano', 'curl_concentrado', 'landmine_meadows_row', 'remo_alto_unilateral_polea', 'jalon_unilateral_maquina',
+  'jalon_unilateral_rodilla', 'remo_unilateral_rodilla_polea', 'triceps_polea_unilateral', 'extension_unilateral_mancuerna', 'curl_predicador_unilateral'],
+  shoulder:['pullover_unilateral_polea'] };
+for(const [j, ids] of Object.entries(ONE_ARM)) for(const id of ids){
+  const e = EXERCISES.find(x => x.id === id); if(!e || !e.rep) continue;
+  const m = j === 'elbow' ? activeSide(ELBOW_L, ELBOW_R) : activeSide(SHLDR_L, SHLDR_R);
+  e.rep = { ...e.rep, measure:m };            // copia: likeRep comparte el objeto con el ejercicio a dos brazos
+  e.oneSide = true;
+  // De lado, el brazo del fondo queda tapado por el cuerpo: la cámara debe ver el que trabaja
+  if(/lado/i.test(e.view || '') && !/hacia la cámara/.test(e.view)) e.view += ', con el brazo que trabaja hacia la cámara';
+}
 // Clasificación de los ejercicios de la guía (aplicada más abajo, cuando existen los catálogos):
 // m: grupos de rotación (M), pat: [patrón, escalón], iso: aislamiento, contra: lesiones (generator.js)
 const IPT_META = {

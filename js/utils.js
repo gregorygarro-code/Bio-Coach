@@ -13,11 +13,15 @@ export const LM = {
   L_FOOT:31, R_FOOT:32,
 };
 
-// Ángulo (en grados) en el vértice b formado por a-b-c
+// x en las mismas unidades que y. MediaPipe normaliza x por el ancho e y por el alto de la imagen: en un
+// vídeo 16:9 o vertical los ángulos saldrían deformados. La app guarda en cada punto ar = ancho/alto.
+export const X = p => p.x*(p.ar||1);
+
+// Ángulo (en grados) en el vértice b formado por a-b-c (en la imagen, corregido por la proporción)
 export function angle(a, b, c){
   if(!a || !b || !c) return null;
-  const abx=a.x-b.x, aby=a.y-b.y;
-  const cbx=c.x-b.x, cby=c.y-b.y;
+  const abx=X(a)-X(b), aby=a.y-b.y;
+  const cbx=X(c)-X(b), cby=c.y-b.y;
   const dot=abx*cbx+aby*cby;
   const m1=Math.hypot(abx,aby), m2=Math.hypot(cbx,cby);
   if(m1===0||m2===0) return null;
@@ -29,7 +33,7 @@ export function angle(a, b, c){
 // Ángulo del segmento a->b respecto a la vertical (0 = perfectamente vertical)
 export function angleFromVertical(a, b){
   if(!a||!b) return null;
-  const dx=b.x-a.x, dy=b.y-a.y;
+  const dx=X(b)-X(a), dy=b.y-a.y;
   return Math.abs(Math.atan2(dx, dy) * 180/Math.PI); // dx frente a dy (vertical)
 }
 
@@ -58,6 +62,7 @@ export class LandmarkSmoother{
         y:a*p.y+(1-a)*q.y,
         z:a*(p.z||0)+(1-a)*(q.z||0),
         visibility:p.visibility ?? q.visibility ?? 1,
+        ar:p.ar,
       };
     });
     return this.prev;

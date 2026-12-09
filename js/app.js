@@ -1,19 +1,19 @@
 // ===== FitCoach Casa · app principal =====
-import { CARDIO_FINAL, CARDIO_HINT, cardioMinutes, pickCardio, MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=82';
-import { createDemoPlayer, resolveDemo } from './demos.js?v=82';
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=82';
-import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=82';
-import { createPoseLandmarker } from './pose.js?v=82';
-import * as generator from './generator.js?v=82';
-import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=82';
-import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=82';
-import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=82';
-import * as api from './api.js?v=82';
-import * as store from './storage.js?v=82';
-import * as HB from './habits.js?v=82';
-import * as AR from './arcade.js?v=82';
-import * as ML from './meals.js?v=82';
-import { detectDeviations, signatureOf, MovementMatcher } from './biomech.js?v=82';
+import { CARDIO_FINAL, CARDIO_HINT, cardioMinutes, pickCardio, MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=83';
+import { createDemoPlayer, resolveDemo } from './demos.js?v=83';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=83';
+import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=83';
+import { createPoseLandmarker } from './pose.js?v=83';
+import * as generator from './generator.js?v=83';
+import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=83';
+import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=83';
+import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=83';
+import * as api from './api.js?v=83';
+import * as store from './storage.js?v=83';
+import * as HB from './habits.js?v=83';
+import * as AR from './arcade.js?v=83';
+import * as ML from './meals.js?v=83';
+import { TechniqueMonitor, signatureOf, MovementMatcher } from './biomech.js?v=83';
 
 const $  = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -56,6 +56,7 @@ let guestAge = null;                      // ajuste rápido para invitados (edad
 let currentInjuries = [];                 // lesiones activas (de la IA o del perfil) para excluir ejercicios
 let paused = false;                       // pausa de la serie/temporizador en curso
 let lastDeviations = [];                   // desviaciones de postura detectadas en el último frame
+let tech = null;                           // monitor de técnica de la serie (biomech.js)
 let matcher = null;                        // clasificador de movimiento de la serie en curso
 let moveWarned = false;                     // ya se avisó de ejercicio no coincidente en esta serie
 let currentGuidedPlan = null;            // plan generado (se reusa al empezar / regenerar variante)
@@ -119,11 +120,11 @@ const webmOk=()=> document.createElement('video').canPlayType('video/webm; codec
   const fig=document.querySelector('.hero-figure'), reps=document.getElementById('hero-reps');
   if(!fig) return;
   const base='media/3d/squat';
-  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=82`, alt:'', className:'hero-3d' });
+  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=83`, alt:'', className:'hero-3d' });
   img.onload=()=>fig.replaceWith(img);
   if(settings.reduceMotion) return;
   // Descarga completa como blob (igual que en la previsualización) para que el service worker la cachee
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=82`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=83`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       const v=Object.assign(document.createElement('video'), { src:URL.createObjectURL(blob), muted:true, loop:true, autoplay:true, playsInline:true, className:'hero-3d' });
@@ -846,7 +847,7 @@ $('#gb-quit').addEventListener('click', ()=>{ if(setActive) endSet(false); guide
 let previewEx=null, previewDemo=null, previewToken=0, previewBlobUrl=null;
 // Demos 3D pregrabadas (visor-3d → media/3d/<id>.webm|mp4|jpg); index.json lista los ids disponibles.
 let video3d=null;
-const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=82')
+const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=83')
   .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(a=>new Set(a))
   .catch(()=>{ video3d=null; return new Set(); });   // sin memorizar el fallo: se reintenta en la siguiente demo
 
@@ -866,11 +867,11 @@ function renderPreviewVideo(ex){
 function renderPreview3d(box, ex, token){
   const base=`media/3d/${ex.id}`;
   const img=document.createElement('img');
-  img.className='demo-video'; img.src=`${base}.jpg?v=82`; img.alt=`Demostración 3D: ${ex.name}`;
+  img.className='demo-video'; img.src=`${base}.jpg?v=83`; img.alt=`Demostración 3D: ${ex.name}`;
   box.appendChild(img);                         // póster inmediato (y único fotograma con movimiento reducido)
   if(settings.reduceMotion) return;
   // Se descarga entero como blob: <video> pide rangos (206) que el service worker no puede cachear
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=82`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=83`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       if(token!==previewToken) return;
@@ -1162,7 +1163,8 @@ function loop(){
     $('#badge-fps').textContent=`${Math.round(fpsEma)} fps`;
 
     let lm = result?.landmarks?.[0] || null;
-    if(lm) lm = smoother.smooth(lm);
+    if(lm){ const ar = video.videoWidth && video.videoHeight ? video.videoWidth/video.videoHeight : 1;   // proporción: ángulos sin deformar
+      lm = smoother.smooth(lm.map(p => ({ ...p, ar }))); }
     drawSkeleton(lm);
     if(lm) analyze(lm); else setQuality(false);
   }
@@ -1201,7 +1203,7 @@ function drawSkeleton(lm){
   }
   // Alertas de desviación en tiempo real: valgo, lumbar, cadera, impulso… por patrón
   if(setActive){
-    const alerts=detectDeviations(lm, currentEx, counter);
+    const alerts=tech ? tech.observe(lm, counter) : [];
     lastDeviations=alerts;
     for(const a of alerts){
       const [ax,ay]=pt({x:a.at[0], y:a.at[1]});
@@ -1214,32 +1216,6 @@ function drawSkeleton(lm){
     }
     if(alerts.some(a=>a.level==='bad')){ const c=$('#cue-main'); if(c){ c.textContent=alerts.find(a=>a.level==='bad').msg; c.className='cue bad'; } }
   }
-}
-
-// ===== Prevención: evalúa vectores críticos en tiempo real =====
-// Devuelve alertas [{zone, level, msg, at:[x,y] normalizado}] para pintar en el canvas.
-function evaluarAngulosPrevencion(lm){
-  const out=[];
-  const V=i=>lm[i]&&(lm[i].visibility===undefined||lm[i].visibility>=0.5);
-  const mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
-  const ang3=(a,b,c)=>{ const abx=a.x-b.x,aby=a.y-b.y,cbx=c.x-b.x,cby=c.y-b.y;
-    const d=abx*cbx+aby*cby, m1=Math.hypot(abx,aby),m2=Math.hypot(cbx,cby);
-    if(!m1||!m2) return null; return Math.acos(Math.max(-1,Math.min(1,d/(m1*m2))))*180/Math.PI; };
-  // (a) Valgo de rodilla (vista frontal): rodillas más juntas que los tobillos
-  if(V(25)&&V(26)&&V(27)&&V(28)){
-    const kneeGap=Math.abs(lm[25].x-lm[26].x), ankGap=Math.abs(lm[27].x-lm[28].x);
-    if(ankGap>0.03 && kneeGap/ankGap<0.7)
-      out.push({zone:'rodilla', level:'bad', msg:'Rodillas hacia dentro', at:[(lm[25].x+lm[26].x)/2,(lm[25].y+lm[26].y)/2]});
-  }
-  // (b) Curvatura/inclinación lumbar (vista lateral): tronco muy inclinado en bisagra profunda
-  if(V(11)&&V(12)&&V(23)&&V(24)&&V(25)&&V(26)){
-    const sh=mid(lm[11],lm[12]), hp=mid(lm[23],lm[24]), kn=mid(lm[25],lm[26]);
-    const lean=Math.abs(Math.atan2(sh.x-hp.x, -(sh.y-hp.y))*180/Math.PI);   // 0 = vertical
-    const hipAng=ang3(sh,hp,kn);
-    if(lean>60 && hipAng!=null && hipAng>110)
-      out.push({zone:'lumbar', level:'warn', msg:'Espalda neutra, no redondees', at:[hp.x,hp.y]});
-  }
-  return out;
 }
 
 // ======================================================
@@ -1292,7 +1268,7 @@ function analyze(lm){
     if(r.rep){
       repsDone=r.reps;
       $('#rep-count').textContent=r.reps;
-      if(setMode==='reps' && counter.lastRom!=null) $('#rom-val').textContent=Math.round(counter.lastRom)+'°';
+      if(setMode==='reps' && counter.lastRom!=null && (ex.rep.unit ?? '°')==='°') $('#rom-val').textContent=Math.round(counter.lastRom)+'°';
       sfx.rep(r.reps);
       speak(String(r.reps));
       tempoFeedback();
@@ -1489,6 +1465,7 @@ function beginSet(){
   counter.reset(); smoother.reset(); lastPhase='reset';
   // Clasificador de movimiento de la serie (identifica si coincide con el ejercicio)
   try{ matcher = currentEx ? new MovementMatcher(signatureOf(currentEx)) : null; }catch{ matcher=null; }
+  tech = currentEx ? new TechniqueMonitor(currentEx) : null;      // línea base y estado por repetición
   moveWarned=false; lastDeviations=[];
   const mb=$('#badge-move'); if(mb){ mb.classList.add('hidden'); }
   holdStart=performance.now();
@@ -1563,7 +1540,7 @@ function endSet(save){
         exerciseId:currentEx.id, name:currentEx.name, reps, unit,
         weight: weight>0 ? weight : null,
         wunit: weight>0 ? wunit : null,
-        avgRom: counter.lastRom!=null?Math.round(counter.lastRom):null,
+        avgRom: counter.lastRom!=null && (currentEx.rep.unit ?? '°')==='°' ? Math.round(counter.lastRom) : null,
         bilateral: bilateralEx || undefined,
         set:setNumber, ts:Date.now(),
       };
@@ -2793,3 +2770,9 @@ initAccount();            // detecta backend/sesión, carga perfil y progreso
 const openHashView = ()=>{ const v = (location.hash || '').slice(1); if(v) document.querySelector(`.tab[data-view="${CSS.escape(v)}"]:not([hidden])`)?.click(); };
 setTimeout(openHashView, 600);
 window.addEventListener('hashchange', openHashView);
+
+// Registro del Service Worker (PWA / offline). Aquí y no en un <script> en línea: la CSP lo prohíbe.
+if('serviceWorker' in navigator){
+  const reg = () => navigator.serviceWorker.register('sw.js').catch(err => console.warn('SW no registrado:', err));
+  if(document.readyState === 'complete') reg(); else window.addEventListener('load', reg);
+}

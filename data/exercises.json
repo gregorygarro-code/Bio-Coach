@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated": "2026-12-07",
+  "generated": "2026-12-09",
   "count": 211,
   "exercises": [
     {
@@ -1983,17 +1983,13 @@
       "prehabFocus": null,
       "holdDefault": null,
       "rep": {
-        "effort": "low",
-        "effortThresh": 120,
-        "resetThresh": 150
+        "effort": "high",
+        "adaptive": true,
+        "minRange": 0.15,
+        "joint": "hip",
+        "unit": ""
       },
-      "gauges": [
-        {
-          "label": "Cadera",
-          "min": 90,
-          "max": 175
-        }
-      ],
+      "gauges": [],
       "cues": [
         "Marcha levantando las rodillas",
         "Ritmo cómodo",
@@ -4375,7 +4371,7 @@
         "dumbbell"
       ],
       "muscles": "Dorsal · bíceps",
-      "view": "De lado, apoyado en banco",
+      "view": "De lado, apoyado en banco, con el brazo que trabaja hacia la cámara",
       "group": "upper",
       "category": "fuerza",
       "objetivo": null,
@@ -4491,8 +4487,10 @@
       "holdDefault": null,
       "rep": {
         "effort": "low",
-        "effortThresh": 0,
-        "resetThresh": 999
+        "adaptive": true,
+        "minRange": 0.06,
+        "joint": "body",
+        "unit": ""
       },
       "gauges": [],
       "cues": [
@@ -4902,7 +4900,7 @@
         "dumbbell"
       ],
       "muscles": "Bíceps (pico)",
-      "view": "De lado, sentado",
+      "view": "De lado, sentado, con el brazo que trabaja hacia la cámara",
       "group": "upper",
       "category": "fuerza",
       "objetivo": null,
@@ -4965,9 +4963,11 @@
       "prehabFocus": null,
       "holdDefault": null,
       "rep": {
-        "effort": "low",
-        "effortThresh": 0,
-        "resetThresh": 999
+        "effort": "high",
+        "adaptive": true,
+        "minRange": 0.25,
+        "joint": "body",
+        "unit": ""
       },
       "gauges": [],
       "cues": [
@@ -5055,9 +5055,11 @@
       "prehabFocus": null,
       "holdDefault": null,
       "rep": {
-        "effort": "low",
-        "effortThresh": 0,
-        "resetThresh": 999
+        "effort": "high",
+        "adaptive": true,
+        "minRange": 0.1,
+        "joint": "body",
+        "unit": ""
       },
       "gauges": [],
       "cues": [
@@ -5146,16 +5148,12 @@
       "holdDefault": null,
       "rep": {
         "effort": "low",
-        "effortThresh": 0,
-        "resetThresh": 999
+        "adaptive": true,
+        "minRange": 0.35,
+        "joint": "shoulder",
+        "unit": ""
       },
-      "gauges": [
-        {
-          "label": "Hombro",
-          "min": 40,
-          "max": 110
-        }
-      ],
+      "gauges": [],
       "cues": [
         "Codos ligeramente flexionados",
         "Junta los brazos al frente",
@@ -5772,16 +5770,12 @@
       "holdDefault": null,
       "rep": {
         "effort": "low",
-        "effortThresh": 0,
-        "resetThresh": 999
+        "adaptive": true,
+        "minRange": 0.35,
+        "joint": "shoulder",
+        "unit": ""
       },
-      "gauges": [
-        {
-          "label": "Hombro",
-          "min": 40,
-          "max": 110
-        }
-      ],
+      "gauges": [],
       "cues": [
         "Un pie adelante, tronco algo inclinado",
         "Junta las manos al frente",
@@ -6359,9 +6353,11 @@
       "prehabFocus": null,
       "holdDefault": null,
       "rep": {
-        "effort": "low",
-        "effortThresh": 0,
-        "resetThresh": 999
+        "effort": "high",
+        "adaptive": true,
+        "minRange": 45,
+        "joint": "body",
+        "unit": "°"
       },
       "gauges": [],
       "cues": [
@@ -6454,17 +6450,13 @@
       "prehabFocus": null,
       "holdDefault": null,
       "rep": {
-        "effort": "low",
-        "effortThresh": 110,
-        "resetThresh": 150
+        "effort": "high",
+        "adaptive": true,
+        "minRange": 0.15,
+        "joint": "hip",
+        "unit": ""
       },
-      "gauges": [
-        {
-          "label": "Cadera",
-          "min": 70,
-          "max": 175
-        }
-      ],
+      "gauges": [],
       "cues": [
         "Corre en el sitio subiendo las rodillas a la cadera",
         "Brazos activos",
@@ -6505,8 +6497,10 @@
       "holdDefault": null,
       "rep": {
         "effort": "low",
-        "effortThresh": 0,
-        "resetThresh": 999
+        "adaptive": true,
+        "minRange": 25,
+        "joint": "knee",
+        "unit": "°"
       },
       "gauges": [],
       "cues": [
@@ -6680,9 +6674,11 @@
       "prehabFocus": null,
       "holdDefault": null,
       "rep": {
-        "effort": "low",
-        "effortThresh": 0,
-        "resetThresh": 999
+        "effort": "high",
+        "adaptive": true,
+        "minRange": 0.8,
+        "joint": "shoulder",
+        "unit": ""
       },
       "gauges": [],
       "cues": [
@@ -6724,9 +6720,11 @@
       "prehabFocus": null,
       "holdDefault": null,
       "rep": {
-        "effort": "low",
-        "effortThresh": 0,
-        "resetThresh": 999
+        "effort": "high",
+        "adaptive": true,
+        "minRange": 0.8,
+        "joint": "shoulder",
+        "unit": ""
       },
       "gauges": [],
       "cues": [
@@ -6769,8 +6767,10 @@
       "holdDefault": null,
       "rep": {
         "effort": "low",
-        "effortThresh": 0,
-        "resetThresh": 999
+        "adaptive": true,
+        "minRange": 35,
+        "joint": "elbow",
+        "unit": "°"
       },
       "gauges": [],
       "cues": [
@@ -7071,9 +7071,11 @@
       "prehabFocus": null,
       "holdDefault": null,
       "rep": {
-        "effort": "low",
-        "effortThresh": 0,
-        "resetThresh": 999
+        "effort": "high",
+        "adaptive": true,
+        "minRange": 0.3,
+        "joint": "body",
+        "unit": ""
       },
       "gauges": [],
       "cues": [
@@ -7204,7 +7206,7 @@
         "landmine"
       ],
       "muscles": "Dorsal · espalda media · bíceps · agarre",
-      "view": "De lado, medio cuerpo",
+      "view": "De lado, medio cuerpo, con el brazo que trabaja hacia la cámara",
       "group": "upper",
       "category": "fuerza",
       "objetivo": null,
@@ -7645,7 +7647,7 @@
         "cable"
       ],
       "muscles": "Dorsal · redondo mayor · bíceps",
-      "view": "De lado, medio cuerpo",
+      "view": "De lado, medio cuerpo, con el brazo que trabaja hacia la cámara",
       "group": "upper",
       "category": "fuerza",
       "objetivo": null,
@@ -7805,8 +7807,10 @@
       "holdDefault": null,
       "rep": {
         "effort": "low",
-        "effortThresh": 0,
-        "resetThresh": 999
+        "adaptive": true,
+        "minRange": 40,
+        "joint": "shoulder",
+        "unit": "°"
       },
       "gauges": [],
       "cues": [
@@ -7831,7 +7835,7 @@
         "cable"
       ],
       "muscles": "Dorsal",
-      "view": "De lado, cuerpo entero",
+      "view": "De lado, cuerpo entero, con el brazo que trabaja hacia la cámara",
       "group": "upper",
       "category": "fuerza",
       "objetivo": null,
@@ -7847,8 +7851,10 @@
       "holdDefault": null,
       "rep": {
         "effort": "low",
-        "effortThresh": 0,
-        "resetThresh": 999
+        "adaptive": true,
+        "minRange": 40,
+        "joint": "shoulder",
+        "unit": "°"
       },
       "gauges": [],
       "cues": [
@@ -7873,7 +7879,7 @@
         "cable"
       ],
       "muscles": "Dorsal · romboides · bíceps",
-      "view": "De lado, cuerpo entero",
+      "view": "De lado, cuerpo entero, con el brazo que trabaja hacia la cámara",
       "group": "upper",
       "category": "fuerza",
       "objetivo": null,
@@ -7942,8 +7948,10 @@
       "holdDefault": null,
       "rep": {
         "effort": "low",
-        "effortThresh": 0,
-        "resetThresh": 999
+        "adaptive": true,
+        "minRange": 0.06,
+        "joint": "body",
+        "unit": ""
       },
       "gauges": [],
       "cues": [
@@ -8228,7 +8236,7 @@
         "cable"
       ],
       "muscles": "Tríceps",
-      "view": "De lado, medio cuerpo",
+      "view": "De lado, medio cuerpo, con el brazo que trabaja hacia la cámara",
       "group": "upper",
       "category": "fuerza",
       "objetivo": null,
@@ -8291,9 +8299,11 @@
       "prehabFocus": null,
       "holdDefault": null,
       "rep": {
-        "effort": "low",
-        "effortThresh": 0,
-        "resetThresh": 999
+        "effort": "high",
+        "adaptive": true,
+        "minRange": 35,
+        "joint": "elbow",
+        "unit": "°"
       },
       "gauges": [],
       "cues": [
@@ -8318,7 +8328,7 @@
         "dumbbell"
       ],
       "muscles": "Tríceps (porción larga)",
-      "view": "De lado, medio cuerpo",
+      "view": "De lado, medio cuerpo, con el brazo que trabaja hacia la cámara",
       "group": "upper",
       "category": "fuerza",
       "objetivo": null,
@@ -8655,7 +8665,7 @@
         "dumbbell"
       ],
       "muscles": "Bíceps",
-      "view": "De lado, medio cuerpo",
+      "view": "De lado, medio cuerpo, con el brazo que trabaja hacia la cámara",
       "group": "upper",
       "category": "fuerza",
       "objetivo": null,
@@ -9153,9 +9163,11 @@
       "prehabFocus": null,
       "holdDefault": null,
       "rep": {
-        "effort": "low",
-        "effortThresh": 0,
-        "resetThresh": 999
+        "effort": "high",
+        "adaptive": true,
+        "minRange": 15,
+        "joint": "body",
+        "unit": "°"
       },
       "gauges": [],
       "cues": [
@@ -9195,9 +9207,11 @@
       "prehabFocus": null,
       "holdDefault": null,
       "rep": {
-        "effort": "low",
-        "effortThresh": 0,
-        "resetThresh": 999
+        "effort": "high",
+        "adaptive": true,
+        "minRange": 15,
+        "joint": "body",
+        "unit": "°"
       },
       "gauges": [],
       "cues": [
@@ -9579,9 +9593,11 @@
       "prehabFocus": null,
       "holdDefault": null,
       "rep": {
-        "effort": "low",
-        "effortThresh": 0,
-        "resetThresh": 999
+        "effort": "high",
+        "adaptive": true,
+        "minRange": 30,
+        "joint": "hip",
+        "unit": "°"
       },
       "gauges": [],
       "cues": [
@@ -9621,9 +9637,11 @@
       "prehabFocus": null,
       "holdDefault": null,
       "rep": {
-        "effort": "low",
-        "effortThresh": 0,
-        "resetThresh": 999
+        "effort": "high",
+        "adaptive": true,
+        "minRange": 0.15,
+        "joint": "body",
+        "unit": ""
       },
       "gauges": [],
       "cues": [
@@ -9663,9 +9681,11 @@
       "prehabFocus": null,
       "holdDefault": null,
       "rep": {
-        "effort": "low",
-        "effortThresh": 0,
-        "resetThresh": 999
+        "effort": "high",
+        "adaptive": true,
+        "minRange": 0.12,
+        "joint": "body",
+        "unit": ""
       },
       "gauges": [],
       "cues": [
@@ -9706,8 +9726,10 @@
       "holdDefault": null,
       "rep": {
         "effort": "low",
-        "effortThresh": 0,
-        "resetThresh": 999
+        "adaptive": true,
+        "minRange": 0.12,
+        "joint": "body",
+        "unit": ""
       },
       "gauges": [],
       "cues": [
@@ -9747,9 +9769,11 @@
       "prehabFocus": null,
       "holdDefault": null,
       "rep": {
-        "effort": "low",
-        "effortThresh": 0,
-        "resetThresh": 999
+        "effort": "high",
+        "adaptive": true,
+        "minRange": 12,
+        "joint": "body",
+        "unit": "°"
       },
       "gauges": [],
       "cues": [
@@ -9789,9 +9813,11 @@
       "prehabFocus": null,
       "holdDefault": null,
       "rep": {
-        "effort": "low",
-        "effortThresh": 0,
-        "resetThresh": 999
+        "effort": "high",
+        "adaptive": true,
+        "minRange": 12,
+        "joint": "body",
+        "unit": "°"
       },
       "gauges": [],
       "cues": [
@@ -9880,8 +9906,10 @@
       "holdDefault": null,
       "rep": {
         "effort": "low",
-        "effortThresh": 0,
-        "resetThresh": 999
+        "adaptive": true,
+        "minRange": 20,
+        "joint": "hip",
+        "unit": "°"
       },
       "gauges": [],
       "cues": [
@@ -9971,9 +9999,11 @@
       "prehabFocus": null,
       "holdDefault": null,
       "rep": {
-        "effort": "low",
-        "effortThresh": 0,
-        "resetThresh": 999
+        "effort": "high",
+        "adaptive": true,
+        "minRange": 35,
+        "joint": "hip",
+        "unit": "°"
       },
       "gauges": [],
       "cues": [
@@ -10008,8 +10038,8 @@
       "lowImpact": false,
       "explosive": false,
       "cardio": false,
-      "isolation": false,
-      "compound": true,
+      "isolation": true,
+      "compound": false,
       "prehab": false,
       "prehabFocus": null,
       "holdDefault": null,
@@ -10034,8 +10064,7 @@
       "youtube_id": null,
       "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Hiperextensiones%20(erectores)%20ejercicio%20en%20casa",
       "methods": [
-        "fuerza",
-        "funcional"
+        "fuerza"
       ],
       "dup": null
     }
