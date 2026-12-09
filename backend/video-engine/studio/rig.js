@@ -3,30 +3,36 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
 
 const D = Math.PI / 180;
 const BG = 0xf9f8f4;
-const SKIN = 0xdcdcd9;
+const SKIN = 0xd6d6d6;          // gris neutro claro (medido en los vídeos originales)
 
 // ---------- escena ----------
 const W = 480, H = 480;
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(1); renderer.setSize(W, H);
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;   // admite radio de desenfoque
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;   // luces suaves sin quemar (como los originales)
 document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene(); scene.background = new THREE.Color(BG);
-const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 50);
-scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8a86, 1.35));
-const sun = new THREE.DirectionalLight(0xffffff, 1.7);
-sun.position.set(-1.2, 6.5, 2.2); sun.castShadow = true;
-sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 9; sun.shadow.bias = -0.0005;
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 50);   // objetivo angular como los vídeos originales
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8a8a, 0.55));
+const sun = new THREE.DirectionalLight(0xffffff, 0.75);
+sun.position.set(2.0, 6.5, -1.0); sun.castShadow = true;   // la posición real la fija lightsFor() según la cámara
+sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 7; sun.shadow.bias = -0.0005;
 Object.assign(sun.shadow.camera, { left: -2.5, right: 2.5, top: 2.5, bottom: -2.5, near: 0.5, far: 15 });
+sun.shadow.camera.up.set(0, 0, 1);   // luz casi cenital: con up=(0,1,0) la sombra se deforma
 scene.add(sun);
-const fill = new THREE.DirectionalLight(0xffffff, 0.95); fill.position.set(-2, 3, 4); scene.add(fill);   // luz frontal (sin sombra)
-const rim = new THREE.DirectionalLight(0xffffff, 0.5); rim.position.set(3, 2, 1); scene.add(rim);
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.ShadowMaterial({ opacity: 0.2 }));
+const fill = new THREE.DirectionalLight(0xffffff, 2.5); fill.position.set(-2, 3, 4); scene.add(fill, fill.target);   // luz principal frontal (sin sombra)
+const rim = new THREE.DirectionalLight(0xffffff, 0.35); rim.position.set(3, 2, 1); scene.add(rim, rim.target);
+const side = new THREE.DirectionalLight(0xffffff, 0.55); scene.add(side, side.target);   // relleno desde la derecha: el borde en sombra no se ennegrece
+scene.add(sun.target);
+const SUN = { back:-1.3, right:0.8, up:9.5 }, KEY = { front:3.2, left:2.4, up:1.6 };
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.ShadowMaterial({ opacity: 0.22 }));
 ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 
 const mat = new THREE.MeshStandardMaterial({ color: SKIN, roughness: 0.66, metalness: 0 });
-const black = new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.45, metalness: 0.1 });
+const black = new THREE.MeshStandardMaterial({ color: 0x111214, roughness: 0.5, metalness: 0.05 });   // mancuernas, barras, discos, cables
+const slate = new THREE.MeshStandardMaterial({ color: 0x2a2d35, roughness: 0.72, metalness: 0 });     // bancos, asientos y máquinas (gris pizarra de los originales)
 const sphereG = new THREE.SphereGeometry(1, 48, 32);
 const V2 = THREE.Vector2;
 function add(parent, geo, x = 0, y = 0, z = 0, rx = 0, rz = 0){
@@ -55,36 +61,37 @@ const root = node(scene);                 // pelvis (altura de cadera)
 const body = {};
 body.root = root;
 // Pelvis tipo «bañador»
-add(root, lathe([[0, 0.125], [0.35, 0.15], [0.75, 0.14], [1, 0.1]], 0.15, 1.12, 0.74), 0, 0.075, 0.0);
+add(root, lathe([[0, 0.13], [0.35, 0.158], [0.75, 0.148], [1, 0.105]], 0.15, 1.18, 0.78), 0, 0.075, 0.0);
 body.spine = node(root, 0, 0.04, 0);
 // Abdomen
 add(body.spine, lathe([[0, 0.12], [0.5, 0.108], [1, 0.12]], 0.17, 1.06, 0.74), 0, 0.2, 0.0);
 body.chest = node(body.spine, 0, L.spine, 0);
 // Tórax ancho + pectorales + trapecios
-add(body.chest, lathe([[0, 0.115], [0.12, 0.178], [0.32, 0.186], [0.7, 0.145], [1, 0.106]], 0.3, 1.3, 0.72), 0, 0.27, 0.0);
+add(body.chest, lathe([[0, 0.125], [0.12, 0.198], [0.32, 0.21], [0.7, 0.165], [1, 0.115]], 0.3, 1.42, 0.82), 0, 0.27, 0.0);
 blob(body.chest, 0.165, 0.075, 0.05, 0, 0.17, 0.07, 0.12);              // placa pectoral
-blob(body.chest, 0.11, 0.06, 0.06, 0, 0.06, 0.055);                // costillas bajas
 blob(body.chest, 0.13, 0.05, 0.075, 0, 0.265, -0.01);
 body.neck = node(body.chest, 0, L.chest, 0);
 add(body.neck, lathe([[0, 0.05], [1, 0.06]], 0.09), 0, 0.085, 0);
 body.head = node(body.neck, 0, L.neck, 0);
-blob(body.head, 0.083, 0.13, 0.098, 0, 0.11, 0.0, -0.22);         // cráneo (huevo)
-blob(body.head, 0.066, 0.058, 0.07, 0, 0.04, 0.04, 0.25);         // mandíbula
+blob(body.head, 0.098, 0.15, 0.113, 0, 0.125, 0.0, -0.22);         // cráneo (huevo)
+blob(body.head, 0.078, 0.067, 0.082, 0, 0.047, 0.047, 0.25);         // mandíbula
 for(const s of [1, -1]){
   const k = s > 0 ? 'L' : 'R';
   const sh = body['sh' + k] = node(body.chest, s * 0.185, L.chest - 0.035, 0);
-  blob(sh, 0.083, 0.078, 0.082, s * 0.008, -0.012, 0);             // deltoides
-  add(sh, lathe([[0, 0.058], [0.15, 0.064], [0.45, 0.06], [0.8, 0.047], [1, 0.042]], 0.25, 1, 1.06), 0, -0.035, 0);
+  blob(sh, 0.106, 0.1, 0.104, s * 0.016, -0.016, 0);             // deltoides
+  add(sh, lathe([[0, 0.074], [0.15, 0.082], [0.45, 0.077], [0.8, 0.06], [1, 0.053]], 0.25, 1, 1.06), 0, -0.035, 0);
   const el = body['el' + k] = node(sh, 0, -L.uarm, 0);
-  add(el, lathe([[0, 0.045], [0.22, 0.054], [0.62, 0.041], [1, 0.033]], 0.22, 1.12, 0.95), 0, -0.004, 0);
+  add(el, lathe([[0, 0.058], [0.22, 0.069], [0.62, 0.052], [1, 0.042]], 0.22, 1.12, 0.95), 0, -0.004, 0);
+  blob(el, 0.05, 0.05, 0.05, 0, 0.0, -0.01);                       // codo
   const ha = body['ha' + k] = node(el, 0, -L.farm, 0);
-  blob(ha, 0.06, 0.062, 0.06, 0, -0.042, 0);                        // puño (bola)
+  blob(ha, 0.07, 0.072, 0.07, 0, -0.045, 0);                        // puño (bola)
   const hip = body['hip' + k] = node(root, s * 0.088, -0.03, 0);
-  add(hip, lathe([[0, 0.09], [0.15, 0.096], [0.55, 0.079], [0.9, 0.058], [1, 0.054]], 0.4, 1, 1.06), 0, -0.01, 0.004);
+  add(hip, lathe([[0, 0.106], [0.15, 0.115], [0.55, 0.095], [0.9, 0.069], [1, 0.064]], 0.4, 1, 1.06), 0, -0.01, 0.004);
   const kn = body['kn' + k] = node(hip, 0, -L.thigh, 0);
-  add(kn, lathe([[0, 0.058], [0.22, 0.066], [0.5, 0.054], [0.85, 0.038], [1, 0.035]], 0.39, 1, 1.08), 0, -0.012, -0.006);
+  add(kn, lathe([[0, 0.068], [0.22, 0.079], [0.5, 0.064], [0.85, 0.045], [1, 0.041]], 0.39, 1, 1.08), 0, -0.012, -0.006);
+  blob(kn, 0.05, 0.055, 0.04, 0, 0.005, 0.045);                        // rótula
   const an = body['an' + k] = node(kn, 0, -L.shin, 0);
-  const foot = add(an, lathe([[0, 0.042], [0.25, 0.05], [0.7, 0.048], [1, 0.034]], 0.2, 1.1, 0.85), 0, -0.03, -0.045, -Math.PI / 2);
+  const foot = add(an, lathe([[0, 0.047], [0.25, 0.057], [0.7, 0.054], [1, 0.038]], 0.21, 1.1, 0.85), 0, -0.03, -0.05, -Math.PI / 2);
   void foot;
 }
 
@@ -183,7 +190,9 @@ const lateral = (node) => wp(node, 1, 0, 0).sub(wp(node)).normalize();
 const XAX = new THREE.Vector3(1, 0, 0);
 let gear = null;
 function gearClear(){ if(gear){ scene.remove(gear.g); gear = null; } }
-function mesh(geo, parent){ const m = new THREE.Mesh(geo, black); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; }
+function mesh(geo, parent, material = black, cast = true){ const m = new THREE.Mesh(geo, material); m.castShadow = cast; m.receiveShadow = true; parent.add(m); return m; }
+// Equipo fijo: gris pizarra; las piezas altas (columnas, rieles, torres) no proyectan sombra, como en los originales
+const fixedMesh = (geo, parent, h) => mesh(geo, parent, slate, h < 1.2);
 function barGroup(len, plateR, nPlates){
   const g = new THREE.Group();
   const bar = mesh(new THREE.CylinderGeometry(0.014, 0.014, len, 14), g); bar.rotation.z = Math.PI / 2;
@@ -206,14 +215,14 @@ function gearSetup(ex){
   const R = (n, dx = 0, dy = 0, dz = 0) => pt(n).add(new THREE.Vector3(dx, dy, dz)).toArray();
   for(const it of ex.gear(R)){
     if(it.k === 'box'){
-      const m = mesh(new THREE.BoxGeometry(...it.size), g); m.position.set(...it.at);
+      const m = fixedMesh(new THREE.BoxGeometry(...it.size), g, it.size[1]); m.position.set(...it.at);
       if(it.rot) m.rotation.set(...it.rot.map(a => a * D), 'YXZ');
       if(it.f){ m.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(m); frame.push(bb.min.clone(), bb.max.clone()); }
     }else if(it.k === 'cyl'){
-      const m = mesh(new THREE.CylinderGeometry(it.r, it.r, 1, 20), g); cylBetween(m, new THREE.Vector3(...it.a), new THREE.Vector3(...it.b));
+      const m = fixedMesh(new THREE.CylinderGeometry(it.r, it.r, 1, 20), g, Math.abs(it.a[1] - it.b[1])); cylBetween(m, new THREE.Vector3(...it.a), new THREE.Vector3(...it.b));
       if(it.f) frame.push(new THREE.Vector3(...it.a), new THREE.Vector3(...it.b));
     }else if(it.k === 'disc'){
-      const m = mesh(new THREE.CylinderGeometry(it.r, it.r, it.w || 0.04, 28), g); m.position.set(...it.at);
+      const m = fixedMesh(new THREE.CylinderGeometry(it.r, it.r, it.w || 0.04, 28), g, 2 * it.r); m.position.set(...it.at);
       if(it.axis === 'x') m.rotation.z = Math.PI / 2; else if(it.axis === 'z') m.rotation.x = Math.PI / 2;
     }else if(it.k === 'bar'){
       const len = it.len || 1.9, b = barGroup(len, it.plate ?? 0.21, it.plates || 2); g.add(b);
@@ -229,9 +238,9 @@ function gearSetup(ex){
       const { c, d } = place();
       if(it.smith){ it.lock = [c.x, c.z];
         for(const s of [1, -1]){ const e = c.clone().addScaledVector(d, s * (len / 2 - 0.1)); e.y = 0;
-          const rail = mesh(new THREE.CylinderGeometry(0.022, 0.022, 2.2, 14), g); rail.position.set(e.x, 1.1, e.z);
-          const foot = mesh(new THREE.BoxGeometry(0.12, 0.04, 0.5), g); foot.position.set(e.x, 0.02, e.z); foot.quaternion.setFromUnitVectors(XAX, d); }
-        const top = mesh(new THREE.CylinderGeometry(0.025, 0.025, len - 0.2, 14), g); top.position.set(c.x, 2.2, c.z); top.quaternion.setFromUnitVectors(UP, d);
+          const rail = mesh(new THREE.CylinderGeometry(0.022, 0.022, 2.2, 14), g, slate, false); rail.position.set(e.x, 1.1, e.z);
+          const foot = mesh(new THREE.BoxGeometry(0.12, 0.04, 0.5), g, slate); foot.position.set(e.x, 0.02, e.z); foot.quaternion.setFromUnitVectors(XAX, d); }
+        const top = mesh(new THREE.CylinderGeometry(0.025, 0.025, len - 0.2, 14), g, slate, false); top.position.set(c.x, 2.2, c.z); top.quaternion.setFromUnitVectors(UP, d);
       }
       dyn.push(() => { const { c, d } = place(); frame.push(c.clone().addScaledVector(d, len / 2), c.clone().addScaledVector(d, -len / 2)); });
     }else if(it.k === 'cable'){
@@ -258,7 +267,7 @@ function gearSetup(ex){
       dyn.push(() => { const to = pt(it.to); if(it.off) to.add(new THREE.Vector3(...it.off)); cylBetween(rod, pv, to);
         if(pad){ pad.position.copy(to); pad.quaternion.setFromUnitVectors(UP, it.padAxis ? new THREE.Vector3(...it.padAxis).normalize() : lateral(root)); } });
     }else if(it.k === 'follow'){
-      const m = mesh(new THREE.BoxGeometry(...it.size), g); if(it.rot) m.rotation.set(...it.rot.map(a => a * D), 'YXZ');
+      const m = mesh(new THREE.BoxGeometry(...it.size), g, slate); if(it.rot) m.rotation.set(...it.rot.map(a => a * D), 'YXZ');
       const fixed = it.axis ? new THREE.Vector3(...it.axis) : null;   // solo se mueve a lo largo de este eje
       const p0 = pt(it.to).add(new THREE.Vector3(...(it.off || [0, 0, 0])));
       dyn.push(() => { const p = pt(it.to).add(new THREE.Vector3(...(it.off || [0, 0, 0])));
@@ -356,19 +365,55 @@ function poseAt(ex, time){
 }
 
 // ---------- cámara: encuadre fijo que abarca toda la animación ----------
+// Como en los vídeos originales: objetivo angular, cámara algo elevada y el contenido (cuerpo, barra,
+// mancuernas y equipo marcado con f) ocupando ~FILL del cuadro, centrado. Columnas, rieles y torres
+// altas pueden salirse del cuadro (igual que en los originales).
+const FILL = 0.76, CENTER_Y = 0.5, EL_LIFT = 6;
 function frameCamera(ex){
-  const box = new THREE.Box3();
-  for(let i = 0; i < 24; i++){ setPose(poseAt(ex, i / 24 * (ex.dur || 3))); propsUpdate(ex, i / 24 * (ex.dur || 3)); bodyPoints().forEach(p => box.expandByPoint(p));
-    if(gear) gear.frame.forEach(p => box.expandByPoint(p)); }
-  if(lm && !(ex.lm && ex.lm.crop)) box.expandByPoint(lm.A);   // que se vea el anclaje del landmine
-  box.expandByPoint(new THREE.Vector3(box.min.x, 0, box.min.z));
-  const c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
-  const az = (ex.cam?.az ?? -35) * D, el = (ex.cam?.el ?? 12) * D;
+  const pts = [];
+  for(let i = 0; i < 24; i++){ const t = i / 24 * (ex.dur || 3); setPose(poseAt(ex, t)); propsUpdate(ex, t);
+    bodyPoints().forEach(p => pts.push(p)); if(gear) gear.frame.forEach(p => pts.push(p.clone())); }
+  if(lm && !(ex.lm && ex.lm.crop)) pts.push(lm.A.clone());
+  const box = new THREE.Box3().setFromPoints(pts);
+  const target = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
+  const az = (ex.cam?.az ?? -35) * D, el = ((ex.cam?.el ?? 12) + EL_LIFT) * D;   // algo más elevada, como los originales
   const dirv = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
-  const radius = Math.max(size.x, size.y, size.z) * 0.5 + 0.12;
-  const dist = radius / Math.sin(camera.fov * D / 2) * (ex.cam?.zoom ?? 1.22);
-  camera.position.copy(c).addScaledVector(dirv, dist);
-  camera.lookAt(c.x, c.y - size.y * 0.04, c.z);
+  // La sombra también forma parte del cuadro (como en los originales): se proyectan los puntos al suelo
+  const back = new THREE.Vector3(-dirv.x, 0, -dirv.z).normalize(), rightH = new THREE.Vector3(-back.z, 0, back.x);
+  const L = back.clone().multiplyScalar(SUN.back).addScaledVector(rightH, SUN.right).add(new THREE.Vector3(0, SUN.up, 0)).normalize();
+  for(const p of pts.slice()) if(p.y > 0.02) pts.push(new THREE.Vector3(p.x - L.x * p.y / L.y, 0, p.z - L.z * p.y / L.y));
+  box.setFromPoints(pts); box.getCenter(target);
+  let dist = (Math.max(size.x, size.y, size.z) * 0.5 + 0.2) / Math.tan(camera.fov * D / 2) * 1.3;
+  const fill = FILL / (ex.cam?.zoom ?? 1), tanH = Math.tan(camera.fov * D / 2);
+  for(let k = 0; k < 8; k++){
+    camera.position.copy(target).addScaledVector(dirv, dist); camera.lookAt(target); camera.updateMatrixWorld(true);
+    let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
+    for(const p of pts){ const q = p.clone().project(camera); x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); }
+    const ext = Math.max(x1 - x0, y1 - y0) / 2;                  // fracción del cuadro que ocupa
+    // cam.cy / cam.cx: centro deseado (0-1 desde arriba/izquierda) cuando el equipo alto o la sombra descentran el cuerpo
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, wantY = 1 - 2 * (ex.cam?.cy ?? CENTER_Y), wantX = 2 * (ex.cam?.cx ?? 0.5) - 1;
+    const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0), up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
+    target.addScaledVector(right, (cx - wantX) * dist * tanH).addScaledVector(up, (cy - wantY) * dist * tanH);
+    dist *= ext / fill;
+  }
+  camera.position.copy(target).addScaledVector(dirv, dist); camera.lookAt(target);
+  lightsFor(target);
+}
+// Luces ligadas a la cámara (como en los originales: la sombra cae siempre abajo a la izquierda del cuadro).
+// Luz principal sin sombra desde delante-izquierda-arriba; luz de sombra desde atrás-derecha, alta.
+function lightsFor(target){
+  camera.updateMatrixWorld(true);
+  const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0).setY(0).normalize();
+  const back = target.clone().sub(camera.position).setY(0).normalize();          // hacia el fondo del cuadro
+  const ground = new THREE.Vector3(target.x, 0, target.z);
+  sun.position.copy(ground).addScaledVector(back, SUN.back).addScaledVector(right, SUN.right).add(new THREE.Vector3(0, SUN.up, 0));
+  sun.target.position.copy(ground); sun.target.updateMatrixWorld();
+  fill.position.copy(ground).addScaledVector(back, -KEY.front).addScaledVector(right, -KEY.left).add(new THREE.Vector3(0, KEY.up, 0));
+  fill.target.position.copy(target); fill.target.updateMatrixWorld();
+  rim.position.copy(ground).addScaledVector(back, 2).addScaledVector(right, -3).add(new THREE.Vector3(0, 2.5, 0));
+  rim.target.position.copy(target); rim.target.updateMatrixWorld();
+  side.position.copy(ground).addScaledVector(back, -1).addScaledVector(right, 3).add(new THREE.Vector3(0, 0.5, 0));
+  side.target.position.copy(target); side.target.updateMatrixWorld();
 }
 
 function propsUpdate(ex, time){
@@ -424,3 +469,5 @@ export function probe(ex, time){
   const pts = bodyPoints();
   return { minY: Math.min(...pts.map(p => p.y)), nan: pts.some(p => !isFinite(p.x + p.y + p.z)) };
 }
+// Estatura del maniquí de pie (m): útil para calibrar pruebas de medición con vídeos generados
+export function standingHeight(){ setPose({}); const top = wp(body.head, 0, 0.27, 0).y; return Math.round(top * 1000) / 1000; }

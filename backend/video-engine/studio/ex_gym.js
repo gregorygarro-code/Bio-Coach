@@ -33,16 +33,13 @@ const cycle = (n, dur, f) => Array.from({ length:n }, (_, i) => ({ t:i * dur / n
 // ---------- piezas de equipo ----------
 const BLACK_FLOOR = 0.02;
 function seat(R, o = {}){
+  // Asiento macizo (bloque hasta el suelo, como los bancos de los vídeos originales) y respaldo opcional
   const p = R('pelvis'), b = R('seatBack'), h = p[1] - 0.005, dz = o.dz ?? 0.1;
-  const out = [
-    { k:'box', size:[0.44, 0.07, o.len || 0.44], at:[p[0], h - 0.035, p[2] + dz], f:1 },
-    { k:'cyl', r:0.035, a:[p[0], 0, p[2] + dz], b:[p[0], h - 0.07, p[2] + dz] },
-    { k:'box', size:[0.5, 0.04, 0.5], at:[p[0], BLACK_FLOOR, p[2] + dz] },
-  ];
+  const out = [{ k:'box', size:[0.44, h, o.len || 0.44], at:[p[0], h / 2, p[2] + dz], f:1 }];
   if(o.back !== false){
     const bh = o.backH || 0.7, rx = o.recline || 0;   // reclinado: el respaldo se va hacia atrás
-    const cy = h + Math.cos(rad(rx)) * bh / 2, cz = b[2] - 0.05 - Math.sin(rad(rx)) * bh / 2;
-    out.push({ k:'box', size:[0.42, bh, 0.07], at:[b[0], cy, cz], rot:[-rx, 0, 0], f:1 });
+    const cy = h + Math.cos(rad(rx)) * bh / 2, cz = b[2] - 0.06 - Math.sin(rad(rx)) * bh / 2;
+    out.push({ k:'box', size:[0.42, bh, 0.1], at:[b[0], cy, cz], rot:[-rx, 0, 0], f:1 });
   }
   return out;
 }
@@ -58,26 +55,18 @@ const column = (x, z, py, h = 2.2) => [
   { k:'box', size:[0.1, 0.06, 0.1], at:[x, py, z] },
 ];
 // Banco plano bajo el cuerpo tumbado (boca arriba o abajo): de `a` a `b` (puntos [x,y,z]) a la altura `top`
-function benchUnder(a, b, top, w = 0.3){
+function benchUnder(a, b, top, w = 0.34){
   const cz = (a[2] + b[2]) / 2, cx = (a[0] + b[0]) / 2, len = Math.abs(a[2] - b[2]) + 0.2;
-  return [
-    { k:'box', size:[w, 0.08, len], at:[cx, top - 0.04, cz], f:1 },
-    { k:'box', size:[0.06, top - 0.08, 0.06], at:[cx, (top - 0.08) / 2, cz - len / 2 + 0.12] },
-    { k:'box', size:[0.06, top - 0.08, 0.06], at:[cx, (top - 0.08) / 2, cz + len / 2 - 0.12] },
-    { k:'box', size:[0.5, 0.04, 0.08], at:[cx, 0.02, cz - len / 2 + 0.12] },
-    { k:'box', size:[0.5, 0.04, 0.08], at:[cx, 0.02, cz + len / 2 - 0.12] },
-  ];
+  return [{ k:'box', size:[w, top, len], at:[cx, top / 2, cz], f:1 }];   // banco macizo
 }
 // Banco inclinado (respaldo a `ang` grados) apoyado bajo la espalda; asiento bajo la pelvis
 function benchIncline(R, ang, o = {}){
-  const p = R('pelvis'), b = R('back'), h = p[1] - 0.005, len = o.len || 0.85;
+  const p = R('pelvis'), h = p[1] - 0.005, len = o.len || 1.05;
   const cy = h + Math.sin(rad(ang)) * len / 2, cz = p[2] - 0.12 - Math.cos(rad(ang)) * len / 2;
-  void b;
   return [
-    { k:'box', size:[0.3, 0.07, 0.36], at:[p[0], h - 0.035, p[2] + 0.05], f:1 },
-    { k:'box', size:[0.3, 0.07, len], at:[p[0], cy, cz + (o.back ?? 0)], rot:[-ang, 0, 0], f:1 },
-    { k:'cyl', r:0.035, a:[p[0], 0, p[2]], b:[p[0], h - 0.07, p[2]] },
-    { k:'box', size:[0.5, 0.04, 1.0], at:[p[0], 0.02, p[2] - 0.25] },
+    { k:'box', size:[0.34, h, 0.42], at:[p[0], h / 2, p[2] + 0.04], f:1 },                        // asiento macizo
+    { k:'box', size:[0.34, 0.1, len], at:[p[0], cy, cz + (o.back ?? 0)], rot:[ang, 0, 0], f:1 },   // respaldo
+    { k:'box', size:[0.3, Math.max(0.05, cy - 0.15), 0.3], at:[p[0], Math.max(0.05, cy - 0.15) / 2, cz - 0.05] },  // apoyo del respaldo
   ];
 }
 
@@ -169,7 +158,7 @@ export const GYM = {
       ]; })(),
     gear:R => [...benchUnder(R('chestF', 0, 0, 0.2), R('thighs', 0, 0, 0.05), R('chestF')[1] + 0.01),
       { k:'lever', pivot:R('kneeOutL', 0.14, 0, 0), to:'calves', pad:0.38, r:0.025 }] },
-  prensa_piernas:{ cam:{ az:-84, el:10 }, dur:3, fixY:0.55, keys:(() => {
+  prensa_piernas:{ cam:{ az:-84, el:10, zoom:1.3 }, dur:3, fixY:0.55, keys:(() => {
       const P = -50, u = [Math.sin(rad(42)), Math.cos(rad(42))];
       const at = d => { const ik = legIK(0.55, 0, P, [0.55 - 0.03 + u[0] * d, u[1] * d], -132);
         return merge({ root:{ pitch:P }, neck:{ flex:30 } }, legPose('L', ik, 12), legPose('R', ik, 12), arms({ flex:30, abd:30 }, { flex:30 })); };
@@ -177,12 +166,12 @@ export const GYM = {
     })(),
     gear:R => { const f = R('feet'); return [
       { k:'box', size:[0.48, 0.08, 0.5], at:[0, R('pelvis')[1] - 0.06, R('pelvis')[2] - 0.02], f:1 },
-      { k:'box', size:[0.48, 0.08, 0.85], at:[0, R('pelvis')[1] + 0.26, R('pelvis')[2] - 0.4], rot:[-40, 0, 0], f:1 },
+      { k:'box', size:[0.48, 0.08, 0.85], at:[0, R('pelvis')[1] + 0.26, R('pelvis')[2] - 0.4], rot:[40, 0, 0], f:1 },
       { k:'box', size:[0.36, 0.42, 0.5], at:[0, 0.21, -0.05] },
       { k:'box', size:[0.7, 0.05, 2.2], at:[0, 0.025, 0.45] },
       { k:'cyl', r:0.03, a:[0.34, 0.3, 0.2], b:[0.34, 1.45, 1.47] }, { k:'cyl', r:0.03, a:[-0.34, 0.3, 0.2], b:[-0.34, 1.45, 1.47] },
       { k:'box', size:[0.08, 1.45, 0.08], at:[0.34, 0.72, 1.47] }, { k:'box', size:[0.08, 1.45, 0.08], at:[-0.34, 0.72, 1.47] },
-      { k:'follow', to:'feet', size:[0.62, 0.05, 0.5], off:[0, -0.03, 0.02], rot:[-48, 0, 0], axis:[0, Math.sin(rad(42)), Math.cos(rad(42))] }]; } },
+      { k:'follow', to:'feet', size:[0.62, 0.05, 0.5], off:[0, -0.03, 0.02], rot:[48, 0, 0], axis:[0, Math.sin(rad(42)), Math.cos(rad(42))] }]; } },
   sentadilla_smith:{ cam:{ az:-55, el:10 }, dur:3,
     keys:(() => { const hold = arms({ abd:72, flex:10, hz:35 }, { flex:118 });
       return [
@@ -245,7 +234,7 @@ export const GYM = {
     gear:R => { const z = R('root')[2] - 0.2;
       return [...column(0.95, z, 1.95), ...column(-0.95, z, 1.95), { k:'box', size:[2.0, 0.08, 0.1], at:[0, 2.2, z] },
         { k:'cable', from:[0.95, 1.95, z + 0.08], to:'haL', handle:'d', f:1 }, { k:'cable', from:[-0.95, 1.95, z + 0.08], to:'haR', handle:'d', f:1 }]; } },
-  pallof_press:{ cam:{ az:-20, el:10 }, dur:3,
+  pallof_press:{ cam:{ az:-20, el:10, cx:0.56 }, dur:3,
     keys:[
       { t:0,   p:merge(STAND, both('hip', { abd:10 }), both('kn', { flex:12 }), arms({ flex:30, abd:12, hz:-20 }, { flex:105 })) },
       { t:1.2, p:merge(STAND, both('hip', { abd:10 }), both('kn', { flex:12 }), arms({ flex:88, abd:4, hz:-8 }, { flex:4 })) },
@@ -349,7 +338,7 @@ Object.assign(GYM, {
     gear:R => [...seat(R, { back:false }), { k:'cyl', r:0.05, a:R('thighs', 0.25, 0.07, -0.05), b:R('thighs', -0.25, 0.07, -0.05) },
       ...tower(0, R('pelvis')[2] - 0.5, 2.45), { k:'box', size:[0.1, 0.1, 0.7], at:[0, 2.4, R('pelvis')[2] - 0.2] },
       { k:'cable', from:[0, 2.35, R('pelvis')[2] + 0.1], to:'hands', handle:'bar', barLen:0.3 }] },
-  remo_alto_unilateral_polea:{ cam:{ az:-60, el:8 }, dur:3, lockY:true,
+  remo_alto_unilateral_polea:{ cam:{ az:-60, el:8, cy:0.47 }, dur:3, lockY:true,
     keys:rep(merge(SIT, { shL:{ flex:20, abd:12 }, elL:{ flex:60 }, shR:{ flex:150, abd:12 }, elR:{ flex:6 }, chest:{ twist:-8 } }),
              merge(SIT, { shL:{ flex:20, abd:12 }, elL:{ flex:60 }, shR:{ flex:12, abd:16, hz:18 }, elR:{ flex:105 }, chest:{ twist:8 } })),
     gear:R => [...seat(R, { back:false }), ...column(-0.15, R('feet')[2] + 0.45, 1.95), { k:'cable', from:[-0.15, 1.95, R('feet')[2] + 0.38], to:'haR', handle:'d', f:1 }] },
@@ -358,11 +347,11 @@ Object.assign(GYM, {
              merge(SIT, { shL:{ flex:20, abd:12 }, elL:{ flex:60 }, shR:{ abd:42, flex:16, hz:14 }, elR:{ flex:112 }, chest:{ side:-4 } })),
     gear:R => [...seat(R, { back:false }), { k:'cyl', r:0.05, a:R('thighs', 0.25, 0.07, -0.05), b:R('thighs', -0.25, 0.07, -0.05) },
       ...tower(0, R('pelvis')[2] - 0.55, 2.2), { k:'lever', pivot:R('shR', -0.1, 0.9, -0.4), to:'haR', pad:0.16, padR:0.02, padAxis:[0, 1, 0] }] },
-  jalon_unilateral_rodilla:{ cam:{ az:-35, el:8 }, dur:3,
+  jalon_unilateral_rodilla:{ cam:{ az:-35, el:8, cy:0.44 }, dur:3,
     keys:rep(merge(KNEEL, { shL:{ abd:20 }, elL:{ flex:20 }, shR:{ flex:160, abd:22 }, elR:{ flex:6 } }),
              merge(KNEEL, { shL:{ abd:20 }, elL:{ flex:20 }, shR:{ flex:14, abd:24, hz:16 }, elR:{ flex:108 } })),
     gear:R => [...column(-0.2, R('root')[2] + 0.75, 2.0), { k:'cable', from:[-0.2, 2.0, R('root')[2] + 0.68], to:'haR', handle:'d', f:1 }] },
-  pullover_polea_rodillas:{ cam:{ az:-80, el:10 }, dur:3,
+  pullover_polea_rodillas:{ cam:{ az:-80, el:10, cy:0.43 }, dur:3,
     keys:rep(merge(KNEEL, { root:{ pitch:42 }, ...both('hip', { flex:48, abd:8 }), chest:{ flex:-6 } }, arms({ flex:178, abd:10 }, { flex:12 })),
              merge(KNEEL, { root:{ pitch:30 }, ...both('hip', { flex:36, abd:8 }), chest:{ flex:8 } }, arms({ flex:42, abd:10 }, { flex:10 }))),
     gear:R => [...column(0, R('head')[2] + 0.75, 1.9), { k:'cable', from:[0, 1.9, R('head')[2] + 0.68], to:'hands', handle:'bar', barLen:0.6, f:1 }] },
@@ -374,8 +363,8 @@ Object.assign(GYM, {
     keys:rep(merge(HALF_KNEEL, { root:{ pitch:10 }, shL:{ flex:30 }, elL:{ flex:70 }, shR:{ flex:78, abd:8 }, elR:{ flex:6 }, chest:{ twist:-10 } }),
              merge(HALF_KNEEL, { root:{ pitch:10 }, shL:{ flex:30 }, elL:{ flex:70 }, shR:{ flex:-12, abd:14, hz:6 }, elR:{ flex:100 }, chest:{ twist:8 } })),
     gear:R => [...column(-0.15, R('hands')[2] + 0.75, 0.75), { k:'cable', from:[-0.15, 0.75, R('hands')[2] + 0.68], to:'haR', handle:'d', f:1 }] },
-  encogimientos_polea:{ cam:{ az:-30, el:8 }, dur:2,
-    keys:rep(merge(STAND, arms({ abd:14 }, { flex:4 })), merge(STAND, arms({ abd:14, up:0.1 }, { flex:4 }), { neck:{ flex:-4 } }), 0.4, 0.8),
+  encogimientos_polea:{ cam:{ az:-30, el:8 }, dur:1.5,
+    keys:rep(merge(STAND, arms({ abd:14 }, { flex:4 })), merge(STAND, arms({ abd:14, up:0.1 }, { flex:4 }), { neck:{ flex:-4 } }), 0.25, 0.6),
     gear:R => [...column(0.62, R('root')[2], 0.12), ...column(-0.62, R('root')[2], 0.12),
       { k:'cable', from:[0.55, 0.12, R('root')[2]], to:'haL', handle:'d' }, { k:'cable', from:[-0.55, 0.12, R('root')[2]], to:'haR', handle:'d' }] },
   jalon_maquina:{ cam:{ az:-40, el:8 }, dur:3, lockY:true,
@@ -479,13 +468,13 @@ Object.assign(GYM, {
       ...tower(0, R('chestF')[2] + 0.6), ...pairLevers(R, [0.02, 0.45, 0.45])] },
 
   // ---------------- ANTEBRAZO ----------------
-  curl_muneca:{ cam:{ az:-75, el:16 }, prop:'db2', dbOff:-0.07, dur:2, lockY:true,
+  curl_muneca:{ cam:{ az:-75, el:16 }, prop:'db2', dbOff:-0.07, dur:1.5, lockY:true,
     keys:rep(merge(SIT, { root:{ pitch:28 } }, arms({ flex:42, abd:4, rot:-90 }, { flex:62 }), both('ha', { flex:-40 })),
-             merge(SIT, { root:{ pitch:28 } }, arms({ flex:42, abd:4, rot:-90 }, { flex:62 }), both('ha', { flex:45 })), 0.3, 0.8),
+             merge(SIT, { root:{ pitch:28 } }, arms({ flex:42, abd:4, rot:-90 }, { flex:62 }), both('ha', { flex:45 })), 0.25, 0.6),
     gear:R => seat(R, { back:false }) },
-  extension_muneca:{ cam:{ az:-75, el:16 }, prop:'db2', dbOff:-0.07, dur:2, lockY:true,
+  extension_muneca:{ cam:{ az:-75, el:16 }, prop:'db2', dbOff:-0.07, dur:1.5, lockY:true,
     keys:rep(merge(SIT, { root:{ pitch:28 } }, arms({ flex:42, abd:4, rot:90 }, { flex:62 }), both('ha', { flex:-35 })),
-             merge(SIT, { root:{ pitch:28 } }, arms({ flex:42, abd:4, rot:90 }, { flex:62 }), both('ha', { flex:40 })), 0.3, 0.8),
+             merge(SIT, { root:{ pitch:28 } }, arms({ flex:42, abd:4, rot:90 }, { flex:62 }), both('ha', { flex:40 })), 0.25, 0.6),
     gear:R => seat(R, { back:false }) },
 });
 
@@ -499,16 +488,16 @@ const HOLD_BACK = arms({ abd:72, flex:10, hz:35 }, { flex:118 });   // manos en 
 
 Object.assign(GYM, {
   // ---------------- CUÁDRICEPS ----------------
-  sentadilla_hack:{ cam:{ az:-70, el:14, zoom:1.7 }, linear:true, dur:3, absY:true,
+  sentadilla_hack:{ cam:{ az:-70, el:14 }, linear:true, dur:3, absY:true,
     keys:guidedSquat(-38, [0.24, 0.4], s => [0.98 - 0.4 * s, 0.18 * s], -20, arms({ flex:20, abd:30 }, { flex:120 })),
     gear:R => { const a = R('back'), d = [0, -0.4, 0.18]; const n = Math.hypot(d[1], d[2]);
       return [{ k:'follow', to:'back', size:[0.42, 0.9, 0.07], off:[0, -0.08, -0.06], rot:[-38, 0, 0], axis:[0, d[1] / n, d[2] / n] },
-        { k:'box', size:[0.7, 0.05, 0.5], at:[0, 0.18, 0.46], rot:[20, 0, 0], f:1 }, { k:'box', size:[0.7, 0.18, 0.6], at:[0, 0.09, 0.46] },
+        { k:'box', size:[0.7, 0.05, 0.5], at:[0, 0.18, 0.46], rot:[-20, 0, 0], f:1 }, { k:'box', size:[0.7, 0.18, 0.6], at:[0, 0.09, 0.46] },
         { k:'cyl', r:0.03, a:[0.3, 0.2, 0.55], b:[0.3, a[1] + 0.9, a[2] - 0.45] }, { k:'cyl', r:0.03, a:[-0.3, 0.2, 0.55], b:[-0.3, a[1] + 0.9, a[2] - 0.45] }]; } },
   sentadilla_pendular:{ cam:{ az:-80, el:10 }, linear:true, dur:3, absY:true,
     keys:guidedSquat(-14, [0.22, 0.32], s => [0.98 - 0.44 * s, -0.06 * s], -8, arms({ flex:30, abd:20 }, { flex:120 })),
     gear:R => [{ k:'lever', pivot:[0, 1.95, -0.75], to:'traps', pad:0.45, padR:0.05, r:0.035 },
-      { k:'box', size:[0.7, 0.05, 0.5], at:[0, 0.17, 0.36], rot:[8, 0, 0] }, { k:'box', size:[0.7, 0.15, 0.6], at:[0, 0.075, 0.36] },
+      { k:'box', size:[0.7, 0.05, 0.5], at:[0, 0.17, 0.36], rot:[-8, 0, 0] }, { k:'box', size:[0.7, 0.15, 0.6], at:[0, 0.075, 0.36] },
       { k:'box', size:[0.12, 2.0, 0.12], at:[0, 1.0, -0.8] }, { k:'box', size:[0.6, 0.04, 0.6], at:[0, 0.02, -0.8] }] },
   sissy_squat:{ cam:{ az:-80, el:10 }, dur:3,
     keys:rep(merge(STAND, { shL:{ flex:60, abd:30 }, elL:{ flex:20 }, ...both('an', { flex:-22 }), ...both('kn', { flex:8 }) }),
@@ -567,24 +556,24 @@ Object.assign(GYM, {
       { k:'follow', to:'footL', size:[0.14, 0.03, 0.3], off:[0, -0.02, 0] }, { k:'follow', to:'footR', size:[0.14, 0.03, 0.3], off:[0, -0.02, 0] }] },
 
   // ---------------- GEMELO ----------------
-  talones_prensa:{ cam:{ az:-84, el:10 }, dur:2, fixY:0.55, keys:(() => {
+  talones_prensa:{ cam:{ az:-84, el:10, zoom:1.3 }, dur:1.5, fixY:0.55, keys:(() => {
       const P = -50, u = [Math.sin(rad(42)), Math.cos(rad(42))];
       const at = (d, toe) => { const ik = legIK(0.55, 0, P, [0.52 + u[0] * d, u[1] * d], toe);
         return merge({ root:{ pitch:P }, neck:{ flex:30 } }, legPose('L', ik, 12), legPose('R', ik, 12), arms({ flex:30, abd:30 }, { flex:30 })); };
-      return rep(at(0.8, -140), at(0.86, -100), 0.3, 0.8); })(),
+      return rep(at(0.8, -140), at(0.86, -100), 0.25, 0.6); })(),
     gear:R => [
       { k:'box', size:[0.48, 0.08, 0.5], at:[0, R('pelvis')[1] - 0.06, R('pelvis')[2] - 0.02], f:1 },
-      { k:'box', size:[0.48, 0.08, 0.85], at:[0, R('pelvis')[1] + 0.26, R('pelvis')[2] - 0.4], rot:[-40, 0, 0], f:1 },
+      { k:'box', size:[0.48, 0.08, 0.85], at:[0, R('pelvis')[1] + 0.26, R('pelvis')[2] - 0.4], rot:[40, 0, 0], f:1 },
       { k:'box', size:[0.36, 0.42, 0.5], at:[0, 0.21, -0.05] }, { k:'box', size:[0.7, 0.05, 2.2], at:[0, 0.025, 0.45] },
       { k:'cyl', r:0.03, a:[0.34, 0.3, 0.2], b:[0.34, 1.45, 1.47] }, { k:'cyl', r:0.03, a:[-0.34, 0.3, 0.2], b:[-0.34, 1.45, 1.47] },
-      { k:'follow', to:'toes', size:[0.62, 0.05, 0.5], off:[0, -0.05, 0.12], rot:[-48, 0, 0], axis:[0, Math.sin(rad(42)), Math.cos(rad(42))] }] },
-  talones_sentado_maquina:{ cam:{ az:-80, el:12 }, dur:2, lockY:true,
+      { k:'follow', to:'toes', size:[0.62, 0.05, 0.5], off:[0, -0.05, 0.12], rot:[48, 0, 0], axis:[0, Math.sin(rad(42)), Math.cos(rad(42))] }] },
+  talones_sentado_maquina:{ cam:{ az:-80, el:12 }, dur:1.5, lockY:true,
     keys:rep(merge(SIT, arms({ flex:30, abd:12 }, { flex:70 }), both('an', { flex:14 })),
-             merge(SIT, arms({ flex:30, abd:12 }, { flex:70 }), both('hip', { flex:97, abd:7 }), both('kn', { flex:86 }), both('an', { flex:-30 })), 0.3, 0.8),
+             merge(SIT, arms({ flex:30, abd:12 }, { flex:70 }), both('hip', { flex:97, abd:7 }), both('kn', { flex:86 }), both('an', { flex:-30 })), 0.25, 0.6),
     gear:R => [...seat(R, { back:false }), { k:'box', size:[0.5, 0.08, 0.22], at:R('toes', 0, -0.1, -0.02) },
       { k:'follow', to:'thighs', size:[0.5, 0.07, 0.18], off:[0, 0.1, 0.06], axis:[0, 1, 0] }, { k:'box', size:[0.08, 0.6, 0.08], at:[0.32, 0.3, R('thighs')[2] + 0.05] }] },
-  talones_smith:{ cam:{ az:-70, el:10 }, dur:2, lift:0.1,
-    keys:rep(merge(STAND, HOLD_BACK, both('an', { flex:4 })), merge(STAND, HOLD_BACK, both('an', { flex:-32 })), 0.3, 0.8),
+  talones_smith:{ cam:{ az:-70, el:10 }, dur:1.5, lift:0.1,
+    keys:rep(merge(STAND, HOLD_BACK, both('an', { flex:4 })), merge(STAND, HOLD_BACK, both('an', { flex:-32 })), 0.25, 0.6),
     gear:() => [{ k:'box', size:[0.6, 0.1, 0.3], at:[0, 0.05, 0.06] }, { k:'bar', at:'traps', len:1.9, plate:0.2, smith:true }] },
 
   // ---------------- ABDOMEN ----------------

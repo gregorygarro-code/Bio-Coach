@@ -18,7 +18,7 @@ export const EX = {
     { t:0,    p:merge(STAND, { shL:{ abd:80, flex:10 }, elL:{ flex:10 }, hipR:{ flex:55 }, knR:{ flex:8 }, anR:{ flex:10 } }) },
     { t:0.75, p:merge(STAND, { shL:{ abd:80, flex:10 }, elL:{ flex:10 }, hipR:{ flex:-30 }, knR:{ flex:15 }, chest:{ flex:6 } }) },
   ]},
-  hip_circles:{ cam:{ az:-30, zoom:1.45 }, linear:true, dur:3, keys:(() => {
+  hip_circles:{ cam:{ az:-30 }, linear:true, dur:3, keys:(() => {
     const hands = { shL:{ abd:36, hz:20, rot:-90 }, shR:{ abd:36, hz:20, rot:-90 }, elL:{ flex:92 }, elR:{ flex:92 }, knL:{ flex:14 }, knR:{ flex:14 } };
     const d = 0.1, n = 8, pts = Array.from({ length:n }, (_, i) => [Math.cos(i / n * 2 * Math.PI) * d, Math.sin(i / n * 2 * Math.PI) * d]);
     return pts.map(([x, z], i) => ({ t:i * 3 / n, p:merge(hands, feet(x, z, 0.19, -0.19, 0.84), { chest:{ side:x * 140, flex:-z * 160 } }) }));
@@ -66,7 +66,7 @@ export const EX = {
       { t:2.75, p:at(0.03, 0.34, -0.2, 1, 0) },
     ];
   })() },
-  ytw:{ cam:{ az:-35, el:38, zoom:1.0 }, dur:3, keys:(() => {
+  ytw:{ cam:{ az:-35, el:38 }, dur:3, keys:(() => {
     const prone = { root:{ pitch:90 }, neck:{ flex:-18 }, anL:{ flex:-60 }, anR:{ flex:-60 }, hipL:{ abd:4 }, hipR:{ abd:4 } };
     const Y = merge(prone, { shL:{ flex:195, abd:35 }, shR:{ flex:195, abd:35 }, elL:{ flex:0 }, elR:{ flex:0 } });
     const T = merge(prone, { shL:{ flex:-12, abd:90 }, shR:{ flex:-12, abd:90 }, elL:{ flex:0 }, elR:{ flex:0 } });
@@ -75,7 +75,7 @@ export const EX = {
   })() },
 
   // ===================== FUNCIONAL / WOD =====================
-  burpee:{ cam:{ az:-72, el:10 }, dur:3, keys:(() => {
+  burpee:{ cam:{ az:-72, el:10, cy:0.44 }, dur:3, keys:(() => {
     const squat = { root:{ pitch:55 }, hipL:{ flex:115 }, hipR:{ flex:115 }, knL:{ flex:120 }, knR:{ flex:120 }, anL:{ flex:22 }, anR:{ flex:22 },
       shL:{ flex:62 }, shR:{ flex:62 }, elL:{ flex:5 }, elR:{ flex:5 } };
     const plank = { root:{ pitch:76, z:-0.32 }, shL:{ flex:76 }, shR:{ flex:76 }, anL:{ flex:-45 }, anR:{ flex:-45 }, neck:{ flex:-8 } };
@@ -103,7 +103,7 @@ export const EX = {
       ['sh' + o]:{ flex:55 }, ['el' + o]:{ flex:90 }, ['sh' + s]:{ flex:-30 }, ['el' + s]:{ flex:80 } });
     return [{ t:0, p:up('L', 'R') }, { t:0.375, p:up('R', 'L') }];
   })() },
-  skater:{ cam:{ az:-12, el:12, zoom:1.2 }, dur:1.5, keys:(() => {
+  skater:{ cam:{ az:-12, el:12 }, dur:1.5, keys:(() => {
     const land = (s, o, x) => ({ root:{ x, pitch:32 }, chest:{ twist:(s === 'L' ? -1 : 1) * 15 },
       ['hip' + s]:{ flex:55, abd:4 }, ['kn' + s]:{ flex:60 }, ['an' + s]:{ flex:15 },
       ['hip' + o]:{ flex:-10, abd:-22 }, ['kn' + o]:{ flex:75 },
@@ -111,7 +111,7 @@ export const EX = {
     const air = { root:{ x:0, air:0.14, pitch:18 }, hipL:{ flex:30 }, hipR:{ flex:30 }, knL:{ flex:40 }, knR:{ flex:40 }, shL:{ flex:20 }, shR:{ flex:20 }, elL:{ flex:30 }, elR:{ flex:30 } };
     return [{ t:0, p:land('L', 'R', 0.38) }, { t:0.375, p:air }, { t:0.75, p:land('R', 'L', -0.38) }, { t:1.125, p:air }];
   })() },
-  jump_rope:{ cam:{ az:-40, zoom:1.15 }, prop:'rope', ropePeriod:0.5, dur:0.5, keys:[
+  jump_rope:{ cam:{ az:-40 }, prop:'rope', ropePeriod:0.5, dur:0.5, keys:[
     { t:0,    p:{ root:{ air:0.07 }, knL:{ flex:12 }, knR:{ flex:12 }, anL:{ flex:-35 }, anR:{ flex:-35 }, shL:{ abd:28, flex:10 }, shR:{ abd:28, flex:10 }, elL:{ flex:70 }, elR:{ flex:70 } } },
     { t:0.25, p:{ root:{ air:0 }, hipL:{ flex:12 }, hipR:{ flex:12 }, knL:{ flex:25 }, knR:{ flex:25 }, anL:{ flex:5 }, anR:{ flex:5 }, shL:{ abd:28, flex:10 }, shR:{ abd:28, flex:10 }, elL:{ flex:70 }, elR:{ flex:70 } } },
   ]},

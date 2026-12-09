@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><title>Landmarks</title>
+<script type="module">
+// Página del banco de pruebas del contador: MediaPipe Pose (el mismo detector y modelo que la app) sobre
+// fotogramas PNG. Devuelve, por fotograma, los 33 puntos [x, y, z, visibilidad] o null.
+import { FilesetResolver, PoseLandmarker } from '/mp/vision_bundle.mjs';
+const fs = await FilesetResolver.forVisionTasks('/mp/wasm');
+const lmk = await PoseLandmarker.createFromOptions(fs, { baseOptions:{ modelAssetPath:'/model/pose_landmarker_lite.task', delegate:'CPU' }, runningMode:'VIDEO', numPoses:1 });
+let T = 0;
+window.landmarks = async (urls) => {
+  const imgs = await Promise.all(urls.map(u => { const im = new Image(); im.src = u; return im.decode().then(() => im); }));
+  const out = [];
+  for(let pass = 0; pass < 2; pass++) for(const im of imgs){      // 1.ª pasada: el seguimiento se estabiliza
+    T += 1000 / 30;
+    const r = lmk.detectForVideo(im, T), lm = r.landmarks && r.landmarks[0];
+    if(pass) out.push(lm ? lm.map(p => [+p.x.toFixed(4), +p.y.toFixed(4), +p.z.toFixed(4), +(p.visibility ?? 1).toFixed(3)]) : null);
+  }
+  return out;
+};
+window.ready = true;
+</script>

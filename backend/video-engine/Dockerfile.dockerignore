@@ -1,0 +1,7 @@
+# Contexto = raíz del repositorio; solo hacen falta backend/video-engine y js/
+**
+!backend/video-engine/**
+!js/**
+backend/video-engine/node_modules
+backend/video-engine/out
+backend/video-engine/.cache

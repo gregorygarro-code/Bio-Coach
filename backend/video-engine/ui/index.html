@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Motor de vídeo</title>
+<style>
+  :root{ --bg:#f7f6f2; --panel:#fff; --ink:#1d1d1f; --muted:#6b6b70; --line:#e4e2dc; --accent:#ff5a1f; --ok:#1f7a4d; --warn:#9a6a00; --bad:#c4382c; }
+  @media (prefers-color-scheme: dark){ :root{ --bg:#151516; --panel:#1e1e20; --ink:#f2f2f2; --muted:#a0a0a6; --line:#333336; } }
+  *{ box-sizing:border-box } body{ margin:0; font:14px/1.45 system-ui, sans-serif; background:var(--bg); color:var(--ink) }
+  header{ padding:16px; border-bottom:1px solid var(--line); display:flex; flex-wrap:wrap; gap:10px; align-items:center }
+  h1{ font-size:18px; margin:0 12px 0 0 } main{ display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:16px; padding:16px }
+  @media (max-width:820px){ main{ grid-template-columns:1fr } }
+  section{ background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px; min-width:0 }
+  table{ width:100%; border-collapse:collapse } td,th{ padding:5px 6px; border-bottom:1px solid var(--line); text-align:left; font-size:13px }
+  tr:hover td{ background:color-mix(in srgb, var(--accent) 6%, transparent); cursor:pointer }
+  .st{ font-size:12px; font-weight:600; padding:2px 8px; border-radius:99px } .ok{ color:var(--ok) } .stale{ color:var(--warn) } .missing{ color:var(--bad) }
+  button{ font:inherit; padding:7px 12px; border-radius:99px; border:1px solid var(--line); background:var(--panel); color:var(--ink); cursor:pointer }
+  button.primary{ background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600 }
+  label{ display:inline-flex; gap:6px; align-items:center; font-size:13px; color:var(--muted) }
+  pre{ white-space:pre-wrap; font-size:12px; max-height:340px; overflow:auto; margin:8px 0 0 } video{ width:100%; border-radius:10px; background:#f9f8f4 }
+  .muted{ color:var(--muted); font-size:12px } input[type=search]{ font:inherit; padding:6px 10px; border-radius:99px; border:1px solid var(--line); background:var(--panel); color:var(--ink) }
+</style>
+</head>
+<body>
+<header>
+  <h1>Motor de vídeo</h1>
+  <input id="q" type="search" placeholder="Filtrar…" />
+  <label><input id="only" type="checkbox" /> solo pendientes</label>
+  <label><input id="pub" type="checkbox" /> publicar en media/3d</label>
+  <label><input id="bench" type="checkbox" /> probar contador</label>
+  <button id="go-sel" class="primary">Generar seleccionados</button>
+  <button id="go-changed">Generar pendientes</button>
+  <span id="sum" class="muted"></span>
+</header>
+<main>
+  <section><table><thead><tr><th><input id="all" type="checkbox" aria-label="Seleccionar todo" /></th><th>Coreografía</th><th>Estado</th><th>Archivo</th></tr></thead><tbody id="rows"></tbody></table></section>
+  <section>
+    <video id="vid" muted loop playsinline autoplay></video>
+    <p id="vid-cap" class="muted">Pulsa una fila para ver su vídeo publicado.</p>
+    <h3 style="margin:12px 0 4px;font-size:15px">Trabajo</h3><div id="job" class="muted">Sin trabajos.</div><pre id="log"></pre>
+  </section>
+</main>
+<script type="module">
+// Si el API exige token (ENGINE_TOKEN), se guarda en esta pestaña (sessionStorage) tras pedirlo una vez.
+const $ = s => document.querySelector(s);
+const LABEL = { ok:'al día', stale:'cambió', missing:'sin publicar' };
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+let token = sessionStorage.getItem('engine-token') || '', data = [], sel = new Set(), jobId = null;
+async function api(path, opts = {}){
+  const r = await fetch(path, { ...opts, headers:{ 'Content-Type':'application/json', ...(token ? { Authorization:'Bearer ' + token } : {}) } });
+  if(r.status === 401){ token = prompt('Token del motor (ENGINE_TOKEN):') || ''; sessionStorage.setItem('engine-token', token); return api(path, opts); }
+  const j = await r.json(); if(!r.ok) throw new Error(j.error || r.status); return j;
+}
+function render(){
+  const q = $('#q').value.toLowerCase(), only = $('#only').checked;
+  const rows = data.filter(d => (!q || d.id.includes(q)) && (!only || d.state !== 'ok'));
+  $('#rows').innerHTML = rows.map(d => `<tr data-id="${esc(d.id)}"><td><input type="checkbox" data-sel="${esc(d.id)}" ${sel.has(d.id) ? 'checked' : ''} aria-label="Seleccionar ${esc(d.id)}" /></td>
+    <td>${esc(d.id)}</td><td><span class="st ${d.state}">${LABEL[d.state]}</span></td><td class="muted">${esc(d.file)}</td></tr>`).join('');
+  const c = k => data.filter(d => d.state === k).length;
+  $('#sum').textContent = `${data.length} coreografías · ${c('ok')} al día · ${c('stale')} cambiaron · ${c('missing')} sin publicar · ${sel.size} seleccionadas`;
+}
+async function load(){ data = (await api('/api/status')).status; render(); }
+$('#rows').addEventListener('click', e => {
+  const cb = e.target.closest('[data-sel]'); if(cb){ cb.checked ? sel.add(cb.dataset.sel) : sel.delete(cb.dataset.sel); render(); return; }
+  const tr = e.target.closest('tr[data-id]'); if(!tr) return;
+  $('#vid').src = `/media/${encodeURIComponent(tr.dataset.id)}.mp4?t=${Date.now()}`; $('#vid-cap').textContent = tr.dataset.id;
+});
+$('#all').addEventListener('change', e => { const vis = [...document.querySelectorAll('[data-sel]')].map(x => x.dataset.sel); vis.forEach(id => e.target.checked ? sel.add(id) : sel.delete(id)); render(); });
+$('#q').addEventListener('input', render); $('#only').addEventListener('change', render);
+async function start(ids){
+  try{ const j = await api('/api/jobs', { method:'POST', body:JSON.stringify({ ids, publish:$('#pub').checked, bench:$('#bench').checked }) }); jobId = j.id; poll(); }
+  catch(err){ $('#job').textContent = err.message; }
+}
+$('#go-sel').onclick = () => sel.size ? start([...sel].join(',')) : ($('#job').textContent = 'Selecciona alguna coreografía.');
+$('#go-changed').onclick = () => start('changed');
+async function poll(){
+  if(!jobId) return;
+  const j = await api('/api/jobs/' + jobId);
+  $('#job').textContent = `${j.id} · ${j.state} · ${j.done}/${j.total}${j.publish ? ' · publicando' : ''}${j.bench ? ' · con banco del contador' : ''}`;
+  $('#log').textContent = j.log.join('\n'); $('#log').scrollTop = 1e9;
+  if(j.state === 'queued' || j.state === 'running') setTimeout(poll, 1000); else load();
+}
+load().catch(err => $('#sum').textContent = err.message);
+</script>
+</body>
+</html>

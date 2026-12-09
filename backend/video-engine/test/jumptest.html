@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#f9f8f4}</style></head>
+<body><script type="module">
+import * as R from './rig.js';
+// CMJ con vuelo exacto T (s): la altura sobre el suelo sigue una parábola (solo gravedad)
+const G = 9.81, T = +(new URLSearchParams(location.search).get('T') || 0.5), v = G * T / 2;
+const hands = { shL:{ abd:42, hz:30, rot:-90 }, shR:{ abd:42, hz:30, rot:-90 }, elL:{ flex:95 }, elR:{ flex:95 } };
+const stand = { ...hands, hipL:{ abd:4 }, hipR:{ abd:4 } };
+const lerp = (A, B, u) => { const o = {}; for(const j of new Set([...Object.keys(A), ...Object.keys(B)])){ o[j] = {}; const a = A[j] || {}, b = B[j] || {};
+  for(const f of new Set([...Object.keys(a), ...Object.keys(b)])) o[j][f] = (a[f] || 0) + ((b[f] || 0) - (a[f] || 0)) * u; } return o; };
+const deep = { ...hands, root:{ pitch:32 }, hipL:{ flex:88, abd:6 }, hipR:{ flex:88, abd:6 }, knL:{ flex:95 }, knR:{ flex:95 }, anL:{ flex:28 }, anR:{ flex:28 } };
+const ext = { ...hands, hipL:{ abd:4 }, hipR:{ abd:4 }, anL:{ flex:-35 }, anR:{ flex:-35 } };
+const sm = u => (1 - Math.cos(Math.PI * Math.min(1, Math.max(0, u)))) / 2;
+// ?rj=N&C=s: serie de N saltos seguidos (10/5) con contacto C entre vuelos
+const Q = new URLSearchParams(location.search), NJ = +(Q.get('rj') || 1), C = +(Q.get('C') || 0.2);
+const t1 = 1.4, t2 = t1 + 0.45, t3 = t2 + 0.28, t4 = t3 + NJ * T + (NJ - 1) * C, t5 = t4 + 0.45;
+const half = lerp(ext, deep, 0.22);
+function pose(t){
+  if(t < t1) return stand;
+  if(t < t2) return lerp(stand, deep, sm((t - t1) / (t2 - t1)));
+  if(t < t3) return lerp(deep, ext, sm((t - t2) / (t3 - t2)));
+  if(t < t4){ const k = Math.floor((t - t3) / (T + C)), u = t - t3 - k * (T + C);
+    if(u > T){ const w = (u - T) / C; return lerp(ext, half, sm(w < 0.5 ? w * 2 : (1 - w) * 2)); }   // contacto rápido
+    const p = lerp(ext, ext, 0); p.root = { ...(p.root || {}), air:v * u - G * u * u / 2 }; return p; }
+  if(t < t5){ const u = (t - t4) / (t5 - t4); return lerp(ext, u < 0.5 ? lerp(ext, deep, 0.6 * sm(u * 2)) : lerp(ext, deep, 0.6 * sm((1 - u) * 2)), 1); }
+  return stand;
+}
+const DUR = Math.max(4.5, t5 + 1.2), N = Math.round(DUR * 100);   // 100 claves por segundo, interpolación lineal
+const EX = { cam:{ az:-60, el:2 }, dur:DUR, linear:true, keys:Array.from({ length:N }, (_, i) => ({ t:i * DUR / N, p:pose(i * DUR / N) })) };
+window.R = R; window.EX = { jumptest:EX }; window.TRUTH = { T, h:G * T * T / 8, NJ, C, rsi:NJ > 1 ? G * T * T / 8 / C : null }; window.ready = true;
+</script></body></html>

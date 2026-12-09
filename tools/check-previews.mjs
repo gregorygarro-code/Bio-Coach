@@ -2,6 +2,7 @@
 // Comprueba que cada ejercicio del catálogo tenga una demostración válida (vídeo 3D en media/3d o
 // animación 2D directa/por alias en js/demos.js) y que media/3d esté completo y coherente.
 // --videos: además verifica con ffprobe que cada MP4/WebM tenga 90 fotogramas de 480×480.
+// --style: compara los vídeos generados con los originales (encuadre, centro, brillo del maniquí y equipo).
 // Sale con código 1 si hay errores (sirve para revisar antes de publicar ejercicios nuevos).
 import fs from 'fs';
 import path from 'path';
@@ -48,6 +49,30 @@ if(process.argv.includes('--videos')){
       const [w, h, n] = out.split(',').map(Number);
       if(w !== 480 || h !== 480 || n !== 90) errors.push(`${id}.${ext}: ${w}×${h}, ${n} fotogramas (se esperan 480×480 y 90)`);
     }catch(err){ errors.push(`${id}.${ext}: no se puede leer (${err.message.split('\n')[0]})`); }
+  }
+}
+
+// --style: cada vídeo debe parecerse a los originales. Rangos medidos en los 103 vídeos originales
+// (rango que cubre ~96 % de ellos; recalibrar con --style-report): encuadre (lo que ocupan cuerpo, equipo de mano y sombra, sumando
+// 6 fotogramas), centro, brillo del maniquí y tono del equipo negro.
+// Solo se revisan los vídeos generados con el motor (backend/video-engine); los originales son la referencia.
+// Los rangos y la medida viven en el motor de vídeo (backend/video-engine/src/quality.mjs): un único sitio.
+const { STYLE, styleOfBuffer } = await import(path.join(ROOT, 'backend/video-engine/src/quality.mjs'));
+const REPORT = process.argv.includes('--style-report');   // imprime las medidas de todos los vídeos (para recalibrar)
+if(process.argv.includes('--style') || REPORT){
+  const vis = ['ex.js', 'ex_gym.js'].map(f => fs.readFileSync(path.join(ROOT, 'backend/video-engine/studio', f), 'utf8')).join('\n');
+  const GENERATED = new Set([...vis.matchAll(/^  ([a-z_0-9]+):\{/gm)].map(m => m[1]));
+  for(const id of INDEX){
+    if(!GENERATED.has(id) && !REPORT) continue;
+    const f = path.join(MEDIA, `${id}.mp4`); if(!fs.existsSync(f)) continue;
+    let buf;
+    try{ buf = execFileSync('ffmpeg', ['-nostdin', '-v', 'error', '-i', f, '-vf', "select='not(mod(n\\,15))'", '-vsync', '0', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { maxBuffer:64 << 20 }); }
+    catch(err){ errors.push(`${id}: no se pudo analizar el estilo`); continue; }
+    const s = styleOfBuffer(buf);
+    if(REPORT){ console.log(JSON.stringify({ id, generated:GENERATED.has(id), ...Object.fromEntries(Object.entries(s).map(([k, v]) => [k, v == null ? null : +v.toFixed(3)])) })); continue; }
+    const bad = Object.entries(STYLE).filter(([k, [a, b]]) => s[k] != null && (s[k] < a || s[k] > b))
+      .map(([k, [a, b]]) => `${k}=${s[k].toFixed(2)} (esperado ${a}-${b})`);
+    if(bad.length) errors.push(`${id}: no coincide con el estilo de los originales: ${bad.join(', ')}`);
   }
 }
 

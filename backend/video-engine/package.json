@@ -1,0 +1,33 @@
+{
+  "name": "grego-video-engine",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Motor de vídeos 3D de ejercicios de Grego Personal Coach: render, control de calidad, publicación y banco de pruebas del contador",
+  "type": "module",
+  "bin": {
+    "video-engine": "cli.mjs"
+  },
+  "scripts": {
+    "status": "node cli.mjs status",
+    "build": "node cli.mjs build changed",
+    "publish": "node cli.mjs build changed --publish",
+    "check": "node cli.mjs check all",
+    "bench": "node cli.mjs bench all",
+    "serve": "node cli.mjs serve"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "three": "0.169.0",
+    "@mediapipe/tasks-vision": "0.10.12"
+  },
+  "peerDependencies": {
+    "playwright": ">=1.45"
+  },
+  "peerDependenciesMeta": {
+    "playwright": {
+      "optional": true
+    }
+  }
+}
