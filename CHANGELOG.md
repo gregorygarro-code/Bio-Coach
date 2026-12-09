@@ -1,5 +1,57 @@
 # Registro de cambios — FitCoach Casa
 
+## Saltos en vivo, contador y técnica para todo el catálogo, motor de vídeo, seguridad (v83)
+
+**Ficha técnica del programa (panel del coach → Propuesta).** Botón «Ficha técnica» con imprimir/PDF: para
+qué está diseñado el plan (objetivo, nivel, equipo, gustos, condiciones), la lógica con que se eligió cada
+ejercicio (multiarticular o de aislamiento, guiado o libre, sin impacto, unilateral, patrón y escalón), la
+dosis, la progresión del bloque, el cardio semanal frente a la recomendación de su condición (p. ej. hígado
+graso: ≥150 min/semana, EASL–EASD–EASO 2024) y frases para explicárselo al cliente, con fuentes.
+
+**Prueba de salto en vivo (panel del coach → Saltos).** La medición con vídeo subido no era práctica: ahora se
+mide en vivo con la cámara, como el contador de repeticiones. El cliente se queda 1 s quieto (la app traza el
+suelo y usa su estatura como escala) y salta: cada salto se añade solo a los intentos con su calidad
+(fiable / aceptable / dudosa). El tiempo de vuelo sale de la parábola de la gravedad ajustada a los pies, con
+precisión menor que un fotograma. Validado con el detector real sobre saltos de altura conocida: 30,4-31,0 cm
+para 30,7 cm reales; 19,5-20,6 para 19,6; 44,7-45,5 para 44,1. Mide CMJ, SJ, CMJ con brazos, CMJ a una pierna,
+saltos con carga y la serie 10/5 (contacto entre saltos: 201 ms y RSI 0,98 frente a 200 ms y 0,98 reales).
+El drop jump sigue por vídeo a cámara lenta (alternativa plegada) y la cámara se apaga al cambiar de pestaña.
+Si la GPU del equipo va lenta, la app pasa sola a la CPU (con GPU por software se medían 7 fps y 38 cm).
+
+**Contador de repeticiones en todos los ejercicios.** Los 25 ejercicios por repeticiones que solo admitían
+conteo manual (encogimientos, poleas, máquinas de cadera y gemelo, muñeca, burpee, arrancada, renegado,
+pullover, rueda, crunch en polea…) tienen ahora contador automático con medidas propias (altura de la mano,
+separación de rodillas o manos, hombro-oreja, flexión del tobillo o de la muñeca, inclinación o giro del tronco).
+El contador es más robusto: filtra los saltos del detector, no cuenta temblores, corrige la deformación de las
+cámaras 16:9 o verticales, sigue el brazo que trabaja en los ejercicios a un brazo y, si la cámara está en ángulo
+y el ángulo visible no llega al umbral pese a hacer el recorrido completo, se adapta a ese recorrido (las medias
+repeticiones siguen sin contar). Probado con el detector real sobre los vídeos del maniquí, con la cámara donde
+la app la pide: cuenta bien el 77 % (antes 38 %); a 45°, el 72 % (antes 41 %).
+
+**Control de técnica nuevo** (aviso en pantalla y por voz, y en el informe de técnica): espalda redondeada en
+sentadillas, bisagras y remos; talones que se despegan; bisagra hecha con las rodillas en el peso muerto rumano;
+impulso del tronco en remos, curls y elevaciones; codos que se adelantan en el curl; elevaciones laterales por
+encima del hombro; hombros encogidos; arqueo lumbar en el press de hombro; rango incompleto respecto a las
+repeticiones anteriores. Cada regla solo se aplica donde la geometría es fiable (p. ej. el valgo de rodilla solo
+de frente y con apoyo simétrico). Las falsas alarmas con técnica correcta bajaron del 31 % al 2 % de los
+ejercicios. Los ejercicios a un brazo piden ahora la cámara del lado del brazo que trabaja.
+
+**Motor de vídeo como aplicación backend (`backend/video-engine`).** CLI, API HTTP con cola de trabajos y panel
+web, render en paralelo, generación incremental (solo lo que cambió, con `media/3d/manifest.json`), controles
+de postura, bucle, formato y estilo antes de publicar, banco de pruebas del contador con el código real de la
+app y Docker. Los 108 vídeos generados se regeneraron con él (108/108 correctos). Corregidos 6 vídeos cuyo bucle
+daba un salto (encogimientos y talones en polea/prensa/máquina/multipower, flexión y extensión de muñeca),
+iluminación y encuadre igualados a los originales en todos.
+
+**Seguridad.** Cabeceras estándar en todas las rutas (CSP, HSTS, nosniff, X-Frame-Options, Referrer-Policy,
+Permissions-Policy con cámara solo para la propia web, COOP), sin scripts en línea, reglas de Firestore más
+estrictas en el alta y archivos internos fuera de la web. Ver `SECURITY.md` (incluye lo que debe activar el
+propietario: restringir la API key, App Check, 2FA).
+
+**Para desarrolladores.** `ARCHITECTURE.md` (mapa de páginas, módulos, datos y flujos), `SECURITY.md` y pruebas
+automáticas sin dependencias: `node --test tests/*.test.mjs` (contador, técnica, salto en vivo, catálogo y
+rutinas). Eliminado código muerto de prevención duplicado en la app del cliente.
+
 ## Guía de ejercicios IPT 2026 y previews 3D de gimnasio (v82)
 - **57 ejercicios nuevos** de la guía que faltaban en la base (el catálogo pasa de 154 a 211):
   - Pecho: press inclinado con mancuernas, press inclinado y declinado en máquina, fondos en paralelas y en máquina.

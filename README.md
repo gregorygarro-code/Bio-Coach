@@ -86,8 +86,9 @@ Puedes **Saltar** o **Terminar** cuando quieras.
 - **Ajustes:** cámara, espejo, modelo, descanso, sonido/voz, **accesibilidad**
   (tamaño de texto, alto contraste, reducir movimiento) y **nivel de dificultad**.
 
-## 🏃 Ejercicios incluidos (47)
-La rutina guiada los **combina automáticamente** según el grupo y el objetivo:
+## 🏃 Ejercicios incluidos (211, todos con vídeo 3D)
+Peso corporal, mancuernas, bandas, barra, landmine, máquinas, poleas, multipower y cardio (incluida la Guía IPT 2026).
+Todo ejercicio por repeticiones tiene **contador automático** y **control de técnica**. Algunos ejemplos:
 - **Tren inferior:** sentadilla, zancadas, peso muerto rumano, puente de glúteo, sentadilla búlgara, sentadilla con salto.
 - **Tren superior:** flexiones, press de hombro, remo inclinado, face pull, elevaciones laterales,
   dominadas, fondos, press de banca, extensión de tríceps, remo al mentón, curl de bíceps, press con impulso.
@@ -102,22 +103,21 @@ La rutina guiada los **combina automáticamente** según el grupo y el objetivo:
 - Toca un día para editar su plan o ver el detalle de lo hecho.
 
 ## 🔒 Privacidad
-El **vídeo se procesa localmente** en tu navegador (nunca sale de tu equipo). Tu
-**perfil y progreso** se guardan solo en este navegador (`localStorage`).
+El **vídeo se procesa localmente** en tu navegador (nunca sale de tu equipo). Con cuenta, el perfil y
+el progreso se guardan en Firestore, protegidos por reglas de acceso (ver `SECURITY.md`); en modo
+invitado, solo en este navegador (`localStorage`).
 
 ## 🧩 Estructura
+Mapa completo del código, datos y flujos: **[`ARCHITECTURE.md`](ARCHITECTURE.md)**. Seguridad: [`SECURITY.md`](SECURITY.md).
 ```
-server.py           · servidor estático local (sin caché) para desarrollo
-index.html          · interfaz
-css/styles.css      · estilos
-js/app.js           · lógica principal (cámara, rutina guiada, calendario, perfil)
-js/exercises.js     · biblioteca + biomecánica + objetivos y generador de rutina
-js/demos.js         · demostraciones animadas
-js/pose.js          · carga del modelo MediaPipe
-js/audio.js         · contador sonoro / temporizador
-js/utils.js         · geometría, suavizado, voz
-js/storage.js       · historial, planes, perfil, progreso, ajustes (localStorage)
-js/api.js           · stub de cuenta (login desactivado por ahora)
+index.html · onboarding.html · trainer_dashboard.html   páginas (app del cliente, alta, panel del coach)
+js/                      módulos ES sin compilación (catálogo, contador, técnica, saltos, panel…)
+media/3d/                vídeos de demostración (los genera backend/video-engine)
+backend/video-engine/    motor de vídeo: render, control de calidad, publicación, banco del contador
+tests/                   pruebas: node --test tests/*.test.mjs
+tools/check-previews.mjs control de demostraciones y estilo de los vídeos
+firebase/                reglas y esquema de Firestore
+server.py · iniciar.bat  servidor local de desarrollo
 ```
 
 ## ⚠️ Aviso

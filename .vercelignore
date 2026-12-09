@@ -7,3 +7,12 @@ CHANGELOG.md
 PUBLICACION.md
 README.md
 tools/
+firebase/
+SECURITY.md
+ARCHITECTURE.md
+tests/
+backend/
+package.json
+package-lock.json
+node_modules/
+media/3d/manifest.json

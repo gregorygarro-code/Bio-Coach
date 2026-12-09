@@ -31,8 +31,10 @@ service cloud.firestore {
     // ---- users ----
     match /users/{userId} {
       allow read: if isSelf(userId) || isCoach();
-      // Alta propia: siempre como cliente.
-      allow create: if isSelf(userId) && request.resource.data.role == 'client';
+      // Alta propia: siempre como cliente, con su propio uid y sin campos extraños.
+      allow create: if isSelf(userId) && request.resource.data.role == 'client'
+                    && request.resource.data.get('uid', userId) == userId
+                    && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'role', 'isApproved', 'createdAt', 'phone', 'photoURL']);
       allow update: if isCoach() || (isSelf(userId) && immutablePrivilege());
       allow delete: if isCoach();
     }
