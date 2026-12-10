@@ -17,8 +17,8 @@
 //  · Músculo: bíceps y tríceps ×0,8 y gemelos ×0,6 (reciben trabajo indirecto o son pequeños); isquiosurales ×0,9;
 //      los músculos de los dos patrones prioritarios del deporte principal ×1,2
 // Por sesión: más de ~10 series de un músculo rinden menos (Pelland 2024): mejor repartirlas en 2 días.
-import { EXERCISES, getExercise, mainSeconds, workOf, blockSizeOf, stepDose, tierOf, LEVEL_TIER } from './exercises.js?v=93';
-import { sportProfile } from './sports.js?v=93';
+import { EXERCISES, getExercise, mainSeconds, workOf, blockSizeOf, stepDose, tierOf, LEVEL_TIER, variantKey } from './exercises.js?v=94';
+import { sportProfile } from './sports.js?v=94';
 
 export const MUSCLES = ['Pectoral', 'Espalda', 'Deltoides', 'Bíceps', 'Tríceps', 'Cuádriceps', 'Isquiosurales', 'Glúteo', 'Gemelos'];
 export const MUSCLE_GROUP = { Pectoral:'upper', Espalda:'upper', Deltoides:'upper', 'Bíceps':'upper', 'Tríceps':'upper',
@@ -76,7 +76,8 @@ export function volumeTargets({ mode = 'composicion', zone = 'progreso', level =
     else if(mode === 'salud'){ base = [Math.min(base[0], 6), Math.min(base[1], 12)]; why.push('Salud: ACSM, 2-4 series por grupo muscular 2-3 días por semana (6-12).'); }
     else if(mode === 'clinico'){ base = [4, 8]; why.push('Clínico: 4-8 series, con la reserva y los descansos de su población.'); }
     const B = { adaptacion:[0.75, 'adaptación'], fuerza:[0.8, 'fuerza máxima'], transferencia:[0.7, 'transferencia'], puesta:[0.5, 'puesta a punto'] }[block];
-    if(B && (progreso || block === 'puesta')){ f *= B[0]; why.push(`Bloque de ${B[1]} ×${String(B[0]).replace('.', ',')}.`); }
+    // Adaptación en hipertrofia (composición): sin recorte de volumen; el bloque sigue con más reserva (RIR) para la técnica
+    if(B && (progreso || block === 'puesta') && !(block === 'adaptacion' && mode === 'composicion')){ f *= B[0]; why.push(`Bloque de ${B[1]} ×${String(B[0]).replace('.', ',')}.`); }
   }
   const prof = sportRole === 'principal' && sport ? sportProfile(sport) : null;
   const prio = new Set(prof ? prof.patterns.slice(0, 2).flatMap(p => PATTERN_MUSCLES[p] || []) : []);
@@ -113,10 +114,11 @@ export const templateSeconds = t => (t.nonMainSec || 0) + mainSeconds(t.steps.fi
 // los primeros, los preferidos (aislamiento para los músculos pequeños, multiarticular para los grandes)
 function candidates(m, t){
   const pk = t.pick || {}, caps = new Set(pk.caps || []), ex = new Set(pk.exclude || []), used = new Set(t.steps.map(s => s.id));
+  const keys = new Set(t.steps.filter(s => s.phase === 'main').map(s => variantKey(s.id)));
   const maxTier = ((LEVEL_TIER[pk.level] || LEVEL_TIER.intermedio).max || 4) + 1;
   const small = ['Bíceps', 'Tríceps', 'Gemelos', 'Deltoides'].includes(m);
   const gear = e => e.equipment.some(k => k !== 'bodyweight' && caps.has(k)) ? 1 : 0;
-  return EXERCISES.filter(e => !e.dup && !e.technical && !e.explosive && !ex.has(e.id) && !used.has(e.id) && e.type !== 'hold'
+  return EXERCISES.filter(e => !e.dup && !e.technical && !e.explosive && !ex.has(e.id) && !used.has(e.id) && !keys.has(variantKey(e)) && e.type !== 'hold'
       && (e.group === t.group || e.group === 'full' || e.group === 'prevencion' || t.group === 'full') && e.equipment.some(k => caps.has(k))
       && primaryOf(e.id) === m && (tierOf(e.id) || 0) <= maxTier)
     // con material (si lo hay) antes que peso corporal, salvo que no haya otro
@@ -134,6 +136,10 @@ function newStep(ex, t, sets){
   if(d.restMax) st.restMax = d.restMax;
   return st;
 }
+// Un ejercicio de aislamiento no lleva más series que los básicos (multiarticulares) de su sesión
+const isoOk = (t, st, extra = 1) => { const e = getExercise(st.id); if(!e || !e.isolation) return true;
+  const comp = Math.max(0, ...t.steps.filter(x => x.phase === 'main' && x !== st && !(getExercise(x.id) || {}).isolation).map(x => x.sets || 1));
+  return (st.sets || 1) + extra <= Math.max(2, comp); };
 const perSession = (t, m) => (t.steps || []).filter(s => s.phase === 'main').reduce((a, s) => a + (musclesOf(s.id).find(x => x.m === m) || { w: 0 }).w * (s.sets || 1), 0);
 // No se tocan: el primer ejercicio de la sesión (el principal del día) ni los ejercicios del deporte
 const fixed = (t, st) => /^Específico/.test(st.fn || '') || t.steps.find(x => x.phase === 'main') === st;
@@ -196,6 +202,9 @@ export function balanceTemplates(templates, targets, minutes, { only = null } = 
   const okSecondary = (v, id, sets) => musclesOf(id).every(x => x.w === 1 || v[x.m].sets + x.w * sets <= T(x.m).max);
   for(let guard = 0; guard < 80; guard++){
     const v = volumeOf(templates); let changed = false;
+    // 0) Aislamiento con más series que los básicos de su sesión: baja una (la sesión gana orden; el volumen se recompone después)
+    const iso = rows().find(({ t, st }) => (st.sets || 1) > 2 && !isoOk(t, st, 0));
+    if(iso){ iso.st.sets--; log.push(`−1 serie en ${name(iso.st.id)} (el aislamiento no supera a los básicos)`); continue; }
     // 1) Sobra
     for(const m of MUSCLES){
       if(v[m].sets <= T(m).max) continue;
@@ -210,9 +219,10 @@ export function balanceTemplates(templates, targets, minutes, { only = null } = 
     const short = MUSCLES.filter(m => can[m] && !T(m).optional && v[m].sets < T(m).min).sort((a, b) => v[a].sets / T(a).min - v[b].sets / T(b).min);
     // 2) Suma una serie
     for(const m of short){
-      const c = rows().filter(({ t, st }) => st.mode === 'reps' && (st.sets || 1) < 4 && primaryOf(st.id) === m && okSecondary(v, st.id, 1)
+      const c = rows().filter(({ t, st }) => st.mode === 'reps' && (st.sets || 1) < 4 && primaryOf(st.id) === m && okSecondary(v, st.id, 1) && isoOk(t, st)
           && fits(t, t.steps.map(s => s === st ? { ...s, sets: (s.sets || 1) + 1 } : s)))
-        .sort((a, b) => perSession(a.t, m) - perSession(b.t, m) || templateSeconds(a.t) - templateSeconds(b.t) || a.st.sets - b.st.sets)[0];
+        .sort((a, b) => !!(getExercise(a.st.id) || {}).isolation - !!(getExercise(b.st.id) || {}).isolation
+          || perSession(a.t, m) - perSession(b.t, m) || templateSeconds(a.t) - templateSeconds(b.t) || a.st.sets - b.st.sets)[0];
       if(c){ c.st.sets = (c.st.sets || 1) + 1; changed = true; log.push(`+1 serie en ${name(c.st.id)} (${m} por debajo del objetivo)`); break; }
     }
     if(changed) continue;
@@ -252,7 +262,7 @@ export function balanceTemplates(templates, targets, minutes, { only = null } = 
       .sort((a, b) => (SIZE[a] || 1) < (SIZE[b] || 1) ? 1 : (SIZE[a] || 1) > (SIZE[b] || 1) ? -1 : v[a].sets / T(a).max - v[b].sets / T(b).max);
     const capOf = id => { const e = getExercise(id); return e && e.isolation ? 3 : 4; };
     for(const m of low){
-      const c = rows().filter(({ t, st }) => st.mode === 'reps' && (st.sets || 1) < capOf(st.id) && primaryOf(st.id) === m && okSecondary(v, st.id, 1)
+      const c = rows().filter(({ t, st }) => st.mode === 'reps' && (st.sets || 1) < capOf(st.id) && primaryOf(st.id) === m && okSecondary(v, st.id, 1) && isoOk(t, st)
           && templateSeconds({ ...t, steps: t.steps.map(s => s === st ? { ...s, sets: (s.sets || 1) + 1 } : s) }) <= minutes * 60)
         .sort((a, b) => perSession(a.t, m) - perSession(b.t, m) || a.st.sets - b.st.sets)[0];
       if(c){ c.st.sets = (c.st.sets || 1) + 1; changed = true; log.push(`+1 serie en ${name(c.st.id)} (sobra tiempo: ${m} hacia el centro de su rango)`); break; }
@@ -264,7 +274,7 @@ export function balanceTemplates(templates, targets, minutes, { only = null } = 
       for(const t of templates.filter((t, i) => editable(i) && trains(m, t.group))){
         const give = t.steps.filter(st => st.phase === 'main' && st.mode === 'reps' && (st.sets || 1) > 2 && SIZE[primaryOf(st.id)] && v[primaryOf(st.id)].sets - 1 >= T(primaryOf(st.id)).min)
           .sort((a, b) => b.sets - a.sets)[0];
-        const take = t.steps.filter(st => st.phase === 'main' && st.mode === 'reps' && (st.sets || 1) < capOf(st.id) && primaryOf(st.id) === m && okSecondary(v, st.id, 1))
+        const take = t.steps.filter(st => st.phase === 'main' && st.mode === 'reps' && (st.sets || 1) < capOf(st.id) && primaryOf(st.id) === m && okSecondary(v, st.id, 1) && isoOk(t, st))
           .sort((a, b) => a.sets - b.sets)[0];
         if(!give || !take) continue;
         const steps = t.steps.map(s => s === give ? { ...s, sets: s.sets - 1 } : s === take ? { ...s, sets: (s.sets || 1) + 1 } : s);

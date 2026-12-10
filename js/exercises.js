@@ -1,6 +1,6 @@
 // ===== Biblioteca de ejercicios + motor biomecánico =====
-import { LM, angle, angleFromVertical, midpoint, vis, clamp, X } from './utils.js?v=93';
-import { sportProfile } from './sports.js?v=93';
+import { LM, angle, angleFromVertical, midpoint, vis, clamp, X } from './utils.js?v=94';
+import { sportProfile } from './sports.js?v=94';
 
 // --- helpers de ángulos sobre landmarks ---
 function tri(lm, a, b, c){
@@ -1888,6 +1888,13 @@ export function suggestRoutine(group, equip){
 }
 
 export function getExercise(id){ return EXERCISES.find(e=>e.id===id); }
+// Variante de un mismo ejercicio (nombre sin el implemento): «Hip thrust» y «Hip thrust en multipower» son el mismo.
+// Solo cuenta si quedan 2 palabras o más (así «Press con mancuernas» no choca con otros press).
+export function variantKey(idOrEx){
+  const e = typeof idOrEx === 'string' ? getExercise(idOrEx) : idOrEx; if(!e) return '';
+  const k = e.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\(.*?\)/g, ' ').split(/ (?:en|con) /)[0].replace(/\s+/g, ' ').trim();
+  return k.split(' ').length >= 2 ? k : e.id;
+}
 
 // ===== Estructura de la sesión: la fuerza es la prioridad =====
 // Bloques de fuerza en circuito de 3 ejercicios: 20 s entre estaciones y descanso de 90-120 s entre vueltas
@@ -2070,7 +2077,7 @@ export const LADDERS = {
   squat: [['chair_squat','squat','trx_squat'], ['sentadilla_copa','landmine_squat'], ['sentadilla_sumo'], ['sentadilla_smith','prensa_piernas'], ['front_squat','sentadilla_trasera']],
   lunge: [['lunge'], ['step_ups_peso','landmine_reverse_lunge'], ['bulgarian'], [], []],
   hinge: [['glute_bridge'], ['rdl','hip_thrust','landmine_rdl','pull_through_polea','single_leg_bridge'], ['single_leg_dl','swing'], ['peso_muerto_hexagonal','buenos_dias'], ['peso_muerto_convencional']],
-  hpush: [['wall_pushup'], ['pushup','press_pecho_maquina','landmine_chest_press'], ['press_mancuernas','press_banca_smith'], ['bench','press_banca_inclinado'], ['press_banca_cerrado','press_banca_declinado','dip']],
+  hpush: [['wall_pushup','press_pecho_maquina'], ['pushup','landmine_chest_press'], ['press_mancuernas','press_banca_smith'], ['bench','press_banca_inclinado'], ['press_banca_cerrado','press_banca_declinado','dip']],
   vpush: [['press_hombros_sentado'], ['landmine_press'], ['ohp'], ['push_press'], []],
   hpull: [['trx_row','remo_polea_baja'], ['remo_soporte_pecho','row'], ['remo_una_mano','landmine_row'], ['landmine_meadows_row','remo_barra_hexagonal','renegade_row'], ['remo_pendlay']],
   vpull: [['jalon_pecho'], [], [], ['pullup'], []],
@@ -2629,6 +2636,8 @@ function buildPlanInner(group, equip, minutes, opts={}){
     if(!has){ const add = pool.find(e=>wantIds.includes(e.id) && !mainList.some(m=>m.id===e.id)); if(add && mainList.length) mainList[mainList.length-1]=add; }
   }
   for(const ex of mainList){
+    // Sin repetir variante en la misma sesión (dos hip thrust, dos press de banca…)
+    if(steps.some(s => s.phase === 'main' && variantKey(s.ex) === variantKey(ex))) continue;
     let st;
     const dose = blockDose(ex, exerciseDosing(ex, level), block, role, level, equip);
     if(ex.type==='hold'){

@@ -1,5 +1,17 @@
 # Registro de cambios — FitCoach Casa
 
+## Casos del quiz con objetivo hipertrofia: selección y adaptación (v94)
+- **Sin variantes repetidas en una sesión.** Hip thrust y hip thrust en multipower, o press de banca y press de banca
+  en Smith, son el mismo ejercicio (`variantKey`). Ni el generador ni el ajuste de volumen los repiten.
+- **En gimnasio, con carga antes que peso corporal.** El press de pecho en máquina pasa al primer escalón del empuje
+  horizontal. Un principiante con máquinas ya no recibe flexión en pared, y una valoración baja de flexiones sigue
+  bajando el escalón.
+- **El aislamiento no lleva más series que los básicos de su sesión.** Si falta volumen de un músculo pequeño, se
+  añade otro día en vez de cargar una sola sesión. El ajuste prefiere sumar series a los multiarticulares.
+- **Adaptación sin recorte de volumen en hipertrofia.** Un principiante con objetivo de hipertrofia o estética sigue
+  empezando por la adaptación (más reserva, técnica), pero con su volumen completo: 8-12 series por músculo grande en
+  vez de 6-9. En salud el recorte se mantiene.
+
 ## Prueba con los casos del quiz: tres fallos corregidos (v93)
 La prueba con los dos casos del Quiz 2 (Javier: 45 años, nunca ha entrenado, full body; Melissa: 19 años, 2 años
 entrenando, pierna) mostró tres fallos:

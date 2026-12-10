@@ -1,23 +1,23 @@
 // Panel del coach · un solo coach (rol 'coach' o 'admin', asignado en la consola de Firebase).
 // Expediente del cliente, programa (lo que usa la app del cliente), planes asignados,
 // valoración del estado físico y guía de nutrición.
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=93';
-import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL } from './exercises.js?v=93';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=94';
+import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL } from './exercises.js?v=94';
 import { EQUIPMENT_DETAIL, capsFromDetail, buildGuidedPlan, OBJECTIVES, DEFAULT_OBJECTIVE, POPULATIONS,
-         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL, EXERCISES, stepDose, METHODS } from './exercises.js?v=93';
-import * as V from './volume.js?v=93';
-import { injuriesToExclude } from './generator.js?v=93';
-import * as C from './coach_calc.js?v=93';
-import * as IQ from './intake.js?v=93';
-import * as PP from './proposal.js?v=93';
-import * as HB from './habits.js?v=93';
-import * as MN from './menu.js?v=93';
-import * as NV from './nutri_view.js?v=93';
-import * as A from './assess.js?v=93';
-import { mountJumpLab } from './jumplab_ui.js?v=93';
-import { buildFicha, fichaHTML } from './ficha.js?v=93';
-import * as CS from './cascade.js?v=93';
-import { SPORTS, FAMILIES, SPORT_ORDER } from './sports.js?v=93';
+         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL, EXERCISES, stepDose, METHODS } from './exercises.js?v=94';
+import * as V from './volume.js?v=94';
+import { injuriesToExclude } from './generator.js?v=94';
+import * as C from './coach_calc.js?v=94';
+import * as IQ from './intake.js?v=94';
+import * as PP from './proposal.js?v=94';
+import * as HB from './habits.js?v=94';
+import * as MN from './menu.js?v=94';
+import * as NV from './nutri_view.js?v=94';
+import * as A from './assess.js?v=94';
+import { mountJumpLab } from './jumplab_ui.js?v=94';
+import { buildFicha, fichaHTML } from './ficha.js?v=94';
+import * as CS from './cascade.js?v=94';
+import { SPORTS, FAMILIES, SPORT_ORDER } from './sports.js?v=94';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];

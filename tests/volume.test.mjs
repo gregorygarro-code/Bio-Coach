@@ -142,3 +142,23 @@ test('programación normal: los casos del quiz quedan en rango semanal', () => {
   // Melissa: cada día de pierna con flexión de rodilla
   for(const s of melissa.sessions.filter(s => s.group === 'lower')) assert.ok(s.steps.some(x => ['curl_femoral', 'curl_femoral_sentado', 'nordic_curl'].includes(x.id)), s.key);
 });
+
+test('selección: sin variantes repetidas, con carga en gimnasio y el aislamiento no supera a los básicos; adaptación sin recorte en hipertrofia', async () => {
+  const { variantKey, getExercise } = await import('../js/exercises.js');
+  assert.equal(variantKey('hip_thrust'), variantKey('hip_thrust_smith'));
+  assert.notEqual(variantKey('sentadilla_copa'), variantKey('sentadilla_hack'));
+  const javier = proposalFor({ age: 45, sex: 'M', level: 'principiante', objective: 'hipertrofia', minutes: 60, equipment: GYM });
+  const melissa = proposalFor({ age: 19, sex: 'F', level: 'intermedio', objective: 'hipertrofia', daysPerWeek: 4, minutes: 60, equipment: GYM });
+  for(const p of [javier, melissa]) for(const s of p.sessions){
+    const main = s.steps.filter(x => x.phase === 'main');
+    const keys = main.map(x => variantKey(x.id));
+    assert.equal(new Set(keys).size, keys.length, `${s.key}: ${keys}`);
+    const comp = Math.max(...main.filter(x => !getExercise(x.id).isolation).map(x => x.sets));
+    for(const x of main.filter(x => getExercise(x.id).isolation)) assert.ok(x.sets <= Math.max(2, comp), `${s.key}: ${x.id} ${x.sets} > ${comp}`);
+  }
+  assert.ok(!javier.sessions.some(s => s.steps.some(x => x.id === 'wall_pushup')), 'en gimnasio, press en máquina antes que flexión en pared');
+  // Principiante con hipertrofia: el bloque de adaptación no recorta el volumen (8-12 en músculos grandes)
+  assert.equal(javier.block, 'adaptacion');
+  assert.deepEqual([javier.volume.targets.muscles.Pectoral.min, javier.volume.targets.muscles.Pectoral.max], [8, 12]);
+  assert.ok(volumeTargets({ mode: 'salud', zone: 'progreso', level: 'principiante', block: 'adaptacion' }).muscles.Pectoral.max < 12, 'en salud sí recorta');
+});
