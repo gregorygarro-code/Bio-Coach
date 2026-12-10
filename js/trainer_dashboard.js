@@ -1,22 +1,23 @@
 // Panel del coach · un solo coach (rol 'coach' o 'admin', asignado en la consola de Firebase).
 // Expediente del cliente, programa (lo que usa la app del cliente), planes asignados,
 // valoración del estado físico y guía de nutrición.
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=91';
-import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL } from './exercises.js?v=91';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=92';
+import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL } from './exercises.js?v=92';
 import { EQUIPMENT_DETAIL, capsFromDetail, buildGuidedPlan, OBJECTIVES, DEFAULT_OBJECTIVE, POPULATIONS,
-         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL } from './exercises.js?v=91';
-import { injuriesToExclude } from './generator.js?v=91';
-import * as C from './coach_calc.js?v=91';
-import * as IQ from './intake.js?v=91';
-import * as PP from './proposal.js?v=91';
-import * as HB from './habits.js?v=91';
-import * as MN from './menu.js?v=91';
-import * as NV from './nutri_view.js?v=91';
-import * as A from './assess.js?v=91';
-import { mountJumpLab } from './jumplab_ui.js?v=91';
-import { buildFicha, fichaHTML } from './ficha.js?v=91';
-import * as CS from './cascade.js?v=91';
-import { SPORTS, FAMILIES, SPORT_ORDER } from './sports.js?v=91';
+         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL, EXERCISES, stepDose, METHODS } from './exercises.js?v=92';
+import * as V from './volume.js?v=92';
+import { injuriesToExclude } from './generator.js?v=92';
+import * as C from './coach_calc.js?v=92';
+import * as IQ from './intake.js?v=92';
+import * as PP from './proposal.js?v=92';
+import * as HB from './habits.js?v=92';
+import * as MN from './menu.js?v=92';
+import * as NV from './nutri_view.js?v=92';
+import * as A from './assess.js?v=92';
+import { mountJumpLab } from './jumplab_ui.js?v=92';
+import { buildFicha, fichaHTML } from './ficha.js?v=92';
+import * as CS from './cascade.js?v=92';
+import { SPORTS, FAMILIES, SPORT_ORDER } from './sports.js?v=92';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -111,6 +112,7 @@ function initStatic(){
   $('#nu-formula').innerHTML = Object.entries(C.FORMULAS).map(([k, l]) => opt(k, l)).join('');
   $('#nu-activity').innerHTML = C.ACTIVITY.map(a => opt(a.id, a.label)).join('');
   $('#nu-phase').innerHTML = Object.entries(C.PHASES).map(([k, p]) => opt(k, p.label)).join('');
+  $('#nu-strategy').innerHTML = Object.entries(C.STRATEGIES).map(([k, x]) => opt(k, x.label)).join('');
 
   $$('#cp-pops [data-pop]').forEach(b => b.onclick = () => { b.classList.toggle('on'); renderPopNotes(); });
   $$('#cp-likes [data-like]').forEach(b => b.onclick = () => b.classList.toggle('on'));
@@ -133,7 +135,10 @@ function initStatic(){
   $$('[data-pane="eval"] input, [data-pane="eval"] textarea').forEach(el => el.addEventListener('input', renderEvalOut));
   $$('[data-pane="nut"] input, [data-pane="nut"] select').forEach(el => el.addEventListener('input', renderNutOut));
   $$('[data-pane="nut"] select').forEach(el => el.addEventListener('change', renderNutOut));
-  $('#nu-phase').addEventListener('change', () => { $('#nu-prot').value = C.PHASES[$('#nu-phase').value].prot; nuAdj = null; renderNutOut(); });
+  $('#nu-phase').addEventListener('change', () => { const ph = $('#nu-phase').value; $('#nu-prot').value = C.defaultProtein(ph, { vegan: isVegan() }); $('#nu-fat').value = C.defaultFat(ph); nuAdj = null; renderNutOut(); });
+  $('#nu-refeed').addEventListener('change', renderNutOut);
+  // Ayuno 16/8: 3 comidas en la ventana de 8 horas
+  $('#nu-strategy').addEventListener('change', () => { if($('#nu-strategy').value === 'ayuno' && mn.mealCount > 3){ mn.mealCount = 3; mn.dishes = MN.stylePicks(mn.style === 'custom' ? 'tradicional' : mn.style, mn.exclude, 3); } renderNutOut(); });
 }
 function selectPane(p){
   $$('.td-tabs .tab').forEach(t => t.classList.toggle('active', t.dataset.pane === p));
@@ -376,8 +381,9 @@ function generate(){
     goal, level: cp.level, age: cp.age, sex: cp.sex,
     exclude: injuriesToExclude(cp.injuries || []),
     finisher: $('#pl-finisher').value, cardio: $('#pl-cardio').value, objective: cp.objective, populations: cp.populations || [],
+    method: $('#pl-method').value || 'auto',
   });
-  draft = { steps: plan.steps.map(s => ({ ...s })), notes: plan.notes || [], estMin: plan.estMin, goal };
+  draft = { steps: plan.steps.map(s => ({ ...s })), notes: plan.notes || [], estMin: plan.estMin, goal, method: plan.method };
   if(!$('#pl-title').value.trim()){
     const o = OBJECTIVES[cp.objective];
     $('#pl-title').value = `Plan de tu coach${o ? ' · ' + o.label : ''}`;
@@ -401,7 +407,7 @@ function renderDraft(){
   const box = $('#pl-preview');
   if(!draft || !draft.steps.length){ box.innerHTML = '<p class="muted small">No hay ejercicios con este equipo y estas restricciones.</p>'; show('#pl-send-box', false); return; }
   $('#pl-notes').innerHTML = (draft.notes || []).map(n => `<p class="td-flag">${esc(n)}</p>`).join('')
-    + (draft.estMin ? `<p class="td-hint">Duración estimada: ~${draft.estMin} min · ${draft.steps.length} ejercicios</p>` : '');
+    + (draft.estMin ? `<p class="td-hint">Duración estimada: ~${draft.estMin} min · ${draft.steps.length} ejercicios · ${esc((METHODS[draft.method] || METHODS.circuito).label)}</p>` : '');
   let html = '<div class="td-step-head"><span>Ejercicio</span><span>Series</span><span>Reps / seg</span><span>Desc. (s)</span><span></span></div>', last = '';
   draft.steps.forEach((s, i) => {
     if(s.phase !== last){ html += `<div class="td-phase">${esc(PHASE_LABEL[s.phase] || s.phase)}</div>`; last = s.phase; }
@@ -430,14 +436,14 @@ const serializeStep = s => clean({
   secs: s.mode === 'hold' ? s.secs : undefined,
   rest: s.rest, rir: s.rir, cat: s.cat, fn: s.fn, fmt: s.fmt,
 });
-async function assignPlan(steps, { title, dates, estMin, goal, notes }, msg = $('#pl-msg')){
+async function assignPlan(steps, { title, dates, estMin, goal, notes, method }, msg = $('#pl-msg')){
   msg.textContent = 'Asignando…';
   try{
     for(const date of dates){
       await M.setDoc(M.doc(M.db, 'clients_dossier', cur.id, 'assigned_plans', date), clean({
         planId: date, date, clientId: cur.id, trainerId: meUid, title: title || 'Plan de tu coach',
         goal: goal || 'progreso', objective: cur.cp.objective, minutes: +$('#pl-minutes').value, estMin,
-        steps, notes: notes || [], status: 'publicado', createdAt: Date.now(),
+        steps, notes: notes || [], method: METHODS[method] ? method : 'circuito', status: 'publicado', createdAt: Date.now(),
       }));
     }
     msg.textContent = `Plan asignado: ${dates.join(', ')}.`;
@@ -448,7 +454,7 @@ $('#pl-send').onclick = () => {
   if(!draft || !draft.steps.length) return;
   const base = $('#pl-date').value || todayKey(), n = +$('#pl-repeat').value || 1;
   const dates = Array.from({ length:n }, (_, i) => addDays(base, i * 7));
-  assignPlan(draft.steps.map(serializeStep), { title: $('#pl-title').value.trim(), dates, estMin: draft.estMin, goal: draft.goal, notes: draft.notes });
+  assignPlan(draft.steps.map(serializeStep), { title: $('#pl-title').value.trim(), dates, estMin: draft.estMin, goal: draft.goal, notes: draft.notes, method: draft.method });
 };
 async function loadPlans(){
   const box = $('#pl-list');
@@ -488,7 +494,7 @@ $('#td-plan-send').onclick = () => {
   const unknown = steps.filter(s => !getExercise(s.id)).map(s => s.id);
   if(unknown.length){ $('#pj-msg').textContent = 'Ejercicios desconocidos: ' + unknown.join(', '); return; }
   const base = $('#pj-date').value || todayKey(), n = +$('#pj-repeat').value || 1;
-  assignPlan(steps, { title: $('#pj-title').value.trim() || 'Plan del coach', dates: Array.from({ length: n }, (_, i) => addDays(base, i * 7)) }, $('#pj-msg'));
+  assignPlan(steps, { title: $('#pj-title').value.trim() || 'Plan del coach', dates: Array.from({ length: n }, (_, i) => addDays(base, i * 7)), method: $('#pj-method').value }, $('#pj-msg'));
 };
 
 // ---------- Propuesta de programación: sugerir → revisar → aprobar y publicar ----------
@@ -526,6 +532,7 @@ function renderCascade(){
 }
 function setPropControls(p){
   $('#pp-start').value = p ? p.start : PP.nextMonday();
+  $('#pp-method').value = p && p.method ? p.method : '';
   $('#pp-block').value = p && p.block && p.blockManual ? p.block : '';
   const C = cascadeFor(effectiveProgram(), $('#pp-start').value);
   $('#pp-weeks').value = String(p ? p.weeks : Math.min(8, Math.max(1, C.block ? C.block.weeksLeft : 4)));
@@ -555,7 +562,7 @@ function buildFromControls(){
   if(!weekdays.length){ $('#pp-msg').textContent = 'Elige al menos un día.'; return null; }
   const manual = $('#pp-block').value, block = manual || (C.block && C.block.type) || null;
   const cp = { ...C.program, block };
-  const p = PP.buildProposal(cp, { start, weeks: +$('#pp-weeks').value, weekdays, exclude: injuriesToExclude(cp.injuries || []) });
+  const p = PP.buildProposal(cp, { start, weeks: +$('#pp-weeks').value, weekdays, exclude: injuriesToExclude(cp.injuries || []), method: $('#pp-method').value });
   // Para fijar el macrociclo al aprobar el primer bloque (y rehacerlo si cambian objetivo, deporte, fecha o temporada)
   Object.assign(p, { blockManual: !!manual, macroKey: C.macroKey, macroStart: C.macro.start, macroAdapt: C.adapt, cascadeMode: C.mode,
     flags: C.flags.map(f => f.text) });
@@ -578,7 +585,7 @@ $('#pp-gen').onclick = () => {
   const p = buildFromControls(); if(!p) return;
   review = p; renderReview(); $('#pp-msg').textContent = 'Nueva sugerencia generada (aún sin guardar).';
 };
-function sessionStepsHTML(s, si){
+function sessionStepsHTML(s, si, ro = false){
   let html = '<div class="td-step-head"><span>Ejercicio</span><span>Series</span><span>Reps / seg</span><span>Desc. (s)</span><span></span></div>', last = '';
   s.steps.forEach((st, k) => {
     const ex = getExercise(st.id) || { name: st.id, emoji: '' };
@@ -586,8 +593,9 @@ function sessionStepsHTML(s, si){
     const hold = st.mode === 'hold';
     const pat = st.phase === 'main' && (st.pat || patternOf(st.id)), lvl = pat && tierOf(st.id);
     const meta = [pat && `${PATTERN_LABEL[pat]} · escalón ${lvl}`, st.fmt && st.fmt.label, st.cat, st.rir && 'RIR ' + st.rir, !st.fmt && st.fn, ...(st.phase === 'main' ? methodTags(ex) : [])].filter(Boolean).join(' · ');
+    const sw = !ro && (st.phase === 'main' || st.phase === 'core') ? `<button type="button" class="sw" data-swap="${si}:${k}">⇄ Cambiar</button>` : '';
     html += `<div class="td-step" data-s="${si}" data-k="${k}">
-      <span class="nm">${ex.emoji || ''} ${esc(ex.name)}<small>${esc(meta)}</small></span>
+      <span class="nm">${ex.emoji || ''} ${esc(ex.name)}<small>${esc(meta)}</small>${sw}</span>
       <input type="number" min="1" max="10" data-f="sets" value="${st.sets || 1}" aria-label="Series" />
       <input type="text" data-f="${hold ? 'secs' : 'reps'}" value="${esc(hold ? st.secs : st.reps)}" aria-label="${hold ? 'Segundos' : 'Repeticiones'}" />
       <input type="number" min="0" max="600" step="5" data-f="rest" value="${st.rest ?? ''}" placeholder="—" aria-label="Descanso" />
@@ -608,6 +616,108 @@ function renderFicha(){
 }
 $('#pp-ficha-btn').onclick = () => { $('#pp-ficha').hidden = !$('#pp-ficha').hidden; renderFicha(); };
 $('#pp-ficha-print').onclick = () => window.print();
+// ---------- Volumen semanal por músculo (el objetivo lo calcula el sistema: js/volume.js) ----------
+const fmtN = v => String(v).replace('.', ',');
+const VOL_LABEL = { ok:'En rango', bajo:'Bajo', alto:'Alto', sin:'Sin ejercicio con su equipo', opcional:'Opcional' };
+let volWeek = null, volOpen = true;
+function volTargets(p){
+  if(p.volume && p.volume.targets) return p.volume.targets;
+  const C = cascadeFor(effectiveProgram(), p.start);
+  return PP.targetsFor({ ...C.program, block: p.block });
+}
+function renderVolume(){
+  const box = $('#pp-volume'), p = review; if(!box) return;
+  if(!p || !p.sessions.length){ box.innerHTML = ''; return; }
+  const T = volTargets(p), weeks = [...new Set(p.sessions.map(s => s.week))].sort((a, b) => a - b);
+  const ref = (p.sessions.find(s => ['progreso', 'mantener', 'afinar'].includes(s.phase)) || p.sessions[0]).week;
+  if(!weeks.includes(volWeek)) volWeek = ref;
+  const ss = p.sessions.filter(s => s.week === volWeek), rows = V.volumeReport(ss, T, p.templates || null);
+  const live = rows.filter(r => !['sin', 'opcional'].includes(r.status)), okN = live.filter(r => r.status === 'ok').length;
+  const scale = Math.max(1, ...rows.map(r => Math.max(r.max, r.sets))) * 1.1, pct = x => Math.round(Math.min(100, x / scale * 100) * 10) / 10;
+  const log = (p.volume && p.volume.log) || [];
+  box.innerHTML = `<details class="td-vol"${volOpen ? ' open' : ''}><summary>Volumen semanal por músculo <small>${okN} de ${live.length} en rango · semana ${volWeek}${ss[0] ? ' · ' + esc(ss[0].phaseLabel) : ''}</small></summary>
+    <div class="chips td-vol-weeks">${weeks.map(w => `<button type="button" class="chip${w === volWeek ? ' on' : ''}" data-volw="${w}">S${w}</button>`).join('')}</div>
+    <div class="td-vol-rows">${rows.map(r => `<div class="td-vol-row ${r.status}">
+      <span class="m">${esc(r.m)}</span>
+      <span class="bar" aria-hidden="true"><i class="band" style="left:${pct(r.min)}%;width:${Math.max(0, pct(r.max) - pct(r.min))}%"></i><i class="val" style="width:${pct(r.sets)}%"></i></span>
+      <span class="n"><b>${fmtN(r.sets)}</b> / ${r.min}-${r.max}</span><span class="st">${esc(VOL_LABEL[r.status])}</span></div>`).join('')}</div>
+    ${rows.filter(r => r.heavySession).map(r => `<p class="td-hint">⚠️ ${esc(r.m)}: ${fmtN(r.maxSession)} series en una sesión; más de ~10 rinden menos, mejor repartirlas en dos días.</p>`).join('')}
+    <p class="td-hint">Cada serie de fuerza cuenta 1 para el músculo principal del ejercicio y ½ para el secundario (los de potencia no cuentan). La semana de base empieza más baja, las de progreso suben y la descarga baja a la mitad.</p>
+    <details class="td-vol-why"><summary class="muted small">Por qué este objetivo${log.length ? ` · ${log.length} ajustes automáticos` : ''}</summary>
+      <ul>${T.why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>
+      ${log.length ? `<p class="td-hint"><b>Lo que ajustó el sistema para cumplirlo:</b></p><ul>${log.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}
+    </details></details>`;
+  box.querySelector('.td-vol').addEventListener('toggle', e => { volOpen = e.target.open; });
+}
+$('#pp-volume').addEventListener('click', e => { const vw = e.target.closest('[data-volw]'); if(vw){ volWeek = +vw.dataset.volw; renderVolume(); } });
+const sessMeta = s => `${s.steps.length} ejercicios${s.estMin ? ' · ~' + s.estMin + ' min' : ''}${s.method ? ' · ' + (METHODS[s.method] || METHODS.circuito).label.toLowerCase() : ''}`;
+// Segundos de la fuerza de una sesión (para recalcular la duración tras editarla)
+const mainSec = s => V.templateSeconds({ nonMainSec: 0, steps: s.steps, method: s.method });
+function retime(s, before){ if(s.estMin) s.estMin = Math.max(1, Math.round(s.estMin + (mainSec(s) - before) / 60)); }
+
+// ---------- Cambiar, añadir o quitar ejercicios de la propuesta ----------
+const PH_SETS = { base:2, progreso:3, descarga:2, afinar:2, mantener:3 };
+const PH_ORDER = ['warmup', 'main', 'cond', 'core', 'cardio', 'cooldown'];
+function pickCtx(s){   // equipo, exclusiones y nivel del día (los de su plantilla)
+  const pk = review.templates && review.templates[s.slot] && review.templates[s.slot].pick;
+  if(pk) return { caps: new Set(pk.caps), exclude: new Set(pk.exclude || []), level: pk.level, populations: pk.populations || [], role: pk.role, block: pk.block };
+  const cp = effectiveProgram();
+  return { caps: capsFromDetail(new Set(['bodyweight', ...(cp.equipment || [])])), exclude: injuriesToExclude(cp.injuries || []), level: cp.level || 'intermedio',
+    populations: cp.populations || [], role: s.role, block: s.block };
+}
+function pickerOptions(s, st){
+  const ctx = pickCtx(s), have = new Set(s.steps.map(x => x.id));
+  const all = EXERCISES.filter(e => !e.dup && !['stretch', 'cardio'].includes(e.group) && e.equipment.some(k => ctx.caps.has(k)) && !ctx.exclude.has(e.id)
+    && !(e.technical && ctx.level !== 'avanzado') && !have.has(e.id));
+  const used = new Set(), groups = [];
+  const take = (label, xs) => { xs = xs.filter(e => !used.has(e)); xs.forEach(e => used.add(e)); if(xs.length) groups.push([label, xs]); };
+  if(st){
+    const pat = st.phase === 'main' && (st.pat || patternOf(st.id)), prim = V.primaryOf(st.id);
+    if(pat) take(`Mismo patrón (${PATTERN_LABEL[pat]})`, all.filter(e => patternOf(e.id) === pat));
+    if(prim) take(`Mismo músculo principal (${prim})`, all.filter(e => V.primaryOf(e.id) === prim));
+    if(st.phase === 'core') take('Core', all.filter(e => e.group === 'core'));
+  }
+  // Por músculo principal: primero los que esta semana van por debajo del objetivo
+  const refWeek = (review.sessions.find(x => ['progreso', 'mantener', 'afinar'].includes(x.phase)) || s).week;   // semana tipo
+  const rep = V.volumeReport(review.sessions.filter(x => x.week === refWeek), volTargets(review), review.templates || null);
+  const low = new Set(rep.filter(r => r.status === 'bajo').map(r => r.m));
+  [...V.MUSCLES].sort((a, b) => low.has(b) - low.has(a)).forEach(m => take(`${m}${low.has(m) ? ' · le falta volumen' : ''}`, all.filter(e => V.primaryOf(e.id) === m)));
+  take('Core', all.filter(e => e.group === 'core'));
+  take('Otros', all);
+  return groups.map(([l, xs]) => `<optgroup label="${esc(l)}">${xs.sort((a, b) => a.name.localeCompare(b.name, 'es')).map(e => `<option value="${e.id}">${esc(e.name)}</option>`).join('')}</optgroup>`).join('');
+}
+function closePicker(){ $$('#pp-weeks-box .td-pick').forEach(x => x.remove()); }
+function openPicker(si, k){
+  closePicker();
+  const s = review.sessions[si], st = k >= 0 ? s.steps[k] : null;
+  const anchor = st ? $(`#pp-weeks-box .td-step[data-s="${si}"][data-k="${k}"]`) : $(`#pp-weeks-box [data-add="${si}"]`).closest('.td-sess-actions');
+  if(!anchor) return;
+  anchor.insertAdjacentHTML('afterend', `<div class="td-pick" data-s="${si}" data-k="${k}">
+    <label class="k">${st ? `Cambiar «${esc((getExercise(st.id) || {}).name || st.id)}» por` : 'Añadir un ejercicio'}</label>
+    <select aria-label="Ejercicio">${pickerOptions(s, st)}</select>
+    <label class="td-pick-all"><input type="checkbox" checked> En todas las semanas de este día (${esc(PP.WEEKDAY[s.weekday] || '')})</label>
+    <div class="td-actions"><button type="button" class="btn accent" data-pick-ok>${st ? 'Cambiar' : 'Añadir'}</button>${st ? '<button type="button" class="btn ghost" data-pick-del>Quitar</button>' : ''}<button type="button" class="link" data-pick-cancel>Cancelar</button></div></div>`);
+}
+// Paso nuevo con la dosis del bloque y la fase de esa semana (si reemplaza a otro, conserva sus series)
+function makeStep(ex, s, base){
+  const ctx = pickCtx(s), phase = base ? base.phase : (ex.group === 'core' ? 'core' : 'main');
+  const sets = base ? base.sets : (phase === 'core' ? 2 : (PH_SETS[s.phase] || 3));
+  if(ex.type === 'hold') return clean({ id: ex.id, phase, mode: 'hold', sets, secs: Math.min(ex.holdDefault || 30, 45), rest: phase === 'core' ? 45 : (base && base.rest) || 90 });
+  if(phase !== 'main') return clean({ id: ex.id, phase, mode: 'reps', sets, reps: '10-12', rest: 45 });
+  const d = stepDose(ex, ctx.populations, ctx.level, s.block || ctx.block, s.role || ctx.role, ctx.caps);
+  return clean({ id: ex.id, phase, mode: 'reps', sets, reps: `${d.reps[0]}-${d.reps[1]}`, rest: d.rest, restMax: d.restMax || undefined,
+    rir: PP.shiftRir(d.rir, s.phase === 'base' ? 1 : s.phase === 'descarga' ? 2 : 0), cat: d.cat });
+}
+function insertStep(steps, st){ const oi = PH_ORDER.indexOf(st.phase); const at = steps.findIndex(x => PH_ORDER.indexOf(x.phase) > oi); steps.splice(at < 0 ? steps.length : at, 0, st); }
+// Aplica un cambio a la sesión (o a ese día en todas las semanas y a su plantilla), en la misma posición dentro de su fase
+function editSlot(si, all, fn, k){
+  const s0 = review.sessions[si], st0 = k >= 0 ? s0.steps[k] : null, phase = st0 ? st0.phase : null;
+  const pos = st0 ? s0.steps.filter(x => x.phase === phase).indexOf(st0) : -1;
+  for(const s of all ? review.sessions.filter(x => x.slot === s0.slot) : [s0]){ const b = mainSec(s); fn(s.steps, pos, phase, s); retime(s, b); }
+  const t = all && review.templates && review.templates[s0.slot];
+  if(t) fn(t.steps, pos, phase, { ...s0, phase: 'progreso' });
+}
+
 function renderReview(){
   const p = review, box = $('#pp-weeks-box');
   show('#pp-review', !!p);
@@ -627,28 +737,52 @@ function renderReview(){
     const ss = p.sessions.map((s, i) => [s, i]).filter(([s]) => s.week === w);
     return `<details class="td-week" ${w === weeks[0] ? 'open' : ''}><summary>Semana ${w} · ${esc(ss[0][0].phaseLabel)}${ss[0][0].tier ? ` · escalón ${ss[0][0].tier}` : ''}<small>${ss.length} sesiones</small></summary>
       ${ss.map(([s, i]) => `<details class="td-sess"><summary><b>${esc(fmtDay(s.date))}</b><span>${esc(GROUPS[s.group]?.label || s.group)}</span>
-        <span class="muted small">${s.steps.length} ejercicios${s.estMin ? ' · ~' + s.estMin + ' min' : ''}</span></summary>
+        <span class="muted small" data-est="${i}">${sessMeta(s)}</span></summary>
         <div class="td-sess-body">${(s.notes || []).map(n => `<p class="td-hint">${esc(n)}</p>`).join('')}
-          <div class="td-steps">${sessionStepsHTML(s, i)}</div>
-          ${ro ? '' : `<div class="td-sess-actions"><button class="link" data-regen="${s.slot}">Regenerar este día en todas las semanas</button><button class="link danger" data-rmsess="${i}">Quitar esta sesión</button></div>`}
+          <div class="td-steps">${sessionStepsHTML(s, i, ro)}</div>
+          ${ro ? '' : `<div class="td-sess-actions"><button class="link" data-add="${i}">+ Añadir ejercicio</button><button class="link" data-regen="${s.slot}">Regenerar este día en todas las semanas</button><button class="link danger" data-rmsess="${i}">Quitar esta sesión</button></div>`}
         </div></details>`).join('')}</details>`;
   }).join('');
   box.querySelectorAll('input').forEach(inp => { inp.disabled = ro; });
+  renderVolume();
   $('#pp-approve').hidden = ro; $('#pp-save').hidden = ro; $('#pp-discard').hidden = p.status === 'descartada';
   $('#pp-title').disabled = ro;
 }
 // Edición en línea de la propuesta
 $('#pp-weeks-box').addEventListener('change', e => {
   const inp = e.target.closest('input[data-f]'); if(!inp || !review) return;
-  const row = inp.closest('.td-step'), st = review.sessions[+row.dataset.s].steps[+row.dataset.k], v = inp.value.trim();
+  const row = inp.closest('.td-step'), si = +row.dataset.s, sess = review.sessions[si], st = sess.steps[+row.dataset.k], v = inp.value.trim();
+  const before = mainSec(sess);
   if(inp.dataset.f === 'reps') st.reps = v || st.reps;
   else if(inp.dataset.f === 'rest'){ if(v === '') delete st.rest; else st.rest = Math.max(0, +v || 0); }
   else st[inp.dataset.f] = Math.max(1, parseInt(v, 10) || 1);
+  retime(sess, before); const el = $(`#pp-weeks-box [data-est="${si}"]`); if(el) el.textContent = sessMeta(sess);
+  renderVolume();
 });
 $('#pp-weeks-box').addEventListener('click', e => {
   if(!review) return;
   const del = e.target.closest('[data-del]');
-  if(del){ const [si, k] = del.dataset.del.split(':').map(Number); review.sessions[si].steps.splice(k, 1); renderReview(); reopen(si); return; }
+  if(del){ const [si, k] = del.dataset.del.split(':').map(Number); const sess = review.sessions[si], b = mainSec(sess); sess.steps.splice(k, 1); retime(sess, b); renderReview(); reopen(si); return; }
+  const sw = e.target.closest('[data-swap]');
+  if(sw){ const [si, k] = sw.dataset.swap.split(':').map(Number); openPicker(si, k); return; }
+  const ad = e.target.closest('[data-add]');
+  if(ad){ openPicker(+ad.dataset.add, -1); return; }
+  if(e.target.closest('[data-pick-cancel]')){ closePicker(); return; }
+  const ok = e.target.closest('[data-pick-ok], [data-pick-del]');
+  if(ok){
+    const box = ok.closest('.td-pick'), si = +box.dataset.s, k = +box.dataset.k, all = box.querySelector('input[type=checkbox]').checked;
+    if(ok.matches('[data-pick-del]')) editSlot(si, all, (steps, pos, phase) => { const l = steps.filter(x => x.phase === phase); if(l[pos]) steps.splice(steps.indexOf(l[pos]), 1); }, k);
+    else{
+      const ex = getExercise(box.querySelector('select').value); if(!ex) return;
+      if(k >= 0) editSlot(si, all, (steps, pos, phase, s) => { const l = steps.filter(x => x.phase === phase); if(l[pos]) steps[steps.indexOf(l[pos])] = makeStep(ex, s, l[pos]); }, k);
+      else editSlot(si, all, (steps, pos, phase, s) => insertStep(steps, makeStep(ex, s, null)), -1);
+    }
+    renderReview(); reopen(si);
+    $('#pp-msg').textContent = all ? `Cambio aplicado a ese día en todas las semanas.` : 'Cambio aplicado a esta sesión.';
+    return;
+  }
+  const vw = e.target.closest('[data-volw]');
+  if(vw){ volWeek = +vw.dataset.volw; renderVolume(); return; }
   const rg = e.target.closest('[data-regen]');
   if(rg){
     const cp = effectiveProgram();
@@ -689,7 +823,7 @@ $('#pp-approve').onclick = async () => {
       await M.setDoc(M.doc(M.db, 'clients_dossier', cur.id, 'assigned_plans', s.date), clean({
         planId: s.date, date: s.date, clientId: cur.id, trainerId: meUid, title: s.title, goal: p.zone || (OBJECTIVES[p.objective] || {}).zone || 'progreso',
         objective: p.objective, minutes: s.minutes, estMin: s.estMin, steps: s.steps, notes: s.notes, week: s.week, phaseLabel: s.phaseLabel,
-        block: s.block || null, role: s.role || null, test: !!s.test, phase: s.phase || null,
+        block: s.block || null, role: s.role || null, test: !!s.test, phase: s.phase || null, method: s.method || 'circuito',
         proposalId: p.id, status: 'publicado', createdAt: Date.now(),
       }));
     }
@@ -1144,19 +1278,30 @@ function fillNutrition(){
   $('#nu-activity').value = n.activity || (days <= 3 ? 'ligero' : days <= 5 ? 'moderado' : 'alto');
   $('#nu-phase').value = n.phase || C.PHASE_BY_OBJECTIVE[cp.objective] || 'mantenimiento';
   $('#nu-formula').value = n.formula || 'mifflin';
-  $('#nu-prot').value = n.protPerKg || C.PHASES[$('#nu-phase').value].prot;
-  $('#nu-fat').value = n.fatPerKg || 0.8;
-  $('#pn-goal').value = n.goalKg ?? '';
-  nuAdj = Number.isFinite(n.adj) && n.adj !== (C.PHASES[$('#nu-phase').value] || {}).adj ? n.adj : null;
-  $('#pn-title').textContent = 'Plan nutricional de ' + ((cur.user && (cur.user.name || cur.user.email)) || 'tu cliente');
+  const hab = (cur.intake && cur.intake.habitos) || {};
+  $('#nu-strategy').value = C.STRATEGIES[n.strategy] ? n.strategy : (hab.dietType || []).includes('ayuno') ? 'ayuno' : 'flexible';
+  $('#nu-creatine').value = n.creatine && n.creatine.protocol ? n.creatine.protocol : '';
+  $('#nu-refeed').checked = !!n.refeed;
   fillMenu();
+  $('#nu-prot').value = n.protPerKg || C.defaultProtein($('#nu-phase').value, { vegan: isVegan() });
+  $('#nu-fat').value = n.fatPerKg || C.defaultFat($('#nu-phase').value);
+  $('#pn-goal').value = n.goalKg ?? '';
+  // Ajuste calórico manual guardado (los ajustes por defecto de versiones anteriores no cuentan como manuales)
+  nuAdj = n.adjManual ? n.adj : (n.adjManual === undefined && Number.isFinite(n.adj) && n.adj !== 0 && n.adj !== C.LEGACY_ADJ[$('#nu-phase').value]) ? n.adj : null;
+  $('#pn-title').textContent = 'Plan nutricional de ' + ((cur.user && (cur.user.name || cur.user.email)) || 'tu cliente');
   $('#nu-msg').textContent = n.updatedAt ? `Compartida con el cliente el ${new Date(n.updatedAt).toLocaleDateString('es')}.` : '';
   renderNutOut();
 }
 function readNut(){
   return { sex: $('#nu-sex').value, age: num('#nu-age'), weightKg: num('#nu-weight'), heightCm: num('#nu-height'),
     bodyFat: num('#nu-bf'), formula: $('#nu-formula').value, activity: $('#nu-activity').value, phase: $('#nu-phase').value,
-    adj: nuAdj ?? undefined, protPerKg: num('#nu-prot'), fatPerKg: num('#nu-fat'), minutes: cur.cp.minutes || 45, populations: cur.cp.populations || [] };
+    adj: nuAdj ?? undefined, protPerKg: num('#nu-prot'), fatPerKg: num('#nu-fat'), minutes: cur.cp.minutes || 45, populations: cur.cp.populations || [],
+    strategy: $('#nu-strategy').value, creatine: $('#nu-creatine').value || null, refeed: $('#nu-refeed').checked, vegan: isVegan() };
+}
+// Dieta vegana (cuestionario o menú sin carne, pescado, huevo ni lácteos): +0,2 g/kg de proteína por defecto
+function isVegan(){
+  const hab = (cur && cur.intake && cur.intake.habitos) || {};
+  return (hab.dietType || []).includes('vegana') || (!!mn && MN.DIETS.vegana.ex.every(x => (mn.exclude || []).includes(x)));
 }
 function renderNutOut(){
   if(!cur) return;
@@ -1166,13 +1311,19 @@ function renderNutOut(){
   if(!r){ $('#nu-out').innerHTML = '<p class="muted small">Indica edad, peso y talla.</p>'; $('#nu-flags').innerHTML = ''; $('#mn-sec').hidden = true; $('#pn-body').hidden = true; $('#pn-empty').hidden = false; return null; }
   const t = (l, v, s) => `<div><span>${l}</span><b>${v}</b>${s ? `<em>${s}</em>` : ''}</div>`;
   $('#nu-out').innerHTML = t('TMB', r.bmr + ' kcal', C.FORMULAS[r.formula].split(' (')[0]) + t('Gasto diario (GET)', r.tdee + ' kcal')
-    + t('Objetivo', r.kcal + ' kcal', C.PHASES[r.phase].label) + t('Proteína', r.protein + ' g', `${r.pct.protein} % · ${r.protPerKg} g/kg`)
-    + t('Carbohidratos', r.carbs + ' g', `${r.pct.carbs} %`) + t('Grasas', r.fat + ' g', `${r.pct.fat} % · ${r.fatPerKg} g/kg`)
-    + t('Agua', (r.waterMl / 1000).toFixed(1) + ' L', 'días de entrenamiento');
+    + t('Objetivo', r.kcal + ' kcal', C.PHASES[r.phase].label) + t('Proteína', r.protein + ' g', `${r.pct.protein} % · ${fmtN(r.protPerKg)} g/kg`)
+    + t('Carbohidratos', r.carbs + ' g', `${r.pct.carbs} %`) + t('Grasas', r.fat + ' g', `${r.pct.fat} % · ${fmtN(r.fatPerKg)} g/kg`)
+    + t('Agua', (r.waterMl / 1000).toFixed(1).replace('.', ',') + ' L', `días de entreno (descanso ${(r.waterRestMl / 1000).toFixed(1).replace('.', ',')} L)`)
+    + t('Ritmo', `${r.pctWeek > 0 ? '+' : ''}${String(r.pctWeek).replace('.', ',')} %/sem.`, `${r.weeklyKg > 0 ? '+' : ''}${String(r.weeklyKg).replace('.', ',')} kg por semana`)
+    + t('Efecto térmico', r.tef + ' kcal', 'de este reparto (incluido en el gasto)')
+    + (r.refeed ? t('Día de refeed', r.refeed.kcal + ' kcal', `${r.refeed.carbs} g de carbohidratos · 1 día/semana`) : '');
+  // Información (estrategia, agua, creatina) y avisos por separado
+  const info = [r.strategyNote, 'Agua los días de entreno: 500 ml 2 h antes y 200 ml cada 15 min durante la sesión (40 ml/kg el resto del día).',
+    ...(r.creatine ? [r.creatine.text] : []), ...(isVegan() ? ['Dieta vegana: la proteína por defecto sube 0,2 g/kg por la menor biodisponibilidad de la proteína vegetal.'] : [])];
   const notes = [...r.warnings];
   if(katchNoBf) notes.unshift('Katch-McArdle necesita el % de grasa: se usa Mifflin-St Jeor.');
   if(r.refWeight !== inp.weightKg) notes.push(`Proteína y grasas calculadas sobre un peso de referencia de ${r.refWeight} kg (IMC ≥ 30).`);
-  $('#nu-flags').innerHTML = notes.map(w => `<p class="td-flag">${esc(w)}</p>`).join('');
+  $('#nu-flags').innerHTML = info.map(w => `<p class="td-hint">${esc(w)}</p>`).join('') + notes.map(w => `<p class="td-flag">${esc(w)}</p>`).join('');
   renderPlan(inp, r, katchNoBf, notes);
   renderMenu(r);
   return r;
@@ -1181,7 +1332,7 @@ async function saveNutrition(msgEl){
   const r = renderNutOut(); if(!r){ msgEl.textContent = 'Faltan edad, peso o talla en Nutrición.'; return; }
   const inp = readNut(), goalKg = num('#pn-goal');
   const ok = await saveCoachProfile({
-    nutrition: clean({ ...r, weightKg: inp.weightKg, heightCm: inp.heightCm, bodyFat: inp.bodyFat, goalKg, updatedAt: Date.now() }),
+    nutrition: clean({ ...r, weightKg: inp.weightKg, heightCm: inp.heightCm, bodyFat: inp.bodyFat, goalKg, adjManual: nuAdj != null, updatedAt: Date.now() }),
     menu: clean({ mealCount: mn.mealCount, style: mn.style, dishes: mn.dishes, exclude: mn.exclude, updatedAt: Date.now() }),
   }, msgEl);
   if(ok){ $('#nu-msg').textContent = $('#pn-msg').textContent = msgEl.textContent; }
@@ -1257,7 +1408,10 @@ function renderMenu(r){
   $('#mn-sum').innerHTML = t('Kcal', menu.totals.kcal, `${menu.comp.kcal} % de ${r.kcal}`) + t('Proteína', menu.totals.p + ' g', `${menu.comp.p} % de ${r.protein}`)
     + t('Carbohidratos', menu.totals.c + ' g', `${menu.comp.c} % de ${r.carbs}`) + t('Grasas', menu.totals.f + ' g', `${menu.comp.f} % de ${r.fat}`);
   const notes = menu.meals.filter(m => m.removed.length).map(m => `${m.label}: se quita ${m.removed.join(', ')} por las alergias marcadas.`);
-  if(!menu.exact) notes.push('El menú no llega al 95-105 % de todas las metas: prueba otro plato o perfil.');
+  const strat = $('#nu-strategy').value;
+  if(strat === 'cetogenica') notes.unshift('Cetogénica: el menú tico lleva arroz, frijoles y tortilla y no encaja. El cliente verá una guía cetogénica (proteína, grasas y verduras) en lugar del menú.');
+  else if(!menu.exact) notes.push('El menú no llega al 95-105 % de todas las metas: prueba otro plato o perfil.');
+  if(strat === 'ayuno' && mn.mealCount > 3) notes.push('Ayuno 16/8: en una ventana de 8 horas caben 2-3 comidas; elige «3 comidas».');
   $('#mn-notes').innerHTML = notes.map(n => `<p class="td-flag">${esc(n)}</p>`).join('');
   $('#mn-preview').innerHTML = menu.meals.map(m => `<div class="mn-card"><b>${m.icon} ${esc(m.label)} · ${m.kcal} kcal</b>${esc(m.dish)}
     <ul>${m.items.map(i => `<li>${i.id === 'cafe_chorreado' ? esc(i.measure) : `${i.grams} g (${esc(i.measure)})`} · ${esc(i.name)}</li>`).join('')}</ul></div>`).join('');

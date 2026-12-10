@@ -1,7 +1,7 @@
 // Pestaña «Comida» del cliente: menú que su coach personalizó (kcal y macros de su guía de nutrición,
 // alergias respetadas), lista de compras con marcas y guía de intercambios. Todo se calcula en el
 // dispositivo a partir de coachProfile.nutrition + coachProfile.menu: no hay que guardar el resultado.
-import * as MN from './menu.js?v=91';
+import * as MN from './menu.js?v=92';
 
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 let tab = 'plan', menu = null, checked = {}, key = '', cache = '';
@@ -19,12 +19,23 @@ export function renderMeals(cp, uid){
   menu = MN.computeMenu({ kcal: n.kcal, protein: n.protein, carbs: n.carbs, fat: n.fat },
     { mealCount: m.mealCount || 4, dishes: m.dishes || MN.stylePicks('tradicional', m.exclude || [], m.mealCount || 4), exclude: m.exclude || [] });
   const sum = `<div><b>${n.kcal}</b><span>kcal/día</span></div><div><b>${n.protein} g</b><span>proteína</span></div>
-    <div><b>${n.carbs} g</b><span>carbohidratos</span></div><div><b>${n.fat} g</b><span>grasas</span></div>${n.waterMl ? `<div><b>${(n.waterMl / 1000).toFixed(1)} L</b><span>agua</span></div>` : ''}`;
+    <div><b>${n.carbs} g</b><span>carbohidratos</span></div><div><b>${n.fat} g</b><span>grasas</span></div>${n.waterMl ? `<div><b>${(n.waterMl / 1000).toFixed(1).replace('.', ',')} L</b><span>agua los días de entreno</span></div>` : ''}`;
   document.getElementById('ml-summary').innerHTML = sum;
   document.getElementById('ml-allergy').textContent = (m.exclude || []).length
     ? 'Sin: ' + (m.exclude || []).map(id => (MN.ALLERGENS.find(a => a.id === id) || {}).label).filter(Boolean).join(' · ') : '';
   document.querySelectorAll('#ml-tabs [data-mt]').forEach(b => b.classList.toggle('on', b.dataset.mt === tab));
   for(const t of ['plan', 'shop', 'exch']) document.getElementById('ml-' + t).hidden = t !== tab;
+  // Cetogénica: el menú tico (arroz, frijoles, tortilla, plátano) no cabe en menos de 50 g de carbohidratos
+  if(n.strategy === 'cetogenica'){
+    const keto = `<article class="ml-meal"><h3>🥑 Tu guía es cetogénica</h3>
+      <p class="ml-dish">Menos de ${n.carbs} g de carbohidratos al día: el menú típico (arroz, frijoles, tortilla, plátano) no encaja.</p>
+      <ul><li><span><b>Base de cada comida</b> · carne, pollo, pescado, huevo o queso</span></li><li><span><b>Grasas</b> · aguacate, aceite de oliva, frutos secos y semillas</span></li>
+      <li><span><b>Verduras</b> · de hoja, brócoli, coliflor, pepino, chayote, zucchini</span></li><li><span><b>Evita</b> · arroz, pan, tortilla, frijoles, frutas dulces, azúcar y bebidas azucaradas</span></li></ul>
+      <p class="ml-tip">💡 Las primeras 1-2 semanas puede costar (gripe keto): bebe agua y no le quites la sal a la comida.</p></article>`;
+    ['ml-plan', 'ml-exch'].forEach(id => { document.getElementById(id).innerHTML = keto; });
+    document.getElementById('ml-shop-list').innerHTML = ''; document.getElementById('ml-shop-count').textContent = 'Lista de compras no disponible con la guía cetogénica.';
+    return;
+  }
   document.getElementById('ml-plan').innerHTML = menu.meals.map(ml => `<article class="ml-meal">
     <div class="row-between"><h3>${ml.icon} ${esc(ml.label)}</h3><span class="muted small">${ml.kcal} kcal · ${ml.pct} % del día</span></div>
     <p class="ml-dish">${esc(ml.dish)} <span class="pill">${esc(ml.tag)}</span></p>

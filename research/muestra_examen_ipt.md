@@ -7,14 +7,39 @@ programarlo en la app; el PDF no se guarda en el repositorio. Esta carpeta no se
 
 Javier Jara, 24 años, 5 años de gimnasio. Objetivo: hipertrofia. 4 días por semana, 1:15 h por sesión.
 
-| Músculos | Series por semana (objetivo) | En la muestra |
+| Músculos | Series por semana (objetivo) | En la muestra (conteo del curso) |
 |---|---|---|
 | Pectoral · Deltoides · Dorsal · Glúteo | 15–20 | 15 · 15 · 16 · 19 |
 | Cuádriceps · Isquiosurales | 12–17 | 14 · 13 |
 | Bíceps · Tríceps | 10–15 | 11 · 11 |
 | Gastrocnemios | 5–10 | 7 |
 
-Regla de conteo: cada serie cuenta para los músculos principales del ejercicio (máximo 2).
+**Dos formas de contar.** El curso cuenta la serie completa para los dos músculos principales del ejercicio: así la
+muestra cumple toda la tabla, y es la versión para el examen. La app (v92) cuenta de forma fraccional (Pelland 2024):
+1 serie al músculo principal y ½ al secundario. Con ese criterio, los resultados de la muestra son estos:
+
+| Músculo | Series | Estado |
+|---|---|---|
+| Pectoral | 15 | En rango |
+| Espalda | 16 | En rango |
+| Deltoides | 13 | En rango |
+| Bíceps | 9 | Bajo |
+| Tríceps | 5,5 | Bajo |
+| Cuádriceps | 14 | En rango |
+| Isquiosurales | 14,5 | En rango |
+| Glúteo | 15,5 | En rango |
+| Gemelos | 7 | En rango |
+
+El tríceps y el bíceps solo reciben trabajo indirecto (presses y remos), así que el contador de la app los marca.
+
+**Variante opcional (recomendación de la app):** consiste en tres cambios.
+
+- Curl con barra Z a 4 series.
+- Extensión de tríceps en polea 3 × 10-12 el día 1.
+- Press francés con mancuernas 3 × 10-12 el día 3.
+
+Con ella, en conteo fraccional quedan todos en rango (bíceps 10 y tríceps 11,5). En el conteo del curso el tríceps
+sube a 17, un poco por encima de 15. Es una decisión del coach: para el examen, la versión original.
 
 ## Rutina (torso / pierna × 2)
 
@@ -45,16 +70,18 @@ Regla de conteo: cada serie cuenta para los músculos principales del ejercicio 
 | | Peso muerto rumano | 3 × 8-10 | 1-2 | 3-0-1-0 | 120 s |
 | | Hip thrust en multipower | 2 × 10-12 | 0-1 | 2-0-1-1 | 90 s |
 
-Metodología en la app: bloques de 3 ejercicios (A1-A2-A3) con 20 s entre estaciones y 2 min entre vueltas. Así la
-fuerza ocupa unos 34-38 min (más calentamiento y vuelta a la calma); en series rectas serían unos 70 min.
+Metodología: desde la v92 se elige al importar. Con 75 minutos caben **series rectas**: la fuerza ocupa 48-57 min y
+quedan unos 8 min de calentamiento y 5 min de estiramientos. Con superseries ocupa 34-47 min y con circuito de 3, unos
+30 min.
 
 ## Cómo cargarla en la app
 
 1. Panel del coach › cliente › **Propuesta** › «Importar una sesión exacta (JSON)».
-2. Pega el JSON del día, ponle título (p. ej. «Día 1 · Torso A»), la fecha del primer día y «Repetir cada semana × 4».
-3. Repite con los otros 3 días (cada uno en su día de la semana).
+2. Pega el JSON del día y ponle título (p. ej. «Día 1 · Torso A»).
+3. Elige la fecha del primer día, «Repetir cada semana × 4» y la metodología **«Series rectas»**.
+4. Repite con los otros 3 días, cada uno en su día de la semana.
 
-## JSON por día
+## JSON por día (versión del examen)
 
 **Día 1 · Torso A**
 
@@ -100,9 +127,20 @@ fuerza ocupa unos 34-38 min (más calentamiento y vuelta a la calma); en series 
  {"id": "hip_thrust_smith", "phase": "main", "mode": "reps", "sets": 2, "reps": "10-12", "rir": "0-1", "rest": 90, "tempo": "2-0-1-1", "cat": "Aislamiento"}]
 ```
 
-## Huecos detectados (mejoras propuestas, sin aplicar)
+**Variante opcional.** Cambia `"sets": 3` por `4` en el curl con barra Z y añade estos pasos al final del array:
 
-- Sesiones de 75-90 min: hoy el máximo es 60.
-- Objetivo de series por músculo y contador semanal en la propuesta.
-- Añadir o cambiar ejercicios en el editor de la propuesta.
-- Campo de metodología (series rectas, superseries, biseries…) por bloque.
+- Día 1: `{"id": "triceps_polea", "phase": "main", "mode": "reps", "sets": 3, "reps": "10-12", "rir": "0-1", "rest": 90, "tempo": "2-0-1-1", "cat": "Aislamiento"}`
+- Día 3: `{"id": "press_frances_mancuernas", "phase": "main", "mode": "reps", "sets": 3, "reps": "10-12", "rir": "0-1", "rest": 90, "tempo": "2-0-1-1", "cat": "Aislamiento"}`
+
+## Huecos detectados (resueltos en la v92)
+
+- Sesiones de 75 y 90 minutos.
+- Objetivo de series por músculo calculado por el sistema, con contador semanal en la propuesta.
+- Añadir, cambiar y quitar ejercicios en el editor de la propuesta.
+- Metodología: series rectas, superseries o circuito de 3; también automática.
+
+**Lo que haría la app sola con este caso** (hipertrofia, nivel avanzado, 4 días de 75 min):
+
+- Objetivo de 12-20 series para los músculos grandes, 10-16 para bíceps y tríceps y 7-12 para gemelos.
+- Superseries los días de torso y series rectas los de pierna.
+- Los 9 músculos en rango con su propio conteo.

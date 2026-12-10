@@ -111,13 +111,54 @@ export const ACTIVITY = [
   { id:'alto',       label:'Alto (6-7 días/semana)',                       f:1.725 },
   { id:'muy_alto',   label:'Muy alto (doble sesión o trabajo físico)',     f:1.9 },
 ];
+// Fases (módulo «Nutrición y suplementación deportiva», IPT 2026; resumen en research/ref_nutricion_ipt.md):
+//  · volumen: ganar ~1 % del peso al mes (más rápido acumula grasa); proteína 1,6-2,2 g/kg
+//  · definición: perder 0,5-1 % del peso por semana; proteína 2,4-3 g/kg según lo agresivo del déficit
+//  · minicut: déficit de 500-1000 kcal durante 2-3 semanas como máximo; proteína hasta 3 g/kg
+//  · recomposición: ±500 kcal del mantenimiento; proteína 1,2-2,2 g/kg
+// rate: cambio de peso buscado (fracción del peso por semana o por mes) · delta: kcal fijas · adj: % del gasto
 export const PHASES = {
-  definicion_fuerte: { label:'Definición (−20 %)',             adj:-0.20, prot:2.2 },
-  definicion:        { label:'Definición suave (−10 %)',       adj:-0.10, prot:2.0 },
-  mantenimiento:     { label:'Mantenimiento',                  adj:0,     prot:1.6 },
-  recomposicion:     { label:'Recomposición (mantenimiento, proteína alta)', adj:0, prot:2.0 },
-  volumen:           { label:'Volumen limpio (+10 %)',         adj:0.10,  prot:1.8 },
+  definicion_fuerte: { label:'Definición intensa (−1 % del peso por semana)', rate:-0.01, per:'semana', prot:2.7, fat:0.8 },
+  definicion:        { label:'Definición (−0,5 % del peso por semana)',       rate:-0.005, per:'semana', prot:2.4, fat:0.8 },
+  minicut:           { label:'Minicut (−750 kcal/día, 2-3 semanas)',           delta:-750, prot:3.0, fat:0.7 },
+  mantenimiento:     { label:'Mantenimiento',                                  adj:0,     prot:1.6, fat:1.0 },
+  recomposicion:     { label:'Recomposición (mantenimiento, proteína alta)',   adj:0,     prot:2.0, fat:0.9 },
+  volumen:           { label:'Volumen limpio (+1 % del peso al mes)',          rate:0.01, per:'mes', prot:2.0, fat:1.0 },
 };
+// Ajustes por defecto de versiones anteriores (para distinguir un ajuste manual guardado de uno por defecto)
+export const LEGACY_ADJ = { definicion_fuerte:-0.20, definicion:-0.10, volumen:0.10 };
+const KCAL_KG = 7700;
+// Ajuste calórico de la fase (fracción del gasto diario) para este peso y gasto
+export function phaseAdj(phase, weightKg, tdee){
+  const ph = PHASES[phase] || PHASES.mantenimiento;
+  if(!ok(tdee)) return ph.adj || 0;
+  let kcal = 0;
+  if(ph.delta) kcal = ph.delta;
+  else if(ph.rate && ok(weightKg)) kcal = ph.rate * weightKg * KCAL_KG / (ph.per === 'mes' ? 30.4 : 7);
+  else return ph.adj || 0;
+  return Math.max(-0.4, Math.min(0.25, Math.round(kcal / tdee * 1000) / 1000));
+}
+// Proteína por defecto: la de la fase; con dieta vegana, +0,2 g/kg (menor biodisponibilidad de la proteína vegetal)
+export const defaultProtein = (phase, { vegan = false } = {}) => Math.round(((PHASES[phase] || PHASES.mantenimiento).prot + (vegan ? 0.2 : 0)) * 10) / 10;
+// Grasas por defecto: ~1 g/kg con kcal de mantenimiento o superávit (ejemplo del módulo); 0,7-0,8 g/kg en déficit
+export const defaultFat = phase => (PHASES[phase] || PHASES.mantenimiento).fat || 0.8;
+// Estrategias nutricionales (módulo IPT): cómo se organiza la dieta dentro de las kcal y macros
+export const STRATEGIES = {
+  flexible:   { label:'Flexible (IIFYM 80/20)', note:'Dieta flexible: el 80 % de alimentos frescos y nutritivos; el 20 % libre si cabe en tus macros. Registra lo que comes para cuadrarlos.' },
+  real:       { label:'Comida real (clean eating)', note:'Comida real: alimentos frescos y mínimamente procesados, por porciones sencillas; prioriza verduras, frutas y fibra.' },
+  ayuno:      { label:'Ayuno intermitente 16/8', note:'Ayuno intermitente: come en una ventana de 8 horas (p. ej. 12:00-20:00) con 2-3 comidas; reparte la proteína entre ellas y entrena dentro o cerca de la ventana.' },
+  cetogenica: { label:'Cetogénica (menos de 50 g de carbohidratos)', note:'Cetogénica: menos de 50 g de carbohidratos al día; la energía sale sobre todo de las grasas. Las primeras 1-2 semanas puede costar (gripe keto): agua y sal suficientes.' },
+};
+// Creatina (módulo IPT): carga 0,25-0,35 g/kg/día 5-7 días + mantenimiento 0,07-0,1 g/kg; o solo mantenimiento (~60 días
+// para saturar). Monohidrato: la forma con más evidencia (ISSN, Kreider 2017).
+export function creatinePlan(weightKg, protocol = 'mantenimiento'){
+  if(!ok(weightKg)) return null;
+  const g = f => Math.round(weightKg * f);
+  const maint = `${g(0.07)}-${g(0.1)} g/día`;
+  return protocol === 'carga'
+    ? { protocol, text:`Creatina monohidrato: ${g(0.25)}-${g(0.35)} g/día repartidos en 3-4 tomas durante 5-7 días; después ${maint}. Satura antes (efecto en la primera semana).` }
+    : { protocol:'mantenimiento', text:`Creatina monohidrato: ${maint} todos los días, con una comida. Satura en unas 8 semanas, con menos molestias digestivas.` };
+}
 // Fase sugerida según el objetivo del programa
 export const PHASE_BY_OBJECTIVE = { salud:'mantenimiento', estetica:'recomposicion', hipertrofia:'volumen',
   fuerza:'mantenimiento', rendimiento:'mantenimiento', perdida_grasa:'definicion' };
@@ -136,25 +177,34 @@ export function bmr({ sex, age, weightKg, heightCm, bodyFat, formula = 'mifflin'
   }
   return 10 * weightKg + 6.25 * heightCm - 5 * age + (sex === 'F' ? -161 : 5);
 }
-// Plan de nutrición: kcal objetivo, macros por kg y agua.
-// Con IMC ≥30, proteína y grasa se calculan sobre el peso de referencia (IMC 25).
+// Plan de nutrición: kcal objetivo, macros por kg, agua, estrategia, refeed y creatina.
+// Con IMC ≥30, proteína, grasa y agua se calculan sobre el peso de referencia (IMC 25).
 export function nutritionPlan(p){
   const base = bmr(p);
   if(base == null) return null;
   const act = ACTIVITY.find(a => a.id === p.activity) || ACTIVITY[2];
   const ph = PHASES[p.phase] || PHASES.mantenimiento;
   const tdee = base * act.f;
-  const adj = Number.isFinite(p.adj) ? p.adj : ph.adj;   // ajuste manual (p. ej. −0,18) sobre el de la fase
+  const adj = Number.isFinite(p.adj) ? p.adj : phaseAdj(p.phase, p.weightKg, tdee);   // ajuste manual (p. ej. −0,18) o el de la fase
   const kcal = Math.round(tdee * (1 + adj) / 10) * 10;
   const b = bmi(p.weightKg, p.heightCm);
   const refWeight = b && b >= 30 ? r1(25 * (p.heightCm / 100) ** 2) : p.weightKg;
-  const protPerKg = ok(p.protPerKg) ? p.protPerKg : ph.prot;
-  const fatPerKg = ok(p.fatPerKg) ? p.fatPerKg : 0.8;
+  const protPerKg = ok(p.protPerKg) ? p.protPerKg : defaultProtein(p.phase, { vegan: !!p.vegan });
+  const fatPerKg = ok(p.fatPerKg) ? p.fatPerKg : defaultFat(p.phase);
+  const strategy = STRATEGIES[p.strategy] ? p.strategy : 'flexible';
   const protein = Math.round(protPerKg * refWeight);
-  const fat = Math.round(fatPerKg * refWeight);
-  const carbs = Math.max(0, Math.round((kcal - protein * 4 - fat * 9) / 4));
-  // Agua: 35 ml/kg + ~600 ml por hora de entrenamiento (días de entreno)
-  const waterMl = Math.round((Math.min(p.weightKg * 35, 4000) + ((p.minutes || 45) / 60) * 600) / 50) * 50;
+  let fat = Math.round(fatPerKg * refWeight), carbs = Math.max(0, Math.round((kcal - protein * 4 - fat * 9) / 4));
+  // Cetogénica: carbohidratos por debajo de 50 g (5-10 % de las kcal) y el resto de la energía en grasas
+  if(strategy === 'cetogenica'){ carbs = Math.min(50, Math.max(20, Math.round(kcal * 0.07 / 4))); fat = Math.max(0, Math.round((kcal - protein * 4 - carbs * 4) / 9)); }
+  // Agua (módulo IPT): 40 ml/kg al día; los días de entreno, 500 ml 2 h antes y 200 ml cada 15 min durante la sesión
+  const mins = p.minutes || 45;
+  const waterRestMl = Math.round(refWeight * 40 / 50) * 50;
+  const waterMl = waterRestMl + 500 + Math.ceil(mins / 15) * 200;
+  // Efecto térmico de los alimentos con este reparto (módulo IPT): ya va incluido en el factor de actividad
+  const tef = Math.round(carbs * 4 * 0.07 + protein * 4 * 0.27 + fat * 9 * 0.025);
+  // Ritmo de cambio de peso esperado con estas kcal
+  const weeklyKg = (kcal - tdee) * 7 / KCAL_KG;
+  const pctWeek = ok(p.weightKg) ? Math.round(weeklyKg / p.weightKg * 1000) / 10 : 0;
   const pct = x => kcal ? Math.round(x / kcal * 100) : 0;
   const warnings = [];
   const pops = p.populations || [];
@@ -168,8 +218,26 @@ export function nutritionPlan(p){
   if(pops.includes('hipotiroidismo')) warnings.push('Hipotiroidismo: el gasto real puede ser algo menor que el estimado; revisa el progreso cada 2-3 semanas.');
   if(pops.includes('cardiopatia')) warnings.push('Cardiopatía: limita la sal y coordina la alimentación con su cardiólogo.');
   if(kcal < (p.sex === 'F' ? 1200 : 1500)) warnings.push('Las kcal quedan por debajo del mínimo prudente: reduce el déficit.');
-  if(carbs < 100) warnings.push('Carbohidratos muy bajos para entrenar con intensidad.');
-  return { bmr:Math.round(base), tdee:Math.round(tdee), kcal, protein, fat, carbs, waterMl, refWeight,
-           protPerKg, fatPerKg, adj, phase:p.phase || 'mantenimiento', activity:act.id, formula:p.formula || 'mifflin',
+  if(strategy !== 'cetogenica' && carbs < 100) warnings.push('Carbohidratos muy bajos para entrenar con intensidad.');
+  // Ritmos del módulo: perder 0,5-1 % por semana; ganar ~1 % al mes; recomposición dentro de ±500 kcal
+  const phase = p.phase || 'mantenimiento';
+  if(pctWeek < -1 && phase !== 'minicut') warnings.push(`Pérdida estimada del ${String(-pctWeek).replace('.', ',')} % del peso por semana: por encima del 0,5-1 % recomendado; más riesgo de perder músculo.`);
+  if(pctWeek * 4.35 > 1.5) warnings.push(`Ganancia estimada del ${String(Math.round(pctWeek * 43.5) / 10).replace('.', ',')} % del peso al mes: por encima del ~1 % recomendado; acumula más grasa.`);
+  if(phase === 'recomposicion' && Math.abs(kcal - tdee) > 500) warnings.push('Recomposición: quédate a menos de 500 kcal del mantenimiento (más arriba no pierdes grasa; más abajo frenas el músculo).');
+  if(phase === 'minicut') warnings.push('Minicut: no más de 2-3 semanas. Proteína alta (hasta 3 g/kg), carbohidratos alrededor del entrenamiento y el mismo volumen e intensidad de entrenamiento.');
+  if(['volumen', 'recomposicion'].includes(phase) && protPerKg < 1.2) warnings.push('Menos de 1,2 g/kg de proteína no favorece ganar músculo (ideal 1,6-2,2 g/kg).');
+  if(strategy !== 'cetogenica' && kcal && fat * 9 / kcal < 0.2) warnings.push('Grasas por debajo del 20 % de las kcal: súbelas a 0,8-1 g/kg.');
+  if(strategy === 'cetogenica'){
+    warnings.push('Cetogénica: rinde peor en esfuerzos muy intensos (series largas, intervalos, CrossFit); valora carbohidratos alrededor del entrenamiento si el rendimiento cae.');
+    if(pops.some(x => ['diabetes', 'embarazo', 'posparto', 'cirrosis', 'adolescente'].includes(x))) warnings.push('Cetogénica con diabetes, embarazo, posparto, adolescencia o hepatopatía: solo con médico o nutricionista.');
+  }
+  if(strategy === 'ayuno' && pops.some(x => ['diabetes', 'embarazo', 'posparto', 'cirrosis', 'adolescente'].includes(x))) warnings.push('Ayuno intermitente con diabetes, embarazo, posparto, adolescencia o hepatopatía: solo con médico o nutricionista.');
+  // Refeed (módulo IPT): en déficit, 1 día por semana a mantenimiento subiendo sobre todo los carbohidratos
+  const refeed = p.refeed && kcal < tdee ? { kcal: Math.round(tdee / 10) * 10, carbs: carbs + Math.round((Math.round(tdee / 10) * 10 - kcal) / 4) } : null;
+  const creatine = p.creatine ? creatinePlan(p.weightKg, p.creatine) : null;
+  if(creatine && pops.some(x => ['embarazo', 'posparto', 'adolescente'].includes(x))) warnings.push('Creatina en embarazo, posparto o adolescencia: solo con indicación médica.');
+  if(creatine && pops.includes('cirrosis')) warnings.push('Creatina con hepatopatía avanzada: consúltalo con su médico.');
+  return { bmr:Math.round(base), tdee:Math.round(tdee), kcal, protein, fat, carbs, waterMl, waterRestMl, refWeight, tef, weeklyKg: Math.round(weeklyKg * 100) / 100, pctWeek,
+           protPerKg, fatPerKg, adj, phase, activity:act.id, formula:p.formula || 'mifflin', strategy, strategyNote: STRATEGIES[strategy].note, refeed, creatine,
            pct:{ protein:pct(protein * 4), carbs:pct(carbs * 4), fat:pct(fat * 9) }, warnings };
 }

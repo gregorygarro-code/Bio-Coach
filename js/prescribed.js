@@ -1,5 +1,5 @@
 // Fase 4 · Consulta del plan prescrito por el entrenador e inyección en el motor.
-import { getExercise, clampRest, mainSeconds } from './exercises.js?v=91';
+import { getExercise, clampRest, mainSeconds, workOf, blockSizeOf, METHODS } from './exercises.js?v=92';
 
 const todayKey = () => new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD local
 
@@ -12,12 +12,11 @@ export async function getTodaysPrescribedPlan(mods, clientId){
   return snap.docs[0].data();
 }
 
-// Minutos estimados de una sesión importada sin estimación (principales en bloques de 3, como se ejecutan)
-function estimateMin(steps){
-  const workOf = (mode, reps, secs, sides = 1) => (mode === 'hold' ? secs : Math.round(reps * 3.2)) * sides + (sides > 1 ? 8 : 0);
+// Minutos estimados de una sesión importada sin estimación (principales por bloques de su metodología, como se ejecutan)
+export function estimateMin(steps, method){
   const main = steps.filter(s => s.phase === 'main');
   const other = steps.filter(s => s.phase !== 'main').reduce((a, s) => a + (s.sets || 1) * (workOf(s.mode, s.reps, s.secs, s.sides) + (s.rest || 15)), 0);
-  return steps.length ? Math.round((mainSeconds(main, workOf) + other) / 60) : null;
+  return steps.length ? Math.round((mainSeconds(main, workOf, blockSizeOf(method)) + other) / 60) : null;
 }
 // Convierte el JSON prescrito en el plan {steps:[...]} que consume startGuided().
 export function buildPlanFromPrescription(planDoc){
@@ -55,7 +54,8 @@ export function buildPlanFromPrescription(planDoc){
   return {
     steps,
     minutes: planDoc.minutes || 45,
-    estMin: planDoc.estMin || estimateMin(steps),
+    method: METHODS[planDoc.method] ? planDoc.method : 'circuito',
+    estMin: planDoc.estMin || estimateMin(steps, planDoc.method),
     goal: { key: planDoc.goal || 'prescrito', label: planDoc.title || 'Plan de tu coach', rest, tempo: '1-0-1' },
     notes: planDoc.notes || [],
     prescribed: true,

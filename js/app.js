@@ -1,21 +1,21 @@
 // ===== FitCoach Casa · app principal =====
-import { SPORTS } from './sports.js?v=91';
-import { BLOCKS } from './cascade.js?v=91';
-import { REGION_LABEL, BLOCK_SIZE, INTRA_REST, clampRest, CARDIO_FINAL, CARDIO_HINT, cardioMinutes, pickCardio, MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=91';
-import { createDemoPlayer, resolveDemo } from './demos.js?v=91';
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=91';
-import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=91';
-import { createPoseLandmarker } from './pose.js?v=91';
-import * as generator from './generator.js?v=91';
-import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=91';
-import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=91';
-import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=91';
-import * as api from './api.js?v=91';
-import * as store from './storage.js?v=91';
-import * as HB from './habits.js?v=91';
-import * as AR from './arcade.js?v=91';
-import * as ML from './meals.js?v=91';
-import { TechniqueMonitor, signatureOf, MovementMatcher } from './biomech.js?v=91';
+import { SPORTS } from './sports.js?v=92';
+import { BLOCKS } from './cascade.js?v=92';
+import { REGION_LABEL, BLOCK_SIZE, INTRA_REST, SESSION_MINUTES, nearestMinutes, blockSizeOf, clampRest, CARDIO_FINAL, CARDIO_HINT, cardioMinutes, pickCardio, MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=92';
+import { createDemoPlayer, resolveDemo } from './demos.js?v=92';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=92';
+import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=92';
+import { createPoseLandmarker } from './pose.js?v=92';
+import * as generator from './generator.js?v=92';
+import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=92';
+import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=92';
+import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=92';
+import * as api from './api.js?v=92';
+import * as store from './storage.js?v=92';
+import * as HB from './habits.js?v=92';
+import * as AR from './arcade.js?v=92';
+import * as ML from './meals.js?v=92';
+import { TechniqueMonitor, signatureOf, MovementMatcher } from './biomech.js?v=92';
 
 const $  = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -122,11 +122,11 @@ const webmOk=()=> document.createElement('video').canPlayType('video/webm; codec
   const fig=document.querySelector('.hero-figure'), reps=document.getElementById('hero-reps');
   if(!fig) return;
   const base='media/3d/squat';
-  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=91`, alt:'', className:'hero-3d' });
+  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=92`, alt:'', className:'hero-3d' });
   img.onload=()=>fig.replaceWith(img);
   if(settings.reduceMotion) return;
   // Descarga completa como blob (igual que en la previsualización) para que el service worker la cachee
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=91`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=92`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       const v=Object.assign(document.createElement('video'), { src:URL.createObjectURL(blob), muted:true, loop:true, autoplay:true, playsInline:true, className:'hero-3d' });
@@ -262,7 +262,7 @@ const CARDIO_HOW = {
 };
 function renderTimeChips(){
   const wrap=$('#time-chips'); wrap.innerHTML='';
-  for(const min of [30,45,60]){
+  for(const min of SESSION_MINUTES){
     const el=document.createElement('button');
     el.className='chip time'+(sessionMinutes===min?' on':'');
     el.textContent=`${min} min`;
@@ -408,7 +408,7 @@ function applyCoachProfile(cp){
   else if(OBJECTIVES[cp.objective]) currentGoal = OBJECTIVES[cp.objective].zone;
   if(cp.finisher==='' || FINISHERS[cp.finisher]) sessionFinisher = cp.finisher || '';
   if(cp.cardio !== undefined && (cp.cardio === '' || cp.cardio === 'auto' || CARDIO_FINAL[cp.cardio])) sessionCardio = cp.cardio;
-  if([30,45,60].includes(+cp.minutes)) sessionMinutes = +cp.minutes;
+  if(SESSION_MINUTES.includes(+cp.minutes)) sessionMinutes = +cp.minutes;
   if(cp.level){ settings.level = cp.level; persistSettings(); const sl=$('#sel-level'); if(sl) sl.value=cp.level; }
   if(Array.isArray(cp.equipment) && cp.equipment.length){
     const valid = cp.equipment.filter(id=>EQUIPMENT_DETAIL.some(e=>e.id===id));
@@ -457,7 +457,11 @@ function renderCoachCard(){
     ${n && n.kcal ? `<p class="gp-cues-title">Tu guía de nutrición</p><div class="coach-macros">
       <div><b>${n.kcal}</b><span>kcal/día</span></div><div><b>${n.protein} g</b><span>proteína</span></div>
       <div><b>${n.carbs} g</b><span>carbohidratos</span></div><div><b>${n.fat} g</b><span>grasas</span></div>
-      ${n.waterMl ? `<div><b>${(n.waterMl/1000).toFixed(1)} L</b><span>agua</span></div>` : ''}</div>` : ''}
+      ${n.waterMl ? `<div><b>${(n.waterMl/1000).toFixed(1).replace('.', ',')} L</b><span>agua los días de entreno</span></div>` : ''}</div>
+      ${n.strategyNote ? `<p class="muted small">${escHTML(n.strategyNote)}</p>` : ''}
+      ${n.waterRestMl ? `<p class="muted small">Agua: ${(n.waterRestMl/1000).toFixed(1).replace('.', ',')} L los días de descanso. Los de entreno, además, 500 ml 2 h antes y 200 ml cada 15 min durante la sesión.</p>` : ''}
+      ${n.refeed ? `<p class="muted small">Refeed: 1 día por semana (mejor el de la sesión más dura) sube a ${n.refeed.kcal} kcal con ${n.refeed.carbs} g de carbohidratos.</p>` : ''}
+      ${n.creatine ? `<p class="muted small">${escHTML(n.creatine.text)}</p>` : ''}` : ''}
     ${list}${intakeCta}`;
   const unread = coachFeedback.find(f=>!f.readAt);
   updateHabitsDot();
@@ -565,16 +569,21 @@ function renderGuidedPreview(){
     html += blockHTML('Calentamiento · movilidad y activación', 'warm', warm.map(s=>gpItemHTML(s, '', s.fn)).join(''),
       'Primero suelta las articulaciones y después activa los músculos que vas a usar. Ritmo suave, sin cansarte.');
   }
-  for(let i=0, b=1; i<main.length; i+=BLOCK_SIZE, b++){
-    const block = main.slice(i, i+BLOCK_SIZE);
+  // Metodología: series rectas (1), superseries (2) o circuito de 3 (por defecto)
+  const BS = blockSizeOf(plan.method), BNAME = BS === 1 ? 'Ejercicio' : BS === 2 ? 'Superserie' : 'Bloque';
+  for(let i=0, b=1; i<main.length; i+=BS, b++){
+    const block = main.slice(i, i+BS);
     const size = block.length, rounds = Math.max(...block.map(s=>s.sets||1));
     const items = block.map((s,idx)=>gpItemHTML(s, size>1 ? STATION(idx) : '')).join('');
     const roundRest = blockRest(block, fullRest);
     const names = block.map((_,idx)=>STATION(idx)), seq = names.slice(0,-1).join(', ') + ' y ' + names[names.length-1];
+    // Si un ejercicio del bloque lleva menos series, en las últimas vueltas se salta
+    const fewer = block.map((s,idx)=>[STATION(idx), s.sets||1]).filter(([,n])=>n<rounds);
+    const fewerTxt = fewer.length ? ` ${fewer.map(([k,n])=>`${k} solo ${n} ${n===1?'serie':'series'}`).join('; ')}: en las vueltas que sobran, sáltalo.` : '';
     const rest = size>1
-      ? `Haz ${seq} seguidos (descansa ${INTRA_REST} s entre uno y otro). Repite ${rounds} vueltas y descansa ${fmtRest(roundRest)} entre vuelta y vuelta.`
+      ? `Haz ${seq} seguidos (descansa ${INTRA_REST} s entre uno y otro). Repite ${rounds} vueltas y descansa ${fmtRest(roundRest)} entre vuelta y vuelta.${fewerTxt}`
       : `${rounds} series. Descansa ${fmtRest(roundRest)} entre series.`;
-    html += blockHTML(`Bloque ${b}`, 'main', items, rest);
+    html += blockHTML(`${size === 1 && BS > 1 ? 'Bloque' : BNAME} ${b}`, 'main', items, rest);
   }
   if(cond.length){
     const f = cond[0].fmt;
@@ -628,7 +637,7 @@ function blockRest(block, fallback){
   // fuerza: 90-120 s entre vueltas (hasta 180 s si el bloque de fuerza máxima lo indica con restMax)
   return clampRest(Math.max(...block.map(s=>s.rest||0), 0) || fallback, Math.max(0, ...block.map(s=>s.restMax||0)) || undefined);
 }
-function buildSupersetQueue(steps, fullRest){
+function buildSupersetQueue(steps, fullRest, bsize = BLOCK_SIZE){
   const warm = steps.filter(s=>s.phase==='warmup');
   const main = steps.filter(s=>s.phase==='main');
   const cool = steps.filter(s=>s.phase==='cooldown');
@@ -639,21 +648,23 @@ function buildSupersetQueue(steps, fullRest){
 
   warm.forEach(s=>single(s, s.fn || 'Calentamiento', PHASE_REST));
 
-  const TIPO = {1:'Serie', 2:'Bloque de 2 ejercicios', 3:'Bloque de 3 ejercicios'};
-  for(let i=0;i<main.length;i+=BLOCK_SIZE){
-    const block=main.slice(i,i+BLOCK_SIZE);
+  const TIPO = {1:'Serie', 2:'Superserie', 3:'Bloque de 3 ejercicios'};
+  for(let i=0;i<main.length;i+=bsize){
+    const block=main.slice(i,i+bsize);
     const roundRest = blockRest(block, fullRest);
     if(block.length===1){ single(block[0],'Serie',roundRest); continue; }
     blockNo++;
     const size=block.length, tipo=TIPO[size]||'Bloque';
     const rounds=Math.max(...block.map(s=>s.sets||1));
     for(let r=1;r<=rounds;r++){
-      block.forEach((s,pos)=>{
-        const lastStation = pos===size-1;
+      // en cada vuelta, solo los ejercicios a los que aún les quedan series
+      const on = block.filter(s=>(s.sets||1)>=r);
+      on.forEach((s,k)=>{
+        const lastStation = k===on.length-1;
         // entre estaciones: descanso corto · fin de ronda y de bloque: descanso completo
         const restAfter = lastStation ? roundRest : INTRA_REST;
-        q.push({ step:s, ex:s.ex, setNum:r, totalSets:rounds, blockNo, tipo,
-                 posInBlock:pos, blockSize:size, restAfter, newExercise:true });
+        q.push({ step:s, ex:s.ex, setNum:r, totalSets:s.sets||1, blockNo, tipo,
+                 posInBlock:block.indexOf(s), blockSize:size, restAfter, newExercise:true });
       });
     }
   }
@@ -749,7 +760,7 @@ function startGuided(){
   if(!currentGuidedPlan || !currentGuidedPlan.steps.length){ alert(isClientSession() ? 'Hoy no tienes una sesión publicada por tu coach.' : 'No hay ejercicios para esta combinación de equipamiento y objetivo.'); return; }
   unlockAudio();
   const fullRest = (currentGuidedPlan.goal && currentGuidedPlan.goal.rest) || settings.rest;
-  const queue = buildSupersetQueue(currentGuidedPlan.steps, fullRest);
+  const queue = buildSupersetQueue(currentGuidedPlan.steps, fullRest, blockSizeOf(currentGuidedPlan.method));
   guided={ active:true, queue, qi:0, done:0, rest:fullRest, plan:currentGuidedPlan.steps };
   guidedPreview=true;
   formTally={};   // reinicia el informe de técnica de la rutina
@@ -860,7 +871,7 @@ $('#gb-quit').addEventListener('click', ()=>{ if(setActive) endSet(false); guide
 let previewEx=null, previewDemo=null, previewToken=0, previewBlobUrl=null;
 // Demos 3D pregrabadas (visor-3d → media/3d/<id>.webm|mp4|jpg); index.json lista los ids disponibles.
 let video3d=null;
-const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=91')
+const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=92')
   .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(a=>new Set(a))
   .catch(()=>{ video3d=null; return new Set(); });   // sin memorizar el fallo: se reintenta en la siguiente demo
 
@@ -880,11 +891,11 @@ function renderPreviewVideo(ex){
 function renderPreview3d(box, ex, token){
   const base=`media/3d/${ex.id}`;
   const img=document.createElement('img');
-  img.className='demo-video'; img.src=`${base}.jpg?v=91`; img.alt=`Demostración 3D: ${ex.name}`;
+  img.className='demo-video'; img.src=`${base}.jpg?v=92`; img.alt=`Demostración 3D: ${ex.name}`;
   box.appendChild(img);                         // póster inmediato (y único fotograma con movimiento reducido)
   if(settings.reduceMotion) return;
   // Se descarga entero como blob: <video> pide rangos (206) que el service worker no puede cachear
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=91`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=92`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       if(token!==previewToken) return;
@@ -2083,7 +2094,7 @@ function applyProfileDefaults(p){
     currentInjuries=['rodilla','hombro','espalda','lumbar','cadera','tobillo','muñeca','cuello','codo'].filter(z=>t.includes(z)); }
   selectedEquip = capsFromDetail(equipDetail);
   if(p.goal) currentGoal = resolveGoalId(p.goal);
-  if(p.time && [30,45,60].includes(+p.time)) sessionMinutes = +p.time;
+  if(p.time && SESSION_MINUTES.includes(+p.time)) sessionMinutes = +p.time;
   if(p.level){ settings.level = p.level; persistSettings(); const sl=$('#sel-level'); if(sl) sl.value=p.level; }
   renderEquip(); renderGoals(); renderTimeChips(); regenPlan();
 }
@@ -2673,7 +2684,7 @@ async function startTodaySession(){
   if(s.coach){ await regenPlan(); startGuided(); return; }   // plan prescrito tal cual
   currentGroup = s.focus;
   if(s.goal) currentGoal = resolveGoalId(s.goal);
-  if(s.minutes && [30,45,60].includes(+s.minutes)) sessionMinutes = +s.minutes;
+  if(s.minutes && SESSION_MINUTES.includes(+s.minutes)) sessionMinutes = +s.minutes;
   renderGroups(); renderGoals(); renderTimeChips();
   await regenPlan();          // JIT: arma la sesión en este instante (historial + RPE + lesiones)
   startGuided();              // enciende cámara + demo del primer ejercicio
@@ -2786,7 +2797,7 @@ function applyParsed(p){
   if(p.grupo && GROUPS[p.grupo]){ currentGroup=p.grupo; renderGroups(); }
   if(p.objetivo){ currentGoal=resolveGoalId(p.objetivo); renderGoals(); }
   if(p.tiempo_minutos){ // ajusta al chip más cercano (30/45/60)
-    sessionMinutes=[30,45,60].reduce((a,b)=>Math.abs(b-p.tiempo_minutos)<Math.abs(a-p.tiempo_minutos)?b:a);
+    sessionMinutes=nearestMinutes(p.tiempo_minutos);
     renderTimeChips();
   }
   if(p.nivel){ settings.level=p.nivel; persistSettings(); const sl=$('#sel-level'); if(sl) sl.value=p.nivel; }

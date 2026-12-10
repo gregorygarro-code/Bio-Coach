@@ -1,8 +1,8 @@
 // Cuestionario de conocimiento del cliente (anamnesis ampliada).
 // Un único esquema alimenta el asistente del cliente (onboarding.html) y el editor del coach
 // (panel). Las respuestas se guardan en clients_dossier/{uid}.intake = { seccion: { campo: valor } }.
-import { EQUIPMENT_DETAIL } from './exercises.js?v=91';
-import { SPORTS, SPORT_ORDER, guessSport } from './sports.js?v=91';
+import { EQUIPMENT_DETAIL } from './exercises.js?v=92';
+import { SPORTS, SPORT_ORDER, guessSport } from './sports.js?v=92';
 
 const o = (...pairs) => pairs.map(p => Array.isArray(p) ? p : [p, p]);
 const WEEKDAYS = o(['1','Lun'],['2','Mar'],['3','Mié'],['4','Jue'],['5','Vie'],['6','Sáb'],['0','Dom']);
@@ -74,7 +74,7 @@ export const INTAKE = [
   { id:'agenda', title:'Agenda, lugar y equipo', lead:'Tu plan tiene que caber en tu vida real.', fields:[
     { k:'days', t:'multi', label:'Días en los que puedes entrenar', opts:WEEKDAYS },
     { k:'daysPerWeek', t:'choice', label:'¿Cuántos días por semana quieres entrenar?', opts:o(['2','2'],['3','3'],['4','4'],['5','5'],['6','6']) },
-    { k:'minutes', t:'choice', label:'Tiempo por sesión', opts:o(['30','30 min'],['45','45 min'],['60','60 min']) },
+    { k:'minutes', t:'choice', label:'Tiempo por sesión', opts:o(['30','30 min'],['45','45 min'],['60','60 min'],['75','75 min'],['90','90 min o más']) },
     { k:'timeOfDay', t:'multi', label:'Horario preferido', opts:o(['temprano','Muy temprano'],['manana','Mañana'],['mediodia','Mediodía'],['tarde','Tarde'],['noche','Noche']) },
     { k:'place', t:'multi', label:'¿Dónde vas a entrenar?', opts:o(['casa','En casa'],['condominio','Gimnasio del condominio'],['gimnasio','Gimnasio comercial'],['aire_libre','Parque / aire libre'],['oficina','Oficina']) },
     { k:'equipment', t:'equip', label:'Equipo disponible (marca y anota los pesos)' },

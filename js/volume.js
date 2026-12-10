@@ -1,0 +1,230 @@
+// Volumen semanal por músculo: el objetivo lo calcula el sistema (no lo elige el coach) y la propuesta lo cumple.
+// Módulo puro, sin DOM.
+//
+// Cómo se cuenta: cada serie de la parte principal suma 1 al músculo principal del ejercicio (el primero de su
+// descripción) y ½ al secundario (el segundo), el «recuento fraccional» de Pelland 2024. Los ejercicios de potencia
+// (explosivos) no cuentan como volumen de hipertrofia. El core va en su bloque y no se cuenta aquí.
+//
+// Objetivo por músculo grande y semana (series efectivas, cerca del fallo):
+//  · Zona de volumen (la decide la cascada con objetivo, recuperación y población):
+//      mantenimiento 4-6 (Spiering 2021: un tercio del volumen mantiene) · base 6-10 (mínimo eficaz)
+//      progreso: principiante 8-12 · intermedio 10-16 · avanzado 12-20 (Schoenfeld 2017: ≥ 10; Baz-Valle 2022:
+//      12-20 en entrenados; rendimientos decrecientes por encima de ~20, Pelland 2024)
+//  · Modo: composición (hipertrofia) ×1 · fuerza ×0,8 (la fuerza depende más de la intensidad que del volumen) ·
+//      salud: ACSM 2-4 series por grupo 2-3 días (6-12) · rendimiento ×0,7 (complementa el deporte) · clínico 4-8
+//  · Bloque del macrociclo: adaptación ×0,75 · acumulación ×1 · fuerza ×0,8 · transferencia ×0,7 · puesta a punto
+//      ×0,5 · mantenimiento 4-6
+//  · Músculo: bíceps y tríceps ×0,8 y gemelos ×0,6 (reciben trabajo indirecto o son pequeños); isquiosurales ×0,9;
+//      los músculos de los dos patrones prioritarios del deporte principal ×1,2
+// Por sesión: más de ~10 series de un músculo rinden menos (Pelland 2024): mejor repartirlas en 2 días.
+import { EXERCISES, getExercise, mainSeconds, workOf, blockSizeOf, stepDose, tierOf, LEVEL_TIER } from './exercises.js?v=92';
+import { sportProfile } from './sports.js?v=92';
+
+export const MUSCLES = ['Pectoral', 'Espalda', 'Deltoides', 'Bíceps', 'Tríceps', 'Cuádriceps', 'Isquiosurales', 'Glúteo', 'Gemelos'];
+export const MUSCLE_GROUP = { Pectoral:'upper', Espalda:'upper', Deltoides:'upper', 'Bíceps':'upper', 'Tríceps':'upper',
+  'Cuádriceps':'lower', Isquiosurales:'lower', 'Glúteo':'lower', Gemelos:'lower' };
+const KEYS = [['Pectoral', /pecho|pectoral/], ['Espalda', /dorsal|espalda(?! baja)|romboides|redondo/], ['Deltoides', /hombro|deltoides/],
+  ['Bíceps', /b[ií]ceps|braquial/], ['Tríceps', /tr[ií]ceps/], ['Cuádriceps', /cu[aá]driceps/], ['Isquiosurales', /isquio/],
+  ['Glúteo', /gl[uú]teo/], ['Gemelos', /gemelo|s[oó]leo|pantorrilla/]];
+const SIZE = { 'Bíceps':0.8, 'Tríceps':0.8, Gemelos:0.6, Isquiosurales:0.9 };
+const PATTERN_MUSCLES = { squat:['Cuádriceps', 'Glúteo'], lunge:['Cuádriceps', 'Glúteo'], hinge:['Isquiosurales', 'Glúteo'],
+  hpull:['Espalda'], vpull:['Espalda'], hpush:['Pectoral'], vpush:['Deltoides'] };
+export const SESSION_CAP = 10;
+
+// Músculos que cuenta un ejercicio: [{ m, w }] (w = 1 principal, 0,5 secundario)
+const cache = new Map();
+export function musclesOf(id){
+  if(cache.has(id)) return cache.get(id);
+  const e = getExercise(id), out = [];
+  if(e && !e.explosive && !['stretch', 'cardio'].includes(e.group)){
+    const toks = String(e.muscles || '').toLowerCase().split('·').map(t => t.replace(/\(.*?\)/g, '').trim()).filter(Boolean).slice(0, 2);
+    // «Cadena posterior» (peso muerto): isquiosurales como principal y glúteo como secundario
+    if(/cadena posterior/.test(toks[0] || '')) out.push({ m: 'Isquiosurales', w: 1 }, { m: 'Glúteo', w: 0.5 });
+    else toks.forEach((t, i) => { const k = KEYS.find(([, re]) => re.test(t)); if(k && !out.some(x => x.m === k[0])) out.push({ m: k[0], w: i === 0 ? 1 : 0.5 }); });
+  }
+  cache.set(id, out);
+  return out;
+}
+export const primaryOf = id => (musclesOf(id).find(x => x.w === 1) || {}).m || null;
+
+const r1 = v => Math.round(v * 10) / 10;
+// Volumen de una lista de sesiones (cada una con steps): { músculo: { sets, days, maxSession } }
+export function volumeOf(sessions){
+  const out = Object.fromEntries(MUSCLES.map(m => [m, { sets: 0, days: 0, maxSession: 0 }]));
+  for(const s of sessions){
+    const per = {};
+    for(const st of (s.steps || [])) if(st.phase === 'main') for(const { m, w } of musclesOf(st.id)) per[m] = (per[m] || 0) + w * (st.sets || 1);
+    for(const [m, v] of Object.entries(per)){ out[m].sets += v; if(v >= 2) out[m].days++; out[m].maxSession = Math.max(out[m].maxSession, v); }
+  }
+  for(const m of MUSCLES){ out[m].sets = r1(out[m].sets); out[m].maxSession = r1(out[m].maxSession); }
+  return out;
+}
+
+// Objetivo semanal por músculo según la programación (modo, zona, nivel, bloque, deporte)
+export function volumeTargets({ mode = 'composicion', zone = 'progreso', level = 'intermedio', block = null, inSeason = false, sport = null, sportRole = null } = {}){
+  const why = [];
+  let base;
+  if(zone === 'mantenimiento' || block === 'mantenimiento' || (mode === 'rendimiento' && inSeason)){ base = [4, 6]; why.push('Mantenimiento: 4-6 series por músculo grande (un tercio del volumen mantiene lo ganado).'); }
+  else if(zone === 'base'){ base = [6, 10]; why.push('Volumen base (mínimo eficaz): 6-10 series por músculo grande.'); }
+  else { base = { principiante:[8, 12], intermedio:[10, 16], avanzado:[12, 20] }[level] || [10, 16];
+    why.push(`Progreso para nivel ${level}: ${base[0]}-${base[1]} series por músculo grande (≥ 10 favorece la hipertrofia; por encima de ~20 rinde cada vez menos).`); }
+  let f = 1;
+  const progreso = !(zone === 'mantenimiento' || zone === 'base' || block === 'mantenimiento' || (mode === 'rendimiento' && inSeason));
+  if(base[0] > 4){
+    if(mode === 'fuerza'){ f *= 0.8; why.push('Modo fuerza ×0,8: la fuerza depende más de la intensidad que del volumen.'); }
+    else if(mode === 'rendimiento'){ f *= 0.7; why.push('Rendimiento ×0,7: la fuerza complementa al deporte sin restarle recuperación.'); }
+    else if(mode === 'salud'){ base = [Math.min(base[0], 6), Math.min(base[1], 12)]; why.push('Salud: ACSM, 2-4 series por grupo muscular 2-3 días por semana (6-12).'); }
+    else if(mode === 'clinico'){ base = [4, 8]; why.push('Clínico: 4-8 series, con la reserva y los descansos de su población.'); }
+    const B = { adaptacion:[0.75, 'adaptación'], fuerza:[0.8, 'fuerza máxima'], transferencia:[0.7, 'transferencia'], puesta:[0.5, 'puesta a punto'] }[block];
+    if(B && (progreso || block === 'puesta')){ f *= B[0]; why.push(`Bloque de ${B[1]} ×${String(B[0]).replace('.', ',')}.`); }
+  }
+  const prof = sportRole === 'principal' && sport ? sportProfile(sport) : null;
+  const prio = new Set(prof ? prof.patterns.slice(0, 2).flatMap(p => PATTERN_MUSCLES[p] || []) : []);
+  if(prio.size) why.push(`${prof.label}: ${[...prio].join(', ')} ×1,2 (sus patrones prioritarios).`);
+  why.push('Bíceps y tríceps ×0,8 y gemelos ×0,6 (trabajo indirecto o músculo pequeño); isquiosurales ×0,9.');
+  // En rendimiento, brazos (y gemelos, salvo en deportes de carrera y salto) son opcionales: no se exigen
+  const optional = new Set(mode === 'rendimiento' ? ['Bíceps', 'Tríceps', ...(prof && ['resistencia', 'equipo', 'raqueta', 'mixto'].includes(prof.family) ? [] : ['Gemelos'])] : []);
+  if(optional.size) why.push(`Rendimiento: ${[...optional].join(', ').toLowerCase()} sin mínimo (no son prioridad para el deporte).`);
+  const muscles = {};
+  for(const m of MUSCLES){
+    const k = f * (SIZE[m] || 1) * (prio.has(m) ? 1.2 : 1);
+    const min = Math.max(2, Math.round(base[0] * k)), max = Math.max(min + 2, Math.round(base[1] * k));
+    muscles[m] = optional.has(m) ? { min, max, optional: true } : { min, max };
+  }
+  return { muscles, base: [Math.round(base[0] * f), Math.round(base[1] * f)], why };
+}
+
+// Informe para el coach: cada músculo con su volumen, su objetivo y su estado
+// templates (opcional): si con su equipo no hay ningún ejercicio para un músculo, su estado es 'sin' (no se exige)
+export function volumeReport(sessions, targets, templates = null){
+  const v = volumeOf(sessions);
+  return MUSCLES.map(m => { const t = targets.muscles[m], x = v[m];
+    const status = x.sets < t.min ? (t.optional ? 'opcional' : templates && !x.sets && !coverable(m, templates) ? 'sin' : 'bajo') : x.sets > t.max ? 'alto' : 'ok';
+    return { m, sets: x.sets, days: x.days, maxSession: x.maxSession, min: t.min, max: t.max, status, heavySession: x.maxSession > SESSION_CAP }; });
+}
+
+// ---------- Ajuste automático de la propuesta al objetivo ----------
+const repsHi = st => parseInt(String(st.reps ?? '').split('-').pop(), 10) || 10;
+const asTimed = st => { const e = getExercise(st.id); return { ...st, reps: repsHi(st), sides: e && e.bilateral ? 2 : 1 }; };
+// Segundos de una plantilla: lo que no es fuerza (calentamiento, core, cardio, estiramientos) + la fuerza según su metodología
+export const templateSeconds = t => (t.nonMainSec || 0) + mainSeconds(t.steps.filter(s => s.phase === 'main').map(asTimed), workOf, blockSizeOf(t.method));
+
+// Ejercicios con los que se puede trabajar un músculo en una plantilla (equipo, lesiones, nivel y grupo del día);
+// los primeros, los preferidos (aislamiento para los músculos pequeños, multiarticular para los grandes)
+function candidates(m, t){
+  const pk = t.pick || {}, caps = new Set(pk.caps || []), ex = new Set(pk.exclude || []), used = new Set(t.steps.map(s => s.id));
+  const maxTier = ((LEVEL_TIER[pk.level] || LEVEL_TIER.intermedio).max || 4) + 1;
+  const small = ['Bíceps', 'Tríceps', 'Gemelos', 'Deltoides'].includes(m);
+  const gear = e => e.equipment.some(k => k !== 'bodyweight' && caps.has(k)) ? 1 : 0;
+  return EXERCISES.filter(e => !e.dup && !e.technical && !e.explosive && !ex.has(e.id) && !used.has(e.id) && e.type !== 'hold'
+      && (e.group === t.group || e.group === 'full' || e.group === 'prevencion' || t.group === 'full') && e.equipment.some(k => caps.has(k))
+      && primaryOf(e.id) === m && (tierOf(e.id) || 0) <= maxTier)
+    // con material (si lo hay) antes que peso corporal, salvo que no haya otro
+    .sort((a, b) => (a.group === 'prevencion') - (b.group === 'prevencion') || gear(b) - gear(a) || (small ? (!!b.isolation - !!a.isolation) : (!!b.compound - !!a.compound))
+      || (!!a.bilateral - !!b.bilateral)
+      || musclesOf(a.id).length - musclesOf(b.id).length || a.name.localeCompare(b.name, 'es'));
+}
+// ¿Hay algún ejercicio para ese músculo con el equipo de alguna plantilla? (si no, no se puede exigir)
+export function coverable(m, templates){
+  return templates.some(t => (t.group === MUSCLE_GROUP[m] || t.group === 'full') && (candidates(m, { ...t, steps: [] }).length > 0));
+}
+function newStep(ex, t, sets){
+  const pk = t.pick || {}, d = stepDose(ex, pk.populations || [], pk.level, pk.block, pk.role, new Set(pk.caps || []));
+  const st = { id: ex.id, phase: 'main', mode: 'reps', sets, reps: `${d.reps[0]}-${d.reps[1]}`, rest: d.rest, rir: d.rir, cat: d.cat, added: true };
+  if(d.restMax) st.restMax = d.restMax;
+  return st;
+}
+const perSession = (t, m) => (t.steps || []).filter(s => s.phase === 'main').reduce((a, s) => a + (musclesOf(s.id).find(x => x.m === m) || { w: 0 }).w * (s.sets || 1), 0);
+// No se tocan: el primer ejercicio de la sesión (el principal del día) ni los ejercicios del deporte
+const fixed = (t, st) => /^Específico/.test(st.fn || '') || t.steps.find(x => x.phase === 'main') === st;
+
+// Objetivo realista: si el tiempo de las sesiones no da para el mínimo de todos los músculos, se reduce a lo que cabe
+// (en proporción) y se explica cuánto faltaría para el rango completo. Devuelve un objetivo nuevo.
+export function fitTargetsToTime(targets, templates, minutes){
+  const mainsOf = t => t.steps.filter(s => s.phase === 'main');
+  let cap = 0, sets = 0, counted = 0;
+  for(const t of templates){
+    const ms = mainsOf(t), n = ms.reduce((a, s) => a + (s.sets || 1), 0); if(!n) continue;
+    const per = mainSeconds(ms.map(asTimed), workOf, blockSizeOf(t.method)) / n;
+    cap += Math.max(0, minutes * 60 * 1.03 - (t.nonMainSec || 0)) / per;
+    sets += n; counted += ms.reduce((a, s) => a + musclesOf(s.id).reduce((x, y) => x + y.w, 0) * (s.sets || 1), 0);
+  }
+  if(!sets) return targets;
+  const ratio = counted / sets || 1;                                       // lo que cuenta cada serie (principal + ½ secundario)
+  const live = MUSCLES.filter(m => !targets.muscles[m].optional && coverable(m, templates));
+  const need = live.reduce((a, m) => a + targets.muscles[m].min, 0), can = cap * ratio;
+  if(!need || can >= need * 0.95) return targets;
+  const k = Math.max(0.35, can / need), out = { ...targets, muscles: {}, why: [...targets.why] };
+  for(const m of MUSCLES){ const t = targets.muscles[m], min = Math.max(2, Math.round(t.min * k)); out.muscles[m] = { ...t, min, max: Math.max(min + 2, Math.round(t.max * k)) }; }
+  out.limited = { k: Math.round(k * 100) / 100, perWeek: Math.round(cap), ideal: Math.round(need / ratio) };
+  out.why.push(`Con este tiempo caben unas ${out.limited.perWeek} series de fuerza por semana y el rango ideal pide unas ${out.limited.ideal}: el objetivo se ajusta a lo que cabe (×${String(out.limited.k).replace('.', ',')}). Para el rango completo, más días o más minutos por sesión.`);
+  return out;
+}
+
+// Ajusta las plantillas (una por día de la semana) para que cada músculo quede en su rango sin pasarse del tiempo.
+// Por orden: 1) quita series (mín. 2) o un ejercicio de relleno donde sobra; 2) suma series (hasta 4 por ejercicio) donde
+// falta, en el día con menos volumen de ese músculo; 3) añade un ejercicio de ese músculo donde quepa; 4) si no cabe,
+// cambia un ejercicio de un músculo que va sobrado por uno del que falta. Devuelve los cambios hechos (para el coach).
+export function balanceTemplates(templates, targets, minutes, { only = null } = {}){
+  const budget = minutes * 60 * 1.03, log = [];
+  const T = m => targets.muscles[m];
+  const can = Object.fromEntries(MUSCLES.map(m => [m, coverable(m, templates)]));
+  const editable = i => only == null || only === i;
+  const fits = (t, steps) => templateSeconds({ ...t, steps }) <= budget;
+  const name = id => (getExercise(id) || {}).name || id;
+  const rows = () => templates.flatMap((t, i) => editable(i) ? t.steps.filter(st => st.phase === 'main').map(st => ({ t, st })) : []);
+  const okSecondary = (v, id, sets) => musclesOf(id).every(x => x.w === 1 || v[x.m].sets + x.w * sets <= T(x.m).max);
+  for(let guard = 0; guard < 80; guard++){
+    const v = volumeOf(templates); let changed = false;
+    // 1) Sobra
+    for(const m of MUSCLES){
+      if(v[m].sets <= T(m).max) continue;
+      const c = rows().filter(({ st }) => st.mode === 'reps' && (st.sets || 1) > 2 && primaryOf(st.id) === m).sort((a, b) => b.st.sets - a.st.sets || perSession(b.t, m) - perSession(a.t, m))[0];
+      if(c){ c.st.sets--; changed = true; log.push(`−1 serie en ${name(c.st.id)} (${m} por encima del objetivo)`); break; }
+      const d = rows().filter(({ t, st }) => !fixed(t, st) && primaryOf(st.id) === m && t.steps.filter(x => x.phase === 'main').length > 4)
+        .sort((a, b) => !!a.st.pat - !!b.st.pat || (a.st.sets || 1) - (b.st.sets || 1))[0];
+      if(d && v[m].sets - (d.st.sets || 1) >= T(m).min){ d.t.steps = d.t.steps.filter(x => x !== d.st); changed = true; log.push(`Quitado ${name(d.st.id)} (${m} por encima del objetivo)`); break; }
+    }
+    if(changed) continue;
+    // Músculos por debajo, del más lejos de su mínimo al más cerca
+    const short = MUSCLES.filter(m => can[m] && !T(m).optional && v[m].sets < T(m).min).sort((a, b) => v[a].sets / T(a).min - v[b].sets / T(b).min);
+    // 2) Suma una serie
+    for(const m of short){
+      const c = rows().filter(({ t, st }) => st.mode === 'reps' && (st.sets || 1) < 4 && primaryOf(st.id) === m && okSecondary(v, st.id, 1)
+          && fits(t, t.steps.map(s => s === st ? { ...s, sets: (s.sets || 1) + 1 } : s)))
+        .sort((a, b) => perSession(a.t, m) - perSession(b.t, m) || templateSeconds(a.t) - templateSeconds(b.t) || a.st.sets - b.st.sets)[0];
+      if(c){ c.st.sets = (c.st.sets || 1) + 1; changed = true; log.push(`+1 serie en ${name(c.st.id)} (${m} por debajo del objetivo)`); break; }
+    }
+    if(changed) continue;
+    // 3) Añade un ejercicio donde quepa (en el día con menos volumen de ese músculo)
+    for(const m of short){
+      const need = T(m).min - v[m].sets;
+      const days = templates.map((t, i) => ({ t, i })).filter(({ t, i }) => editable(i) && (t.group === MUSCLE_GROUP[m] || t.group === 'full'))
+        .sort((a, b) => perSession(a.t, m) - perSession(b.t, m) || templateSeconds(a.t) - templateSeconds(b.t));
+      for(const { t } of days){
+        const sets = Math.max(2, Math.min(3, Math.ceil(need)));
+        const at = t.steps.map(s => s.phase).lastIndexOf('main') + 1;
+        const ins = ex => { const steps = [...t.steps]; steps.splice(at, 0, newStep(ex, t, sets)); return steps; };
+        const ex = candidates(m, t).filter(e => okSecondary(v, e.id, sets)).slice(0, 8).find(e => fits(t, ins(e))); if(!ex) continue;
+        t.steps = ins(ex); changed = true; log.push(`Añadido ${ex.name} (${m} por debajo del objetivo)`); break;
+      }
+      if(changed) break;
+    }
+    if(changed) continue;
+    // 4) Sin tiempo: cambia un ejercicio de un músculo sobrado (o que no cuenta) por uno del que falta
+    for(const m of short){
+      const donors = rows().filter(({ t, st }) => !fixed(t, st) && primaryOf(st.id) !== m && (t.group === MUSCLE_GROUP[m] || t.group === 'full')
+          && (() => { const d = primaryOf(st.id); return !d || v[d].sets - (st.sets || 1) >= T(d).min; })())
+        .sort((a, b) => { const sur = x => { const d = primaryOf(x.st.id); return d ? (v[d].sets - (x.st.sets || 1)) / T(d).min : 9; }; return sur(b) - sur(a) || !!a.st.pat - !!b.st.pat; });
+      for(const { t, st } of donors){
+        const sets = Math.max(2, Math.min(st.sets || 3, Math.ceil(T(m).min - v[m].sets) + 1));
+        const swap = ex => t.steps.map(s => s === st ? newStep(ex, t, sets) : s);
+        const ex = candidates(m, t).filter(e => okSecondary(v, e.id, sets)).slice(0, 8).find(e => fits(t, swap(e))); if(!ex) continue;
+        t.steps = swap(ex); changed = true; log.push(`Cambiado ${name(st.id)} por ${ex.name} (${m} por debajo del objetivo)`); break;
+      }
+      if(changed) break;
+    }
+    if(!changed) break;
+  }
+  return log;
+}

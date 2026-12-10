@@ -1,5 +1,45 @@
 # Registro de cambios — FitCoach Casa
 
+## Volumen por músculo automático, metodología, sesiones de 75-90 min, editor de la propuesta y nutrición del módulo IPT (v92)
+Mejoras que salieron de la práctica de examen (hipertrofia 4 × 75 min) y del módulo de Nutrición:
+- **Volumen semanal por músculo, calculado por el sistema** (`js/volume.js`). No lo elige el coach: lo decide la
+  programación.
+  - Zona: mantenimiento 4-6 · base 6-10 · progreso 8-12 / 10-16 / 12-20 según nivel.
+  - Modo: fuerza ×0,8 · rendimiento ×0,7 · salud 6-12 · clínico 4-8.
+  - Bloque del macrociclo: adaptación, fuerza, transferencia y puesta a punto.
+  - Deporte: los músculos de sus patrones prioritarios ×1,2. En deportistas, brazos y gemelos son opcionales.
+  - Tamaño del músculo: bíceps y tríceps ×0,8, gemelos ×0,6.
+  - Si el tiempo no da, el objetivo se ajusta a lo que cabe y se explica cuánto faltaría.
+- **Cómo se cuenta:** cada serie suma 1 al músculo principal y ½ al secundario (Pelland 2024); la potencia no cuenta.
+- **Ajuste automático de la propuesta:** quita o suma series, añade un ejercicio o cambia uno que sobra por uno que
+  falta, sin pasarse del tiempo. La variante semanal de cada patrón conserva los mismos músculos.
+- **Contador en la propuesta:** barra por músculo con su rango, estado y semana elegible. Avisa si un músculo pasa de
+  ~10 series en una sesión y explica el objetivo y los ajustes hechos.
+- **Metodología:** series rectas, superseries (A1-A2) o circuito de 3, en la propuesta, la sesión suelta y la
+  importación JSON.
+  - «Automática» elige la que deja más descanso sin perder volumen ni tiempo, y pasa a una más rápida si falta volumen.
+  - La app del cliente organiza la sesión según la metodología («Superserie 1», «Ejercicio 1»…).
+  - Si un ejercicio del bloque lleva menos series, se salta en las vueltas que sobran (antes se hacía en todas).
+- **Sesiones de 75 y 90 minutos:** en el programa, el cuestionario, la sesión suelta y la app del cliente.
+- **Editor de la propuesta:** «⇄ Cambiar», «Quitar» y «+ Añadir ejercicio», en la sesión o en ese día de todas las
+  semanas.
+  - Las opciones van por mismo patrón y mismo músculo, y primero las de los músculos a los que les falta volumen.
+  - El contador y la duración se recalculan al momento.
+- **Nutrición alineada con el módulo IPT** (resumen y diferencias en `research/ref_nutricion_ipt.md`):
+  - Volumen a +1 % del peso al mes.
+  - Definición a −0,5 % y −1 % por semana.
+  - Minicut de −750 kcal (2-3 semanas).
+  - Proteína por fase de 2,0 a 3,0 g/kg; vegana +0,2.
+  - Grasas a 1 g/kg con mantenimiento o superávit.
+  - Agua: 40 ml/kg + 500 ml 2 h antes + 200 ml cada 15 min.
+  - Efecto térmico de los alimentos y ritmo semanal.
+  - Estrategia: flexible 80/20, comida real, ayuno 16/8 con 3 comidas, o cetogénica (menos de 50 g de carbohidratos;
+    el cliente ve una guía cetogénica en lugar del menú).
+  - Refeed semanal y creatina (carga o mantenimiento), con avisos por población.
+- **Corregido:** la tarjeta «Lo que decide el sistema» no se recalculaba al editar el programa (v89).
+- Muestra del examen actualizada en `research/muestra_examen_ipt.md`: las dos formas de contar, la metodología y la
+  variante con más brazos.
+
 ## CrossFit: olímpicos con vídeo, pruebas de referencia y familia «Fitness mixto» (v91)
 Mejoras que salen del módulo Crossfitness (IPT 2026, resumen en `research/ref_crossfitness_ipt.md`):
 - **9 ejercicios nuevos con vídeo 3D y contador:** encogimiento con salto, tirón alto, cargada de potencia colgante y

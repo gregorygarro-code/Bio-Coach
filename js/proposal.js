@@ -11,9 +11,10 @@
 //    (deporte, ajustes de la valoración, recuperación y adherencia): cada tipo de bloque tiene sus fases por
 //    semana, su dosis (dosis por bloque en exercises.js) y su bloque funcional; los días alternan pesado (A) y
 //    dinámico (B). La semana de descarga lleva las pruebas para medir el bloque.
-import { buildGuidedPlan, capsFromDetail, OBJECTIVES, GROUPS, ladderPick, tierFor, getExercise, stepDose, loadFor, HEAVY_BLOCKS } from './exercises.js?v=91';
-import { blockPhases, BLOCKS } from './cascade.js?v=91';
-import { sportProfile } from './sports.js?v=91';
+import { buildGuidedPlan, capsFromDetail, OBJECTIVES, GROUPS, ladderPick, tierFor, getExercise, stepDose, loadFor, HEAVY_BLOCKS, METHODS } from './exercises.js?v=92';
+import { blockPhases, BLOCKS } from './cascade.js?v=92';
+import { sportProfile } from './sports.js?v=92';
+import { volumeTargets, balanceTemplates, templateSeconds, primaryOf, musclesOf, fitTargetsToTime, volumeOf, coverable, MUSCLES, MUSCLE_GROUP } from './volume.js?v=92';
 
 export const WEEKDAY = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 export const SPLITS = {
@@ -118,7 +119,7 @@ export function blockFinisher(cp){
   if(block === 'fuerza' || block === 'puesta') return { finisher: '', condFmt: null };
   return { finisher: fin, condFmt: null };
 }
-export function makeTemplate(cp, group, exclude = new Set(), slot = 0){
+export function makeTemplate(cp, group, exclude = new Set(), slot = 0, method){
   const equip = capsFromDetail(new Set(['bodyweight', ...(cp.equipment || [])]));
   const goal = cp.zone || (OBJECTIVES[cp.objective] || {}).zone || 'progreso';
   // Días alternos pesado (A) / dinámico (B): solo en los bloques con dosis de fuerza máxima (ondulación semanal)
@@ -129,8 +130,12 @@ export function makeTemplate(cp, group, exclude = new Set(), slot = 0){
     finisher, cardio: cp.cardio === 'auto' ? undefined : (cp.cardio ?? undefined), objective: cp.objective, populations: cp.populations || [],
     week: 1, rot: slot, block, role, sport: E.sport || null, sportRole: E.sportRole || null, tierAdj: E.tierAdj, mob: E.mob, act: E.act,
     coreExtra: E.coreExtra, cardioPlus: E.cardioPlus, balance: E.balance, loads: E.loads, avoid: E.avoid, condFmt,
+    method: method || 'auto',
   });
+  // Segundos de lo que no es fuerza (para recalcular la duración si el ajuste de volumen cambia series)
+  const nonMainSec = Math.round(plan.steps.filter(s => s.phase !== 'main').reduce((a, s) => a + (s.est || 0), 0));
   return { group, role, steps: plan.steps.map(serializeStep), notes: plan.notes || [], estMin: plan.estMin || null,
+    method: plan.method || 'circuito', methodAuto: !!plan.methodAuto, nonMainSec,
     pick: { caps: [...equip], exclude: plan.exclude || [], level: cp.level || 'intermedio', age: +cp.age || 0, populations: cp.populations || [], slot,
       tierAdj: E.tierAdj || {}, block, role, loads: E.loads || {} } };
 }
@@ -146,7 +151,13 @@ export function stepsForWeek(t, week, phase){
   return t.steps.map(s => {
     if(!s.pat || s.phase !== 'main') return s;
     const tier = Math.max(1, Math.min(5, tier0 + (adj[s.pat] || 0)));
-    const ex = ladderPick(s.pat, { equip, exclude, used, group: t.group, level: pk.level, tier, rot: pk.slot + (week - 1) + k++, age: pk.age }) || getExercise(s.id);
+    // La variante de la semana trabaja los mismos músculos (así el volumen por músculo se mantiene): primero la que
+    // coincide en principal y secundario; si no hay, la que coincide en el principal
+    const sig = id => musclesOf(id).map(x => x.m + x.w).join('|'), want = primaryOf(s.id), wantAll = sig(s.id), r0 = pk.slot + (week - 1) + k++;
+    const tries = [];
+    for(let d = 0; d < 6; d++){ const c = ladderPick(s.pat, { equip, exclude, used, group: t.group, level: pk.level, tier, rot: r0 + d, age: pk.age }); if(c && !tries.includes(c)) tries.push(c); }
+    let ex = tries.find(c => sig(c.id) === wantAll) || tries.find(c => primaryOf(c.id) === want) || null;
+    ex = ex || getExercise(s.id);
     if(!ex) return s;
     used.add(ex.id);
     if(ex.id === s.id) return s;
@@ -185,7 +196,7 @@ export function sessionsFrom(p){
         block: p.block || null, role: t.role || null, test: test || undefined,
         title: B ? `${B.label} · Semana ${w + 1}${ph === 'descarga' ? ' · Descarga y pruebas' : ''} · ${GROUPS[t.group]?.label || t.group}${roleTxt}`
                  : `Semana ${w + 1} · ${PHASES[ph].label} · ${GROUPS[t.group]?.label || t.group}`,
-        minutes: p.minutes, estMin: t.estMin ? Math.round(t.estMin * (ph === 'descarga' || ph === 'afinar' ? 0.7 : 1)) : null,
+        minutes: p.minutes, estMin: t.estMin ? Math.round(t.estMin * (ph === 'descarga' || ph === 'afinar' ? 0.7 : 1)) : null, method: t.method || 'circuito',
         notes: [...(t.notes || []), ...(B && w === 0 && firstOfWeek ? [`Bloque de ${B.label.toLowerCase()}: ${B.note}`] : []), PHASES[ph].note, ...(test ? [TEST_NOTE] : []),
           ...(p.sportDays && p.sportDays.includes(wd) ? [SPORT_DAY_NOTE(p.sportLabel)] : [])],
         steps: applyPhase(stepsForWeek(t, w + 1, ph), ph, ph === 'progreso' ? prog : 0),
@@ -196,13 +207,36 @@ export function sessionsFrom(p){
 }
 
 // Propuesta completa (sin guardar) a partir del programa del cliente
-export function buildProposal(cp, { start = nextMonday(), weeks = 4, weekdays, exclude = new Set(), title } = {}){
+// Objetivo de volumen semanal por músculo para este programa (lo calcula el sistema; ver js/volume.js)
+export function targetsFor(cp){
+  const E = cp.engine || {};
+  return volumeTargets({ mode: E.mode || null, zone: cp.zone || (OBJECTIVES[cp.objective] || {}).zone || 'progreso', level: cp.level || 'intermedio',
+    block: cp.block || null, inSeason: !!cp.inSeason, sport: E.sport || null, sportRole: E.sportRole || null });
+}
+const FASTER = { rectas: 'superserie', superserie: 'circuito' };
+const GROUP_LABEL = { upper: 'tren superior', lower: 'tren inferior', full: 'cuerpo completo' };
+const fitVolume = (p, opts = {}) => {
+  const T = p.volume.targets, log = balanceTemplates(p.templates, T, p.minutes, opts);
+  // Metodología automática: si aún falta volumen por tiempo, ese día pasa a una metodología más rápida y se reajusta
+  for(let k = 0; k < 2; k++){
+    const v = volumeOf(p.templates);
+    const short = MUSCLES.filter(m => !T.muscles[m].optional && v[m].sets < T.muscles[m].min && coverable(m, p.templates));
+    const slow = p.templates.map((t, i) => ({ t, i })).filter(({ t, i }) => (opts.only == null || opts.only === i) && t.methodAuto && FASTER[t.method]
+      && short.some(m => t.group === 'full' || t.group === MUSCLE_GROUP[m]));
+    if(!short.length || !slow.length) break;
+    slow.forEach(({ t }) => { t.method = FASTER[t.method]; log.push(`Metodología de ${GROUP_LABEL[t.group] || t.group}: ${METHODS[t.method].label.toLowerCase()} para que quepa el volumen`); });
+    log.push(...balanceTemplates(p.templates, T, p.minutes, opts));
+  }
+  p.templates.forEach(t => { if(t.nonMainSec != null) t.estMin = Math.round(templateSeconds(t) / 60); });
+  return log;
+};
+export function buildProposal(cp, { start = nextMonday(), weeks = 4, weekdays, exclude = new Set(), title, method = '' } = {}){
   const E = cp.engine || {};
   const n = Math.min(6, Math.max(1, (weekdays && weekdays.length) || +cp.daysPerWeek || 3));
   const days = (weekdays && weekdays.length ? weekdays : pickWeekdays(n, cp.weekdays || [], E.sportDays || [])).slice().sort((a, b) => mondayOrder(a) - mondayOrder(b));
   // Deportistas: cuerpo completo en cada sesión (2-3 días); con más días, el reparto habitual
   const split = E.sportRole === 'principal' && days.length <= 3 ? days.map(() => 'full') : (SPLITS[days.length] || SPLITS[3]);
-  const templates = days.map((wd, i) => makeTemplate(cp, split[i], exclude, i));
+  const templates = days.map((wd, i) => makeTemplate(cp, split[i], exclude, i, method || 'auto'));
   const obj = OBJECTIVES[cp.objective], B = cp.block && BLOCKS[cp.block], prof = E.sport ? sportProfile(E.sport) : null;
   const p = {
     status: 'sugerida', start, weeks, weekdays: days, minutes: +cp.minutes || 45, zone: cp.zone || '',
@@ -210,16 +244,20 @@ export function buildProposal(cp, { start = nextMonday(), weeks = 4, weekdays, e
     sportDays: E.sportDays && E.sportDays.length ? E.sportDays : null, sportLabel: prof ? prof.label : null,
     title: title || (B ? `Bloque de ${B.label.toLowerCase()} · ${weeks} ${weeks === 1 ? 'semana' : 'semanas'}${prof && E.sportRole === 'principal' ? ' · ' + prof.label : obj ? ' · ' + obj.label : ''}`
                         : `Bloque de ${weeks} semanas${obj ? ' · ' + obj.label : ''}`),
-    templates, createdAt: Date.now(),
+    templates, method: method || '', createdAt: Date.now(),
   };
+  // Volumen semanal por músculo: objetivo calculado y ajuste de las plantillas para cumplirlo
+  p.volume = { targets: fitTargetsToTime(targetsFor(cp), templates, p.minutes) };
+  p.volume.log = fitVolume(p);
   p.sessions = sessionsFrom(p);
   return p;
 }
 
 // Regenera la plantilla de un día y actualiza ese día en todas las semanas (conserva el resto)
 export function regenerateSlot(p, slot, cp, exclude = new Set()){
-  const t = makeTemplate(cp, p.templates[slot].group, exclude, slot);
+  const t = makeTemplate(cp, p.templates[slot].group, exclude, slot, p.method || 'auto');
   p.templates[slot] = t;
+  if(p.volume && p.volume.targets) fitVolume(p, { only: slot });
   const fresh = sessionsFrom(p);
   p.sessions = p.sessions.map(s => s.slot === slot ? (fresh.find(f => f.key === s.key) || s) : s);
   return p;

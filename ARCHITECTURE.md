@@ -45,6 +45,7 @@ Módulos (`js/`), agrupados por responsabilidad. Los marcados *puro* no tocan el
 | | `cascade.js` *puro* | **Motor en cascada**: cruza todas las variables del cliente en 6 capas (seguridad → propósito → logística → punto de partida → recuperación → adherencia), decide el modo, el macrociclo y el bloque que toca, y deja escrito el porqué |
 | | `sports.js` *puro* | Perfiles de deporte por familias (agarre, golpeo, raqueta, equipo, resistencia, rotación, mixto): datos que lee el motor |
 | | `proposal.js` *puro* | Propuesta del bloque (mesociclo) que el coach revisa y aprueba |
+| | `volume.js` *puro* | **Volumen semanal por músculo**: qué músculos cuenta cada ejercicio (1 el principal, ½ el secundario), el objetivo por músculo que decide la programación (zona, nivel, modo, bloque, deporte; ajustado al tiempo disponible) y el ajuste de las plantillas de la propuesta para cumplirlo |
 | | `planner.js`, `prescribed.js` | Esqueleto mensual; plan publicado por el coach → sesión del cliente |
 | | `ficha.js` *puro* | Ficha técnica del programa (lógica de selección para explicar al cliente) |
 | Visión y técnica | `pose.js` | Carga MediaPipe Pose (GPU con respaldo a CPU) |
@@ -97,6 +98,16 @@ la consola. Se publican con `firebase deploy --only firestore:rules` (cuenta del
    - **Valoración → plan**: pruebas bajas bajan el escalón de su patrón (`tierAdj`), suman movilidad al
      calentamiento o core; el 1RM da la carga de partida (`kg`); la asimetría en saltos pone lo unilateral primero.
    - Determinista: con `rot` definido la selección usa una semilla, así que los mismos datos dan el mismo plan.
+   - **Volumen por músculo** (`volume.js`):
+     - `volumeTargets` decide el objetivo semanal por músculo según zona, nivel, modo, bloque y deporte.
+     - `fitTargetsToTime` lo ajusta al tiempo de las sesiones.
+     - `balanceTemplates` modifica las plantillas para cumplirlo: series, añadir, cambiar o quitar.
+     - `stepsForWeek` mantiene los mismos músculos al rotar la variante de cada patrón.
+     - La propuesta guarda `volume.targets` y `volume.log`; el panel lo muestra con `volumeReport`.
+   - **Metodología** (`METHODS`, `blockSizeOf` y `mainSeconds` en exercises.js): series rectas (1), superseries (2) o
+     circuito de 3. El generador, la estimación de tiempo, la propuesta, el plan publicado (`method`) y la app del
+     cliente (vista y cola de ejecución) usan el mismo tamaño de bloque. «auto» prueba las tres y se queda con la que
+     deja más descanso sin perder volumen; desde 75 min es la opción por defecto.
    El coach ve las decisiones en «Lo que decide el sistema» (pestaña Programa) y en la **ficha técnica**
    (`ficha.js`); al aprobar se publica cada sesión en `assigned_plans`. La app del cliente la lee
    (`prescribed.js`) y la convierte en rutina guiada.
@@ -127,7 +138,7 @@ la consola. Se publican con `firebase deploy --only firestore:rules` (cuenta del
 Cada `import`/`<script>` lleva `?v=NN` y `sw.js` tiene `const V = 'vNN'`. **Al publicar cambios, sube el número
 en todos los archivos a la vez** (si no, los clientes con la PWA instalada seguirán con la versión anterior):
 ```bash
-grep -rl "?v=91" --include=*.html --include=*.js . | xargs sed -i 's/?v=91/?v=92/g'; sed -i "s/const V = 'v91'/const V = 'v92'/" sw.js
+grep -rl "?v=92" --include=*.html --include=*.js . | xargs sed -i 's/?v=92/?v=93/g'; sed -i "s/const V = 'v92'/const V = 'v93'/" sw.js
 ```
 `data/exercises.json` es una exportación del catálogo para usos externos; regenérala si cambias ejercicios.
 
