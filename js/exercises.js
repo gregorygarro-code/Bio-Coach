@@ -1,6 +1,6 @@
 // ===== Biblioteca de ejercicios + motor biomecánico =====
-import { LM, angle, angleFromVertical, midpoint, vis, clamp, X } from './utils.js?v=92';
-import { sportProfile } from './sports.js?v=92';
+import { LM, angle, angleFromVertical, midpoint, vis, clamp, X } from './utils.js?v=93';
+import { sportProfile } from './sports.js?v=93';
 
 // --- helpers de ángulos sobre landmarks ---
 function tri(lm, a, b, c){
@@ -2112,6 +2112,8 @@ export function ladderPick(pat, { equip, exclude = new Set(), used = new Set(), 
   return top[((rot % top.length) + top.length) % top.length].e;
 }
 // Patrones principales de cada sesión (rot alterna variantes: sentadilla/zancada, horizontal/vertical)
+const KNEE_FLEX = ['curl_femoral', 'curl_femoral_sentado', 'nordic_curl'];
+const CARRIES = new Set(['paseo_granjero']);
 export function sessionPatterns(group, rot = 0){
   const odd = Math.abs(rot) % 2 === 1;
   if(group === 'full')  return odd ? ['lunge','hinge','vpush','hpull','squat','hpush','vpull'] : ['squat','hinge','hpush','hpull','lunge','vpush','vpull'];
@@ -2495,7 +2497,8 @@ function buildPlanInner(group, equip, minutes, opts={}){
   const freq = +opts.frequency || 2;
   const perPattern = Math.max(sets, Math.round(goal.weekly / freq));
   const nPatterns = {full:5, upper:5, lower:3, core:1}[g] || 3;
-  const maxMainSets = perPattern * nPatterns;
+  // Tope de series de la sesión: el de la zona, o el que fija la programación con el objetivo por músculo (opts.maxSets)
+  const maxMainSets = Number.isFinite(opts.maxSets) ? opts.maxSets : perPattern * nPatterns;
   // El core va en su propio bloque (por funciones), salvo en una sesión de core
   // Calentamiento (movilidad + activación del grupo); sus ejercicios no se repiten en la parte central
   // Calentamiento: movilidad clave (valoración y deporte) y prevención de sus zonas de riesgo (rota entre sesiones)
@@ -2510,7 +2513,8 @@ function buildPlanInner(group, equip, minutes, opts={}){
   });
   const warmIds = new Set(warmSteps.map(s=>s.id));
   let pool = exercisesForGroup(g, equip).filter(e=>e.group!=='stretch' && e.group!=='prevencion' && e.group!=='cardio' && (g==='core' || e.group!=='core') && !exclude.has(e.id) && !warmIds.has(e.id)
-    && !e.technical);   // olímpicos: no entran como relleno; solo por la vía de la potencia o del deporte (avanzados)
+    && !e.technical    // olímpicos: no entran como relleno; solo por la vía de la potencia o del deporte (avanzados)
+    && !CARRIES.has(e.id));   // cargas de agarre (paseo del granjero): no son ejercicio de pierna; solo como ejercicio del deporte
   if(age>=60) pool = pool.filter(e=>!e.explosive) .length ? pool.filter(e=>!e.explosive) : pool;  // mayores: evita explosivos si hay alternativa
   const older = (opts.populations || []).includes('adulto_mayor') || age >= 65;
 
@@ -2584,6 +2588,13 @@ function buildPlanInner(group, equip, minutes, opts={}){
     // (p. ej. tren superior solo con peso corporal: flexión + flexión diamante)
     const near = e => Math.abs((tierOf(e.id) || tierNow) - tierNow);       // variantes del nivel del cliente primero
     mainList = [...picked, ...others.filter(e => !usedPats.has(patternOf(e.id))), ...others.filter(e => usedPats.has(patternOf(e.id))).sort((a, b) => near(a) - near(b))];
+  }
+  // Día de pierna (y cuerpo completo largo): siempre una flexión de rodilla. La bisagra de cadera no basta para los
+  // isquiosurales: el curl femoral los trabaja en otra longitud y función (Maeo 2021). Nórdico si no hay máquina.
+  if(g === 'lower' || (g === 'full' && minutes >= 75)){
+    const kf = KNEE_FLEX.map(getExercise).find(e => e && !exclude.has(e.id) && !warmIds.has(e.id) && e.equipment.some(k => equip.has(k))
+      && !(e.id === 'nordic_curl' && level === 'principiante'));
+    if(kf && !mainList.includes(kf)){ const at = Math.min(3, mainList.length); mainList = [...mainList.slice(0, at), kf, ...mainList.slice(at)]; }
   }
   if(mainSig.length){ const at = Math.min(3, picked.length); mainList = [...mainList.slice(0, at).filter(e => !mainSig.includes(e)), ...mainSig, ...mainList.slice(at).filter(e => !mainSig.includes(e))]; }
   // El relleno también respeta el nivel: principiantes sin explosivos ni variantes de escalones altos

@@ -11,10 +11,10 @@
 //    (deporte, ajustes de la valoración, recuperación y adherencia): cada tipo de bloque tiene sus fases por
 //    semana, su dosis (dosis por bloque en exercises.js) y su bloque funcional; los días alternan pesado (A) y
 //    dinámico (B). La semana de descarga lleva las pruebas para medir el bloque.
-import { buildGuidedPlan, capsFromDetail, OBJECTIVES, GROUPS, ladderPick, tierFor, getExercise, stepDose, loadFor, HEAVY_BLOCKS, METHODS } from './exercises.js?v=92';
-import { blockPhases, BLOCKS } from './cascade.js?v=92';
-import { sportProfile } from './sports.js?v=92';
-import { volumeTargets, balanceTemplates, templateSeconds, primaryOf, musclesOf, fitTargetsToTime, volumeOf, coverable, MUSCLES, MUSCLE_GROUP } from './volume.js?v=92';
+import { buildGuidedPlan, capsFromDetail, OBJECTIVES, GROUPS, ladderPick, tierFor, getExercise, stepDose, loadFor, HEAVY_BLOCKS, METHODS } from './exercises.js?v=93';
+import { blockPhases, BLOCKS } from './cascade.js?v=93';
+import { sportProfile } from './sports.js?v=93';
+import { volumeTargets, balanceTemplates, templateSeconds, primaryOf, musclesOf, fitTargetsToTime, volumeOf, coverable, MUSCLES, MUSCLE_GROUP, sessionCap, sessionTargets } from './volume.js?v=93';
 
 export const WEEKDAY = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 export const SPLITS = {
@@ -119,7 +119,7 @@ export function blockFinisher(cp){
   if(block === 'fuerza' || block === 'puesta') return { finisher: '', condFmt: null };
   return { finisher: fin, condFmt: null };
 }
-export function makeTemplate(cp, group, exclude = new Set(), slot = 0, method){
+export function makeTemplate(cp, group, exclude = new Set(), slot = 0, method, maxSets){
   const equip = capsFromDetail(new Set(['bodyweight', ...(cp.equipment || [])]));
   const goal = cp.zone || (OBJECTIVES[cp.objective] || {}).zone || 'progreso';
   // Días alternos pesado (A) / dinámico (B): solo en los bloques con dosis de fuerza máxima (ondulación semanal)
@@ -130,7 +130,7 @@ export function makeTemplate(cp, group, exclude = new Set(), slot = 0, method){
     finisher, cardio: cp.cardio === 'auto' ? undefined : (cp.cardio ?? undefined), objective: cp.objective, populations: cp.populations || [],
     week: 1, rot: slot, block, role, sport: E.sport || null, sportRole: E.sportRole || null, tierAdj: E.tierAdj, mob: E.mob, act: E.act,
     coreExtra: E.coreExtra, cardioPlus: E.cardioPlus, balance: E.balance, loads: E.loads, avoid: E.avoid, condFmt,
-    method: method || 'auto',
+    method: method || 'auto', maxSets,
   });
   // Segundos de lo que no es fuerza (para recalcular la duración si el ajuste de volumen cambia series)
   const nonMainSec = Math.round(plan.steps.filter(s => s.phase !== 'main').reduce((a, s) => a + (s.est || 0), 0));
@@ -236,7 +236,9 @@ export function buildProposal(cp, { start = nextMonday(), weeks = 4, weekdays, e
   const days = (weekdays && weekdays.length ? weekdays : pickWeekdays(n, cp.weekdays || [], E.sportDays || [])).slice().sort((a, b) => mondayOrder(a) - mondayOrder(b));
   // Deportistas: cuerpo completo en cada sesión (2-3 días); con más días, el reparto habitual
   const split = E.sportRole === 'principal' && days.length <= 3 ? days.map(() => 'full') : (SPLITS[days.length] || SPLITS[3]);
-  const templates = days.map((wd, i) => makeTemplate(cp, split[i], exclude, i, method || 'auto'));
+  // El tope de series de cada día sale del objetivo por músculo (así una sesión larga llega al volumen que necesita)
+  const T0 = targetsFor(cp);
+  const templates = days.map((wd, i) => makeTemplate(cp, split[i], exclude, i, method || 'auto', sessionCap(T0, split[i], split)));
   const obj = OBJECTIVES[cp.objective], B = cp.block && BLOCKS[cp.block], prof = E.sport ? sportProfile(E.sport) : null;
   const p = {
     status: 'sugerida', start, weeks, weekdays: days, minutes: +cp.minutes || 45, zone: cp.zone || '',
@@ -253,9 +255,23 @@ export function buildProposal(cp, { start = nextMonday(), weeks = 4, weekdays, e
   return p;
 }
 
+// Sesión suelta con objetivo por músculo: el semanal del programa repartido según sus días (split) y el mismo ajuste
+// que la propuesta. Devuelve la plantilla ajustada, el objetivo de la sesión y los cambios hechos.
+export function fitSession(cp, group, { exclude = new Set(), method = 'auto', minutes } = {}){
+  const days = Math.min(6, Math.max(1, +cp.daysPerWeek || 3)), E = cp.engine || {};
+  const split = E.sportRole === 'principal' && days <= 3 ? Array(days).fill('full') : (SPLITS[days] || SPLITS[3]);
+  const T = sessionTargets(targetsFor(cp), group, split.includes(group) ? split : [group]);
+  const mins = +minutes || +cp.minutes || 45;
+  const t = makeTemplate({ ...cp, minutes: mins }, group, exclude, 0, method, sessionCap(targetsFor(cp), group, split.includes(group) ? split : [group]));
+  const log = balanceTemplates([t], T, mins);
+  t.estMin = Math.round(templateSeconds(t) / 60);
+  return { template: t, targets: T, log };
+}
+
 // Regenera la plantilla de un día y actualiza ese día en todas las semanas (conserva el resto)
 export function regenerateSlot(p, slot, cp, exclude = new Set()){
-  const t = makeTemplate(cp, p.templates[slot].group, exclude, slot, p.method || 'auto');
+  const split = p.templates.map(x => x.group);
+  const t = makeTemplate(cp, p.templates[slot].group, exclude, slot, p.method || 'auto', sessionCap(targetsFor(cp), split[slot], split));
   p.templates[slot] = t;
   if(p.volume && p.volume.targets) fitVolume(p, { only: slot });
   const fresh = sessionsFrom(p);

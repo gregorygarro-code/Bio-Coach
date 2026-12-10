@@ -2,7 +2,7 @@
 // registra y cumple sueño, alimentación e hidratación. Además del día, sigue la semana y el mes con la lógica
 // del efecto compuesto (índice compuesto, misiones y multiplicador de constancia). Todo se calcula a partir de
 // los registros diarios que ya existen (no se guarda nada nuevo). Módulo sin estado global.
-import { ratio } from './habits.js?v=92';
+import { ratio } from './habits.js?v=93';
 
 const QUESTS = [
   { id: 'sleep',     label: 'Dormir',      stat: 'SUEÑO',  color: '#ff4d6d', goal: g => `${String(g.sleep).replace('.', ',')} h` },

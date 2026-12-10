@@ -1,5 +1,22 @@
 # Registro de cambios — FitCoach Casa
 
+## Prueba con los casos del quiz: tres fallos corregidos (v93)
+La prueba con los dos casos del Quiz 2 (Javier: 45 años, nunca ha entrenado, full body; Melissa: 19 años, 2 años
+entrenando, pierna) mostró tres fallos:
+- **La sesión suelta no aplicaba el objetivo por músculo.**
+  - Ahora usa el mismo motor que la programación (`fitSession`): el objetivo semanal se reparte entre los días que
+    trabajan cada músculo y se hace el mismo ajuste.
+  - La sesión muestra su volumen por músculo y los cambios hechos.
+- **El día de pierna podía quedarse sin flexión de rodilla** (isquios 1-1,5 series) y usaba el paseo del granjero como
+  ejercicio de pierna.
+  - Ahora lleva siempre curl femoral, o nórdico si no hay máquina (no para principiantes).
+  - Las cargas de agarre solo entran como ejercicio del deporte.
+- **Quedaba tiempo sin usar** porque el tope de series de la zona cortaba antes de tiempo (pierna: 15 series).
+  - Ahora el tope de cada día sale del objetivo por músculo (`sessionCap`).
+  - Si todo está en rango y sobra tiempo, el sistema sube los músculos hacia el centro de su rango, primero los grandes.
+  - El aislamiento no pasa de 3 series en ese paso, y un músculo grande puede tomar una serie de uno pequeño que va
+    sobrado.
+
 ## Volumen por músculo automático, metodología, sesiones de 75-90 min, editor de la propuesta y nutrición del módulo IPT (v92)
 Mejoras que salieron de la práctica de examen (hipertrofia 4 × 75 min) y del módulo de Nutrición:
 - **Volumen semanal por músculo, calculado por el sistema** (`js/volume.js`). No lo elige el coach: lo decide la

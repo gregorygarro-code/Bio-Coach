@@ -104,6 +104,8 @@ la consola. Se publican con `firebase deploy --only firestore:rules` (cuenta del
      - `balanceTemplates` modifica las plantillas para cumplirlo: series, añadir, cambiar o quitar.
      - `stepsForWeek` mantiene los mismos músculos al rotar la variante de cada patrón.
      - La propuesta guarda `volume.targets` y `volume.log`; el panel lo muestra con `volumeReport`.
+     - `sessionCap` fija el tope de series de cada día y `sessionTargets` reparte el objetivo semanal por sesión.
+     - La sesión suelta (`fitSession`) usa ese mismo ajuste.
    - **Metodología** (`METHODS`, `blockSizeOf` y `mainSeconds` en exercises.js): series rectas (1), superseries (2) o
      circuito de 3. El generador, la estimación de tiempo, la propuesta, el plan publicado (`method`) y la app del
      cliente (vista y cola de ejecución) usan el mismo tamaño de bloque. «auto» prueba las tres y se queda con la que
@@ -138,7 +140,7 @@ la consola. Se publican con `firebase deploy --only firestore:rules` (cuenta del
 Cada `import`/`<script>` lleva `?v=NN` y `sw.js` tiene `const V = 'vNN'`. **Al publicar cambios, sube el número
 en todos los archivos a la vez** (si no, los clientes con la PWA instalada seguirán con la versión anterior):
 ```bash
-grep -rl "?v=92" --include=*.html --include=*.js . | xargs sed -i 's/?v=92/?v=93/g'; sed -i "s/const V = 'v92'/const V = 'v93'/" sw.js
+grep -rl "?v=93" --include=*.html --include=*.js . | xargs sed -i 's/?v=93/?v=94/g'; sed -i "s/const V = 'v93'/const V = 'v94'/" sw.js
 ```
 `data/exercises.json` es una exportación del catálogo para usos externos; regenérala si cambias ejercicios.
 

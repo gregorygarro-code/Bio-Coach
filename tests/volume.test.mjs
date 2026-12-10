@@ -102,3 +102,43 @@ test('todos los perfiles: el contador cubre los 9 músculos y no rompe ninguna p
     assert.ok(p.templates.every(t => t.estMin <= cp.minutes * 1.15), `${cp.objective} ${p.templates.map(t => t.estMin)}`);
   }
 });
+
+test('día de pierna: siempre flexión de rodilla y sin cargas de agarre como relleno', () => {
+  const eq = capsFromDetail(new Set(['bodyweight', ...GYM]));
+  for(let rot = 0; rot < 4; rot++){
+    const p = buildGuidedPlan('lower', eq, 60, { goal: 'progreso', level: 'intermedio', objective: 'hipertrofia', rot });
+    const ids = p.steps.filter(s => s.phase === 'main').map(s => s.id);
+    assert.ok(ids.some(id => ['curl_femoral', 'curl_femoral_sentado', 'nordic_curl'].includes(id)), ids.join(','));
+    assert.ok(!ids.includes('paseo_granjero'), 'el paseo del granjero no es ejercicio de pierna');
+  }
+  // Sin máquinas: nórdico (no para principiantes)
+  const home = capsFromDetail(new Set(['bodyweight', 'dumbbells', 'bands']));
+  assert.ok(buildGuidedPlan('lower', home, 60, { goal: 'progreso', level: 'intermedio', rot: 0 }).steps.some(s => s.id === 'nordic_curl'));
+  assert.ok(!buildGuidedPlan('lower', home, 60, { goal: 'progreso', level: 'principiante', rot: 0 }).steps.some(s => s.id === 'nordic_curl'));
+});
+
+test('sesión suelta: objetivo por músculo de esa sesión (semanal ÷ días que lo trabajan) y el mismo ajuste', async () => {
+  const { fitSession } = await import('../js/proposal.js');
+  const { sessionTargets, sessionCap, volumeOf } = await import('../js/volume.js');
+  const T = volumeTargets({ mode: 'composicion', zone: 'progreso', level: 'intermedio' });
+  const st = sessionTargets(T, 'lower', ['upper', 'lower', 'upper', 'lower']);
+  assert.deepEqual([st.muscles['Cuádriceps'].min, st.muscles['Cuádriceps'].max], [5, 8]);
+  assert.equal(st.muscles.Pectoral.max, 0);
+  assert.ok(sessionCap(T, 'lower', ['upper', 'lower', 'upper', 'lower']) > 15, 'el día de pierna ya no se corta en 15 series');
+  const C = cascade({ cp: { age: 19, sex: 'F', level: 'intermedio', objective: 'hipertrofia', daysPerWeek: 4, minutes: 60, equipment: GYM }, date: '2026-12-14' });
+  const { template, targets } = fitSession({ ...C.program, block: C.block && C.block.type }, 'lower');
+  const v = volumeOf([template]);
+  for(const m of ['Cuádriceps', 'Isquiosurales', 'Glúteo']) assert.ok(v[m].sets >= targets.muscles[m].min, `${m} ${v[m].sets}`);
+  assert.ok(template.estMin <= 62, String(template.estMin));
+});
+
+test('programación normal: los casos del quiz quedan en rango semanal', () => {
+  const javier = proposalFor({ age: 45, sex: 'M', level: 'principiante', minutes: 60, equipment: GYM });
+  const melissa = proposalFor({ age: 19, sex: 'F', level: 'intermedio', objective: 'hipertrofia', daysPerWeek: 4, minutes: 60, equipment: GYM });
+  for(const p of [javier, melissa]){
+    const rep = volumeReport(refWeek(p), p.volume.targets, p.templates);
+    assert.deepEqual(rep.filter(r => r.status === 'bajo' || r.status === 'alto').map(r => r.m), [], JSON.stringify(rep));
+  }
+  // Melissa: cada día de pierna con flexión de rodilla
+  for(const s of melissa.sessions.filter(s => s.group === 'lower')) assert.ok(s.steps.some(x => ['curl_femoral', 'curl_femoral_sentado', 'nordic_curl'].includes(x.id)), s.key);
+});

@@ -4,11 +4,11 @@
 // Solo describe reglas que existen en exercises.js / proposal.js; si cambia una regla, cambia aquí su texto.
 // buildFicha() devuelve datos; fichaHTML() los pinta (panel del coach y versión imprimible).
 import { OBJECTIVES, TRAIN_GOALS, POPULATIONS, populationRules, EQUIPMENT_DETAIL, capsFromDetail, getExercise,
-  LEVEL_TIER, LADDERS, PATTERN_LABEL, patternOf, tierOf, buildGuidedPlan, FINISHERS, EXERCISES, GROUPS, REGION_LABEL } from './exercises.js?v=92';
-import { injuriesToExclude } from './generator.js?v=92';
-import { PHASES, WEEKDAY } from './proposal.js?v=92';
-import { BLOCKS } from './cascade.js?v=92';
-import { sportProfile, QUALITY_LABEL } from './sports.js?v=92';
+  LEVEL_TIER, LADDERS, PATTERN_LABEL, patternOf, tierOf, buildGuidedPlan, FINISHERS, EXERCISES, GROUPS, REGION_LABEL } from './exercises.js?v=93';
+import { injuriesToExclude } from './generator.js?v=93';
+import { PHASES, WEEKDAY } from './proposal.js?v=93';
+import { BLOCKS } from './cascade.js?v=93';
+import { sportProfile, QUALITY_LABEL } from './sports.js?v=93';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const exName = id => getExercise(id)?.name || id;

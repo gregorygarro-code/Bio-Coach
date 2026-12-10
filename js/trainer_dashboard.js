@@ -1,23 +1,23 @@
 // Panel del coach · un solo coach (rol 'coach' o 'admin', asignado en la consola de Firebase).
 // Expediente del cliente, programa (lo que usa la app del cliente), planes asignados,
 // valoración del estado físico y guía de nutrición.
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=92';
-import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL } from './exercises.js?v=92';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=93';
+import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL } from './exercises.js?v=93';
 import { EQUIPMENT_DETAIL, capsFromDetail, buildGuidedPlan, OBJECTIVES, DEFAULT_OBJECTIVE, POPULATIONS,
-         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL, EXERCISES, stepDose, METHODS } from './exercises.js?v=92';
-import * as V from './volume.js?v=92';
-import { injuriesToExclude } from './generator.js?v=92';
-import * as C from './coach_calc.js?v=92';
-import * as IQ from './intake.js?v=92';
-import * as PP from './proposal.js?v=92';
-import * as HB from './habits.js?v=92';
-import * as MN from './menu.js?v=92';
-import * as NV from './nutri_view.js?v=92';
-import * as A from './assess.js?v=92';
-import { mountJumpLab } from './jumplab_ui.js?v=92';
-import { buildFicha, fichaHTML } from './ficha.js?v=92';
-import * as CS from './cascade.js?v=92';
-import { SPORTS, FAMILIES, SPORT_ORDER } from './sports.js?v=92';
+         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL, EXERCISES, stepDose, METHODS } from './exercises.js?v=93';
+import * as V from './volume.js?v=93';
+import { injuriesToExclude } from './generator.js?v=93';
+import * as C from './coach_calc.js?v=93';
+import * as IQ from './intake.js?v=93';
+import * as PP from './proposal.js?v=93';
+import * as HB from './habits.js?v=93';
+import * as MN from './menu.js?v=93';
+import * as NV from './nutri_view.js?v=93';
+import * as A from './assess.js?v=93';
+import { mountJumpLab } from './jumplab_ui.js?v=93';
+import { buildFicha, fichaHTML } from './ficha.js?v=93';
+import * as CS from './cascade.js?v=93';
+import { SPORTS, FAMILIES, SPORT_ORDER } from './sports.js?v=93';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -377,13 +377,26 @@ function generate(){
   const cp = { ...cur.cp, ...readProgram() };   // usa lo que está en pantalla aunque no se haya guardado
   const equip = capsFromDetail(new Set(['bodyweight', ...(cp.equipment || [])]));
   const goal = cp.zone || (OBJECTIVES[cp.objective] || {}).zone || 'progreso';
-  const plan = buildGuidedPlan($('#pl-group').value, equip, +$('#pl-minutes').value, {
-    goal, level: cp.level, age: cp.age, sex: cp.sex,
-    exclude: injuriesToExclude(cp.injuries || []),
-    finisher: $('#pl-finisher').value, cardio: $('#pl-cardio').value, objective: cp.objective, populations: cp.populations || [],
-    method: $('#pl-method').value || 'auto',
-  });
-  draft = { steps: plan.steps.map(s => ({ ...s })), notes: plan.notes || [], estMin: plan.estMin, goal, method: plan.method };
+  const group = $('#pl-group').value;
+  if(['full', 'upper', 'lower'].includes(group)){
+    // Mismo motor que la programación: objetivo por músculo de esta sesión (el semanal repartido según sus días) y ajuste
+    const C = cascadeFor({ ...effectiveProgram(), ...readProgram() });
+    const P = { ...C.program, block: C.block && C.block.type, finisher: $('#pl-finisher').value, cardio: $('#pl-cardio').value };
+    const { template: t, targets, log } = PP.fitSession(P, group, { exclude: injuriesToExclude(cp.injuries || []), method: $('#pl-method').value || 'auto', minutes: +$('#pl-minutes').value });
+    const steps = t.steps.map(st => { const ex = getExercise(st.id); const hi = parseInt(String(st.reps ?? '').split('-').pop(), 10);
+      return { ...st, ex, name: ex.name, emoji: ex.emoji, type: ex.type, bilateral: ex.bilateral, repsLabel: st.reps, reps: hi || st.reps }; });
+    const rep = V.volumeReport([{ steps: t.steps }], targets).filter(r => r.max > 0);
+    draft = { steps, notes: [...(t.notes || []), `Volumen de esta sesión (objetivo por músculo): ${rep.map(r => `${r.m} ${fmtN(r.sets)} (${r.min}-${r.max})${r.status === 'ok' || r.status === 'opcional' ? '' : ' ' + r.status}`).join(' · ')}.`,
+      ...(log.length ? [`Ajustes automáticos: ${log.join(' · ')}.`] : [])], estMin: t.estMin, goal, method: t.method };
+  }else{
+    const plan = buildGuidedPlan(group, equip, +$('#pl-minutes').value, {
+      goal, level: cp.level, age: cp.age, sex: cp.sex,
+      exclude: injuriesToExclude(cp.injuries || []),
+      finisher: $('#pl-finisher').value, cardio: $('#pl-cardio').value, objective: cp.objective, populations: cp.populations || [],
+      method: $('#pl-method').value || 'auto',
+    });
+    draft = { steps: plan.steps.map(s => ({ ...s })), notes: plan.notes || [], estMin: plan.estMin, goal, method: plan.method };
+  }
   if(!$('#pl-title').value.trim()){
     const o = OBJECTIVES[cp.objective];
     $('#pl-title').value = `Plan de tu coach${o ? ' · ' + o.label : ''}`;

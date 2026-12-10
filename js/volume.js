@@ -17,8 +17,8 @@
 //  · Músculo: bíceps y tríceps ×0,8 y gemelos ×0,6 (reciben trabajo indirecto o son pequeños); isquiosurales ×0,9;
 //      los músculos de los dos patrones prioritarios del deporte principal ×1,2
 // Por sesión: más de ~10 series de un músculo rinden menos (Pelland 2024): mejor repartirlas en 2 días.
-import { EXERCISES, getExercise, mainSeconds, workOf, blockSizeOf, stepDose, tierOf, LEVEL_TIER } from './exercises.js?v=92';
-import { sportProfile } from './sports.js?v=92';
+import { EXERCISES, getExercise, mainSeconds, workOf, blockSizeOf, stepDose, tierOf, LEVEL_TIER } from './exercises.js?v=93';
+import { sportProfile } from './sports.js?v=93';
 
 export const MUSCLES = ['Pectoral', 'Espalda', 'Deltoides', 'Bíceps', 'Tríceps', 'Cuádriceps', 'Isquiosurales', 'Glúteo', 'Gemelos'];
 export const MUSCLE_GROUP = { Pectoral:'upper', Espalda:'upper', Deltoides:'upper', 'Bíceps':'upper', 'Tríceps':'upper',
@@ -161,6 +161,26 @@ export function fitTargetsToTime(targets, templates, minutes){
   return out;
 }
 
+// Reparto semanal → sesión: cuántas sesiones de la semana trabajan cada músculo (split = grupos de los días)
+const freqOf = (m, split) => Math.max(1, (split || []).filter(g => g === 'full' || g === MUSCLE_GROUP[m]).length);
+const trains = (m, group) => group === 'full' || group === MUSCLE_GROUP[m];
+// Objetivo de una sola sesión: el semanal entre las sesiones que trabajan ese músculo (los que no trabaja, 0)
+export function sessionTargets(targets, group, split = [group]){
+  const muscles = {};
+  for(const m of MUSCLES){
+    const t = targets.muscles[m], f = freqOf(m, split);
+    if(!trains(m, group)){ muscles[m] = { min: 0, max: 0, optional: true }; continue; }
+    const min = Math.max(1, Math.round(t.min / f));
+    muscles[m] = { ...t, min, max: Math.max(min + 1, Math.round(t.max / f)) };
+  }
+  return { ...targets, muscles, why: [...targets.why, `Por sesión: el objetivo semanal repartido entre las ${split.length} sesiones de la semana según los músculos de cada una.`] };
+}
+// Tope de series de una sesión que permite el objetivo (cada serie cuenta ~1,4 entre principal y secundario)
+export function sessionCap(targets, group, split = [group]){
+  const sum = MUSCLES.filter(m => trains(m, group)).reduce((a, m) => a + targets.muscles[m].max / freqOf(m, split), 0);
+  return Math.max(8, Math.round(sum / 1.4));
+}
+
 // Ajusta las plantillas (una por día de la semana) para que cada músculo quede en su rango sin pasarse del tiempo.
 // Por orden: 1) quita series (mín. 2) o un ejercicio de relleno donde sobra; 2) suma series (hasta 4 por ejercicio) donde
 // falta, en el día con menos volumen de ese músculo; 3) añade un ejercicio de ese músculo donde quepa; 4) si no cabe,
@@ -221,6 +241,36 @@ export function balanceTemplates(templates, targets, minutes, { only = null } = 
         const swap = ex => t.steps.map(s => s === st ? newStep(ex, t, sets) : s);
         const ex = candidates(m, t).filter(e => okSecondary(v, e.id, sets)).slice(0, 8).find(e => fits(t, swap(e))); if(!ex) continue;
         t.steps = swap(ex); changed = true; log.push(`Cambiado ${name(st.id)} por ${ex.name} (${m} por debajo del objetivo)`); break;
+      }
+      if(changed) break;
+    }
+    if(changed) continue;
+    // 5) Todo en rango y sobra tiempo: sube hacia el centro del rango los músculos que van más bajos (sin pasar del
+    // tiempo elegido), para aprovechar la sesión
+    // Primero los músculos grandes; el aislamiento no pasa de 3 series ni los multiarticulares de 4
+    const low = MUSCLES.filter(m => !T(m).optional && T(m).max > 0 && v[m].sets < (T(m).min + T(m).max) / 2)
+      .sort((a, b) => (SIZE[a] || 1) < (SIZE[b] || 1) ? 1 : (SIZE[a] || 1) > (SIZE[b] || 1) ? -1 : v[a].sets / T(a).max - v[b].sets / T(b).max);
+    const capOf = id => { const e = getExercise(id); return e && e.isolation ? 3 : 4; };
+    for(const m of low){
+      const c = rows().filter(({ t, st }) => st.mode === 'reps' && (st.sets || 1) < capOf(st.id) && primaryOf(st.id) === m && okSecondary(v, st.id, 1)
+          && templateSeconds({ ...t, steps: t.steps.map(s => s === st ? { ...s, sets: (s.sets || 1) + 1 } : s) }) <= minutes * 60)
+        .sort((a, b) => perSession(a.t, m) - perSession(b.t, m) || a.st.sets - b.st.sets)[0];
+      if(c){ c.st.sets = (c.st.sets || 1) + 1; changed = true; log.push(`+1 serie en ${name(c.st.id)} (sobra tiempo: ${m} hacia el centro de su rango)`); break; }
+    }
+    if(changed) continue;
+    // 6) Sin tiempo libre: un músculo grande por debajo del centro de su rango toma una serie de un ejercicio de un músculo
+    // pequeño (bíceps, tríceps, gemelos) que va por encima de su mínimo, en la misma sesión
+    for(const m of low.filter(m => !SIZE[m])){
+      for(const t of templates.filter((t, i) => editable(i) && trains(m, t.group))){
+        const give = t.steps.filter(st => st.phase === 'main' && st.mode === 'reps' && (st.sets || 1) > 2 && SIZE[primaryOf(st.id)] && v[primaryOf(st.id)].sets - 1 >= T(primaryOf(st.id)).min)
+          .sort((a, b) => b.sets - a.sets)[0];
+        const take = t.steps.filter(st => st.phase === 'main' && st.mode === 'reps' && (st.sets || 1) < capOf(st.id) && primaryOf(st.id) === m && okSecondary(v, st.id, 1))
+          .sort((a, b) => a.sets - b.sets)[0];
+        if(!give || !take) continue;
+        const steps = t.steps.map(s => s === give ? { ...s, sets: s.sets - 1 } : s === take ? { ...s, sets: (s.sets || 1) + 1 } : s);
+        if(templateSeconds({ ...t, steps }) > budget) continue;
+        give.sets--; take.sets = (take.sets || 1) + 1; changed = true;
+        log.push(`Serie de ${name(give.id)} a ${name(take.id)} (${m} es prioritario)`); break;
       }
       if(changed) break;
     }
