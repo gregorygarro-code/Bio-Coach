@@ -11,9 +11,9 @@
 //    (deporte, ajustes de la valoración, recuperación y adherencia): cada tipo de bloque tiene sus fases por
 //    semana, su dosis (dosis por bloque en exercises.js) y su bloque funcional; los días alternan pesado (A) y
 //    dinámico (B). La semana de descarga lleva las pruebas para medir el bloque.
-import { buildGuidedPlan, capsFromDetail, OBJECTIVES, GROUPS, ladderPick, tierFor, getExercise, stepDose, loadFor } from './exercises.js?v=89';
-import { blockPhases, BLOCKS } from './cascade.js?v=89';
-import { sportProfile } from './sports.js?v=89';
+import { buildGuidedPlan, capsFromDetail, OBJECTIVES, GROUPS, ladderPick, tierFor, getExercise, stepDose, loadFor } from './exercises.js?v=90';
+import { blockPhases, BLOCKS } from './cascade.js?v=90';
+import { sportProfile } from './sports.js?v=90';
 
 export const WEEKDAY = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 export const SPLITS = {

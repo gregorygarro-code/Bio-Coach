@@ -1,22 +1,22 @@
 // Panel del coach · un solo coach (rol 'coach' o 'admin', asignado en la consola de Firebase).
 // Expediente del cliente, programa (lo que usa la app del cliente), planes asignados,
 // valoración del estado físico y guía de nutrición.
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=89';
-import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL } from './exercises.js?v=89';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=90';
+import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL } from './exercises.js?v=90';
 import { EQUIPMENT_DETAIL, capsFromDetail, buildGuidedPlan, OBJECTIVES, DEFAULT_OBJECTIVE, POPULATIONS,
-         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL } from './exercises.js?v=89';
-import { injuriesToExclude } from './generator.js?v=89';
-import * as C from './coach_calc.js?v=89';
-import * as IQ from './intake.js?v=89';
-import * as PP from './proposal.js?v=89';
-import * as HB from './habits.js?v=89';
-import * as MN from './menu.js?v=89';
-import * as NV from './nutri_view.js?v=89';
-import * as A from './assess.js?v=89';
-import { mountJumpLab } from './jumplab_ui.js?v=89';
-import { buildFicha, fichaHTML } from './ficha.js?v=89';
-import * as CS from './cascade.js?v=89';
-import { SPORTS, FAMILIES, SPORT_ORDER } from './sports.js?v=89';
+         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL } from './exercises.js?v=90';
+import { injuriesToExclude } from './generator.js?v=90';
+import * as C from './coach_calc.js?v=90';
+import * as IQ from './intake.js?v=90';
+import * as PP from './proposal.js?v=90';
+import * as HB from './habits.js?v=90';
+import * as MN from './menu.js?v=90';
+import * as NV from './nutri_view.js?v=90';
+import * as A from './assess.js?v=90';
+import { mountJumpLab } from './jumplab_ui.js?v=90';
+import { buildFicha, fichaHTML } from './ficha.js?v=90';
+import * as CS from './cascade.js?v=90';
+import { SPORTS, FAMILIES, SPORT_ORDER } from './sports.js?v=90';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];

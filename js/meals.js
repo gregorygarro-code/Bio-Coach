@@ -1,7 +1,7 @@
 // Pestaña «Comida» del cliente: menú que su coach personalizó (kcal y macros de su guía de nutrición,
 // alergias respetadas), lista de compras con marcas y guía de intercambios. Todo se calcula en el
 // dispositivo a partir de coachProfile.nutrition + coachProfile.menu: no hay que guardar el resultado.
-import * as MN from './menu.js?v=89';
+import * as MN from './menu.js?v=90';
 
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 let tab = 'plan', menu = null, checked = {}, key = '', cache = '';

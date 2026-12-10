@@ -1,5 +1,11 @@
 # Registro de cambios — FitCoach Casa
 
+## Hábitos: tocar un valor registrado ya no lo borra (v90)
+Antes, tocar un valor ya registrado (sueño, movilidad, minutos del deporte, la nota de comida o una escala de
+bienestar) lo borraba, para deshacer errores con un toque; el riesgo era borrar sin querer. Ahora tocarlo no cambia
+nada, y cada fila con registro muestra un botón «Borrar» aparte (también agua, esfuerzo del deporte y bienestar).
+«Marcar como hecho» del entrenamiento sigue funcionando como casilla (se marca y se desmarca).
+
 ## Motor en cascada: plan personalizado con todas las variables del cliente (v89)
 Antes el cuestionario guardaba unas 70 respuestas y la valoración varias pruebas, pero el plan usaba unas 13
 variables: los resultados de la valoración no influían y el deporte era un texto que el motor no leía. Ahora el plan

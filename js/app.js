@@ -1,21 +1,21 @@
 // ===== FitCoach Casa · app principal =====
-import { SPORTS } from './sports.js?v=89';
-import { BLOCKS } from './cascade.js?v=89';
-import { REGION_LABEL, BLOCK_SIZE, INTRA_REST, clampRest, CARDIO_FINAL, CARDIO_HINT, cardioMinutes, pickCardio, MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=89';
-import { createDemoPlayer, resolveDemo } from './demos.js?v=89';
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=89';
-import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=89';
-import { createPoseLandmarker } from './pose.js?v=89';
-import * as generator from './generator.js?v=89';
-import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=89';
-import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=89';
-import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=89';
-import * as api from './api.js?v=89';
-import * as store from './storage.js?v=89';
-import * as HB from './habits.js?v=89';
-import * as AR from './arcade.js?v=89';
-import * as ML from './meals.js?v=89';
-import { TechniqueMonitor, signatureOf, MovementMatcher } from './biomech.js?v=89';
+import { SPORTS } from './sports.js?v=90';
+import { BLOCKS } from './cascade.js?v=90';
+import { REGION_LABEL, BLOCK_SIZE, INTRA_REST, clampRest, CARDIO_FINAL, CARDIO_HINT, cardioMinutes, pickCardio, MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=90';
+import { createDemoPlayer, resolveDemo } from './demos.js?v=90';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=90';
+import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=90';
+import { createPoseLandmarker } from './pose.js?v=90';
+import * as generator from './generator.js?v=90';
+import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=90';
+import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=90';
+import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=90';
+import * as api from './api.js?v=90';
+import * as store from './storage.js?v=90';
+import * as HB from './habits.js?v=90';
+import * as AR from './arcade.js?v=90';
+import * as ML from './meals.js?v=90';
+import { TechniqueMonitor, signatureOf, MovementMatcher } from './biomech.js?v=90';
 
 const $  = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -122,11 +122,11 @@ const webmOk=()=> document.createElement('video').canPlayType('video/webm; codec
   const fig=document.querySelector('.hero-figure'), reps=document.getElementById('hero-reps');
   if(!fig) return;
   const base='media/3d/squat';
-  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=89`, alt:'', className:'hero-3d' });
+  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=90`, alt:'', className:'hero-3d' });
   img.onload=()=>fig.replaceWith(img);
   if(settings.reduceMotion) return;
   // Descarga completa como blob (igual que en la previsualización) para que el service worker la cachee
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=89`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=90`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       const v=Object.assign(document.createElement('video'), { src:URL.createObjectURL(blob), muted:true, loop:true, autoplay:true, playsInline:true, className:'hero-3d' });
@@ -859,7 +859,7 @@ $('#gb-quit').addEventListener('click', ()=>{ if(setActive) endSet(false); guide
 let previewEx=null, previewDemo=null, previewToken=0, previewBlobUrl=null;
 // Demos 3D pregrabadas (visor-3d → media/3d/<id>.webm|mp4|jpg); index.json lista los ids disponibles.
 let video3d=null;
-const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=89')
+const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=90')
   .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(a=>new Set(a))
   .catch(()=>{ video3d=null; return new Set(); });   // sin memorizar el fallo: se reintenta en la siguiente demo
 
@@ -879,11 +879,11 @@ function renderPreviewVideo(ex){
 function renderPreview3d(box, ex, token){
   const base=`media/3d/${ex.id}`;
   const img=document.createElement('img');
-  img.className='demo-video'; img.src=`${base}.jpg?v=89`; img.alt=`Demostración 3D: ${ex.name}`;
+  img.className='demo-video'; img.src=`${base}.jpg?v=90`; img.alt=`Demostración 3D: ${ex.name}`;
   box.appendChild(img);                         // póster inmediato (y único fotograma con movimiento reducido)
   if(settings.reduceMotion) return;
   // Se descarga entero como blob: <video> pide rangos (206) que el service worker no puede cachear
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=89`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=90`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       if(token!==previewToken) return;
@@ -2244,10 +2244,15 @@ function habitDayLabel(k){
 }
 // Registro con la menor fricción posible: primero las tres misiones del avatar (sueño, agua, comida), todo con
 // uno o dos toques (sin teclado salvo los pasos). Sueño y movilidad proponen el último valor (o la meta): un
-// toque lo confirma y − / + lo ajusta. La XP de cada misión se ve en su fila.
+// toque lo confirma y − / + lo ajusta. La XP de cada misión se ve en su fila. Tocar un valor ya registrado no lo
+// borra: cada fila con registro tiene su botón «Borrar».
 const HB_STEP = { sleepH:{ d:0.5, max:14, unit:'h', goal:'sleep' }, mobilityMin:{ d:5, max:240, unit:'min', goal:'mobility' }, sportMin:{ d:15, max:300, unit:'min', def:60 } };
 // Esfuerzo de la sesión del deporte (escala 1-10 simplificada): minutos × esfuerzo = carga (lo ve el coach)
 const SPORT_RPE = [[3,'Suave'],[5,'Moderado'],[7,'Duro'],[9,'Muy duro']];
+// Tocar un valor registrado NO lo borra (evita borrados sin querer): cada fila con registro trae su botón «Borrar»
+const hbHas = (L, fields) => fields.split(',').some(f => L[f] != null && L[f] !== '' && !(f === 'waterMl' && !L[f]));
+const clearBtn = (L, fields, label) => hbHas(L, fields)
+  ? `<button type="button" class="hb-clear" data-clear="${fields}" aria-label="Borrar el registro de ${escHTML(label.toLowerCase())}">Borrar</button>` : '';
 const fmtN = v => String(v).replace('.', ',');
 function habitSuggest(f){
   for(let i = 1; i <= 7; i++){ const d = HB.parseKey(habitDay); d.setDate(d.getDate() - i); const v = habitLogs[store.dateKey(d)]?.[f]; if(typeof v === 'number' && v > 0) return v; }
@@ -2259,27 +2264,27 @@ function habitRowsHTML(){
     .map(n=>`<button type="button" class="chip${cur===n?' on':''}" data-set="${field}" data-v="${n}" aria-pressed="${cur===n}">${n}</button>`).join('');
   const stepper = (f, label) => { const S = HB_STEP[f], v = L[f], has = typeof v === 'number', sv = has ? v : habitSuggest(f);
     return `<button type="button" class="hb-btn hb-step" data-step="${f}" data-d="-${S.d}" aria-label="${label}: ${fmtN(S.d)} ${S.unit} menos">−</button>`
-      + `<button type="button" class="hb-btn hb-fill${has ? ' on' : ''}" data-fill="${f}" data-v="${sv}" aria-pressed="${has}" aria-label="${has ? `${label}: ${fmtN(v)} ${S.unit}. Toca para borrar` : `Registrar ${fmtN(sv)} ${S.unit}`}">${fmtN(sv)} ${S.unit}</button>`
+      + `<button type="button" class="hb-btn hb-fill${has ? ' on' : ''}" data-fill="${f}" data-v="${sv}" aria-pressed="${has}" aria-label="${has ? `${label}: ${fmtN(v)} ${S.unit} registrado` : `Registrar ${fmtN(sv)} ${S.unit}`}">${fmtN(sv)} ${S.unit}</button>`
       + `<button type="button" class="hb-btn hb-step" data-step="${f}" data-d="${S.d}" aria-label="${label}: ${fmtN(S.d)} ${S.unit} más">+</button>`; };
   const xp = id => { const q = xpOn && AR.questXP(id, L, g); if(!q) return '';
     return `<span class="hb-xp${q.met ? ' met' : q.logged ? ' part' : ''}" title="${q.logged ? 'XP ganada' : 'XP que puedes ganar'}">${q.met ? '✓ ' : ''}+${q.logged ? q.xp : q.max} XP</span>`; };
-  const row = (id, ctrl, sub='') => { const r = id === 'training' ? null : HB.ratio(id, L, g, ctx);
+  const row = (id, ctrl, sub='', clear='') => { const r = id === 'training' ? null : HB.ratio(id, L, g, ctx), name = HB.HABITS.find(h=>h.id===id).label;
     return `<div class="hb-row hb-log" data-row="${id}">
-      <div class="hb-head"><span class="hb-name">${escHTML(HB.HABITS.find(h=>h.id===id).label)}</span>${xp(id)}<span class="hb-val" data-val="${id}">${escHTML(HB.valueText(id, L, g))}</span></div>
+      <div class="hb-head"><span class="hb-name">${escHTML(name)}</span>${xp(id)}<span class="hb-val" data-val="${id}">${escHTML(HB.valueText(id, L, g))}</span>${clear ? clearBtn(L, clear, name) : ''}</div>
       <div class="hb-ctrl">${ctrl}</div>
       ${sub ? `<span class="hb-sub">${escHTML(sub)}</span>` : ''}
       <div class="hb-meterline" data-meter="${id}"${r == null ? ' hidden' : ''}>${HB.meterHTML(id, L, g, ctx)}</div></div>`; };
   const trainedTxt = ctx.auto ? 'Registrado por la app' : L.trained ? 'Entrené' : 'Marcar como hecho';
   const tapHint = f => typeof L[f] === 'number' ? '' : 'toca el valor para confirmarlo';
   return [
-    row('sleep', stepper('sleepH', 'Sueño'), ['Anoche', tapHint('sleepH')].filter(Boolean).join(' · ')),
-    row('water', `<button type="button" class="hb-btn" data-water="-250" aria-label="Quitar 250 ml">−</button><button type="button" class="hb-btn" data-water="250">+250 ml</button><button type="button" class="hb-btn" data-water="500">+500 ml</button>`),
-    row('nutrition', chips('nutrition', 1, 5, L.nutrition), '1 = nada · 5 = totalmente según tu guía'),
+    row('sleep', stepper('sleepH', 'Sueño'), ['Anoche', tapHint('sleepH')].filter(Boolean).join(' · '), 'sleepH'),
+    row('water', `<button type="button" class="hb-btn" data-water="-250" aria-label="Quitar 250 ml">−</button><button type="button" class="hb-btn" data-water="250">+250 ml</button><button type="button" class="hb-btn" data-water="500">+500 ml</button>`, '', 'waterMl'),
+    row('nutrition', chips('nutrition', 1, 5, L.nutrition), '1 = nada · 5 = totalmente según tu guía', 'nutrition'),
     row('steps', `<input type="number" inputmode="numeric" min="0" step="500" data-field="steps" value="${L.steps == null ? '' : L.steps}" placeholder="pasos" aria-label="Pasos" />`,
         'Del reloj o del teléfono'),
     row('training', `<button type="button" class="chip${(L.trained||ctx.auto)?' on':''}" data-toggle="trained" ${ctx.auto?'disabled':''}>${escHTML(trainedTxt)}</button>`,
         ctx.scheduled ? 'Tienes una sesión programada' : 'Día de descanso: si entrenas, márcalo'),
-    row('mobility', stepper('mobilityMin', 'Movilidad'), tapHint('mobilityMin').replace(/^t/, 'T')),
+    row('mobility', stepper('mobilityMin', 'Movilidad'), tapHint('mobilityMin').replace(/^t/, 'T'), 'mobilityMin'),
     sportRowHTML(L),
   ].join('');
 }
@@ -2289,14 +2294,14 @@ function sportRowHTML(L){
   const has = typeof L.sportMin === 'number', v = has ? L.sportMin : habitSuggest('sportMin');
   const val = has ? `${L.sportMin} min${L.sportRpe ? ' · ' + (SPORT_RPE.find(r=>r[0]===L.sportRpe)||[,''])[1].toLowerCase() : ''}` : '—';
   return `<div class="hb-row hb-log" data-row="sport">
-    <div class="hb-head"><span class="hb-name">${escHTML(sp.label)}</span><span class="hb-val">${escHTML(val)}</span></div>
-    <div class="hb-ctrl"><button type="button" class="hb-btn hb-step" data-step="sportMin" data-d="-15" aria-label="${escHTML(sp.label)}: 15 min menos">−</button><button type="button" class="hb-btn hb-fill${has ? ' on' : ''}" data-fill="sportMin" data-v="${v}" aria-pressed="${has}" aria-label="${has ? `${escHTML(sp.label)}: ${L.sportMin} min. Toca para borrar` : `Registrar ${v} min de ${escHTML(sp.label)}`}">${v} min</button><button type="button" class="hb-btn hb-step" data-step="sportMin" data-d="15" aria-label="${escHTML(sp.label)}: 15 min más">+</button></div>
+    <div class="hb-head"><span class="hb-name">${escHTML(sp.label)}</span><span class="hb-val">${escHTML(val)}</span>${clearBtn(L, 'sportMin,sportRpe', sp.label)}</div>
+    <div class="hb-ctrl"><button type="button" class="hb-btn hb-step" data-step="sportMin" data-d="-15" aria-label="${escHTML(sp.label)}: 15 min menos">−</button><button type="button" class="hb-btn hb-fill${has ? ' on' : ''}" data-fill="sportMin" data-v="${v}" aria-pressed="${has}" aria-label="${has ? `${escHTML(sp.label)}: ${L.sportMin} min registrados` : `Registrar ${v} min de ${escHTML(sp.label)}`}">${v} min</button><button type="button" class="hb-btn hb-step" data-step="sportMin" data-d="15" aria-label="${escHTML(sp.label)}: 15 min más">+</button></div>
     ${has ? `<div class="hb-ctrl">${SPORT_RPE.map(([n, l])=>`<button type="button" class="chip${L.sportRpe===n?' on':''}" data-set="sportRpe" data-v="${n}" aria-pressed="${L.sportRpe===n}">${l}</button>`).join('')}</div>` : ''}
     <span class="hb-sub">${has ? '¿Qué tan dura fue la sesión?' : 'Si hoy entrenaste tu deporte, toca los minutos'}</span></div>`;
 }
 function habitWellHTML(){
   const L = habitLogs[habitDay] || {};
-  const scale = (f, label, min, max, lo, hi) => `<div class="hb-row"><div><span class="hb-name">${escHTML(label)}</span><span class="hb-sub">${escHTML(lo)} · ${escHTML(hi)}</span></div>
+  const scale = (f, label, min, max, lo, hi) => `<div class="hb-row"><div><span class="hb-name">${escHTML(label)}</span>${clearBtn(L, f, label)}<span class="hb-sub">${escHTML(lo)} · ${escHTML(hi)}</span></div>
     <div class="hb-ctrl">${Array.from({length:max-min+1},(_,i)=>min+i).map(n=>`<button type="button" class="chip${L[f]===n?' on':''}" data-set="${f}" data-v="${n}">${n}</button>`).join('')}</div></div>`;
   return HB.WELLBEING.map(w=>scale(w.id, w.label, w.min, w.max, `${w.min} ${w.lo}`, `${w.max} ${w.hi}`)).join('')
     + scale('sleepQ', 'Calidad del sueño', 1, 5, '1 Muy mala', '5 Excelente')
@@ -2409,11 +2414,12 @@ $('#habits-card')?.addEventListener('input', e=>{
 $('#habits-card')?.addEventListener('click', e=>{
   const L = habitLog();
   const set = e.target.closest('[data-set]');
-  if(set){ const f = set.dataset.set, v = +set.dataset.v; L[f] = L[f] === v ? null : v; }
+  if(set){ L[set.dataset.set] = +set.dataset.v; }                       // tocar el elegido no lo borra: para eso, «Borrar»
+  else if(e.target.closest('[data-clear]')){ e.target.closest('[data-clear]').dataset.clear.split(',').forEach(f => { L[f] = null; }); }
   else if(e.target.closest('[data-toggle]')){ L.trained = !L.trained; }
   else if(e.target.closest('[data-water]')){ L.waterMl = Math.max(0, (L.waterMl || 0) + +e.target.closest('[data-water]').dataset.water); }
   else if(e.target.closest('[data-add]')){ const b = e.target.closest('[data-add]'); L[b.dataset.add] = (L[b.dataset.add] || 0) + +b.dataset.v; }
-  else if(e.target.closest('[data-fill]')){ const b = e.target.closest('[data-fill]'), f = b.dataset.fill; L[f] = typeof L[f] === 'number' ? null : +b.dataset.v; }
+  else if(e.target.closest('[data-fill]')){ const b = e.target.closest('[data-fill]'), f = b.dataset.fill; if(typeof L[f] !== 'number') L[f] = +b.dataset.v; }
   else if(e.target.closest('[data-step]')){ const b = e.target.closest('[data-step]'), f = b.dataset.step, S = HB_STEP[f];
     const cur = typeof L[f] === 'number' ? L[f] : habitSuggest(f); L[f] = Math.max(0, Math.min(S.max, Math.round((cur + +b.dataset.d) * 10) / 10)); }
   else return;
