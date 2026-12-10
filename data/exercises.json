@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "generated": "2026-12-09",
-  "count": 221,
+  "generated": "2026-12-10",
+  "count": 230,
   "exercises": [
     {
       "id": "squat",
@@ -10558,6 +10558,443 @@
         "fuerza",
         "funcional",
         "wod"
+      ],
+      "dup": null
+    },
+    {
+      "id": "jump_shrug",
+      "name": "Encogimiento con salto (jump shrug)",
+      "emoji": "⬆️",
+      "type": "reps",
+      "equipment": [
+        "bar"
+      ],
+      "muscles": "Cadera · trapecio · gemelos (potencia)",
+      "view": "De lado, cuerpo entero",
+      "group": "full",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": true,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "high",
+        "adaptive": true,
+        "minRange": 16,
+        "joint": "hip",
+        "unit": "°"
+      },
+      "gauges": [
+        {
+          "label": "Cadera",
+          "min": 120,
+          "max": 185
+        }
+      ],
+      "cues": [
+        "Barra colgando sobre las rodillas, brazos estirados",
+        "Espalda firme, hombros por delante de la barra",
+        "Extiende tobillos, rodillas y cadera a la vez",
+        "Encoge los hombros con un pequeño salto, sin doblar los codos"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Encogimiento%20con%20salto%20(jump%20shrug)%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
+    },
+    {
+      "id": "high_pull",
+      "name": "Tirón alto con barra (high pull)",
+      "emoji": "🔝",
+      "type": "reps",
+      "equipment": [
+        "bar"
+      ],
+      "muscles": "Cadera · trapecio · hombro (potencia)",
+      "view": "De frente, cuerpo entero (de lado el disco tapa las manos)",
+      "group": "full",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": true,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "adaptive": true,
+        "minRange": 40,
+        "joint": "elbow",
+        "unit": "°"
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 50,
+          "max": 180
+        }
+      ],
+      "cues": [
+        "Barra pegada al cuerpo (el «brush» con el muslo)",
+        "Espalda firme, hombros por delante de la barra",
+        "Extiende tobillos, rodillas y cadera a la vez",
+        "Al final, codos altos y hacia fuera: la barra sube a la altura del pecho"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Tir%C3%B3n%20alto%20con%20barra%20(high%20pull)%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
+    },
+    {
+      "id": "hang_power_clean",
+      "name": "Cargada de potencia colgante (hang power clean)",
+      "emoji": "🏋️",
+      "type": "reps",
+      "equipment": [
+        "bar"
+      ],
+      "muscles": "Cadera · piernas · espalda alta (potencia)",
+      "view": "De lado, cuerpo entero",
+      "group": "full",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": true,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 80,
+        "resetThresh": 150
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 20,
+          "max": 180
+        }
+      ],
+      "cues": [
+        "Empieza con la barra sobre las rodillas",
+        "Barra pegada al cuerpo (el «brush» con el muslo)",
+        "Extiende la cadera con fuerza y métete bajo la barra",
+        "Recibe en media sentadilla con los codos rápidos hacia delante (rack)"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Cargada%20de%20potencia%20colgante%20(hang%20power%20clean)%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
+    },
+    {
+      "id": "power_clean",
+      "name": "Cargada de potencia (power clean)",
+      "emoji": "🏋️",
+      "type": "reps",
+      "equipment": [
+        "bar"
+      ],
+      "muscles": "Cadera · piernas · espalda (potencia)",
+      "view": "De lado, cuerpo entero",
+      "group": "full",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": true,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 80,
+        "resetThresh": 150
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 20,
+          "max": 180
+        }
+      ],
+      "cues": [
+        "Pies bajo la barra, espalda con máxima tensión",
+        "Primer tirón: sube primero el tronco… no la cadera",
+        "Extiende tobillos, rodillas y cadera a la vez",
+        "Recibe en media sentadilla con los codos altos"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Cargada%20de%20potencia%20(power%20clean)%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
+    },
+    {
+      "id": "push_jerk",
+      "name": "Envión de empuje (push jerk)",
+      "emoji": "⏫",
+      "type": "reps",
+      "equipment": [
+        "bar"
+      ],
+      "muscles": "Hombro · tríceps · piernas (potencia)",
+      "view": "De frente o de lado, cuerpo entero",
+      "group": "full",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": true,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "high",
+        "effortThresh": 155,
+        "resetThresh": 95
+      },
+      "gauges": [
+        {
+          "label": "Codo",
+          "min": 20,
+          "max": 180
+        }
+      ],
+      "cues": [
+        "Barra en rack sobre los hombros, codos un poco adelantados",
+        "Flexión corta de rodillas con el tronco vertical",
+        "Empuja con las piernas y métete bajo la barra con los brazos bloqueados",
+        "Ponte de pie con la barra arriba y bájala controlando"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Envi%C3%B3n%20de%20empuje%20(push%20jerk)%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
+    },
+    {
+      "id": "overhead_squat",
+      "name": "Sentadilla overhead (barra arriba)",
+      "emoji": "🙌",
+      "type": "reps",
+      "equipment": [
+        "bar"
+      ],
+      "muscles": "Cuádriceps · glúteo · hombros · core",
+      "view": "De lado, cuerpo entero",
+      "group": "full",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 110,
+        "resetThresh": 160
+      },
+      "gauges": [
+        {
+          "label": "Rodilla",
+          "min": 50,
+          "max": 180
+        }
+      ],
+      "cues": [
+        "Agarre ancho, brazos bloqueados y barra sobre la nuca",
+        "Empuja la barra hacia arriba durante toda la bajada",
+        "Pecho alto y rodillas hacia fuera",
+        "Empieza con un palo o barra vacía"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Sentadilla%20overhead%20(barra%20arriba)%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
+    },
+    {
+      "id": "hang_power_snatch",
+      "name": "Arrancada de potencia colgante (hang power snatch)",
+      "emoji": "🏋️",
+      "type": "reps",
+      "equipment": [
+        "bar"
+      ],
+      "muscles": "Cadera · espalda · hombros (potencia)",
+      "view": "De lado, cuerpo entero",
+      "group": "full",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": true,
+      "lowImpact": false,
+      "explosive": true,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "high",
+        "effortThresh": 140,
+        "resetThresh": 60
+      },
+      "gauges": [
+        {
+          "label": "Hombro",
+          "min": 10,
+          "max": 190
+        }
+      ],
+      "cues": [
+        "Agarre ancho (a más estatura, más ancho), barra sobre las rodillas",
+        "Barra pegada al cuerpo (el «brush» con el muslo)",
+        "Extiende la cadera y tira de la barra cerca del cuerpo",
+        "Recibe arriba con los brazos bloqueados en media sentadilla"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Arrancada%20de%20potencia%20colgante%20(hang%20power%20snatch)%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
+    },
+    {
+      "id": "hollow_hold",
+      "name": "Hollow (posición hueca)",
+      "emoji": "🍌",
+      "type": "hold",
+      "equipment": [
+        "bodyweight"
+      ],
+      "muscles": "Abdomen · core anti-extensión",
+      "view": "De lado, tumbado",
+      "group": "core",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": false,
+      "lowImpact": false,
+      "explosive": false,
+      "cardio": false,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": 30,
+      "rep": null,
+      "gauges": [],
+      "cues": [
+        "Boca arriba, lumbar pegada al suelo",
+        "Despega hombros y piernas: el cuerpo forma un arco",
+        "Brazos estirados junto a las orejas",
+        "Si la lumbar se despega, dobla las rodillas"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Hollow%20(posici%C3%B3n%20hueca)%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional"
+      ],
+      "dup": null
+    },
+    {
+      "id": "box_jump",
+      "name": "Salto al cajón",
+      "emoji": "📦",
+      "type": "reps",
+      "equipment": [
+        "box"
+      ],
+      "muscles": "Cuádriceps · glúteo · gemelos (potencia)",
+      "view": "De lado, cuerpo entero",
+      "group": "full",
+      "category": "fuerza",
+      "objetivo": null,
+      "bilateral": false,
+      "weighted": false,
+      "lowImpact": false,
+      "explosive": true,
+      "cardio": true,
+      "isolation": false,
+      "compound": true,
+      "prehab": false,
+      "prehabFocus": null,
+      "holdDefault": null,
+      "rep": {
+        "effort": "low",
+        "effortThresh": 120,
+        "resetThresh": 160
+      },
+      "gauges": [
+        {
+          "label": "Rodilla",
+          "min": 60,
+          "max": 180
+        }
+      ],
+      "cues": [
+        "Cajón estable a una altura que domines",
+        "Brazos atrás, cadera atrás y salta con fuerza",
+        "Aterriza suave con todo el pie y rodillas alineadas",
+        "Baja del cajón paso a paso (no saltando hacia atrás)"
+      ],
+      "youtube_id": null,
+      "yt": "https://www.youtube.com/results?search_query=t%C3%A9cnica%20Salto%20al%20caj%C3%B3n%20ejercicio%20en%20casa",
+      "methods": [
+        "fuerza",
+        "funcional",
+        "wod",
+        "cardio"
       ],
       "dup": null
     }

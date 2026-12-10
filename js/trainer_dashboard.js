@@ -1,22 +1,22 @@
 // Panel del coach · un solo coach (rol 'coach' o 'admin', asignado en la consola de Firebase).
 // Expediente del cliente, programa (lo que usa la app del cliente), planes asignados,
 // valoración del estado físico y guía de nutrición.
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=90';
-import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL } from './exercises.js?v=90';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=91';
+import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL } from './exercises.js?v=91';
 import { EQUIPMENT_DETAIL, capsFromDetail, buildGuidedPlan, OBJECTIVES, DEFAULT_OBJECTIVE, POPULATIONS,
-         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL } from './exercises.js?v=90';
-import { injuriesToExclude } from './generator.js?v=90';
-import * as C from './coach_calc.js?v=90';
-import * as IQ from './intake.js?v=90';
-import * as PP from './proposal.js?v=90';
-import * as HB from './habits.js?v=90';
-import * as MN from './menu.js?v=90';
-import * as NV from './nutri_view.js?v=90';
-import * as A from './assess.js?v=90';
-import { mountJumpLab } from './jumplab_ui.js?v=90';
-import { buildFicha, fichaHTML } from './ficha.js?v=90';
-import * as CS from './cascade.js?v=90';
-import { SPORTS, FAMILIES, SPORT_ORDER } from './sports.js?v=90';
+         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL } from './exercises.js?v=91';
+import { injuriesToExclude } from './generator.js?v=91';
+import * as C from './coach_calc.js?v=91';
+import * as IQ from './intake.js?v=91';
+import * as PP from './proposal.js?v=91';
+import * as HB from './habits.js?v=91';
+import * as MN from './menu.js?v=91';
+import * as NV from './nutri_view.js?v=91';
+import * as A from './assess.js?v=91';
+import { mountJumpLab } from './jumplab_ui.js?v=91';
+import { buildFicha, fichaHTML } from './ficha.js?v=91';
+import * as CS from './cascade.js?v=91';
+import { SPORTS, FAMILIES, SPORT_ORDER } from './sports.js?v=91';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -70,7 +70,7 @@ const EQUIP_PRESETS = {
   none:  ['yoga_mat'],
   home:  ['yoga_mat','dumbbells','bands'],
   condo: ['yoga_mat','dumbbells','bench','multigym','cable_station','treadmill','bike'],
-  full:  ['yoga_mat','dumbbells','kettlebell','bands','bench','squat_rack','barbell','plates','pullup_bar','landmine','multigym','cable_station','smith','leg_press','gym_machines','dip_station','hyper_bench','ab_wheel','treadmill','bike','elliptical','rower'],
+  full:  ['yoga_mat','dumbbells','kettlebell','bands','bench','squat_rack','barbell','plates','pullup_bar','landmine','multigym','cable_station','smith','leg_press','gym_machines','dip_station','hyper_bench','ab_wheel','plyo_box','treadmill','bike','elliptical','rower'],
 };
 const LIKES = [
   ['fuerza','Fuerza / pesas'], ['funcional','Entrenamiento funcional'], ['crossfit','Crossfitness / WOD'],
@@ -95,7 +95,7 @@ function initStatic(){
   $$('#cp-sport-days [data-sd]').forEach(b => b.onclick = () => { b.classList.toggle('on'); renderCascade(); });
   $('#pp-block').innerHTML = opt('', 'El que toca en su macrociclo') + Object.entries(CS.BLOCKS).map(([k, b]) => opt(k, b.label)).join('');
   // La tarjeta «Lo que decide el sistema» se recalcula en vivo al editar el programa
-  const prog = $('[data-pane="prog"]');
+  const prog = $('.td-pane[data-pane="prog"]');   // el panel, no la pestaña (ambos llevan data-pane)
   ['input', 'change'].forEach(ev => prog.addEventListener(ev, () => renderCascade()));
   prog.addEventListener('click', e => { if(e.target.closest('.chip, .chip-check')) setTimeout(renderCascade); });
   $('#pp-start').addEventListener('change', () => { syncBlockControls(); });
@@ -365,6 +365,7 @@ function resetPlanTab(){
   $('#pl-title').value = '';
   $('#pl-date').value = todayKey();
   $('#pl-preview').innerHTML = ''; $('#pl-notes').innerHTML = ''; $('#pl-msg').textContent = '';
+  $('#pj-date').value = todayKey(); $('#pj-repeat').value = '1';
   show('#pl-send-box', false); $('#pl-regen').disabled = true;
 }
 function generate(){
@@ -429,8 +430,8 @@ const serializeStep = s => clean({
   secs: s.mode === 'hold' ? s.secs : undefined,
   rest: s.rest, rir: s.rir, cat: s.cat, fn: s.fn, fmt: s.fmt,
 });
-async function assignPlan(steps, { title, dates, estMin, goal, notes }){
-  const msg = $('#pl-msg'); msg.textContent = 'Asignando…';
+async function assignPlan(steps, { title, dates, estMin, goal, notes }, msg = $('#pl-msg')){
+  msg.textContent = 'Asignando…';
   try{
     for(const date of dates){
       await M.setDoc(M.doc(M.db, 'clients_dossier', cur.id, 'assigned_plans', date), clean({
@@ -483,10 +484,11 @@ $('#td-plan-file').onchange = async ev => { const f = ev.target.files[0]; if(f) 
 $('#td-plan-send').onclick = () => {
   let steps;
   try{ steps = JSON.parse($('#td-plan-json').value); if(!Array.isArray(steps)) throw new Error('debe ser un array de pasos'); }
-  catch(err){ $('#pl-msg').textContent = 'JSON inválido: ' + err.message; return; }
+  catch(err){ $('#pj-msg').textContent = 'JSON inválido: ' + err.message; return; }
   const unknown = steps.filter(s => !getExercise(s.id)).map(s => s.id);
-  if(unknown.length){ $('#pl-msg').textContent = 'Ejercicios desconocidos: ' + unknown.join(', '); return; }
-  assignPlan(steps, { title: $('#pl-title').value.trim() || 'Plan del coach', dates: [$('#pl-date').value || todayKey()] });
+  if(unknown.length){ $('#pj-msg').textContent = 'Ejercicios desconocidos: ' + unknown.join(', '); return; }
+  const base = $('#pj-date').value || todayKey(), n = +$('#pj-repeat').value || 1;
+  assignPlan(steps, { title: $('#pj-title').value.trim() || 'Plan del coach', dates: Array.from({ length: n }, (_, i) => addDays(base, i * 7)) }, $('#pj-msg'));
 };
 
 // ---------- Propuesta de programación: sugerir → revisar → aprobar y publicar ----------
@@ -987,7 +989,8 @@ function asLoad(e){
     if(e.plank != null) as.data.plank = { v: e.plank };
     if(e.chairStand != null) as.data.chair30 = { v: e.chairStand };
   }
-  as.battery = (t && t.battery) || A.suggestBattery({ age: cur.cp.age, pops: cur.cp.populations || [], objective: cur.cp.objective });
+  as.battery = (t && t.battery && A.BATTERIES[t.battery] ? t.battery : null)
+    || A.suggestBattery({ age: cur.cp.age, pops: cur.cp.populations || [], objective: cur.cp.objective, family: (SPORTS[cur.cp.sport] || {}).family });
   as.cur = 0;
   renderAssess();
 }
@@ -1036,10 +1039,10 @@ function asUpdateCard(id){
   lv.textContent = as.skip[id] ? 'No se hizo' : r && r.level ? r.label : shown ? 'Sin calificar' : '';
   lv.dataset.l = !as.skip[id] && r && r.level ? r.level : '';
   card.querySelector(`[data-sub="${id}"]`).textContent = A.TESTS[id].area + (shown && !as.skip[id] ? ' · ' + shown : '');
-  const pr = prev ? A.rateTest(id, prev.d, ctx) : null;
+  const tr = prev ? { mejora: ' · mejora ↑', baja: ' · baja ↓', igual: ' · igual', otra: ' · otra variante: no comparable' }[A.trend(id, as.data[id], prev.d, ctx)] || '' : '';
   card.querySelector(`[data-res="${id}"]`).innerHTML = !r ? (prev ? `<em>Anterior (${esc(prev.date)}): ${esc(A.display(id, prev.d))}</em>` : '')
     : `<b>${esc(shown)}</b>${r.level ? ` · ${esc(r.label)}` : ''}<em>${esc(r.ref)}</em>${r.flag ? `<p class="as-warn skip">${esc(r.flag)}</p>` : ''}${r.asym ? '<p class="as-warn">Diferencia clara entre lados.</p>' : ''}
-      ${prev ? `<em>Anterior (${esc(prev.date)}): ${esc(A.display(id, prev.d))}${pr && pr.level && r.level ? (r.level > pr.level ? ' · mejora ↑' : r.level < pr.level ? ' · baja ↓' : ' · igual nivel') : ''}</em>` : ''}`;
+      ${prev ? `<em>Anterior (${esc(prev.date)}): ${esc(A.display(id, prev.d))}${esc(tr)}</em>` : ''}`;
 }
 function asUpdateSummary(){
   const ids = asIds(), ctx = asCtx(), s = A.summarize(ids.filter(id => !as.skip[id]), as.data, ctx);

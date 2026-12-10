@@ -8,9 +8,9 @@
 //   6 Adherencia     gustos, rechazos, confianza, reacción ante fallos → formatos y primer bloque fácil
 // Determinista y sin IA: los mismos datos dan siempre el mismo plan (se prueba en tests/cascade.test.mjs).
 // Módulo puro, sin DOM ni Firebase.
-import { OBJECTIVES, populationRules, EXERCISES } from './exercises.js?v=90';
-import { sportProfile, guessSport, QUALITY_LABEL } from './sports.js?v=90';
-import { TESTS, rateTest } from './assess.js?v=90';
+import { OBJECTIVES, populationRules, EXERCISES } from './exercises.js?v=91';
+import { sportProfile, guessSport, QUALITY_LABEL } from './sports.js?v=91';
+import { TESTS, rateTest } from './assess.js?v=91';
 
 // ---------- Modos: cómo se organiza el plan en el tiempo ----------
 export const MODES = {
@@ -156,6 +156,7 @@ const TEST_EFFECTS = {
   ruffier:        { low:{ cardioPlus:true } },
   step2min:       { low:{ cardioPlus:true } },
   sit_rise:       { low:{ mob:['hip_9090', 'squat_to_stand'] } },
+  bird_dog:       { low:{ coreExtra:1, act:['dead_bug', 'bird_dog'] } },
 };
 // Texto del 1RM («sentadilla») → ejercicio del catálogo (prefiere barra y compuestos)
 export function matchExercise(text){
@@ -301,6 +302,14 @@ export function cascade({ cp = {}, intake = {}, evals = [], jumps = [], habits =
   const SL = sportLoad(habits, today);
   const sportWeek = SL.sessionsWeek ?? sportSessions;
   if(sport && sportWeek != null && sportWeek >= 5) risk.push(`${sport.label} ${sportWeek} veces por semana`);
+  // Fitness mixto (CrossFit, HYROX): más horas y exposiciones por semana se asocian a más lesiones
+  // (lesionados 7,3 h y 6,4 sesiones frente a 4,9 h y 4,7; datos sin ajustar, módulo Crossfitness IPT)
+  if(sport && sport.family === 'mixto'){
+    const h7 = SL.minutes7 / 60;
+    if(h7 >= 7 || (sportWeek != null && sportWeek >= 6))
+      flags.push({ level: 'alto', text: `${sport.label}: ${h7 >= 7 ? `${r1(h7)} h esta semana` : `${sportWeek} sesiones por semana`}. Los lesionados entrenaban de media 7,3 h y 6,4 sesiones frente a 4,9 h y 4,7: no sumes volumen de fuerza y vigila hombro, zona lumbar y rodilla.` });
+    if(level === 'principiante') flags.push({ level: 'info', text: `Principiante en ${sport.label}: los principiantes se lesionan más (Larsen 2020). Los olímpicos con barra quedan fuera hasta nivel avanzado; el plan usa sus alternativas con mancuerna o salto.` });
+  }
   if(SL.ratio != null && SL.ratio >= 1.5) flags.push({ level: 'alto', text: `Pico de carga del deporte: esta semana ${SL.acute} UA, ${SL.ratio} veces su media (${SL.chronic}). Baja el volumen de fuerza esta semana.` });
   const objZone = (OBJECTIVES[objective] || {}).zone || 'progreso';
   let zone = cp.zone || objZone, zoneWhy = cp.zone ? 'Fijada a mano por el coach.' : `La del objetivo (${OBJECTIVES[objective].label}).`;

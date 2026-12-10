@@ -12,8 +12,8 @@ const equip = ids => capsFromDetail(new Set(['bodyweight', ...ids]));
 const weeksOf = m => m.blocks.reduce((a, b) => a + b.weeks, 0);
 const mains = p => p.steps.filter(s => s.phase === 'main');
 
-test('perfiles: las 6 familias y todos los deportes usan ejercicios del catálogo', () => {
-  assert.equal(Object.keys(FAMILIES).length, 6);
+test('perfiles: las 7 familias y todos los deportes usan ejercicios del catálogo', () => {
+  assert.equal(Object.keys(FAMILIES).length, 7);
   for(const id of [...Object.keys(FAMILIES), ...Object.keys(SPORTS)]){
     const p = sportProfile(id);
     assert.ok(p, id);
@@ -25,6 +25,30 @@ test('perfiles: las 6 familias y todos los deportes usan ejercicios del catálog
   assert.equal(guessSport('Practico jiu jitsu y a veces corro'), 'bjj');
   assert.equal(guessSport('pádel los sábados'), 'padel');
   assert.equal(guessSport(''), null);
+  assert.equal(guessSport('Entreno en un box de crossfit'), 'crossfit');
+  assert.equal(guessSport('preparo un HYROX'), 'hyrox');
+  assert.equal(guessSport('hago box los martes'), 'boxeo');
+});
+
+test('CrossFit: olímpicos solo en avanzados, alertas de volumen y de principiante, bird dog suma core', () => {
+  const eq = equip([...GYM, 'plyo_box']);
+  const opts = { goal: 'progreso', sport: 'crossfit', sportRole: 'principal', objective: 'rendimiento', finisher: '' };
+  const plans = level => [0, 1, 2, 3].flatMap(rot => ['transferencia', 'fuerza'].map(block =>
+    buildGuidedPlan('full', eq, 60, { ...opts, level, block, role: 'B', rot })));
+  const ids = ps => new Set(ps.flatMap(p => p.steps.map(s => s.id)));
+  const adv = ids(plans('avanzado')), mid = ids(plans('intermedio'));
+  assert.ok([...adv].some(id => getExercise(id).technical), 'el avanzado recibe olímpicos: ' + [...adv].join(','));
+  assert.ok(![...mid].some(id => getExercise(id) && getExercise(id).technical), 'el intermedio no recibe olímpicos');
+  // Alertas: ≥ 7 h por semana y principiante
+  const habits = {}; for(let i = 0; i < 7; i++) habits[`2026-12-${String(8 + i).padStart(2, '0')}`] = { sportMin: 75, sportRpe: 7 };
+  const c = cascade({ cp: { objective: 'rendimiento', sport: 'crossfit', level: 'principiante' }, habits, date: '2026-12-14' });
+  assert.ok(c.flags.some(f => f.level === 'alto' && /7,3 h/.test(f.text)), 'alerta por horas');
+  assert.ok(c.flags.some(f => f.level === 'info' && /Larsen/.test(f.text)), 'alerta de principiante');
+  assert.equal(cascade({ cp: { objective: 'rendimiento', sport: 'futbol', level: 'principiante' }, habits, date: '2026-12-14' }).flags.filter(f => /7,3 h|Larsen/.test(f.text)).length, 0);
+  // Bird dog bajo → core extra y activación con dead bug
+  const e = cascade({ cp: { objective: 'salud', age: 30, sex: 'F' }, evals: [{ date: '2026-12-01', tests: { data: { bird_dog: { opt: 'pierde' } } } }], date: '2026-12-14' }).program.engine;
+  assert.equal(e.coreExtra, 1);
+  assert.ok(e.act.includes('dead_bug'));
 });
 
 test('modo: el propósito decide cómo se organiza el plan en el tiempo', () => {
@@ -141,6 +165,9 @@ test('propuesta por bloques: fases, días pesado/dinámico y semana de pruebas; 
   assert.equal(p.weeks, BLOCKS.fuerza.weeks);
   assert.ok(p.weekdays.every(d => ![2, 4].includes(d)));
   assert.deepEqual([...new Set(p.sessions.map(s => s.role))].sort(), ['A', 'B']);
+  const comp = cascade({ cp: { ...cp, objective: 'hipertrofia', sport: '', macroKey: undefined }, date: '2026-12-14' });
+  const pc = buildProposal({ ...comp.program, block: comp.block.type }, { start: '2026-12-14', weeks: comp.block.weeksLeft });
+  assert.ok(pc.sessions.every(s => !s.role && !/día (pesado|dinámico)/.test(s.title)), 'sin días pesado/dinámico fuera de los bloques de fuerza');
   const last = p.sessions.filter(s => s.week === p.weeks);
   assert.ok(last.every(s => s.phase === 'descarga') && last.some(s => s.test));
   assert.ok(p.sessions.some(s => s.steps.some(x => x.id === 'nordic_curl')), 'el nórdico del perfil de equipo');

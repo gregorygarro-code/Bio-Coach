@@ -6,7 +6,9 @@
 // 30 s silla, 2 min de marcha y alcance detrás de la espalda (Senior Fitness Test, Rikli y Jones);
 // levantarse y caminar 3 m (Timed Up and Go: Bohannon 2006, Shumway-Cook 2000); equilibrio en una
 // pierna (Springer 2007); índice de Ruffier-Dickson. Plancha, sentadilla en pared, sentadilla a una
-// pierna y rodilla a la pared usan referencias prácticas de campo (orientativas).
+// pierna y rodilla a la pared usan referencias prácticas de campo (orientativas). Bird dog y WOD de referencia
+// (Cindy y Fran modificados): módulo Crossfitness IPT 2026 (research/ref_crossfitness_ipt.md). Los WOD no tienen
+// baremo: se califican contra la marca anterior del propio cliente (level null → «Sin calificar»).
 
 export const LEVELS = ['', 'Muy bajo', 'Bajo', 'Regular', 'Bueno', 'Excelente'];
 const nf = v => String(Math.round(v * 10) / 10).replace('.', ',');
@@ -31,9 +33,22 @@ const byMin = (v, t) => v >= t[0] ? 5 : v >= t[1] ? 4 : v >= t[2] ? 3 : v >= t[3
 // Nivel dentro de un rango normal [lo, hi]
 const byRange = (v, [lo, hi]) => v > hi ? 5 : v >= (lo + hi) / 2 ? 4 : v >= lo ? 3 : v >= lo - 3 ? 2 : 1;
 
+// Precauciones comunes de los WOD de referencia: llevan la FC al 90 % de la máxima con lactato > 10 mmol/L
+// (Kliszczewicz 2015, Fernández-Fernández 2015)
+const WOD_CAUTIONS = [
+  { parq: true, msg: 'PAR-Q+ con alguna respuesta afirmativa: no lo hagas sin autorización médica.', skip: true },
+  { pops: ['cardiopatia', 'cirrosis', 'embarazo'], msg: 'Cardiopatía, cirrosis o embarazo: no lo hagas (esfuerzo máximo, FC cerca del 90 % de la máxima).', skip: true },
+  { pops: ['adulto_mayor', 'osteoporosis'], msg: 'Adulto mayor u osteoporosis: usa la marcha de 2 min o el Ruffier en su lugar.', skip: true },
+  { pops: ['hipertension'], msg: 'Hipertensión: mide la presión antes; no lo hagas si supera 160/100. Que respire sin bloquear el aire.' },
+  { pops: ['asma'], msg: 'Asma: inhalador a mano; detén ante silbidos o falta de aire.' },
+  { zones: ['hombro', 'lumbar', 'rodilla'], msg: 'Molestia de hombro, zona lumbar o rodilla (las zonas que más se lesionan en CrossFit): adapta el movimiento o sáltalo.' },
+];
+const noNorm = () => ({ level: null, ref: 'Sin baremo: compáralo con su marca anterior (misma variante).' });
+
 // ---------- Pruebas ----------
 // kind: reps | secs | sides (izq./der.) | choice | sitrise | ruffier
 // timer: { mode:'down'|'up', s } · area: capacidad que mide · tip: qué trabajar si sale bajo
+// benchmark: sin baremo; se compara con la marca anterior (con la misma variante)
 export const TESTS = {
   sit_rise: {
     name: 'Levantarse del suelo sin manos', area: 'Funcionalidad global', kind: 'sitrise',
@@ -319,16 +334,79 @@ export const TESTS = {
     asym: (l, r) => Math.abs(l - r) >= 2,
     tip: 'Movilidad de tobillo diaria (rodilla a la pared en series) y elevaciones de talón.',
   },
+  bird_dog: {
+    name: 'Bird dog (estabilidad lumbopélvica)', area: 'Estabilidad del core', kind: 'choice',
+    goal: 'Control de la columna y la pelvis mientras se mueven el brazo y la pierna contrarios: base de la gimnasia, los levantamientos y la carrera.',
+    setup: 'Suelo o esterilla. Míralo de lado y desde arriba (o grábalo con el teléfono).',
+    steps: [
+      'En cuadrupedia: manos bajo los hombros, rodillas bajo las caderas y espalda neutra.',
+      'Extiende a la vez un brazo y la pierna contraria hasta la horizontal, sostén 2 s y vuelve despacio.',
+      'Haz 3 repeticiones alternas por lado.',
+      'Observa la escápula, si rota el tórax, se mueve la zona lumbar o la pelvis, y si el glúteo extiende la cadera.',
+    ],
+    scoring: 'Elige el resultado y marca las compensaciones que veas.',
+    stop: 'Dolor lumbar, de hombro o de muñeca.',
+    errors: 'Subir la pierna por encima de la horizontal (arquea la zona lumbar); hacerlo rápido; dar indicaciones durante la prueba.',
+    options: [['estable', 'Estable, sin compensaciones', 5], ['comp1', 'Estable con 1 compensación', 4], ['comp2', '2 o más compensaciones', 3],
+      ['pierde', 'Pierde el equilibrio o no logra sostenerlo', 2], ['dolor', 'Dolor al hacerlo', 1]],
+    comps: [['escapula', 'La escápula se despega'], ['torax', 'El tórax rota'], ['lumbar', 'La zona lumbar se arquea o se hunde'],
+      ['pelvis', 'La pelvis rota o cae hacia un lado'], ['gluteo', 'No extiende la cadera (glúteo)']],
+    cautions: [
+      { zones: ['muñeca'], msg: 'Molestia de muñeca: apóyate sobre los puños o los antebrazos.' },
+      { zones: ['lumbar'], pops: ['lumbalgia'], msg: 'Molestia lumbar: amplitud pequeña y solo sin dolor.' },
+    ],
+    rate: v => ({ level: v, ref: 'Calificación por observación' }),
+    tip: 'Bird dog y dead bug lentos (3 × 6-8 por lado), plancha y puente de glúteo.',
+  },
+  cindy_mod: {
+    name: 'WOD «Cindy» modificado', area: 'Capacidad metabólica', kind: 'reps', unit: 'rondas', timer: { mode: 'down', s: 1200 }, benchmark: true,
+    variants: [['pies', 'Flexiones estándar'], ['rodillas', 'Flexiones con rodillas apoyadas']],
+    goal: 'WOD de referencia para seguir su capacidad metabólica con un test repetible. Sin baremo: se compara con su propia marca.',
+    setup: 'Barra baja, anillas, TRX o mesa robusta para el remo invertido; suelo y cronómetro. Hazlo en otro día que «Fran», o al final y sin otras pruebas exigentes.',
+    steps: [
+      'Calentamiento de 8-10 min con los tres movimientos a ritmo suave.',
+      'AMRAP de 20 min (tantas rondas como pueda): 5 remos invertidos, 10 flexiones y 15 sentadillas.',
+      'Cuenta las rondas completas; anota la variante de flexión que usó.',
+      'Para comparar, repítelo con la misma variante y la misma altura del remo.',
+    ],
+    scoring: 'Rondas completas en 20 min (más es mejor). En la versión original son dominadas en lugar de remos.',
+    stop: 'Mareo, dolor en el pecho, falta de aire desproporcionada o pérdida clara de la técnica.',
+    errors: 'Sentadillas sin llegar a la paralela, flexiones sin bajar el pecho o remos sin extender los codos.',
+    cautions: WOD_CAUTIONS,
+    rate: noNorm,
+    tip: 'Bloque funcional AMRAP o EMOM 1-2 veces por semana, sin sumar más de 2 días seguidos de alta intensidad.',
+  },
+  fran_mod: {
+    name: 'WOD «Fran» modificado', area: 'Capacidad metabólica', kind: 'secs', timer: { mode: 'up' }, lowerBetter: true, max: 600, benchmark: true,
+    variants: [['11kg', 'Unos 11 kg en total'], ['pica', 'Pica o palo (técnica)'], ['mas', 'Más de 11 kg']],
+    goal: 'WOD de referencia corto e intenso (21-15-9). Sin baremo: se compara con su propia marca.',
+    setup: 'Barra ligera o mancuernas (unos 11 kg en total, como la versión del módulo), barra baja, anillas o TRX para el remo y cronómetro. Hazlo en otro día que «Cindy».',
+    steps: [
+      'Calentamiento de 8-10 min con thrusters ligeros y remos.',
+      '21 thrusters + 21 remos invertidos, 15 + 15 y 9 + 9, por tiempo.',
+      'Detén el cronómetro al terminar el último remo. Tope: 10 min.',
+      'Anota la carga usada; para comparar, repítelo con la misma.',
+    ],
+    scoring: 'Segundos hasta terminar (menos es mejor). Si llega al tope de 10 min, anota 600. En la versión original son 43 kg y dominadas.',
+    stop: 'Mareo, dolor en el pecho, falta de aire desproporcionada o pérdida clara de la técnica.',
+    errors: 'Thruster sin llegar a la paralela o sin bloquear los brazos arriba; remos sin extender los codos.',
+    cautions: WOD_CAUTIONS,
+    rate: noNorm,
+    tip: 'Thruster y remo en el bloque de fuerza; bloque funcional «Por tiempo» 1 vez por semana.',
+  },
 };
 
 // ---------- Baterías ----------
 export const BATTERIES = {
-  salud:       { label: 'Salud general', sub: 'Adultos', tests: ['sit_rise', 'pushups', 'plank', 'wall_sit', 'single_leg', 'overhead_squat', 'toe_touch', 'back_scratch', 'knee_wall', 'ruffier'] },
+  salud:       { label: 'Salud general', sub: 'Adultos', tests: ['sit_rise', 'pushups', 'plank', 'bird_dog', 'wall_sit', 'single_leg', 'overhead_squat', 'toe_touch', 'back_scratch', 'knee_wall', 'ruffier'] },
   mayor:       { label: 'Adulto mayor', sub: 'Autonomía y caídas', tests: ['sit_rise', 'chair30', 'tug', 'single_leg', 'step2min', 'back_scratch', 'toe_touch'] },
-  rendimiento: { label: 'Fuerza y rendimiento', sub: 'Clientes entrenados', tests: ['sit_rise', 'pushups', 'pistol_chair', 'wall_sit', 'plank', 'overhead_squat', 'knee_wall', 'single_leg', 'ruffier'] },
+  rendimiento: { label: 'Fuerza y rendimiento', sub: 'Clientes entrenados', tests: ['sit_rise', 'pushups', 'pistol_chair', 'wall_sit', 'plank', 'bird_dog', 'overhead_squat', 'knee_wall', 'single_leg', 'ruffier'] },
+  mixto:       { label: 'Funcional / CrossFit', sub: 'Estabilidad y WOD de referencia', tests: ['bird_dog', 'overhead_squat', 'back_scratch', 'knee_wall', 'pushups', 'plank', 'single_leg', 'cindy_mod', 'fran_mod'] },
 };
-export function suggestBattery({ age, pops = [], objective } = {}){
+// family: familia del deporte (js/sports.js); los de fitness mixto (CrossFit, HYROX) van a su batería
+export function suggestBattery({ age, pops = [], objective, family } = {}){
   if(pops.includes('adulto_mayor') || age >= 65) return 'mayor';
+  if(family === 'mixto') return 'mixto';
   if(['fuerza', 'rendimiento', 'hipertrofia'].includes(objective)) return 'rendimiento';
   return 'salud';
 }
@@ -380,7 +458,20 @@ export function display(id, d){
   }
   if(t.kind === 'sitrise') return `${nf(v)} / 10`;
   if(t.kind === 'ruffier') return `Índice ${nf(v)}`;
-  return `${nf(v)} ${t.unit || (t.kind === 'secs' ? 's' : 'reps')}`;
+  const base = t.benchmark && t.kind === 'secs' && v >= 60 ? `${Math.floor(v / 60)}:${String(Math.round(v % 60)).padStart(2, '0')} min` : `${nf(v)} ${t.unit || (t.kind === 'secs' ? 's' : 'reps')}`;
+  const va = t.benchmark && t.variants && d.variant ? (t.variants.find(o => o[0] === d.variant) || [])[1] : '';
+  return va ? `${base} · ${va.toLowerCase()}` : base;
+}
+
+// Tendencia frente a la marca anterior: por nivel si hay baremo; si no, por valor (respeta lowerBetter).
+// Si cambió la variante (otra carga u otra flexión) no se compara.
+export function trend(id, d, prev, ctx){
+  const t = TESTS[id], a = rateTest(id, d, ctx), b = prev ? rateTest(id, prev, ctx) : null;
+  if(!a || !b) return '';
+  if(a.level && b.level) return a.level > b.level ? 'mejora' : a.level < b.level ? 'baja' : 'igual';
+  if(t.variants && (d || {}).variant !== (prev || {}).variant) return 'otra';
+  if(a.value === b.value) return 'igual';
+  return (t.lowerBetter ? a.value < b.value : a.value > b.value) ? 'mejora' : 'baja';
 }
 
 // Resumen: fortalezas, prioridades y alertas

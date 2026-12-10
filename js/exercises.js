@@ -1,6 +1,6 @@
 // ===== Biblioteca de ejercicios + motor biomecánico =====
-import { LM, angle, angleFromVertical, midpoint, vis, clamp, X } from './utils.js?v=90';
-import { sportProfile } from './sports.js?v=90';
+import { LM, angle, angleFromVertical, midpoint, vis, clamp, X } from './utils.js?v=91';
+import { sportProfile } from './sports.js?v=91';
 
 // --- helpers de ángulos sobre landmarks ---
 function tri(lm, a, b, c){
@@ -200,6 +200,7 @@ export const EQUIPMENT_DETAIL = [
   { id:'kettlebell', label:'Kettlebell',           ic:'🔔', caps:['dumbbell'], weight:true, unit:'lb', wl:'Pesos (lb)', ph:'ej. 25, 35, 45' },
   { id:'bands',      label:'Bandas elásticas',     ic:'🎗️', caps:['band'], weight:true, wl:'Resistencias', ph:'ej. media, fuerte' },
   { id:'med_ball',   label:'Balón medicinal',      ic:'⚽', caps:['dumbbell'], weight:true, unit:'lb', wl:'Peso (lb)', ph:'ej. 10' },
+  { id:'plyo_box',   label:'Cajón pliométrico',    ic:'📦', caps:['box'] },
   { id:'bench',      label:'Banca',                ic:'🛋️', caps:['bar','dumbbell'] },
   { id:'squat_rack', label:'Rack de sentadillas',  ic:'🗜️', caps:['bar'] },
   { id:'barbell',    label:'Barra olímpica',       ic:'🏋️', caps:['bar','dumbbell'], weight:true, unit:'kg', wl:'Peso de la barra (kg)', ph:'ej. 20' },
@@ -1523,6 +1524,52 @@ const BW_UPPER = [
 ];
 EXERCISES.push(...BW_UPPER);
 
+// ================= HALTEROFILIA Y CROSSFIT (módulo Crossfitness, IPT) =================
+// Derivados olímpicos en el orden de enseñanza del módulo: 2.º tirón (encogimiento con salto) → 3.er tirón (tirón
+// alto) → entrada sin descenso (cargada y arrancada colgantes) → primer tirón (cargada desde el suelo); empuje:
+// press con impulso → envión de empuje; recepción y movilidad: sentadilla overhead. `technical`: solo nivel avanzado
+// (la técnica bajo fatiga es la principal causa de lesión en CrossFit; los principiantes se lesionan más, Larsen 2020).
+const OLY_CUES_PULL = ['Barra pegada al cuerpo (el «brush» con el muslo)','Espalda firme, hombros por delante de la barra','Extiende tobillos, rodillas y cadera a la vez'];
+const OLY = [
+  { id:'jump_shrug', name:'Encogimiento con salto (jump shrug)', emoji:'⬆️', group:'full', equipment:['bar'], guia:[3,5], technical:true,
+    muscles:'Cadera · trapecio · gemelos (potencia)', view:'De lado, cuerpo entero',
+    rep:{ measure:hip, effort:'high', adaptive:true, minRange:16, joint:'hip', unit:'°' }, gauges:[{ label:'Cadera', get:hip, min:120, max:185 }],
+    cues:['Barra colgando sobre las rodillas, brazos estirados', ...OLY_CUES_PULL.slice(1), 'Encoge los hombros con un pequeño salto, sin doblar los codos'] },
+  { id:'high_pull', name:'Tirón alto con barra (high pull)', emoji:'🔝', group:'full', equipment:['bar'], guia:[3,5], technical:true,
+    muscles:'Cadera · trapecio · hombro (potencia)', view:'De frente, cuerpo entero (de lado el disco tapa las manos)',
+    rep:{ measure:elbow, effort:'low', adaptive:true, minRange:40, joint:'elbow', unit:'°' }, gauges:[{ label:'Codo', get:elbow, min:50, max:180 }],
+    cues:[...OLY_CUES_PULL, 'Al final, codos altos y hacia fuera: la barra sube a la altura del pecho'] },
+  { id:'hang_power_clean', name:'Cargada de potencia colgante (hang power clean)', emoji:'🏋️', group:'full', equipment:['bar'], guia:[2,5], technical:true,
+    muscles:'Cadera · piernas · espalda alta (potencia)', view:'De lado, cuerpo entero',
+    rep:{ measure:elbow, effort:'low', effortThresh:80, resetThresh:150 }, gauges:[{ label:'Codo', get:elbow, min:20, max:180 }],
+    cues:['Empieza con la barra sobre las rodillas', OLY_CUES_PULL[0], 'Extiende la cadera con fuerza y métete bajo la barra', 'Recibe en media sentadilla con los codos rápidos hacia delante (rack)'] },
+  { id:'power_clean', name:'Cargada de potencia (power clean)', emoji:'🏋️', group:'full', equipment:['bar'], guia:[2,5], technical:true,
+    muscles:'Cadera · piernas · espalda (potencia)', view:'De lado, cuerpo entero',
+    rep:{ measure:elbow, effort:'low', effortThresh:80, resetThresh:150 }, gauges:[{ label:'Codo', get:elbow, min:20, max:180 }],
+    cues:['Pies bajo la barra, espalda con máxima tensión', 'Primer tirón: sube primero el tronco… no la cadera', ...OLY_CUES_PULL.slice(2), 'Recibe en media sentadilla con los codos altos'] },
+  { id:'push_jerk', name:'Envión de empuje (push jerk)', emoji:'⏫', group:'full', equipment:['bar'], guia:[2,5], technical:true,
+    muscles:'Hombro · tríceps · piernas (potencia)', view:'De frente o de lado, cuerpo entero',
+    rep:{ measure:elbow, effort:'high', effortThresh:155, resetThresh:95 }, gauges:[{ label:'Codo', get:elbow, min:20, max:180 }],
+    cues:['Barra en rack sobre los hombros, codos un poco adelantados', 'Flexión corta de rodillas con el tronco vertical', 'Empuja con las piernas y métete bajo la barra con los brazos bloqueados', 'Ponte de pie con la barra arriba y bájala controlando'] },
+  { id:'overhead_squat', name:'Sentadilla overhead (barra arriba)', emoji:'🙌', group:'full', equipment:['bar'], guia:[3,6], technical:true,
+    muscles:'Cuádriceps · glúteo · hombros · core', view:'De lado, cuerpo entero',
+    rep:{ measure:knee, effort:'low', effortThresh:110, resetThresh:160 }, gauges:[{ label:'Rodilla', get:knee, min:50, max:180 }],
+    cues:['Agarre ancho, brazos bloqueados y barra sobre la nuca', 'Empuja la barra hacia arriba durante toda la bajada', 'Pecho alto y rodillas hacia fuera', 'Empieza con un palo o barra vacía'] },
+  { id:'hang_power_snatch', name:'Arrancada de potencia colgante (hang power snatch)', emoji:'🏋️', group:'full', equipment:['bar'], guia:[2,5], technical:true,
+    muscles:'Cadera · espalda · hombros (potencia)', view:'De lado, cuerpo entero',
+    rep:{ measure:shoulder, effort:'high', effortThresh:140, resetThresh:60 }, gauges:[{ label:'Hombro', get:shoulder, min:10, max:190 }],
+    cues:['Agarre ancho (a más estatura, más ancho), barra sobre las rodillas', OLY_CUES_PULL[0], 'Extiende la cadera y tira de la barra cerca del cuerpo', 'Recibe arriba con los brazos bloqueados en media sentadilla'] },
+  { id:'hollow_hold', name:'Hollow (posición hueca)', emoji:'🍌', group:'core', type:'hold', holdDefault:30, equipment:['bodyweight'],
+    muscles:'Abdomen · core anti-extensión', view:'De lado, tumbado',
+    cues:['Boca arriba, lumbar pegada al suelo', 'Despega hombros y piernas: el cuerpo forma un arco', 'Brazos estirados junto a las orejas', 'Si la lumbar se despega, dobla las rodillas'] },
+  { id:'box_jump', name:'Salto al cajón', emoji:'📦', group:'full', equipment:['box'], guia:[5,10],
+    muscles:'Cuádriceps · glúteo · gemelos (potencia)', view:'De lado, cuerpo entero',
+    rep:{ measure:knee, effort:'low', effortThresh:120, resetThresh:160 }, gauges:[{ label:'Rodilla', get:knee, min:60, max:180 }],
+    cues:['Cajón estable a una altura que domines', 'Brazos atrás, cadera atrás y salta con fuerza', 'Aterriza suave con todo el pie y rodillas alineadas', 'Baja del cajón paso a paso (no saltando hacia atrás)'] },
+];
+EXERCISES.push(...OLY);
+export const OLY_LADDER = { tiron:['jump_shrug', 'high_pull', 'hang_power_clean', 'power_clean'], empuje:['push_press', 'push_jerk'], arrancada:['overhead_squat', 'hang_power_snatch'] };
+
 // ===== Conteo automático de los ejercicios sin ángulo principal =====
 // joint: articulación para el clasificador de movimiento ('body' = no comparar). unit: unidad del ROM.
 // Validado con los vídeos 3D: tools/rep-bench (MediaPipe sobre el maniquí, ver LEEME).
@@ -1572,6 +1619,11 @@ for(const [j, ids] of Object.entries(ONE_ARM)) for(const id of ids){
 // Clasificación de los ejercicios de la guía (aplicada más abajo, cuando existen los catálogos):
 // m: grupos de rotación (M), pat: [patrón, escalón], iso: aislamiento, contra: lesiones (generator.js)
 const IPT_META = {
+  // halterofilia y CrossFit (sin patrón: no sustituyen a los básicos; entran por la potencia o a mano)
+  jump_shrug:{ contra:['lumbar','cuello'] }, high_pull:{ contra:['hombro','lumbar','cuello'] },
+  hang_power_clean:{ contra:['muneca','codo','hombro','lumbar'] }, power_clean:{ contra:['muneca','codo','hombro','lumbar','espalda'] },
+  push_jerk:{ contra:['hombro','codo','muneca','lumbar'] }, overhead_squat:{ contra:['hombro','lumbar','rodilla'] },
+  hang_power_snatch:{ contra:['hombro','muneca','lumbar'] }, hollow_hold:{ m:['core'], contra:['lumbar'] }, box_jump:{ contra:['rodilla','tobillo'] },
   // tren superior con peso corporal
   pushup_knees:{ m:['chest','push'], pat:['hpush',1], contra:['muneca'] },
   pushup_diamond:{ m:['triceps','push','chest'], pat:['hpush',3], contra:['muneca','codo','hombro'] },
@@ -1660,9 +1712,10 @@ const GROUP_MAP = {
   lateral:'upper', pullup:'upper', dip:'upper', bench:'upper',
 };
 const A_EXPLOSIVE = new Set(['swing','kb_swing_end','jump_squat','thruster','push_press','bulgarian_jump',
-  'burpee','jumping_jacks','high_knees','skater','jump_rope','db_snatch','db_clean_press']);
+  'burpee','jumping_jacks','high_knees','skater','jump_rope','db_snatch','db_clean_press',
+  'jump_shrug','high_pull','hang_power_clean','power_clean','push_jerk','hang_power_snatch','box_jump']);
 const A_CARDIO    = new Set(['mountain_climber','bicycle','marching','jump_squat','thruster','caminadora','bici_estatica','eliptica','remo_ergometro',
-  'burpee','jumping_jacks','high_knees','skater','jump_rope','shadow_boxing','bear_crawl']);
+  'burpee','jumping_jacks','high_knees','skater','jump_rope','shadow_boxing','bear_crawl','box_jump']);
 const A_ISOLATION = new Set(['curl','lateral','triceps_ext','facepull','upright_row',
   'aperturas_mancuernas','pullover_mancuerna','encogimientos_hexagonal','elevaciones_frontales','pajaros',
   'extension_tras_nuca','patada_triceps','curl_alterno_mancuernas','curl_martillo','curl_arana','curl_concentrado',
@@ -1676,7 +1729,8 @@ const A_COMPOUND  = new Set(['sentadilla_sumo','landmine_rdl','landmine_meadows_
   // revisión del catálogo: multiarticulares que no estaban marcados
   'deep_squat','front_squat','hip_thrust','trx_row','trx_squat','single_leg_dl','single_leg_press','kb_swing_end','bulgarian_end','swing',
   'burpee','db_snatch','db_clean_press','renegade_row',
-  'landmine_press','landmine_squat','landmine_row','landmine_thruster','landmine_reverse_lunge']);
+  'landmine_press','landmine_squat','landmine_row','landmine_thruster','landmine_reverse_lunge',
+  'jump_shrug','high_pull','hang_power_clean','power_clean','push_jerk','overhead_squat','hang_power_snatch','box_jump']);
 // Ejercicios unilaterales: se ejecutan y cuentan por cada lado (izquierdo y derecho).
 for(const [id, m] of Object.entries(IPT_META)) (m.iso ? A_ISOLATION : A_COMPOUND).add(id);
 const A_BILATERAL = new Set([
@@ -1707,9 +1761,11 @@ EXERCISES.forEach(e=>{
 const NOT_WOD = new Set(['sentadilla_trasera','buenos_dias','peso_muerto_convencional','peso_muerto_hexagonal','front_squat','deep_squat',
   'bench','press_banca_inclinado','press_banca_declinado','press_banca_cerrado','press_mancuernas','press_hombros_sentado',
   'remo_pendlay','remo_barra_hexagonal','remo_soporte_pecho','hip_thrust','single_leg_press','pullup','dip','nordic_curl',
-  'paseo_granjero','glute_bridge','bulgarian_jump','scap_dips','remo_barra_prono','press_militar_barra','press_jm','press_inclinado_mancuernas','fondos_paralelas','hiperextension','hiperextension_gluteo','rueda_abdominal','elevacion_rodillas']);
+  'paseo_granjero','glute_bridge','bulgarian_jump','scap_dips','remo_barra_prono','press_militar_barra','press_jm','press_inclinado_mancuernas','fondos_paralelas','hiperextension','hiperextension_gluteo','rueda_abdominal','elevacion_rodillas',
+  // olímpicos: técnica exigente, no se eligen solos para un WOD (la fatiga degrada la técnica)
+  'jump_shrug','high_pull','hang_power_clean','power_clean','push_jerk','overhead_squat','hang_power_snatch']);
 const WOD_EXTRA = new Set(['plank_dynamic','sit_up','crunch','bicycle','mountain_climber','marching','jump_rope','shadow_boxing','bear_crawl']);
-const FUNC_CORE = new Set(['plank','plank_static','plank_dynamic','dead_bug','pallof_press','bird_dog','bird_dog_adv','side_plank',
+const FUNC_CORE = new Set(['hollow_hold','plank','plank_static','plank_dynamic','dead_bug','pallof_press','bird_dog','bird_dog_adv','side_plank',
   'side_plank_rotation','mountain_climber','bear_crawl','renegade_row','superman','paseo_granjero','landmine_rotation']);
 const MACHINE_ONLY = e => e.equipment.every(k=>['machine','gym_machine','cable','smith','leg_press','treadmill','bike','elliptical','rower'].includes(k));
 // Variantes repetidas del mismo ejercicio: se conservan (planes ya publicados) pero no se eligen.
@@ -1974,7 +2030,7 @@ const M = {
   hinge:   new Set(['landmine_rdl','rdl','hip_thrust','glute_bridge','single_leg_bridge','single_leg_dl','swing','kb_swing_end','peso_muerto_convencional','peso_muerto_hexagonal','buenos_dias','curl_femoral','pull_through_polea']),
   push:    new Set(['landmine_press','landmine_chest_press','landmine_thruster','pushup','wall_pushup','bench','ohp','dip','press_mancuernas','press_banca_inclinado','press_banca_declinado','press_banca_cerrado','press_hombros_sentado','thruster','push_press','scap_dips','press_pecho_maquina','press_banca_smith']),
   pull:    new Set(['landmine_row','landmine_meadows_row','row','pullup','facepull','trx_row','upright_row','remo_pendlay','remo_barra_hexagonal','remo_una_mano','remo_soporte_pecho','encogimientos_hexagonal','jalon_pecho','remo_polea_baja','face_pull_polea']),
-  core:    new Set(['landmine_rotation','plank','crunch','leg_raise','mountain_climber','bicycle','side_plank','bird_dog','superman','dead_bug','bird_dog_adv','side_plank_rotation','plank_static','plank_dynamic','russian_twists_disco','crunch_peso','side_bends','pallof_press']),
+  core:    new Set(['hollow_hold','landmine_rotation','plank','crunch','leg_raise','mountain_climber','bicycle','side_plank','bird_dog','superman','dead_bug','bird_dog_adv','side_plank_rotation','plank_static','plank_dynamic','russian_twists_disco','crunch_peso','side_bends','pallof_press']),
 };
 // Orden de preferencia dentro de un patrón: primero los compuestos y, si el cliente tiene
 // equipo (mancuernas, barra, máquinas), los que lo aprovechan antes que el peso corporal.
@@ -2222,7 +2278,7 @@ function warmupFor(g, equip, exclude, minutes, pref = {}){
 }
 // Core por funciones: su trabajo principal es RESISTIR el movimiento.
 export const CORE_FUNCTIONS = [
-  ['Anti-extensión',       ['plank','plank_static','dead_bug']],
+  ['Anti-extensión',       ['plank','plank_static','dead_bug','hollow_hold']],
   ['Anti-rotación',        ['pallof_press','bird_dog','bird_dog_adv']],
   ['Anti-lateralización',  ['side_plank','side_plank_rotation']],
   ['Estabilidad dinámica', ['plank_dynamic','mountain_climber']],
@@ -2420,7 +2476,8 @@ function buildPlanInner(group, equip, minutes, opts={}){
     st.fn = kind; return st;
   });
   const warmIds = new Set(warmSteps.map(s=>s.id));
-  let pool = exercisesForGroup(g, equip).filter(e=>e.group!=='stretch' && e.group!=='prevencion' && e.group!=='cardio' && (g==='core' || e.group!=='core') && !exclude.has(e.id) && !warmIds.has(e.id));
+  let pool = exercisesForGroup(g, equip).filter(e=>e.group!=='stretch' && e.group!=='prevencion' && e.group!=='cardio' && (g==='core' || e.group!=='core') && !exclude.has(e.id) && !warmIds.has(e.id)
+    && !e.technical);   // olímpicos: no entran como relleno; solo por la vía de la potencia o del deporte (avanzados)
   if(age>=60) pool = pool.filter(e=>!e.explosive) .length ? pool.filter(e=>!e.explosive) : pool;  // mayores: evita explosivos si hay alternativa
   const older = (opts.populations || []).includes('adulto_mayor') || age >= 65;
 
@@ -2435,7 +2492,7 @@ function buildPlanInner(group, equip, minutes, opts={}){
   // bloque de core; el resto entra en la parte principal tras los 3 primeros patrones.
   const sigKey = block === 'transferencia' || block === 'puesta' ? 'transferencia' : 'fuerza';
   const sigUsable = id => { const e = getExercise(id);
-    return e && !e.dup && !exclude.has(id) && e.equipment.some(k => equip.has(k)) && !(age >= 60 && e.explosive) && !(level === 'principiante' && e.explosive) ? e : null; };
+    return e && !e.dup && !exclude.has(id) && e.equipment.some(k => equip.has(k)) && !(age >= 60 && e.explosive) && !(level === 'principiante' && e.explosive) && !(e.technical && level !== 'avanzado') ? e : null; };
   const sigAll = athlete && block ? (prof.signature[sigKey] || []).map(sigUsable).filter(Boolean) : [];
   const sig = sigAll.length ? [0, 1].map(i => sigAll[(rot0 + i) % sigAll.length]).filter((e, i, a) => e && a.indexOf(e) === i).slice(0, minutes <= 30 ? 1 : 2) : [];
   const coreSig = sig.find(e => e.group === 'core'), mainSig = sig.filter(e => e.group !== 'core');
@@ -2508,7 +2565,9 @@ function buildPlanInner(group, equip, minutes, opts={}){
                            : objective==='rendimiento';
   if(powerBlock && g!=='core' && level!=='principiante'){
     const okP = e => e.explosive && (g==='full' || e.group===g || e.group==='full') && !mainSig.includes(e);
-    const fav = prof ? prof.power.map(id => pool.find(e => e.id === id)).filter(e => e && okP(e)) : [];
+    // Como mucho 2 olímpicos (técnicos) por sesión: si los firma ya son 2, la potencia va sin barra técnica
+    const techFull = mainSig.filter(e => e.technical).length >= 2;
+    const fav = prof ? prof.power.map(id => (pool.find(e => e.id === id) || sigUsable(id))).filter(e => e && okP(e) && !warmIds.has(e.id) && !(techFull && e.technical)) : [];
     const power = fav.length ? fav[rot0 % fav.length] : shuffle(pool.filter(okP))[0];
     if(power){
       const st = mk(power,'reps',3,5,0,'main','3-5');

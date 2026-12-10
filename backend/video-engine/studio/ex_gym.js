@@ -590,6 +590,83 @@ Object.assign(GYM, {
     keys:rep(merge({ root:{ pitch:66 }, neck:{ flex:-10 } }, both('hip', { flex:66, abd:6 }), both('kn', { flex:90 }), both('an', { flex:-40 }), arms({ flex:66, abd:8 }, { flex:4 })),
              merge({ root:{ pitch:80 }, neck:{ flex:-14 } }, both('hip', { flex:20, abd:6 }), both('kn', { flex:30 }), both('an', { flex:-40 }), arms({ flex:172, abd:8 }, { flex:4 })), 0.3, 1.3),
     gear:() => [{ k:'wheel' }] },
+
+  // ---------------- HALTEROFILIA Y CROSSFIT (derivados olímpicos, orden de enseñanza IPT) ----------------
+  // Posturas: colgado (hang, barra sobre las rodillas) → posición de potencia (barra en la cadera) → triple
+  // extensión (puntas de pie, cadera y rodilla extendidas, encogimiento) → recepción (rack o por encima de la cabeza).
+  jump_shrug:{ cam:{ az:-72, el:8 }, dur:1.5, keys:(() => {
+    const g = 10;   // agarre al ancho de hombros
+    const hang = merge({ root:{ pitch:34 } }, both('hip', { flex:50, abd:5 }), both('kn', { flex:24 }), both('an', { flex:10 }), arms({ flex:34, abd:g }, { flex:0 }));
+    const dip = merge({ root:{ pitch:16 } }, both('hip', { flex:38, abd:5 }), both('kn', { flex:36 }), both('an', { flex:20 }), arms({ flex:16, abd:g }, { flex:0 }));
+    const top = merge({ root:{ pitch:-6, air:0.08 } }, both('hip', { flex:-8, abd:5 }), both('kn', { flex:2 }), both('an', { flex:-40 }), arms({ flex:0, abd:g, up:0.07 }, { flex:0 }));
+    return [{ t:0, p:hang }, { t:0.4, p:dip }, { t:0.7, p:top }, { t:1.05, p:dip }];
+  })(), gear:() => [{ k:'bar', at:'hands', len:2.0, plate:0.2 }] },
+  high_pull:{ cam:{ az:-72, el:8 }, dur:1.5, keys:(() => {
+    const g = 10;
+    const hang = merge({ root:{ pitch:26 } }, both('hip', { flex:38, abd:5 }), both('kn', { flex:22 }), both('an', { flex:10 }), arms({ flex:26, abd:g }, { flex:0 }));
+    const dip = merge({ root:{ pitch:14 } }, both('hip', { flex:34, abd:5 }), both('kn', { flex:34 }), both('an', { flex:20 }), arms({ flex:14, abd:g }, { flex:0 }));
+    const ext = merge({ root:{ pitch:-5 } }, both('hip', { flex:-5, abd:5 }), both('kn', { flex:4 }), both('an', { flex:-30 }), arms({ flex:2, abd:g, up:0.05 }, { flex:0 }));
+    const high = merge({ root:{ pitch:-3 } }, both('hip', { flex:-3, abd:5 }), both('kn', { flex:6 }), both('an', { flex:-26 }), arms({ flex:30, abd:78, up:0.04 }, { flex:112 }));
+    return [{ t:0, p:hang }, { t:0.35, p:dip }, { t:0.6, p:ext }, { t:0.8, p:high }, { t:1.2, p:dip }];
+  })(), gear:() => [{ k:'bar', at:'hands', len:2.0, plate:0.2 }] },
+  hang_power_clean:{ cam:{ az:-72, el:8 }, dur:3, keys:(() => {
+    const g = 10;
+    const hang = merge({ root:{ pitch:26 } }, both('hip', { flex:38, abd:5 }), both('kn', { flex:22 }), both('an', { flex:10 }), arms({ flex:26, abd:g }, { flex:0 }));
+    const dip = merge({ root:{ pitch:14 } }, both('hip', { flex:34, abd:5 }), both('kn', { flex:34 }), both('an', { flex:20 }), arms({ flex:14, abd:g }, { flex:0 }));
+    const ext = merge({ root:{ pitch:-5 } }, both('hip', { flex:-5, abd:5 }), both('kn', { flex:4 }), both('an', { flex:-30 }), arms({ flex:4, abd:g, up:0.05 }, { flex:10 }));
+    const catchR = merge({ root:{ pitch:10 } }, both('hip', { flex:48, abd:8 }), both('kn', { flex:58 }), both('an', { flex:26 }), arms({ flex:92, abd:18 }, { flex:150 }));
+    const rack = merge({ root:{ pitch:0 } }, both('hip', { flex:0, abd:5 }), both('kn', { flex:0 }), both('an', { flex:0 }), arms({ flex:92, abd:18 }, { flex:150 }));
+    return [{ t:0, p:hang }, { t:0.45, p:dip }, { t:0.75, p:ext }, { t:1.0, p:catchR }, { t:1.6, p:rack }, { t:2.1, p:rack }, { t:2.6, p:hang }];
+  })(), gear:() => [{ k:'bar', at:'hands', len:2.0, plate:0.2 }] },
+  power_clean:{ cam:{ az:-72, el:8 }, dur:3, keys:(() => {
+    const g = 10;
+    const floor = merge({ root:{ pitch:56 } }, both('hip', { flex:96, abd:8 }), both('kn', { flex:96 }), both('an', { flex:30 }), arms({ flex:56, abd:g }, { flex:0 }));
+    const knee = merge({ root:{ pitch:44 } }, both('hip', { flex:62, abd:6 }), both('kn', { flex:34 }), both('an', { flex:12 }), arms({ flex:44, abd:g }, { flex:0 }));
+    const ext = merge({ root:{ pitch:-5 } }, both('hip', { flex:-5, abd:5 }), both('kn', { flex:4 }), both('an', { flex:-30 }), arms({ flex:4, abd:g, up:0.05 }, { flex:10 }));
+    const catchR = merge({ root:{ pitch:10 } }, both('hip', { flex:48, abd:8 }), both('kn', { flex:58 }), both('an', { flex:26 }), arms({ flex:92, abd:18 }, { flex:150 }));
+    const rack = merge({ root:{ pitch:0 } }, both('hip', { flex:0, abd:5 }), both('kn', { flex:0 }), both('an', { flex:0 }), arms({ flex:92, abd:18 }, { flex:150 }));
+    const hang = merge({ root:{ pitch:26 } }, both('hip', { flex:38, abd:5 }), both('kn', { flex:22 }), both('an', { flex:10 }), arms({ flex:26, abd:g }, { flex:0 }));
+    return [{ t:0, p:floor }, { t:0.45, p:knee }, { t:0.8, p:ext }, { t:1.05, p:catchR }, { t:1.6, p:rack }, { t:2.05, p:rack }, { t:2.45, p:hang }, { t:2.8, p:floor }];
+  })(), gear:() => [{ k:'bar', at:'hands', len:2.0, plate:0.2 }] },
+  push_jerk:{ cam:{ az:-60, el:8 }, dur:3, keys:(() => {
+    const rackArms = arms({ flex:92, abd:18 }, { flex:150 }), up = arms({ flex:174, abd:12 }, { flex:0 });
+    const stand = merge(both('hip', { abd:5 }), rackArms);
+    const dip = merge({ root:{ pitch:2 } }, both('hip', { flex:22, abd:5 }), both('kn', { flex:26 }), both('an', { flex:16 }), rackArms);
+    const drive = merge({ root:{ pitch:-2 } }, both('hip', { flex:-2, abd:5 }), both('an', { flex:-22 }), arms({ flex:130, abd:14 }, { flex:60 }));
+    const catchJ = merge({ root:{ pitch:4 } }, both('hip', { flex:34, abd:6 }), both('kn', { flex:40 }), both('an', { flex:22 }), up);
+    const lock = merge(both('hip', { abd:5 }), up);
+    return [{ t:0, p:stand }, { t:0.4, p:dip }, { t:0.65, p:drive }, { t:0.9, p:catchJ }, { t:1.5, p:lock }, { t:2.0, p:lock }, { t:2.6, p:stand }];
+  })(), gear:() => [{ k:'bar', at:'hands', len:2.0, plate:0.2 }] },
+  overhead_squat:{ cam:{ az:-62, el:8 }, dur:3, keys:(() => {
+    const up = arms({ flex:176, abd:30 }, { flex:0 });
+    const stand = merge(both('hip', { abd:8 }), up);
+    const bottom = merge({ root:{ pitch:26 }, chest:{ flex:-8 } }, both('hip', { flex:108, abd:14 }), both('kn', { flex:118 }), both('an', { flex:32 }), arms({ flex:196, abd:30 }, { flex:0 }));
+    return [{ t:0, p:stand }, { t:1.3, p:bottom }, { t:1.6, p:bottom }, { t:2.6, p:stand }];
+  })(), gear:() => [{ k:'bar', at:'hands', len:2.0, plate:0.2 }] },
+  hang_power_snatch:{ cam:{ az:-64, el:8 }, dur:3, keys:(() => {
+    const g = 34;   // agarre ancho de arrancada
+    const hang = merge({ root:{ pitch:28 } }, both('hip', { flex:40, abd:6 }), both('kn', { flex:22 }), both('an', { flex:10 }), arms({ flex:28, abd:g }, { flex:0 }));
+    const dip = merge({ root:{ pitch:16 } }, both('hip', { flex:36, abd:6 }), both('kn', { flex:34 }), both('an', { flex:20 }), arms({ flex:16, abd:g }, { flex:0 }));
+    const ext = merge({ root:{ pitch:-5 } }, both('hip', { flex:-5, abd:5 }), both('kn', { flex:4 }), both('an', { flex:-30 }), arms({ flex:20, abd:g, up:0.05 }, { flex:40 }));
+    const catchS = merge({ root:{ pitch:14 }, chest:{ flex:-6 } }, both('hip', { flex:52, abd:10 }), both('kn', { flex:62 }), both('an', { flex:26 }), arms({ flex:188, abd:34 }, { flex:0 }));
+    const lock = merge(both('hip', { abd:6 }), arms({ flex:178, abd:34 }, { flex:0 }));
+    return [{ t:0, p:hang }, { t:0.45, p:dip }, { t:0.75, p:ext }, { t:1.0, p:catchS }, { t:1.55, p:lock }, { t:2.0, p:lock }, { t:2.6, p:hang }];
+  })(), gear:() => [{ k:'bar', at:'hands', len:2.0, plate:0.2 }] },
+  hollow_hold:{ cam:{ az:-80, el:14 }, dur:3, keys:(() => {
+    const h = (d = 0) => merge({ root:{ pitch:-90 }, spine:{ flex:12 + d }, chest:{ flex:12 + d }, neck:{ flex:14 } },
+      both('hip', { flex:26 + d, abd:3 }), both('kn', { flex:4 }), both('an', { flex:-25 }), arms({ flex:172 - d, abd:6 }, { flex:4 }));
+    return [{ t:0, p:h(0) }, { t:1.5, p:h(3) }];
+  })() },
+  box_jump:{ cam:{ az:-78, el:10 }, dur:3, keys:(() => {
+    const H = 0.5, Z = 0.62;   // cajón de 50 cm delante
+    const stand = merge(STAND, { root:{ z:0 } });
+    const load = merge({ root:{ pitch:42, z:0 } }, both('hip', { flex:88, abd:6 }), both('kn', { flex:96 }), both('an', { flex:28 }), arms({ flex:-40, abd:8 }, { flex:10 }));
+    const fly = merge({ root:{ pitch:8, z:Z * 0.55, air:H + 0.22 } }, both('hip', { flex:70, abd:6 }), both('kn', { flex:95 }), both('an', { flex:-10 }), arms({ flex:100, abd:10 }, { flex:20 }));
+    const land = merge({ root:{ pitch:22, z:Z, air:H } }, both('hip', { flex:56, abd:6 }), both('kn', { flex:64 }), both('an', { flex:22 }), arms({ flex:70, abd:10 }, { flex:20 }));
+    const top = merge(STAND, { root:{ z:Z, air:H } });
+    const down = merge({ root:{ z:Z * 0.55, air:H * 0.45 } }, { hipL:{ flex:8, abd:4 }, knL:{ flex:30 }, anL:{ flex:10 }, hipR:{ flex:-18, abd:4 }, knR:{ flex:6 }, anR:{ flex:-20 } }, ARMS_DOWN);
+    return [{ t:0, p:stand }, { t:0.45, p:load }, { t:0.75, p:fly }, { t:1.0, p:land }, { t:1.45, p:top }, { t:1.9, p:top }, { t:2.35, p:down }, { t:2.75, p:stand }];
+  })(), gear:() => [{ k:'box', size:[0.6, 0.5, 0.5], at:[0, 0.25, 0.62], f:1 }] },
 });
 
 // Banco de hiperextensiones a 45°: cojín delante de la cadera y apoyo de tobillos

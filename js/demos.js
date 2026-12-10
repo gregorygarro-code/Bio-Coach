@@ -243,6 +243,9 @@ const DEMO_ALIAS = {
   bulgara_smith:'bulgarian', patada_gluteo_polea:'glute_bridge', patada_lateral_polea:'glute_med_raise', abduccion_maquina:'clamshell',
   aduccion_maquina:'clamshell', talones_prensa:'calf_raise_prehab', talones_sentado_maquina:'calf_raise_prehab', talones_smith:'calf_raise_prehab',
   crunch_polea:'crunch', elevacion_rodillas:'leg_raise', rueda_abdominal:'plank', hiperextension:'superman',
+  // Halterofilia y CrossFit (respaldo 2D si no carga el vídeo 3D)
+  jump_shrug:'swing', high_pull:'upright_row', hang_power_clean:'thruster', power_clean:'rdl', push_jerk:'ohp',
+  overhead_squat:'squat', hang_power_snatch:'swing', hollow_hold:'leg_raise', box_jump:'jump_squat',
 };
 // Devuelve la clave de animación válida para un id (directa o por alias), o null.
 export function resolveDemo(id){

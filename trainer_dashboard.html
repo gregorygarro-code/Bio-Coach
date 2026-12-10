@@ -9,7 +9,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=90" />
+  <link rel="stylesheet" href="css/styles.css?v=91" />
   <style>
     .td-wrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;max-width:1240px;margin:0 auto}
     @media(max-width:860px){ .td-wrap{grid-template-columns:minmax(0,1fr)} }
@@ -298,7 +298,7 @@
   </style>
 </head>
 <body>
-  <header class="topbar"><div class="brand"><img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=90" alt="Grego Personal Coach" width="160" height="50" /><div class="brand-sub"><h1>Panel del coach</h1><p class="tagline" id="td-me"></p></div></div>
+  <header class="topbar"><div class="brand"><img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=91" alt="Grego Personal Coach" width="160" height="50" /><div class="brand-sub"><h1>Panel del coach</h1><p class="tagline" id="td-me"></p></div></div>
     <nav class="tabs"><a class="link" href="/">App de clientes</a><button id="td-logout" class="link" hidden>Cerrar sesión</button></nav>
   </header>
 
@@ -482,10 +482,16 @@
               </div>
               <p id="pl-msg" class="muted small"></p>
               </details>
-              <details class="td-sec"><summary class="muted small">Avanzado: importar plan en JSON</summary>
-                <p class="td-hint">Array de pasos: <code>[{ "id", "sets", "reps", "secs", "rest", "phase", "rir" }]</code>. Se asigna en la fecha de arriba.</p>
+              <details class="td-sec"><summary class="muted small">Avanzado: importar una sesión exacta (JSON)</summary>
+                <p class="td-hint">Para cargar una rutina ya diseñada, ejercicio por ejercicio. Array de pasos: <code>[{ "id", "sets", "reps", "secs", "rest", "phase", "rir", "tempo", "cat", "fn" }]</code> (<code>tempo</code> = cadencia, p. ej. "3-0-1-0"). Los ejercicios principales se hacen en bloques de 3 (20 s entre ejercicios y el descanso indicado al cerrar la vuelta).</p>
+                <div class="pf-grid">
+                  <div class="setting"><label for="pj-title">Título</label><input id="pj-title" type="text" placeholder="Día 1 · Torso A" /></div>
+                  <div class="setting"><label for="pj-date">Primera fecha</label><input id="pj-date" type="date" /></div>
+                  <div class="setting"><label for="pj-repeat">Repetir</label><select id="pj-repeat"><option value="1">Solo ese día</option><option value="4">Cada semana × 4</option><option value="5">Cada semana × 5</option><option value="6">Cada semana × 6</option></select></div>
+                </div>
                 <textarea id="td-plan-json" placeholder='[{ "id": "sentadilla_trasera", "sets": 3, "reps": "6-8", "rest": 150, "phase": "main", "rir": "2-3" }]'></textarea>
                 <div class="td-actions"><input id="td-plan-file" type="file" accept="application/json,.json" hidden /><button id="td-plan-upload" class="btn ghost">Cargar archivo JSON</button><button id="td-plan-send" class="btn ghost">Asignar JSON</button></div>
+                <p id="pj-msg" class="muted small"></p>
               </details>
             </div>
 
@@ -688,6 +694,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/trainer_dashboard.js?v=90"></script>
+  <script type="module" src="js/trainer_dashboard.js?v=91"></script>
 </body>
 </html>

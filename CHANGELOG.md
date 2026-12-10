@@ -1,5 +1,33 @@
 # Registro de cambios — FitCoach Casa
 
+## CrossFit: olímpicos con vídeo, pruebas de referencia y familia «Fitness mixto» (v91)
+Mejoras que salen del módulo Crossfitness (IPT 2026, resumen en `research/ref_crossfitness_ipt.md`):
+- **9 ejercicios nuevos con vídeo 3D y contador:** encogimiento con salto, tirón alto, cargada de potencia colgante y
+  desde el suelo, envión de empuje, sentadilla overhead, arrancada de potencia colgante, hollow y salto al cajón
+  (catálogo: 230 ejercicios, todos con vídeo). Los olímpicos con barra son **técnicos**: solo entran con nivel
+  avanzado y como mucho 2 por sesión; el resto de niveles recibe la alternativa con mancuerna o salto (thruster,
+  arrancada con mancuerna, swing). Nuevo equipo: cajón pliométrico (en el equipo de gimnasio completo).
+- **Familia «Fitness mixto»** (7.ª familia) con CrossFit y HYROX: ejercicios firma, potencia, prevención de hombro,
+  zona lumbar y rodilla, y MetCon 40/20 (HYROX: estaciones 60/30). El cuestionario los reconoce («box de crossfit»,
+  «WOD», «HYROX») sin confundirlos con boxeo. Otras familias suman la cargada colgante o el salto al cajón a su
+  potencia (solo avanzados con barra o cajón).
+- **Alertas de la cascada:** CrossFit/HYROX con 7 h o más por semana (o 6 sesiones) → aviso alto (los lesionados
+  entrenaban 7,3 h y 6,4 sesiones frente a 4,9 h y 4,7); principiante → aviso de mayor riesgo (Larsen 2020).
+- **Pruebas nuevas:** bird dog (estabilidad lumbopélvica, con compensaciones de escápula, tórax, zona lumbar, pelvis
+  y glúteo) en las baterías de salud y rendimiento; si sale bajo, el plan suma core y activa con dead bug y bird dog.
+  Nueva batería **Funcional / CrossFit** con «Cindy» modificado (AMRAP 20 min de remos invertidos, flexiones y
+  sentadillas) y «Fran» modificado (21-15-9 de thruster ligero y remo, por tiempo). Los WOD no tienen baremo: se
+  comparan con la marca anterior del cliente (con la misma variante) y se saltan con cardiopatía, embarazo, adulto
+  mayor o PAR-Q positivo. Se sugiere sola cuando el deporte es CrossFit o HYROX.
+
+Además:
+- **Importar una sesión exacta (JSON)** tiene su propio título, fecha y «Repetir cada semana × N» (antes usaba
+  siempre la fecha de hoy y no se podía repetir). Admite `tempo` (cadencia, p. ej. 3-0-1-0), que el cliente ve como
+  «Cadencia 3-0-1-0». La cabecera de una sesión importada ya no muestra «~null min»: estima la duración.
+- **Corregido:** la etiqueta «día pesado/dinámico» aparecía fuera de los bloques de fuerza; la tarjeta «Lo que
+  decide el sistema» no se recalculaba al cambiar objetivo, nivel o deporte (solo al guardar).
+- Muestra de la práctica de examen (hipertrofia 4 días) con su JSON por día: `research/muestra_examen_ipt.md`.
+
 ## Hábitos: tocar un valor registrado ya no lo borra (v90)
 Antes, tocar un valor ya registrado (sueño, movilidad, minutos del deporte, la nota de comida o una escala de
 bienestar) lo borraba, para deshacer errores con un toque; el riesgo era borrar sin querer. Ahora tocarlo no cambia

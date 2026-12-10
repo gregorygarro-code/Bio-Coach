@@ -11,9 +11,9 @@
 //    (deporte, ajustes de la valoración, recuperación y adherencia): cada tipo de bloque tiene sus fases por
 //    semana, su dosis (dosis por bloque en exercises.js) y su bloque funcional; los días alternan pesado (A) y
 //    dinámico (B). La semana de descarga lleva las pruebas para medir el bloque.
-import { buildGuidedPlan, capsFromDetail, OBJECTIVES, GROUPS, ladderPick, tierFor, getExercise, stepDose, loadFor } from './exercises.js?v=90';
-import { blockPhases, BLOCKS } from './cascade.js?v=90';
-import { sportProfile } from './sports.js?v=90';
+import { buildGuidedPlan, capsFromDetail, OBJECTIVES, GROUPS, ladderPick, tierFor, getExercise, stepDose, loadFor, HEAVY_BLOCKS } from './exercises.js?v=91';
+import { blockPhases, BLOCKS } from './cascade.js?v=91';
+import { sportProfile } from './sports.js?v=91';
 
 export const WEEKDAY = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 export const SPLITS = {
@@ -121,7 +121,8 @@ export function blockFinisher(cp){
 export function makeTemplate(cp, group, exclude = new Set(), slot = 0){
   const equip = capsFromDetail(new Set(['bodyweight', ...(cp.equipment || [])]));
   const goal = cp.zone || (OBJECTIVES[cp.objective] || {}).zone || 'progreso';
-  const E = cp.engine || {}, block = cp.block || null, role = slot % 2 ? 'B' : 'A';
+  // Días alternos pesado (A) / dinámico (B): solo en los bloques con dosis de fuerza máxima (ondulación semanal)
+  const E = cp.engine || {}, block = cp.block || null, role = HEAVY_BLOCKS.has(block) ? (slot % 2 ? 'B' : 'A') : null;
   const { finisher, condFmt } = blockFinisher(cp);
   const plan = buildGuidedPlan(group, equip, +cp.minutes || 45, {
     goal, level: cp.level, age: cp.age, sex: cp.sex, exclude,
@@ -129,7 +130,7 @@ export function makeTemplate(cp, group, exclude = new Set(), slot = 0){
     week: 1, rot: slot, block, role, sport: E.sport || null, sportRole: E.sportRole || null, tierAdj: E.tierAdj, mob: E.mob, act: E.act,
     coreExtra: E.coreExtra, cardioPlus: E.cardioPlus, balance: E.balance, loads: E.loads, avoid: E.avoid, condFmt,
   });
-  return { group, role: block ? role : null, steps: plan.steps.map(serializeStep), notes: plan.notes || [], estMin: plan.estMin || null,
+  return { group, role, steps: plan.steps.map(serializeStep), notes: plan.notes || [], estMin: plan.estMin || null,
     pick: { caps: [...equip], exclude: plan.exclude || [], level: cp.level || 'intermedio', age: +cp.age || 0, populations: cp.populations || [], slot,
       tierAdj: E.tierAdj || {}, block, role, loads: E.loads || {} } };
 }

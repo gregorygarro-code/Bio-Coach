@@ -1,5 +1,5 @@
 // Fase 4 · Consulta del plan prescrito por el entrenador e inyección en el motor.
-import { getExercise, clampRest } from './exercises.js?v=90';
+import { getExercise, clampRest, mainSeconds } from './exercises.js?v=91';
 
 const todayKey = () => new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD local
 
@@ -12,6 +12,13 @@ export async function getTodaysPrescribedPlan(mods, clientId){
   return snap.docs[0].data();
 }
 
+// Minutos estimados de una sesión importada sin estimación (principales en bloques de 3, como se ejecutan)
+function estimateMin(steps){
+  const workOf = (mode, reps, secs, sides = 1) => (mode === 'hold' ? secs : Math.round(reps * 3.2)) * sides + (sides > 1 ? 8 : 0);
+  const main = steps.filter(s => s.phase === 'main');
+  const other = steps.filter(s => s.phase !== 'main').reduce((a, s) => a + (s.sets || 1) * (workOf(s.mode, s.reps, s.secs, s.sides) + (s.rest || 15)), 0);
+  return steps.length ? Math.round((mainSeconds(main, workOf) + other) / 60) : null;
+}
 // Convierte el JSON prescrito en el plan {steps:[...]} que consume startGuided().
 export function buildPlanFromPrescription(planDoc){
   const steps = (planDoc.steps || []).map(s => {
@@ -28,7 +35,7 @@ export function buildPlanFromPrescription(planDoc){
       bilateral: !!ex.bilateral, sides: ex.bilateral ? 2 : 1,
       // Fuerza: 90-120 s entre vueltas (también en planes antiguos); hasta 180 s en bloques de fuerza máxima (restMax)
       rest: (s.phase || 'main') === 'main' ? clampRest(s.rest, s.restMax) : s.rest, restMax: s.restMax || null,
-      est: 0, rir: s.rir || null, cat: s.cat || null, fn: s.fn || null, fmt: s.fmt || null, kg: s.kg || null,
+      est: 0, rir: s.rir || null, cat: s.cat || null, fn: s.fn || null, fmt: s.fmt || null, kg: s.kg || null, tempo: s.tempo || null,
     };
   }).filter(Boolean);
   // Planes publicados con la estructura antigua: el cardio en máquina del calentamiento y el cardio continuo
@@ -48,7 +55,7 @@ export function buildPlanFromPrescription(planDoc){
   return {
     steps,
     minutes: planDoc.minutes || 45,
-    estMin: planDoc.estMin || null,
+    estMin: planDoc.estMin || estimateMin(steps),
     goal: { key: planDoc.goal || 'prescrito', label: planDoc.title || 'Plan de tu coach', rest, tempo: '1-0-1' },
     notes: planDoc.notes || [],
     prescribed: true,

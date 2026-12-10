@@ -18,8 +18,12 @@
 // Referencias (resumen en research/ y en la ficha técnica): BJJ — Andreato 2017 (perfil físico), Andreato 2015/2017
 // (esfuerzo-pausa 6:1 a 13:1), Øvretveit 2018 (fuerza máxima en grapplers); equipo — van der Horst 2015 y Petersen 2011
 // (nórdico e isquiosurales); resistencia — Rønnestad y Mujika 2014, Blagrove 2018 (fuerza y economía de carrera);
-// raqueta — epicondilalgia y manguito rotador: excéntricos de muñeca y rotación externa. Las relaciones de trabajo y
-// pausa del bloque funcional son orientativas: aproximan la del deporte dentro de una sesión de fuerza.
+// raqueta — epicondilalgia y manguito rotador: excéntricos de muñeca y rotación externa; mixto (CrossFit, HYROX) —
+// módulo Crossfitness IPT 2026 (research/ref_crossfitness_ipt.md): lesiones de hombro, zona lumbar y rodilla
+// (Weisenthal 2014, Mehrab 2017), más en principiantes (Larsen 2020). Los olímpicos con barra son `technical` en el
+// catálogo: solo entran con nivel avanzado; el resto de niveles recibe la alternativa con mancuerna o salto.
+// Las relaciones de trabajo y pausa del bloque funcional son orientativas: aproximan la del deporte dentro de una
+// sesión de fuerza.
 
 export const QUALITY_LABEL = { fuerza:'fuerza máxima', potencia:'potencia', fuerza_resistencia:'fuerza-resistencia',
   isometria:'fuerza isométrica y agarre', resistencia:'resistencia', reactiva:'fuerza reactiva' };
@@ -30,7 +34,7 @@ export const FAMILIES = {
     qualities:['fuerza', 'isometria', 'fuerza_resistencia', 'potencia'],
     patterns:['hinge', 'hpull', 'squat', 'vpull', 'hpush', 'lunge', 'vpush'],
     signature:{ fuerza:['paseo_granjero', 'pallof_press', 'hip_thrust'], transferencia:['landmine_rotation', 'landmine_press', 'paseo_granjero', 'hip_thrust'] },
-    power:['swing', 'kb_swing_end', 'jump_squat', 'db_clean_press'],
+    power:['swing', 'kb_swing_end', 'jump_squat', 'db_clean_press', 'hang_power_clean'],
     prehab:['ext_rotation', 'glute_med_raise', 'ytw', 'extension_muneca'],
     mobility:['hip_9090', 'thoracic_rot', 'worlds_greatest', 'band_dislocates'],
     cond:{ work:50, rest:10, intervals:6, label:'Intervalos de lucha 50/10' }, condEx:['bear_crawl', 'burpee', 'mountain_climber', 'jump_squat'],
@@ -54,7 +58,7 @@ export const FAMILIES = {
     qualities:['potencia', 'reactiva', 'fuerza', 'fuerza_resistencia'],
     patterns:['lunge', 'hinge', 'squat', 'hpull', 'vpush', 'hpush', 'vpull'],
     signature:{ fuerza:['bulgarian', 'remo_una_mano', 'pallof_press'], transferencia:['landmine_rotation', 'skater', 'bulgarian_jump', 'pallof_press'] },
-    power:['skater', 'jump_squat', 'bulgarian_jump', 'db_snatch'],
+    power:['skater', 'jump_squat', 'bulgarian_jump', 'db_snatch', 'box_jump'],
     prehab:['ext_rotation', 'extension_muneca', 'calf_raise_prehab', 'ytw'],
     mobility:['thoracic_rot', 'hip_9090', 'band_dislocates', 'ankle_mob'],
     cond:{ work:10, rest:20, intervals:12, label:'Puntos 10/20' }, condEx:['skater', 'high_knees', 'jumping_jacks', 'mountain_climber'],
@@ -66,7 +70,7 @@ export const FAMILIES = {
     qualities:['potencia', 'fuerza', 'reactiva', 'fuerza_resistencia'],
     patterns:['squat', 'hinge', 'lunge', 'hpush', 'hpull', 'vpull', 'vpush'],
     signature:{ fuerza:['nordic_curl', 'single_leg_dl', 'hip_thrust'], transferencia:['skater', 'bulgarian_jump', 'nordic_curl', 'lunge'] },
-    power:['jump_squat', 'bulgarian_jump', 'skater', 'swing'],
+    power:['jump_squat', 'bulgarian_jump', 'skater', 'swing', 'hang_power_clean', 'box_jump'],
     prehab:['calf_raise_prehab', 'glute_med_raise', 'ankle_mob', 'clamshell'],
     mobility:['hip_9090', 'leg_swings', 'ankle_mob', 'worlds_greatest'],
     cond:{ work:15, rest:30, intervals:8, label:'Sprints repetidos 15/30' }, condEx:['high_knees', 'skater', 'burpee', 'jump_squat'],
@@ -78,7 +82,7 @@ export const FAMILIES = {
     qualities:['fuerza', 'reactiva', 'fuerza_resistencia'],
     patterns:['squat', 'hinge', 'lunge', 'hpull', 'hpush', 'vpull', 'vpush'],
     signature:{ fuerza:['step_ups_peso', 'single_leg_dl', 'calf_raise_prehab'], transferencia:['jump_squat', 'skater', 'step_ups_peso', 'side_plank'] },
-    power:['jump_squat', 'skater', 'bulgarian_jump'],
+    power:['jump_squat', 'skater', 'bulgarian_jump', 'box_jump'],
     prehab:['calf_raise_prehab', 'glute_med_raise', 'clamshell', 'ankle_mob'],
     mobility:['hip_9090', 'ankle_mob', 'leg_swings', 'thoracic_rot'],
     cond:null,                 // su volumen aeróbico ya lo hace en su deporte
@@ -96,6 +100,20 @@ export const FAMILIES = {
     cond:null,
     cardio:'auto',
     risk:'zona lumbar, hombro, codo, muñeca y cadera',
+  },
+  mixto: {
+    label:'Fitness mixto', desc:'CrossFit, HYROX, carreras de obstáculos',
+    qualities:['fuerza', 'potencia', 'fuerza_resistencia', 'resistencia'],
+    patterns:['squat', 'hinge', 'vpush', 'vpull', 'hpush', 'hpull', 'lunge'],
+    // Olímpicos primero (avanzados); detrás, sus alternativas sin barra técnica para el resto de niveles
+    signature:{ fuerza:['front_squat', 'overhead_squat', 'pullup', 'peso_muerto_convencional'],
+                transferencia:['hang_power_clean', 'push_jerk', 'hang_power_snatch', 'box_jump', 'thruster', 'push_press'] },
+    power:['hang_power_clean', 'power_clean', 'hang_power_snatch', 'push_jerk', 'jump_shrug', 'box_jump', 'db_snatch', 'swing'],
+    prehab:['ext_rotation', 'ytw', 'dead_bug', 'glute_med_raise'],
+    mobility:['thoracic_rot', 'band_dislocates', 'ankle_mob', 'hip_9090'],
+    cond:{ work:40, rest:20, intervals:8, label:'MetCon 40/20' }, condEx:['box_jump', 'burpee', 'jump_rope', 'thruster'],
+    cardio:'auto',
+    risk:'hombro, zona lumbar y rodilla (más en principiantes)',
   },
 };
 
@@ -124,6 +142,12 @@ export const SPORTS = {
   triatlon:   { label:'Triatlón', family:'resistencia', prehab:['calf_raise_prehab', 'ext_rotation', 'glute_med_raise', 'ytw'] },
   golf:       { label:'Golf', family:'rotacion' },
   beisbol:    { label:'Béisbol / softbol', family:'rotacion', power:['swing', 'db_snatch', 'skater', 'jump_squat'] },
+  crossfit:   { label:'CrossFit / crossfitness', family:'mixto' },
+  hyrox:      { label:'HYROX / carreras de obstáculos', family:'mixto',
+                signature:{ fuerza:['front_squat', 'paseo_granjero', 'pullup'], transferencia:['paseo_granjero', 'lunge', 'box_jump', 'thruster'] },
+                power:['box_jump', 'jump_squat', 'swing', 'db_snatch'],
+                cond:{ work:60, rest:30, intervals:6, label:'Estaciones 60/30' }, condEx:['burpee', 'thruster', 'jump_rope', 'box_jump'],
+                cardio:'', risk:'rodilla, tobillo, zona lumbar y hombro' },
 };
 export const SPORT_ORDER = Object.keys(SPORTS);
 
@@ -149,10 +173,10 @@ export function sportProfile(id){
 const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const WORDS = [
   ['bjj', /\b(bjj|jiu ?-?jitsu|jiujitsu|grappling)\b/], ['judo', /\bjudo/], ['lucha', /\b(lucha|wrestling)\b/], ['mma', /\b(mma|artes marciales mixtas)\b/],
-  ['boxeo', /\b(boxeo|box)\b/], ['muay_thai', /\b(muay|kick ?boxing)\b/], ['marciales', /\b(karate|taekwondo|tkd)\b/],
+  ['boxeo', /\b(boxeo|box)\b(?!\s+de\s+cross)/], ['muay_thai', /\b(muay|kick ?boxing)\b/], ['marciales', /\b(karate|taekwondo|tkd)\b/],
   ['tenis', /\btenis\b/], ['padel', /\bpadel\b/], ['futbol', /\b(futbol|soccer|futsal)\b/], ['baloncesto', /\b(baloncesto|basquet|basket|basketball)\b/],
   ['voleibol', /\b(voley|voleibol|volleyball)\b/], ['rugby', /\b(rugby|futbol americano)\b/], ['triatlon', /\btriatlon/], ['running', /\b(running|correr|corro|maraton|trail|atletismo)\b/],
-  ['ciclismo', /\b(ciclismo|bici|mtb|ruta)\b/], ['natacion', /\b(natacion|nado|nadar)\b/], ['golf', /\bgolf\b/], ['beisbol', /\b(beisbol|softbol|softball|baseball)\b/],
+  ['ciclismo', /\b(ciclismo|bici|mtb|ruta)\b/], ['crossfit', /\b(crossfit|cross ?fitness|wods?|halterofilia)\b/], ['hyrox', /\b(hyrox|ocr|spartan|carreras? de obstaculos)\b/], ['natacion', /\b(natacion|nado|nadar)\b/], ['golf', /\bgolf\b/], ['beisbol', /\b(beisbol|softbol|softball|baseball)\b/],
 ];
 export function guessSport(text){
   const t = norm(text);

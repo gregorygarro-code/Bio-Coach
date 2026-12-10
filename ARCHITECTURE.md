@@ -43,7 +43,7 @@ Módulos (`js/`), agrupados por responsabilidad. Los marcados *puro* no tocan el
 | Catálogo y programación | `exercises.js` *puro* | Biblioteca de ejercicios (211), equipamiento, dosis, progresiones por patrón, rutina guiada del día, **contador de repeticiones** (`RepCounter`) |
 | | `generator.js` | Sistema experto de rutinas (bloques, lesiones → contraindicaciones) |
 | | `cascade.js` *puro* | **Motor en cascada**: cruza todas las variables del cliente en 6 capas (seguridad → propósito → logística → punto de partida → recuperación → adherencia), decide el modo, el macrociclo y el bloque que toca, y deja escrito el porqué |
-| | `sports.js` *puro* | Perfiles de deporte por familias (agarre, golpeo, raqueta, equipo, resistencia, rotación): datos que lee el motor |
+| | `sports.js` *puro* | Perfiles de deporte por familias (agarre, golpeo, raqueta, equipo, resistencia, rotación, mixto): datos que lee el motor |
 | | `proposal.js` *puro* | Propuesta del bloque (mesociclo) que el coach revisa y aprueba |
 | | `planner.js`, `prescribed.js` | Esqueleto mensual; plan publicado por el coach → sesión del cliente |
 | | `ficha.js` *puro* | Ficha técnica del programa (lógica de selección para explicar al cliente) |
@@ -127,7 +127,7 @@ la consola. Se publican con `firebase deploy --only firestore:rules` (cuenta del
 Cada `import`/`<script>` lleva `?v=NN` y `sw.js` tiene `const V = 'vNN'`. **Al publicar cambios, sube el número
 en todos los archivos a la vez** (si no, los clientes con la PWA instalada seguirán con la versión anterior):
 ```bash
-grep -rl "?v=90" --include=*.html --include=*.js . | xargs sed -i 's/?v=90/?v=91/g'; sed -i "s/const V = 'v90'/const V = 'v91'/" sw.js
+grep -rl "?v=91" --include=*.html --include=*.js . | xargs sed -i 's/?v=91/?v=92/g'; sed -i "s/const V = 'v91'/const V = 'v92'/" sw.js
 ```
 `data/exercises.json` es una exportación del catálogo para usos externos; regenérala si cambias ejercicios.
 
