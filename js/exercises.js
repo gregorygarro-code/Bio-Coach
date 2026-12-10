@@ -1,6 +1,6 @@
 // ===== Biblioteca de ejercicios + motor biomecánico =====
-import { LM, angle, angleFromVertical, midpoint, vis, clamp, X } from './utils.js?v=95';
-import { sportProfile } from './sports.js?v=95';
+import { LM, angle, angleFromVertical, midpoint, vis, clamp, X } from './utils.js?v=96';
+import { sportProfile } from './sports.js?v=96';
 
 // --- helpers de ángulos sobre landmarks ---
 function tri(lm, a, b, c){
@@ -202,12 +202,12 @@ export const EQUIPMENT_DETAIL = [
   { id:'trx',        label:'TRX / suspensión',     ic:'🪢', caps:['trx'] },
   { id:'med_ball',   label:'Balón medicinal',      ic:'⚽', caps:['dumbbell'], weight:true, unit:'lb', wl:'Peso (lb)', ph:'ej. 10' },
   { id:'plyo_box',   label:'Cajón pliométrico',    ic:'📦', caps:['box'] },
-  { id:'bench',      label:'Banca',                ic:'🛋️', caps:['bar','dumbbell'] },
-  { id:'squat_rack', label:'Rack de sentadillas',  ic:'🗜️', caps:['bar'] },
-  { id:'barbell',    label:'Barra olímpica',       ic:'🏋️', caps:['bar','dumbbell'], weight:true, unit:'kg', wl:'Peso de la barra (kg)', ph:'ej. 20' },
+  { id:'bench',      label:'Banca',                ic:'🛋️', caps:['bench'] },
+  { id:'squat_rack', label:'Rack de sentadillas',  ic:'🗜️', caps:['rack'] },
+  { id:'barbell',    label:'Barra olímpica',       ic:'🏋️', caps:['bar'], weight:true, unit:'kg', wl:'Peso de la barra (kg)', ph:'ej. 20' },
   { id:'plates',     label:'Discos',               ic:'🟠', caps:[],               weight:true, unit:'lb', wl:'Discos por par (lb)', ph:'ej. 5, 10, 25, 45' },
-  { id:'hex_bar',    label:'Barra hexagonal',      ic:'⬡',  caps:['bar','dumbbell'], weight:true, unit:'kg', wl:'Peso de la barra (kg)', ph:'ej. 25' },
-  { id:'pullup_bar', label:'Barra de dominadas',   ic:'🚪', caps:['bar'] },
+  { id:'hex_bar',    label:'Barra hexagonal',      ic:'⬡',  caps:['hexbar'], weight:true, unit:'kg', wl:'Peso de la barra (kg)', ph:'ej. 25' },
+  { id:'pullup_bar', label:'Barra de dominadas',   ic:'🚪', caps:['pullup'] },
   { id:'landmine',   label:'Landmine (barra anclada)', ic:'📐', caps:['landmine'] },
   // Gimnasios de condominio: máquinas guiadas y cardio
   { id:'multigym',     label:'Máquina multifuncional', ic:'🏗️', caps:['machine','cable'], weight:true, unit:'lb', wl:'Placas del stack (lb)', ph:'ej. 10, 20, 30, 40, 50' },
@@ -229,6 +229,11 @@ export const CARDIO_MACHINE_CAPS = ['treadmill','bike','elliptical','rower'];
 // Equipo guiado con stack/discos propios (la escalera de pesos sale de su inventario)
 export const MACHINE_CAPS = { machine:'multigym', gym_machine:'gym_machines', cable:'cable_station', smith:'smith', leg_press:'leg_press' };
 // Deriva las capacidades (bodyweight/dumbbell/band/bar) desde la selección detallada
+// Equipo de un ejercicio: lista de alternativas; cada una puede combinar equipos con «+» (todos necesarios).
+// Ej.: front squat ['bar+rack', 'dumbbell'] = barra y rack, o mancuernas. El primero de cada alternativa es el
+// implemento que carga (loadTags); el resto, el apoyo que hace falta (banco, rack…).
+export const usableWith = (e, caps) => !!e && (e.equipment || []).some(a => a.split('+').every(k => caps.has(k)));
+export const loadTags = e => (e && e.equipment || []).map(a => a.split('+')[0]);
 export function capsFromDetail(detailSet){
   const caps=new Set(['bodyweight']);          // el peso corporal siempre está disponible
   for(const it of EQUIPMENT_DETAIL){ if(detailSet.has(it.id)) it.caps.forEach(c=>caps.add(c)); }
@@ -948,7 +953,8 @@ EXERCISES.push(...ENDURANCE);
 
 // ================= CATÁLOGO ELITE (barra / mancuernas) =================
 // Ejercicios con carga que no estaban representados. Mapeo de equipo → caps:
-// barra olímpica/hexagonal/rack → 'bar'; mancuernas → 'dumbbell'; discos → carga (held).
+// barra olímpica → 'bar'; hexagonal → 'hexbar'; rack → 'rack'; banco → 'bench'; mancuernas → 'dumbbell'.
+// Equipo combinado: 'a+b' exige ambos a la vez (p. ej. 'dumbbell+bench'); ver GEAR_FIX y usableWith.
 const shoulder = lm => bilateral(lm, SHLDR_L, SHLDR_R);
 const NOREP = { measure:()=>null, effort:'low', effortThresh:0, resetThresh:999 };  // sin auto-conteo (usar +/-)
 const ELITE = [
@@ -1706,6 +1712,24 @@ const GUIA_REPS = {
 };
 for(const [id, r] of Object.entries(GUIA_REPS)){ const e = EXERCISES.find(x => x.id === id); if(e && !e.guia) e.guia = r; }
 
+// --- Equipo combinado (revisión v96 de los 230 ejercicios): lo que necesita a la vez cada ejercicio ---
+// bench = banco · rack = rack de sentadillas · pullup = barra de dominadas · hexbar = barra hexagonal
+const GEAR_FIX = {
+  bench:['bar+bench', 'dumbbell+bench'], press_jm:['bar+bench'], press_banca_cerrado:['bar+bench'], press_banca_declinado:['bar+bench'],
+  press_banca_inclinado:['bar+bench'], press_frances_barra:['bar+bench'], curl_predicador:['bar+bench'],
+  sentadilla_trasera:['bar+rack'], front_squat:['bar+rack', 'dumbbell'], overhead_squat:['bar+rack'], buenos_dias:['bar+rack'],
+  press_militar_barra:['bar+rack+bench'], remo_invertido:['bar+rack', 'smith'],
+  press_mancuernas:['dumbbell+bench'], press_inclinado_mancuernas:['dumbbell+bench'], aperturas_mancuernas:['dumbbell+bench'],
+  pullover_mancuerna:['dumbbell+bench'], press_hombros_sentado:['dumbbell+bench'], elevacion_lateral_apoyado:['dumbbell+bench'],
+  remo_soporte_pecho:['dumbbell+bench'], curl_inclinado:['dumbbell+bench'], curl_arana:['dumbbell+bench'], curl_predicador_unilateral:['dumbbell+bench'],
+  hip_thrust:['bodyweight', 'dumbbell', 'bar+bench'], patada_gluteo_polea:['cable+bench'],
+  hip_thrust_smith:['smith+bench'], press_banca_smith:['smith+bench'], press_militar_smith:['smith+bench'],
+  pullup:['pullup'], elevacion_rodillas:['pullup', 'dip'], scap_dips:['dip', 'bodyweight'], dip:['bodyweight'],
+  peso_muerto_hexagonal:['hexbar'], remo_barra_hexagonal:['hexbar'], encogimientos_hexagonal:['hexbar', 'bar', 'dumbbell'],
+  paseo_granjero:['dumbbell', 'hexbar'], single_leg_press:['leg_press'],
+};
+for(const [id, alts] of Object.entries(GEAR_FIX)){ const e = EXERCISES.find(x => x.id === id); if(e) e.equipment = alts; }
+
 // --- Grupo muscular, categoría, atributos y enlace de vídeo por ejercicio ---
 const GROUP_MAP = {
   squat:'lower', pushup:'upper', lunge:'lower', plank:'core', curl:'upper',
@@ -1741,7 +1765,7 @@ const A_BILATERAL = new Set([
 EXERCISES.forEach(e=>{
   e.group = e.group || GROUP_MAP[e.id] || 'full';
   e.category = e.category || 'fuerza';
-  e.weighted = ['dumbbell','bar','landmine','machine','gym_machine','cable','smith','leg_press','hyper'].some(k=>e.equipment.includes(k));  // admite registrar peso
+  e.weighted = ['dumbbell','bar','hexbar','landmine','machine','gym_machine','cable','smith','leg_press','hyper','pullup','dip'].some(k=>loadTags(e).includes(k));  // admite registrar peso (dominadas y fondos: lastre)
   e.lowImpact = !!e.lowImpact;
   e.explosive = A_EXPLOSIVE.has(e.id);
   e.cardio    = A_CARDIO.has(e.id);
@@ -1768,7 +1792,7 @@ const NOT_WOD = new Set(['sentadilla_trasera','buenos_dias','peso_muerto_convenc
 const WOD_EXTRA = new Set(['plank_dynamic','sit_up','crunch','bicycle','mountain_climber','marching','jump_rope','shadow_boxing','bear_crawl']);
 const FUNC_CORE = new Set(['hollow_hold','plank','plank_static','plank_dynamic','dead_bug','pallof_press','bird_dog','bird_dog_adv','side_plank',
   'side_plank_rotation','mountain_climber','bear_crawl','renegade_row','superman','paseo_granjero','landmine_rotation']);
-const MACHINE_ONLY = e => e.equipment.every(k=>['machine','gym_machine','cable','smith','leg_press','treadmill','bike','elliptical','rower'].includes(k));
+const MACHINE_ONLY = e => loadTags(e).every(k=>['machine','gym_machine','cable','smith','leg_press','treadmill','bike','elliptical','rower'].includes(k));
 // Variantes repetidas del mismo ejercicio: se conservan (planes ya publicados) pero no se eligen.
 const DUPLICATES = { bulgarian_end:'bulgarian', kb_swing_end:'swing' };
 export const METHOD_LABEL = { fuerza:'Fuerza', funcional:'Funcional', wod:'WOD', cardio:'Cardio', movilidad:'Movilidad',
@@ -1842,7 +1866,7 @@ export function getGoal(id){ return TRAIN_GOALS[resolveGoalId(id)]; }
 // series efectivas pesadas; 60-90 s en ejercicios sencillos (estrés metabólico).
 export function exerciseDosing(ex, level){
   const d = ex.isolation ? { cat:'Aislamiento', reps:[12,20], rir:'0-1', rest:75 }
-    : (ex.type!=='hold' && ex.compound && ex.weighted && (ex.equipment||[]).includes('bar') && !(ex.equipment||[]).includes('bodyweight'))
+    : (ex.type!=='hold' && ex.compound && ex.weighted && loadTags(ex).some(k => k === 'bar' || k === 'hexbar') && !loadTags(ex).includes('bodyweight'))
       ? { cat:'Básico', reps:[6,8], rir:'2-3', rest:150 }
       : { cat:'Accesorio', reps:[8,15], rir:'1-2', rest:120 };
   // Rango de la guía IPT 2026 si el ejercicio lo trae; los principiantes no bajan de 8 repeticiones
@@ -1869,12 +1893,12 @@ function matchGroup(e, group){
 
 // Ejercicios disponibles para un grupo + equipamiento
 export function exercisesForGroup(group, equip){
-  return EXERCISES.filter(e => !e.dup && e.equipment.some(k=>equip.has(k)) && matchGroup(e, group));
+  return EXERCISES.filter(e => !e.dup && usableWith(e, equip) && matchGroup(e, group));
 }
 
 // Sugerencia de rutina equilibrada para el día
 export function suggestRoutine(group, equip){
-  const pool = EXERCISES.filter(e => e.equipment.some(k=>equip.has(k)));
+  const pool = EXERCISES.filter(e => usableWith(e, equip));
   const g = key => pool.filter(e=>e.group===key);
   const push = pool.filter(e=>['pushup','ohp','lateral','dip','bench'].includes(e.id));
   const pull = pool.filter(e=>['row','facepull','pullup','curl'].includes(e.id));
@@ -2065,7 +2089,7 @@ const M = {
 };
 // Orden de preferencia dentro de un patrón: primero los compuestos y, si el cliente tiene
 // equipo (mancuernas, barra, máquinas), los que lo aprovechan antes que el peso corporal.
-const usesGear = e => !e.equipment.includes('bodyweight');
+const usesGear = e => !loadTags(e).includes('bodyweight');
 function prefer(list, compoundFirst=true){
   const key = e => (compoundFirst && e.compound ? 0 : 2) + (usesGear(e) ? 0 : 1);
   return shuffle(list.slice()).sort((a,b)=>key(a)-key(b));
@@ -2110,10 +2134,10 @@ export function ladderPick(pat, { equip, exclude = new Set(), used = new Set(), 
   const cands = [];
   (LADDERS[pat] || []).forEach((ids, i) => ids.forEach(id => {
     const e = getExercise(id);
-    if(!e || e.dup || used.has(id) || exclude.has(id) || !matchGroup(e, group) || !e.equipment.some(k => equip.has(k)) || (age >= 60 && e.explosive)) return;
+    if(!e || e.dup || used.has(id) || exclude.has(id) || !matchGroup(e, group) || !usableWith(e, equip) || (age >= 60 && e.explosive)) return;
     const t = i + 1, d = t - target;
     // Con equipo: mejor una variante con carga un escalón por debajo que una solo con peso corporal
-    const loadable = e.equipment.some(k => k !== 'bodyweight' && equip.has(k));
+    const loadable = e.equipment.some(a => a.split('+')[0] !== 'bodyweight' && a.split('+').every(k => equip.has(k)));
     cands.push({ e, t, score: (d > 0 ? d * 12 : -d * 10) + (t > L.max ? 15 : 0) + (hasGear && !loadable ? 11 : 0) });
   }));
   if(!cands.length) return null;
@@ -2138,10 +2162,10 @@ export function sessionPatterns(group, rot = 0){
 export const HEAVY_BLOCKS = new Set(['fuerza', 'transferencia', 'mantenimiento', 'puesta']);
 // Compuestos que se pueden cargar (los de peso corporal en barra o paralelas progresan por variante, no por carga)
 const BW_ON_BAR = new Set(['pullup', 'remo_invertido', 'dip', 'fondos_paralelas', 'scap_dips', 'elevacion_rodillas', 'table_row']);
-const LOAD_GEAR = ['bar', 'dumbbell', 'landmine', 'machine', 'gym_machine', 'cable', 'smith', 'leg_press'];
+const LOAD_GEAR = ['bar', 'hexbar', 'dumbbell', 'landmine', 'machine', 'gym_machine', 'cable', 'smith', 'leg_press'];
 // equip (capacidades del cliente, opcional): con equipo conocido, solo si tiene con qué cargar ese ejercicio
 const loadable = (e, equip) => e.compound && e.weighted && !BW_ON_BAR.has(e.id)
-  && (e.equipment || []).some(k => LOAD_GEAR.includes(k) && (!equip || equip.has(k)));
+  && (e.equipment || []).some(a => LOAD_GEAR.includes(a.split('+')[0]) && (!equip || a.split('+').every(k => equip.has(k))));
 export function blockDose(ex, d, block, role = 'A', level = 'intermedio', equip = null){
   if(!block || !ex || ex.type === 'hold' || ex.isolation) return d;
   const out = { ...d };
@@ -2154,7 +2178,7 @@ export function blockDose(ex, d, block, role = 'A', level = 'intermedio', equip 
   out.reps = novice ? (block === 'transferencia' || block === 'puesta' ? [5, 8] : [6, 8])
     : block === 'fuerza' ? (role === 'B' ? [5, 6] : [3, 5]) : block === 'mantenimiento' ? [3, 6] : [3, 5];
   out.rir = novice ? '2-3' : block === 'mantenimiento' ? '2' : '1-2';
-  out.rest = (ex.equipment || []).includes('bar') ? REST_HEAVY : 150; out.restMax = REST_HEAVY; out.cat = 'Fuerza máxima';
+  out.rest = loadTags(ex).includes('bar') ? REST_HEAVY : 150; out.restMax = REST_HEAVY; out.cat = 'Fuerza máxima';
   return out;
 }
 // Dosis de un ejercicio para una población (la usa la programación al cambiar de variante)
@@ -2293,7 +2317,7 @@ for(const [k, ids] of Object.entries({ movilidad:[...WARMUP_PLAN.lower.mob, ...W
 export const WARMUP_COUNT = { 30:[2,1], 45:[2,2], 60:[3,2], 75:[3,2], 90:[3,3] };   // [movilidad, activación] según duración
 function usable(id, equip, exclude){
   const e = getExercise(id);
-  return e && !exclude.has(id) && e.equipment.some(k=>equip.has(k)) ? e : null;
+  return e && !exclude.has(id) && usableWith(e, equip) ? e : null;
 }
 // Devuelve [{ex, kind:'Movilidad'|'Activación'}] — el primero de cada lista es el más específico;
 // el resto rota para dar variedad entre sesiones.
@@ -2362,11 +2386,11 @@ export const CARDIO_HINT = 'Ritmo suave y constante: puedes hablar en frases (zo
 export const cardioMinutes = (minutes, plus) => plus ? (minutes >= 75 ? 20 : minutes >= 60 ? 15 : minutes >= 45 ? 10 : 5) : (minutes >= 75 ? 10 : minutes >= 60 ? 8 : minutes >= 45 ? 6 : 4);
 // Ejercicio del cardio final: la modalidad pedida (o la primera máquina disponible en «auto»); caminata si no hay
 export function pickCardio(kind, equip, exclude = new Set()){
-  const ok = id => { const e = getExercise(id); return e && !exclude.has(id) && e.equipment.some(k => equip.has(k)) ? e : null; };
+  const ok = id => { const e = getExercise(id); return e && !exclude.has(id) && usableWith(e, equip) ? e : null; };
   if(kind && CARDIO_FINAL[kind]) return CARDIO_FINAL[kind].ids.map(ok).find(Boolean) || ok('caminata');
   return ['bici_estatica','eliptica','remo_ergometro','caminadora'].map(ok).find(Boolean) || null;
 }
-const METCON_GEAR_OK = e => !e.equipment.every(k=>['bar','smith','leg_press','machine'].includes(k));
+const METCON_GEAR_OK = e => !loadTags(e).every(k=>['bar','hexbar','smith','leg_press','machine'].includes(k));
 // Regresiones (bajo impacto o muy sencillas): en un WOD solo si no hay alternativa (p.ej. poblaciones de bajo impacto)
 const WOD_REGRESSION = new Set(['chair_squat','wall_pushup','marching','crunch','bicycle','seated_knee']);
 const byPriority = list => [...shuffle(list.filter(e=>!WOD_REGRESSION.has(e.id))), ...shuffle(list.filter(e=>WOD_REGRESSION.has(e.id)))];
@@ -2375,7 +2399,7 @@ function buildConditioning(kind, equip, exclude, age, mk, used=new Set(), minute
   if(!FINISHERS[kind]) return [];
   // Principiantes: sin saltos (pliometría) si hay al menos 3 alternativas
   const soft = list => level === 'principiante' && list.filter(e => !e.explosive).length >= 3 ? list.filter(e => !e.explosive) : list;
-  const has = e => !e.dup && !e.steadyOnly && !exclude.has(e.id) && !used.has(e.id) && e.equipment.some(k=>equip.has(k)) && !(age>=60 && e.explosive) && !e.bilateral;
+  const has = e => !e.dup && !e.steadyOnly && !exclude.has(e.id) && !used.has(e.id) && usableWith(e, equip) && !(age>=60 && e.explosive) && !e.bilateral;
   const size = minutes <= 30 ? 0 : minutes <= 45 ? 1 : 2;   // escala la duración al tiempo de sesión
   const label = over && over.label || FINISHERS[kind].label;
   const out = [];
@@ -2394,7 +2418,7 @@ function buildConditioning(kind, equip, exclude, age, mk, used=new Set(), minute
     pool.slice(0,2).forEach(ex=>add(ex, 'hold', 0, f.work, f));
   }else if(kind==='edt'){
     const minEdt = [8,10,15][size];
-    const gear = EXERCISES.filter(e=>has(e) && e.compound && e.type!=='hold' && e.group!=='cardio' && e.equipment.some(k=>k!=='bodyweight'));
+    const gear = EXERCISES.filter(e=>has(e) && e.compound && e.type!=='hold' && e.group!=='cardio' && loadTags(e).some(k=>k!=='bodyweight'));
     const pool = gear.length>=2 ? gear : EXERCISES.filter(e=>has(e) && e.compound && e.type!=='hold' && e.group!=='cardio');
     const lower = shuffle(pool.filter(e=>e.group==='lower'))[0], upper = shuffle(pool.filter(e=>e.group==='upper'))[0];
     [lower, upper].filter(Boolean).forEach(ex=>add(ex, 'reps', 5, 0, { minutes:minEdt, rest:0 }));
@@ -2542,7 +2566,7 @@ function buildPlanInner(group, equip, minutes, opts={}){
   // bloque de core; el resto entra en la parte principal tras los 3 primeros patrones.
   const sigKey = block === 'transferencia' || block === 'puesta' ? 'transferencia' : 'fuerza';
   const sigUsable = id => { const e = getExercise(id);
-    return e && !e.dup && !exclude.has(id) && e.equipment.some(k => equip.has(k)) && !(age >= 60 && e.explosive) && !(level === 'principiante' && e.explosive) && !(e.technical && level !== 'avanzado') ? e : null; };
+    return e && !e.dup && !exclude.has(id) && usableWith(e, equip) && !(age >= 60 && e.explosive) && !(level === 'principiante' && e.explosive) && !(e.technical && level !== 'avanzado') ? e : null; };
   const sigAll = athlete && block ? (prof.signature[sigKey] || []).map(sigUsable).filter(Boolean) : [];
   const sig = sigAll.length ? [0, 1].map(i => sigAll[(rot0 + i) % sigAll.length]).filter((e, i, a) => e && a.indexOf(e) === i).slice(0, minutes <= 30 ? 1 : 2) : [];
   const coreSig = sig.find(e => e.group === 'core'), mainSig = sig.filter(e => e.group !== 'core');
@@ -2605,7 +2629,7 @@ function buildPlanInner(group, equip, minutes, opts={}){
   // Día de pierna (y cuerpo completo largo): siempre una flexión de rodilla. La bisagra de cadera no basta para los
   // isquiosurales: el curl femoral los trabaja en otra longitud y función (Maeo 2021). Nórdico si no hay máquina.
   if(g === 'lower' || (g === 'full' && minutes >= 75)){
-    const kf = KNEE_FLEX.map(getExercise).find(e => e && !exclude.has(e.id) && !warmIds.has(e.id) && e.equipment.some(k => equip.has(k))
+    const kf = KNEE_FLEX.map(getExercise).find(e => e && !exclude.has(e.id) && !warmIds.has(e.id) && usableWith(e, equip)
       && !(e.id === 'nordic_curl' && level === 'principiante'));
     if(kf && !mainList.includes(kf)){ const at = Math.min(3, mainList.length); mainList = [...mainList.slice(0, at), kf, ...mainList.slice(at)]; }
   }
@@ -2726,7 +2750,7 @@ function buildPlanInner(group, equip, minutes, opts={}){
 export function filterExercises(selected, query=''){
   const q=query.trim().toLowerCase();
   return EXERCISES.filter(e=>{
-    const eqOk = e.equipment.some(k=>selected.has(k));
+    const eqOk = usableWith(e, selected);
     const qOk = !q || e.name.toLowerCase().includes(q) || e.muscles.toLowerCase().includes(q);
     return eqOk && qOk;
   });

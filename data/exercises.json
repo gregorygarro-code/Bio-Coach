@@ -585,7 +585,7 @@
       "emoji": "🧗",
       "type": "reps",
       "equipment": [
-        "bar"
+        "pullup"
       ],
       "muscles": "Dorsal · bíceps · espalda",
       "view": "De frente, cuerpo entero",
@@ -634,7 +634,6 @@
       "emoji": "🪑",
       "type": "reps",
       "equipment": [
-        "bar",
         "bodyweight"
       ],
       "muscles": "Tríceps · pecho · hombro",
@@ -643,7 +642,7 @@
       "category": "fuerza",
       "objetivo": null,
       "bilateral": false,
-      "weighted": true,
+      "weighted": false,
       "lowImpact": false,
       "explosive": false,
       "cardio": false,
@@ -684,8 +683,8 @@
       "emoji": "🛏️",
       "type": "reps",
       "equipment": [
-        "bar",
-        "dumbbell"
+        "bar+bench",
+        "dumbbell+bench"
       ],
       "muscles": "Pecho · tríceps · hombro",
       "view": "De lado, medio cuerpo",
@@ -3243,7 +3242,7 @@
       "equipment": [
         "bodyweight",
         "dumbbell",
-        "bar"
+        "bar+bench"
       ],
       "muscles": "Glúteo · isquios",
       "view": "De lado, apoyado en banco",
@@ -3292,8 +3291,7 @@
       "emoji": "🦵",
       "type": "reps",
       "equipment": [
-        "bodyweight",
-        "bar"
+        "leg_press"
       ],
       "muscles": "Cuádriceps · glúteo",
       "view": "Lateral, en máquina",
@@ -3342,7 +3340,7 @@
       "emoji": "🏋️",
       "type": "reps",
       "equipment": [
-        "bar",
+        "bar+rack",
         "dumbbell"
       ],
       "muscles": "Cuádriceps · core",
@@ -3392,7 +3390,7 @@
       "emoji": "🎗️",
       "type": "reps",
       "equipment": [
-        "band"
+        "trx"
       ],
       "muscles": "Espalda · bíceps · core",
       "view": "De lado, cuerpo entero",
@@ -3541,7 +3539,7 @@
       "emoji": "🔩",
       "type": "reps",
       "equipment": [
-        "bar",
+        "dip",
         "bodyweight"
       ],
       "muscles": "Serrato · escápulas",
@@ -3590,7 +3588,7 @@
       "emoji": "🎗️",
       "type": "reps",
       "equipment": [
-        "band"
+        "trx"
       ],
       "muscles": "Cuádriceps · glúteo (asistida)",
       "view": "De frente, cuerpo entero",
@@ -3790,7 +3788,7 @@
       "emoji": "🏋️",
       "type": "reps",
       "equipment": [
-        "bar"
+        "bar+rack"
       ],
       "muscles": "Cuádriceps · glúteo · core",
       "view": "De frente o 45°, cuerpo entero",
@@ -3844,7 +3842,7 @@
       "emoji": "🙇",
       "type": "reps",
       "equipment": [
-        "bar"
+        "bar+rack"
       ],
       "muscles": "Isquios · glúteo · lumbar",
       "view": "De lado, cuerpo entero",
@@ -3947,7 +3945,7 @@
       "emoji": "⬡",
       "type": "reps",
       "equipment": [
-        "bar"
+        "hexbar"
       ],
       "muscles": "Glúteo · cuádriceps · espalda",
       "view": "De lado, cuerpo entero",
@@ -3996,8 +3994,8 @@
       "emoji": "🚶",
       "type": "hold",
       "equipment": [
-        "bar",
-        "dumbbell"
+        "dumbbell",
+        "hexbar"
       ],
       "muscles": "Agarre · core · trapecio",
       "view": "De frente, cuerpo entero",
@@ -4146,7 +4144,7 @@
       "emoji": "🛋️",
       "type": "reps",
       "equipment": [
-        "bar"
+        "bar+bench"
       ],
       "muscles": "Pecho superior · hombro · tríceps",
       "view": "De lado, medio cuerpo",
@@ -4195,7 +4193,7 @@
       "emoji": "🛋️",
       "type": "reps",
       "equipment": [
-        "bar"
+        "bar+bench"
       ],
       "muscles": "Pecho inferior · tríceps",
       "view": "De lado, medio cuerpo",
@@ -4244,7 +4242,7 @@
       "emoji": "🤏",
       "type": "reps",
       "equipment": [
-        "bar"
+        "bar+bench"
       ],
       "muscles": "Tríceps · pecho",
       "view": "De lado, medio cuerpo",
@@ -4293,7 +4291,7 @@
       "emoji": "💪",
       "type": "reps",
       "equipment": [
-        "dumbbell"
+        "dumbbell+bench"
       ],
       "muscles": "Pecho · hombro · tríceps",
       "view": "De lado, medio cuerpo",
@@ -4342,7 +4340,7 @@
       "emoji": "🦋",
       "type": "reps",
       "equipment": [
-        "dumbbell"
+        "dumbbell+bench"
       ],
       "muscles": "Pecho",
       "view": "De lado, medio cuerpo",
@@ -4390,7 +4388,7 @@
       "emoji": "🏋️",
       "type": "reps",
       "equipment": [
-        "dumbbell"
+        "dumbbell+bench"
       ],
       "muscles": "Pecho · dorsal · serrato",
       "view": "De lado, medio cuerpo",
@@ -4487,7 +4485,7 @@
       "emoji": "⬡",
       "type": "reps",
       "equipment": [
-        "bar"
+        "hexbar"
       ],
       "muscles": "Espalda · trapecio · bíceps",
       "view": "De lado, cuerpo entero",
@@ -4586,7 +4584,7 @@
       "emoji": "🛋️",
       "type": "reps",
       "equipment": [
-        "dumbbell"
+        "dumbbell+bench"
       ],
       "muscles": "Espalda media · bíceps",
       "view": "De lado, tumbado en banco inclinado",
@@ -4635,6 +4633,7 @@
       "emoji": "🤷",
       "type": "reps",
       "equipment": [
+        "hexbar",
         "bar",
         "dumbbell"
       ],
@@ -4680,7 +4679,7 @@
       "emoji": "🪑",
       "type": "reps",
       "equipment": [
-        "dumbbell"
+        "dumbbell+bench"
       ],
       "muscles": "Hombro · tríceps",
       "view": "De frente, medio cuerpo",
@@ -5017,7 +5016,7 @@
       "emoji": "🕷️",
       "type": "reps",
       "equipment": [
-        "dumbbell"
+        "dumbbell+bench"
       ],
       "muscles": "Bíceps (pico)",
       "view": "De lado, pecho en banco inclinado",
@@ -5631,7 +5630,7 @@
       "emoji": "🏗️",
       "type": "reps",
       "equipment": [
-        "smith"
+        "smith+bench"
       ],
       "muscles": "Pecho · hombro · tríceps",
       "view": "De lado, medio cuerpo",
@@ -7521,7 +7520,7 @@
       "emoji": "📐",
       "type": null,
       "equipment": [
-        "dumbbell"
+        "dumbbell+bench"
       ],
       "muscles": "Pecho superior · hombro · tríceps",
       "view": "De lado, medio cuerpo",
@@ -7674,7 +7673,7 @@
       "category": "fuerza",
       "objetivo": null,
       "bilateral": false,
-      "weighted": false,
+      "weighted": true,
       "lowImpact": false,
       "explosive": false,
       "cardio": false,
@@ -8345,7 +8344,7 @@
       "emoji": "🙃",
       "type": null,
       "equipment": [
-        "bar",
+        "bar+rack",
         "smith"
       ],
       "muscles": "Espalda · bíceps · core",
@@ -8589,7 +8588,7 @@
       "emoji": "🔨",
       "type": null,
       "equipment": [
-        "bar"
+        "bar+bench"
       ],
       "muscles": "Tríceps",
       "view": "De lado, medio cuerpo",
@@ -8637,7 +8636,7 @@
       "emoji": "🔨",
       "type": null,
       "equipment": [
-        "bar"
+        "bar+bench"
       ],
       "muscles": "Tríceps · pecho",
       "view": "De lado, medio cuerpo",
@@ -8734,7 +8733,7 @@
       "emoji": "💪",
       "type": null,
       "equipment": [
-        "dumbbell"
+        "dumbbell+bench"
       ],
       "muscles": "Bíceps (porción larga)",
       "view": "De lado, medio cuerpo",
@@ -8782,7 +8781,7 @@
       "emoji": "💪",
       "type": null,
       "equipment": [
-        "bar"
+        "bar+bench"
       ],
       "muscles": "Bíceps · braquial",
       "view": "De lado, medio cuerpo",
@@ -8830,7 +8829,7 @@
       "emoji": "💪",
       "type": null,
       "equipment": [
-        "dumbbell"
+        "dumbbell+bench"
       ],
       "muscles": "Bíceps",
       "view": "De lado, medio cuerpo, con el brazo que trabaja hacia la cámara",
@@ -8926,7 +8925,7 @@
       "emoji": "🏋️",
       "type": null,
       "equipment": [
-        "bar"
+        "bar+rack+bench"
       ],
       "muscles": "Deltoides anterior · tríceps",
       "view": "De frente, medio cuerpo",
@@ -9023,7 +9022,7 @@
       "emoji": "🏗️",
       "type": null,
       "equipment": [
-        "smith"
+        "smith+bench"
       ],
       "muscles": "Deltoides anterior · tríceps",
       "view": "De frente, medio cuerpo",
@@ -9121,7 +9120,7 @@
       "emoji": "🕊️",
       "type": null,
       "equipment": [
-        "dumbbell"
+        "dumbbell+bench"
       ],
       "muscles": "Deltoides medial",
       "view": "De frente, cuerpo entero",
@@ -9598,7 +9597,7 @@
       "emoji": "🍑",
       "type": null,
       "equipment": [
-        "smith"
+        "smith+bench"
       ],
       "muscles": "Glúteo mayor",
       "view": "De lado, cuerpo entero",
@@ -9743,7 +9742,7 @@
       "emoji": "🍑",
       "type": null,
       "equipment": [
-        "cable"
+        "cable+bench"
       ],
       "muscles": "Glúteo mayor",
       "view": "De lado, cuerpo entero",
@@ -10099,7 +10098,7 @@
       "emoji": "🦵",
       "type": null,
       "equipment": [
-        "bar",
+        "pullup",
         "dip"
       ],
       "muscles": "Recto abdominal · flexores de cadera",
@@ -10816,7 +10815,7 @@
       "emoji": "🙌",
       "type": "reps",
       "equipment": [
-        "bar"
+        "bar+rack"
       ],
       "muscles": "Cuádriceps · glúteo · hombros · core",
       "view": "De lado, cuerpo entero",

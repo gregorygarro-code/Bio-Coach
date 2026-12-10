@@ -1,23 +1,23 @@
 // Panel del coach · un solo coach (rol 'coach' o 'admin', asignado en la consola de Firebase).
 // Expediente del cliente, programa (lo que usa la app del cliente), planes asignados,
 // valoración del estado físico y guía de nutrición.
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=95';
-import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL } from './exercises.js?v=95';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=96';
+import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL, usableWith } from './exercises.js?v=96';
 import { EQUIPMENT_DETAIL, capsFromDetail, buildGuidedPlan, OBJECTIVES, DEFAULT_OBJECTIVE, POPULATIONS,
-         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL, EXERCISES, stepDose, METHODS } from './exercises.js?v=95';
-import * as V from './volume.js?v=95';
-import { injuriesToExclude } from './generator.js?v=95';
-import * as C from './coach_calc.js?v=95';
-import * as IQ from './intake.js?v=95';
-import * as PP from './proposal.js?v=95';
-import * as HB from './habits.js?v=95';
-import * as MN from './menu.js?v=95';
-import * as NV from './nutri_view.js?v=95';
-import * as A from './assess.js?v=95';
-import { mountJumpLab } from './jumplab_ui.js?v=95';
-import { buildFicha, fichaHTML } from './ficha.js?v=95';
-import * as CS from './cascade.js?v=95';
-import { SPORTS, FAMILIES, SPORT_ORDER } from './sports.js?v=95';
+         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL, EXERCISES, stepDose, METHODS } from './exercises.js?v=96';
+import * as V from './volume.js?v=96';
+import { injuriesToExclude } from './generator.js?v=96';
+import * as C from './coach_calc.js?v=96';
+import * as IQ from './intake.js?v=96';
+import * as PP from './proposal.js?v=96';
+import * as HB from './habits.js?v=96';
+import * as MN from './menu.js?v=96';
+import * as NV from './nutri_view.js?v=96';
+import * as A from './assess.js?v=96';
+import { mountJumpLab } from './jumplab_ui.js?v=96';
+import { buildFicha, fichaHTML } from './ficha.js?v=96';
+import * as CS from './cascade.js?v=96';
+import { SPORTS, FAMILIES, SPORT_ORDER } from './sports.js?v=96';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -680,7 +680,7 @@ function pickCtx(s){   // equipo, exclusiones y nivel del día (los de su planti
 }
 function pickerOptions(s, st){
   const ctx = pickCtx(s), have = new Set(s.steps.map(x => x.id));
-  const all = EXERCISES.filter(e => !e.dup && !['stretch', 'cardio'].includes(e.group) && e.equipment.some(k => ctx.caps.has(k)) && !ctx.exclude.has(e.id)
+  const all = EXERCISES.filter(e => !e.dup && !['stretch', 'cardio'].includes(e.group) && usableWith(e, ctx.caps) && !ctx.exclude.has(e.id)
     && !(e.technical && ctx.level !== 'avanzado') && !have.has(e.id));
   const used = new Set(), groups = [];
   const take = (label, xs) => { xs = xs.filter(e => !used.has(e)); xs.forEach(e => used.add(e)); if(xs.length) groups.push([label, xs]); };

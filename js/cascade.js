@@ -8,9 +8,9 @@
 //   6 Adherencia     gustos, rechazos, confianza, reacción ante fallos → formatos y primer bloque fácil
 // Determinista y sin IA: los mismos datos dan siempre el mismo plan (se prueba en tests/cascade.test.mjs).
 // Módulo puro, sin DOM ni Firebase.
-import { OBJECTIVES, populationRules, EXERCISES } from './exercises.js?v=95';
-import { sportProfile, guessSport, QUALITY_LABEL } from './sports.js?v=95';
-import { TESTS, rateTest } from './assess.js?v=95';
+import { OBJECTIVES, populationRules, EXERCISES, loadTags } from './exercises.js?v=96';
+import { sportProfile, guessSport, QUALITY_LABEL } from './sports.js?v=96';
+import { TESTS, rateTest } from './assess.js?v=96';
 
 // ---------- Modos: cómo se organiza el plan en el tiempo ----------
 export const MODES = {
@@ -162,7 +162,7 @@ const TEST_EFFECTS = {
 export function matchExercise(text){
   const t = norm(text).trim(); if(t.length < 3) return null;
   const c = EXERCISES.filter(e => !e.dup && (norm(e.name).includes(t) || t.includes(norm(e.name))));
-  c.sort((a, b) => ((b.equipment || []).includes('bar') - (a.equipment || []).includes('bar')) || (!!b.compound - !!a.compound) || a.name.length - b.name.length);
+  c.sort((a, b) => (loadTags(b).includes('bar') - loadTags(a).includes('bar')) || (!!b.compound - !!a.compound) || a.name.length - b.name.length);
   return c[0] || null;
 }
 

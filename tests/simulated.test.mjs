@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cascade } from '../js/cascade.js';
 import { buildProposal } from '../js/proposal.js';
-import { getExercise, capsFromDetail, populationRules, variantKey } from '../js/exercises.js';
+import { getExercise, capsFromDetail, populationRules, variantKey, usableWith } from '../js/exercises.js';
 import { injuriesToExclude } from '../js/generator.js';
 
 const HOME = ['yoga_mat', 'dumbbells', 'bands'];
@@ -30,7 +30,7 @@ function problems(cp){
     const main = s.steps.filter(x => x.phase === 'main');
     for(const st of s.steps){
       const e = getExercise(st.id);
-      if(!e.equipment.some(k => caps.has(k))) out.push(`${s.key} equipo ${e.id}`);
+      if(!usableWith(e, caps)) out.push(`${s.key} equipo ${e.id}`);
       if(exclude.has(e.id)) out.push(`${s.key} lesión ${e.id}`);
       if(pop.exclude.has(e.id)) out.push(`${s.key} población ${e.id}`);
       if(e.explosive && st.phase !== 'warmup' && (pop.lowImpact || cp.age >= 60 || (P.level === 'principiante' && st.phase === 'main'))) out.push(`${s.key} explosivo ${e.id}`);

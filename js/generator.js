@@ -3,8 +3,8 @@
 // ejecuta el filtrado/selección según los parámetros del usuario. La parte
 // biomecánica (funciones de medición/checks) sigue viviendo en exercises.js;
 // aquí trabajamos solo con la parte declarativa + el historial (sobrecarga).
-import { buildGuidedPlan, getExercise, IPT_CONTRA, BLOCK_SIZE, INTRA_REST, clampRest } from './exercises.js?v=95';
-import { lastResultFor, loadPlans } from './storage.js?v=95';
+import { buildGuidedPlan, getExercise, IPT_CONTRA, BLOCK_SIZE, INTRA_REST, clampRest, usableWith } from './exercises.js?v=96';
+import { lastResultFor, loadPlans } from './storage.js?v=96';
 
 // Semana del mesociclo (1..4+) a partir del primer día auto-planificado en el calendario
 function mesoWeek(){
@@ -29,7 +29,7 @@ let _catalog = null, _loading = null;
 export async function loadCatalog(){
   if(_catalog) return _catalog;
   if(_loading) return _loading;
-  _loading = fetch('data/exercises.json?v=95')
+  _loading = fetch('data/exercises.json?v=96')
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
     .then(j=>{ _catalog = j.exercises || []; return _catalog; })
     .catch(err=>{ console.warn('[generator] no se pudo cargar el catálogo JSON:', err.message); _catalog = []; return _catalog; });
@@ -107,7 +107,7 @@ export function filterCandidates(params){
   const { equip, group, exclude=new Set() } = params;
   return getCatalog().filter(e=>{
     if(exclude.has(e.id)) return false;
-    if(equip && !e.equipment.some(k=>equip.has(k))) return false;
+    if(equip && !usableWith(e, equip)) return false;
     if(group && group!=='all' && group!=='full'){
       if(group==='upper')  return e.group==='upper' || e.group==='core';
       return e.group===group;

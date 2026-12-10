@@ -4,11 +4,11 @@
 // Solo describe reglas que existen en exercises.js / proposal.js; si cambia una regla, cambia aquí su texto.
 // buildFicha() devuelve datos; fichaHTML() los pinta (panel del coach y versión imprimible).
 import { OBJECTIVES, TRAIN_GOALS, POPULATIONS, populationRules, EQUIPMENT_DETAIL, capsFromDetail, getExercise,
-  LEVEL_TIER, LADDERS, PATTERN_LABEL, patternOf, tierOf, buildGuidedPlan, FINISHERS, EXERCISES, GROUPS, REGION_LABEL } from './exercises.js?v=95';
-import { injuriesToExclude } from './generator.js?v=95';
-import { PHASES, WEEKDAY } from './proposal.js?v=95';
-import { BLOCKS } from './cascade.js?v=95';
-import { sportProfile, QUALITY_LABEL } from './sports.js?v=95';
+  LEVEL_TIER, LADDERS, PATTERN_LABEL, patternOf, tierOf, buildGuidedPlan, FINISHERS, EXERCISES, GROUPS, REGION_LABEL, usableWith, loadTags } from './exercises.js?v=96';
+import { injuriesToExclude } from './generator.js?v=96';
+import { PHASES, WEEKDAY } from './proposal.js?v=96';
+import { BLOCKS } from './cascade.js?v=96';
+import { sportProfile, QUALITY_LABEL } from './sports.js?v=96';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const exName = id => getExercise(id)?.name || id;
@@ -73,12 +73,12 @@ const CAP_LABEL = { dumbbell:'mancuernas/kettlebell', bar:'barra/banco', band:'b
 const GUIDED = ['machine', 'gym_machine', 'cable', 'smith', 'leg_press'];
 // Criterio técnico de un ejercicio elegido (sin describir la ejecución)
 function criteria(e, lowImpact){
-  const eq = e.equipment.filter(k => k !== 'bodyweight');
+  const eq = loadTags(e).filter(k => k !== 'bodyweight');
   const guided = eq.length && eq.every(k => GUIDED.includes(k));
   return [
     e.compound ? 'multiarticular' : null,
     eq.length === 0 ? 'peso corporal' : guided ? 'carga guiada (trayectoria fija, más estable y fácil de aprender)'
-      : e.equipment.includes('bodyweight') ? 'peso corporal o con carga libre (escalable)' : 'peso libre (exige control y estabilización)',
+      : loadTags(e).includes('bodyweight') ? 'peso corporal o con carga libre (escalable)' : 'peso libre (exige control y estabilización)',
     e.explosive ? 'explosivo' : lowImpact ? 'sin impacto' : null,
     e.bilateral ? 'unilateral (corrige asimetrías)' : null,
   ].filter(Boolean).join(' · ');
@@ -195,7 +195,7 @@ export function buildFicha({ cp = {}, derived = {}, proposal = null, clientName 
   for(const s of sessions) for(const st of s.steps) if(st.phase === 'main' && !seen.has(st.id)) seen.set(st.id, { weeks:new Set(), pat:st.pat || patternOf(st.id) });
   for(const s of sessions) for(const st of s.steps) if(st.phase === 'main') seen.get(st.id).weeks.add(s.week);
   const ejercicios = [...seen].map(([id, m]) => { const e = getExercise(id); if(!e) return null;
-    const ok = x => { const n = getExercise(x); return n && !pr.exclude.has(x) && !injEx.has(x) && n.equipment.some(k => caps.has(k)); };
+    const ok = x => { const n = getExercise(x); return n && !pr.exclude.has(x) && !injEx.has(x) && usableWith(n, caps); };
     const t = tierOf(id), next = m.pat && t ? (LADDERS[m.pat][t] || []).filter(ok).map(exName).slice(0, 2).join(' / ') : '';
     const row = [e.name, m.pat ? `${PATTERN_LABEL[m.pat]} · escalón ${t}` : (e.isolation ? 'Aislamiento' : 'Complementario'), criteria(e, pr.lowImpact),
       `Semana${m.weeks.size > 1 ? 's' : ''} ${[...m.weeks].sort().join(', ')}${next ? ` · siguiente: ${next}` : ''}`];

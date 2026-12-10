@@ -1,5 +1,35 @@
 # Registro de cambios — FitCoach Casa
 
+## Equipo combinado: revisión de los 230 ejercicios (v96)
+El catálogo no podía decir «necesita mancuernas **y** banco»: bastaba con una de las dos cosas. Además, varios
+equipos daban capacidades que no tienen. En la muestra de 500 casos aleatorios de v95 había **3.872** ejercicios
+prescritos sin el equipo completo (press de banca o con mancuernas sin banco, sentadilla trasera sin rack, dominadas
+con solo una barra olímpica…). En v96, **0** en 1.500 casos.
+- **Equipo combinado:** cada ejercicio lista alternativas y cada alternativa puede unir equipos con «+», que hacen
+  falta a la vez (`usableWith`). Ej.: front squat = barra + rack, o mancuernas.
+- **Cada equipo da solo lo suyo:**
+  - La banca ya no da barra ni mancuernas.
+  - El rack ya no da barra.
+  - La barra olímpica ya no da mancuernas.
+  - La barra de dominadas ya no cuenta como barra olímpica.
+  - La barra hexagonal es un equipo propio.
+- **Revisados (39):**
+  - Con banco: press de banca (barra o mancuernas), cerrado, inclinado, declinado, JM, press francés, curl
+    predicador, press y aperturas con mancuernas, pullover, press de hombros sentado, elevación lateral apoyada, remo
+    con apoyo en el pecho, curl inclinado, curl araña, hip thrust con barra, patada de glúteo en polea y las versiones
+    en multipower.
+  - Con rack: sentadilla trasera, front squat, overhead squat, buenos días, press militar (rack + banco) y remo
+    invertido (o multipower).
+  - Barra de dominadas: dominadas y elevación de rodillas (o paralelas).
+  - Barra hexagonal: peso muerto, remo y encogimientos hexagonales.
+  - Prensa: prensa a una pierna.
+- **Ajuste de volumen:**
+  - La única flexión de rodilla del día (curl femoral o nórdico) ya no se cambia por gemelos.
+  - Si a los gemelos les falta volumen y la sesión ya tiene gemelo de pie, se añade gemelo sentado (sóleo).
+- Pruebas nuevas en `tests/equipment.test.mjs`. `data/exercises.json` se regeneró con el equipo nuevo.
+- **Para el coach:** si un cliente marcó «Barra olímpica» o «Mancuernas» pero no «Banca» o «Rack», su plan ya no
+  incluye los ejercicios que los necesitan. Conviene revisar el equipo de los perfiles existentes.
+
 ## Prueba con 10 casos simulados y 1500 aleatorios: seguridad, equipo, tiempo y estructura (v95)
 Diez clientes con variables mezcladas (objetivos, poblaciones, lesiones, gustos y equipos) y tres muestras de 500
 casos aleatorios. Ninguno falló al ejecutarse. Se corrigió lo siguiente:

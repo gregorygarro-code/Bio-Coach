@@ -17,8 +17,8 @@
 //  · Músculo: bíceps y tríceps ×0,8 y gemelos ×0,6 (reciben trabajo indirecto o son pequeños); isquiosurales ×0,9;
 //      los músculos de los dos patrones prioritarios del deporte principal ×1,2
 // Por sesión: más de ~10 series de un músculo rinden menos (Pelland 2024): mejor repartirlas en 2 días.
-import { EXERCISES, getExercise, mainSeconds, workOf, blockSizeOf, stepDose, tierOf, LEVEL_TIER, variantKey, patternOf } from './exercises.js?v=95';
-import { sportProfile } from './sports.js?v=95';
+import { EXERCISES, getExercise, mainSeconds, workOf, blockSizeOf, stepDose, tierOf, LEVEL_TIER, variantKey, patternOf, usableWith } from './exercises.js?v=96';
+import { sportProfile } from './sports.js?v=96';
 
 export const MUSCLES = ['Pectoral', 'Espalda', 'Deltoides', 'Bíceps', 'Tríceps', 'Cuádriceps', 'Isquiosurales', 'Glúteo', 'Gemelos'];
 export const MUSCLE_GROUP = { Pectoral:'upper', Espalda:'upper', Deltoides:'upper', 'Bíceps':'upper', 'Tríceps':'upper',
@@ -126,10 +126,10 @@ function candidates(m, t){
   const patN = p => t.steps.filter(s => s.phase === 'main' && patternOf(s.id) === p).length;
   const maxTier = ((LEVEL_TIER[pk.level] || LEVEL_TIER.intermedio).max || 4) + 1;
   const small = ['Bíceps', 'Tríceps', 'Gemelos', 'Deltoides'].includes(m);
-  const gear = e => e.equipment.some(k => k !== 'bodyweight' && caps.has(k)) ? 1 : 0;
+  const gear = e => e.equipment.some(a => a.split('+')[0] !== 'bodyweight' && a.split('+').every(k => caps.has(k))) ? 1 : 0;
   return EXERCISES.filter(e => !e.dup && !e.technical && !e.explosive && !ex.has(e.id) && !used.has(e.id) && !keys.has(variantKey(e)) && e.type !== 'hold'
       && !(patternOf(e.id) && patN(patternOf(e.id)) >= 2)
-      && (e.group === t.group || e.group === 'full' || e.group === 'prevencion' || t.group === 'full') && e.equipment.some(k => caps.has(k))
+      && (e.group === t.group || e.group === 'full' || e.group === 'prevencion' || t.group === 'full') && usableWith(e, caps)
       && primaryOf(e.id) === m && (tierOf(e.id) || 0) <= maxTier)
     // con material (si lo hay) antes que peso corporal, salvo que no haya otro
     .sort((a, b) => (a.group === 'prevencion') - (b.group === 'prevencion') || gear(b) - gear(a) || (small ? (!!b.isolation - !!a.isolation) : (!!b.compound - !!a.compound))
@@ -152,8 +152,11 @@ const isoOk = (t, st, extra = 1) => { const e = getExercise(st.id); if(!single(e
   const comp = Math.max(0, ...t.steps.filter(x => x.phase === 'main' && x !== st && !single(getExercise(x.id))).map(x => x.sets || 1));
   return (st.sets || 1) + extra <= Math.max(2, comp); };
 const perSession = (t, m) => (t.steps || []).filter(s => s.phase === 'main').reduce((a, s) => a + (musclesOf(s.id).find(x => x.m === m) || { w: 0 }).w * (s.sets || 1), 0);
-// No se tocan: el primer ejercicio de la sesión (el principal del día) ni los ejercicios del deporte
-const fixed = (t, st) => /^Específico/.test(st.fn || '') || t.steps.find(x => x.phase === 'main') === st;
+const SEATED_CALF = new Set(['talones_sentado_maquina']);
+const KNEE_FLEX = new Set(['curl_femoral', 'curl_femoral_sentado', 'nordic_curl']);
+// No se tocan: el ejercicio firma, el primero de la sesión y la única flexión de rodilla del día (isquios en su función de rodilla)
+const fixed = (t, st) => /^Específico/.test(st.fn || '') || t.steps.find(x => x.phase === 'main') === st
+  || (KNEE_FLEX.has(st.id) && t.steps.filter(x => x.phase === 'main' && KNEE_FLEX.has(x.id)).length === 1);
 
 // Objetivo realista: si el tiempo de las sesiones no da para el mínimo de todos los músculos, se reduce a lo que cabe
 // (en proporción) y se explica cuánto faltaría para el rango completo. Devuelve un objetivo nuevo.
@@ -253,19 +256,37 @@ export function balanceTemplates(templates, targets, minutes, { only = null } = 
       if(c){ c.st.sets = (c.st.sets || 1) + 1; changed = true; log.push(`+1 serie en ${name(c.st.id)} (${m} por debajo del objetivo)`); break; }
     }
     if(changed) continue;
+    // 2b) El aislamiento no puede subir porque iguala a los básicos: si cabe, sube a la vez un básico de esa sesión
+    // (que no pase del máximo de su músculo) y el aislamiento
+    for(const m of short){
+      for(const { t, st } of rows().filter(({ t, st }) => st.mode === 'reps' && (st.sets || 1) < 4 && primaryOf(st.id) === m && okSecondary(v, st.id, 1) && !isoOk(t, st))){
+        const top = Math.max(0, ...t.steps.filter(x => x.phase === 'main' && x !== st && !single(getExercise(x.id))).map(x => x.sets || 1));
+        const b = t.steps.find(x => x.phase === 'main' && x.mode === 'reps' && x !== st && !single(getExercise(x.id)) && (x.sets || 1) === top && top < 4
+          && primaryOf(x.id) && v[primaryOf(x.id)].sets + 1 <= T(primaryOf(x.id)).max && okSecondary(v, x.id, 1)
+          && fits(t, t.steps.map(s => s === st || s === x ? { ...s, sets: (s.sets || 1) + 1 } : s)));
+        if(!b) continue;
+        b.sets = (b.sets || 1) + 1; st.sets = (st.sets || 1) + 1; changed = true;
+        log.push(`+1 serie en ${name(b.id)} y en ${name(st.id)} (${m} por debajo del objetivo; el aislamiento no supera al básico)`); break;
+      }
+      if(changed) break;
+    }
+    if(changed) continue;
     // 3) Añade un ejercicio donde quepa (en el día con menos volumen de ese músculo)
     for(const m of short){
       const need = T(m).min - v[m].sets;
       const days = templates.map((t, i) => ({ t, i })).filter(({ t, i }) => editable(i) && (t.group === MUSCLE_GROUP[m] || t.group === 'full'))
         .sort((a, b) => perSession(a.t, m) - perSession(b.t, m) || templateSeconds(a.t) - templateSeconds(b.t));
       for(const { t } of days){
-        // Músculo pequeño: un solo ejercicio suyo por sesión (mejor en otro día que dos curls el mismo día)
-        if(SMALL.has(m) && t.steps.some(x => x.phase === 'main' && primaryOf(x.id) === m)) continue;
+        // Músculo pequeño: un solo ejercicio suyo por sesión (mejor en otro día que dos curls el mismo día); salvo
+        // gemelos, donde de pie (gastrocnemio) + sentado (sóleo) es la combinación habitual
+        const mine = t.steps.filter(x => x.phase === 'main' && primaryOf(x.id) === m);
+        const soleus = m === 'Gemelos' && mine.length === 1 && !SEATED_CALF.has(mine[0].id);
+        if(SMALL.has(m) && mine.length && !soleus) continue;
         const sets = Math.max(2, Math.min(3, Math.ceil(need)));
         const at = t.steps.map(s => s.phase).lastIndexOf('main') + 1;
         const ins = ex => { const steps = [...t.steps]; steps.splice(at, 0, newStep(ex, t, sets)); return steps; };
-        const ex = candidates(m, t).filter(e => okSecondary(v, e.id, sets)).slice(0, 8).find(e => fits(t, ins(e))); if(!ex) continue;
-        t.steps = ins(ex); changed = true; log.push(`Añadido ${ex.name} (${m} por debajo del objetivo)`); break;
+        const ex = candidates(m, t).filter(e => okSecondary(v, e.id, sets) && (!soleus || SEATED_CALF.has(e.id))).slice(0, 8).find(e => fits(t, ins(e))); if(!ex) continue;
+        t.steps = ins(ex); changed = true; log.push(`Añadido ${ex.name} (${m} por debajo del objetivo${soleus ? '; sentado para el sóleo' : ''})`); break;
       }
       if(changed) break;
     }
