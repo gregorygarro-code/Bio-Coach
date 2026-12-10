@@ -1,20 +1,20 @@
 // Panel del coach · un solo coach (rol 'coach' o 'admin', asignado en la consola de Firebase).
 // Expediente del cliente, programa (lo que usa la app del cliente), planes asignados,
 // valoración del estado físico y guía de nutrición.
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=87';
-import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL } from './exercises.js?v=87';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=88';
+import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL } from './exercises.js?v=88';
 import { EQUIPMENT_DETAIL, capsFromDetail, buildGuidedPlan, OBJECTIVES, DEFAULT_OBJECTIVE, POPULATIONS,
-         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL } from './exercises.js?v=87';
-import { injuriesToExclude } from './generator.js?v=87';
-import * as C from './coach_calc.js?v=87';
-import * as IQ from './intake.js?v=87';
-import * as PP from './proposal.js?v=87';
-import * as HB from './habits.js?v=87';
-import * as MN from './menu.js?v=87';
-import * as NV from './nutri_view.js?v=87';
-import * as A from './assess.js?v=87';
-import { mountJumpLab } from './jumplab_ui.js?v=87';
-import { buildFicha, fichaHTML } from './ficha.js?v=87';
+         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL } from './exercises.js?v=88';
+import { injuriesToExclude } from './generator.js?v=88';
+import * as C from './coach_calc.js?v=88';
+import * as IQ from './intake.js?v=88';
+import * as PP from './proposal.js?v=88';
+import * as HB from './habits.js?v=88';
+import * as MN from './menu.js?v=88';
+import * as NV from './nutri_view.js?v=88';
+import * as A from './assess.js?v=88';
+import { mountJumpLab } from './jumplab_ui.js?v=88';
+import { buildFicha, fichaHTML } from './ficha.js?v=88';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];

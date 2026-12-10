@@ -68,12 +68,12 @@
   }
   </script>
 
-  <link rel="stylesheet" href="css/styles.css?v=87" />
+  <link rel="stylesheet" href="css/styles.css?v=88" />
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=87" alt="Grego Personal Coach" width="160" height="50" />
+      <img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=88" alt="Grego Personal Coach" width="160" height="50" />
       <h1 class="sr-only">Grego Personal Coach</h1>
     </div>
     <a id="coach-panel-link" class="btn accent coach-panel-link" href="/trainer_dashboard" hidden>← Panel del coach</a>
@@ -555,7 +555,7 @@
     <section id="view-habitos" class="view">
       <!-- Modo arcade: el avatar gana XP con sueño, comida e hidratación -->
       <div id="arcade-card" class="card arcade-card" hidden>
-        <div class="row-between"><h2>Modo arcade</h2><button id="ar-toggle" type="button" class="link">Ocultar</button></div>
+        <div class="row-between ar-head"><h2>Modo arcade</h2><button id="ar-toggle" type="button" class="link">Ocultar</button></div>
         <div id="ar-body"></div>
         <div id="ar-levelup" class="ar-levelup" hidden></div>
       </div>
@@ -565,17 +565,20 @@
           <h2>Mi día</h2>
           <div class="hb-daynav"><button id="hb-prev" type="button" aria-label="Día anterior">‹</button><span id="hb-day">Hoy</span><button id="hb-next" type="button" aria-label="Día siguiente">›</button></div>
         </div>
-        <p class="muted small">Registra tu día en un minuto: pasos, sueño, agua, comida y cómo te sientes. Tu coach lo ve y te da feedback.</p>
         <div id="hb-feedback" class="hb-feedback"></div>
         <div id="hb-score" class="hb-score"></div>
         <div id="hb-rows" class="hb-rows"></div>
         <details id="hb-well" class="hb-well"><summary>¿Cómo te sientes hoy?</summary><div id="hb-wellbeing"></div></details>
         <p id="hb-save" class="muted small hb-save" role="status"></p>
-        <div class="hb-charts-head">
-          <h3>Cumplimiento de tus metas</h3>
-          <div id="hb-range" class="chips"><button type="button" class="chip on" data-r="7">7 días</button><button type="button" class="chip" data-r="30">30 días</button></div>
-        </div>
-        <div id="hb-charts" class="hb-charts"></div>
+        <!-- Gráficos plegados: se abren al tocarlos y se vuelven a plegar solos si no se miran en una semana -->
+        <details id="hb-more" class="hb-more" data-ui="hb-charts">
+          <summary><span class="hb-more-t">Mis gráficos</span><span id="hb-more-sum" class="hb-more-s"></span></summary>
+          <div class="hb-charts-head">
+            <h3>Cumplimiento de tus metas</h3>
+            <div id="hb-range" class="chips"><button type="button" class="chip on" data-r="7">7 días</button><button type="button" class="chip" data-r="30">30 días</button></div>
+          </div>
+          <div id="hb-charts" class="hb-charts"></div>
+        </details>
       </div>
 
     </section>
@@ -914,8 +917,8 @@
 
   <div id="loader" class="loader hidden"><div class="spinner"></div><p id="loader-msg">Cargando modelo de pose…</p></div>
 
-  <script src="js/config.js?v=87"></script>
-  <script type="module" src="js/app.js?v=87"></script>
+  <script src="js/config.js?v=88"></script>
+  <script type="module" src="js/app.js?v=88"></script>
 
 </body>
 </html>

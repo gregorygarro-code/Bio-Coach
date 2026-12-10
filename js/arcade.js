@@ -2,7 +2,7 @@
 // registra y cumple sueño, alimentación e hidratación. Además del día, sigue la semana y el mes con la lógica
 // del efecto compuesto (índice compuesto, misiones y multiplicador de constancia). Todo se calcula a partir de
 // los registros diarios que ya existen (no se guarda nada nuevo). Módulo sin estado global.
-import { ratio } from './habits.js?v=87';
+import { ratio } from './habits.js?v=88';
 
 const QUESTS = [
   { id: 'sleep',     label: 'Dormir',      stat: 'SUEÑO',  color: '#ff4d6d', goal: g => `${String(g.sleep).replace('.', ',')} h` },
@@ -175,43 +175,58 @@ export function moodOf(log, g){
 // ---------- Tarjeta ----------
 const bar = (r, color) => { const n = r == null ? 0 : Math.round(Math.min(1, r) * 10);
   return `<span class="ar-bar" style="--c:${color}">${Array.from({ length: 10 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`; };
-export function cardHTML(A, log, g){
+// XP que da cada misión (para mostrarla junto a su fila de registro): 10 por registrar + hasta 15 según la meta
+export const QUEST_IDS = QUESTS.map(q => q.id);
+export function questXP(id, log, g){
+  if(!QUEST_IDS.includes(id)) return null;
+  const r = ratio(id, log, g);
+  return { xp: r == null ? 0 : 10 + Math.round(15 * Math.min(1, r)), max: 25, met: r != null && r >= 1, logged: r != null };
+}
+// Tarjeta: arriba el avatar compacto (nivel, XP, hoy, semana, índice) para que el registro quede a la vista;
+// el progreso semanal y mensual, los logros y la explicación van plegados en «Ver progreso».
+export function cardHTML(A, log, g, opt = {}){
   const mood = moodOf(log, g);
-  const msg = { happy: '¡Combo perfecto! Tu personaje está a tope.', tired: 'Tu personaje tiene sueño: esta noche, a dormir a tu hora.',
-    thirsty: 'Tu personaje tiene sed: bebe un vaso de agua.', ok: A.today.logged ? 'Sigue así: completa tus misiones de hoy.' : 'Registra tus hábitos de hoy para ganar experiencia.' }[mood];
+  const msg = { happy: '¡Combo perfecto! Está a tope.', tired: 'Tiene sueño: hoy, a dormir a tu hora.',
+    thirsty: 'Tiene sed: bebe un vaso de agua.', ok: A.today.logged ? 'Sigue así: completa tus misiones.' : 'Registra tus misiones y gana XP.' }[mood];
+  const T = A.today, todayXP = T.xp + (T.weekBonus || 0) + (T.monthBonus || 0);
+  const extras = [T.combo && `combo +${T.combo}`, T.bonus && `racha +${T.bonus}`, T.mult > 1 && T.base && `constancia ${fx(T.mult)}`,
+    T.weekBonus && `¡misión semanal! +${T.weekBonus}`, T.monthBonus && `¡misión del mes! +${T.monthBonus}`].filter(Boolean);
+  const W = A.week, nBadges = A.badges.filter(b => b.ok).length;
   return `<div class="ar-screen">
-    <div class="ar-top"><span>NV ${A.level}</span><span>${A.tier.title.toUpperCase()}</span><span>🔥 ${A.streak}</span></div>
+    <div class="ar-top"><span>NV ${A.level}</span><span>${A.tier.title.toUpperCase()}</span><span title="Días seguidos registrando las tres misiones">🔥 ${A.streak}</span></div>
     <div class="ar-main">
-      <div class="ar-avatar ar-${mood}">${avatarSVG(A.level, mood)}<div class="ar-float" aria-hidden="true"></div></div>
+      <div class="ar-avatar ar-${mood}">${avatarSVG(A.level, mood, 5)}<div class="ar-float" aria-hidden="true"></div></div>
       <div class="ar-stats">
         ${QUESTS.map(q => `<div class="ar-stat"><b>${q.stat}</b>${bar(ratio(q.id, log, g), q.color)}</div>`).join('')}
         <div class="ar-xp"><b>XP</b><span class="ar-xpbar"><i style="width:${Math.round(A.into / A.span * 100)}%"></i></span><small>${A.into}/${A.span}</small></div>
-        <p class="ar-msg">${msg}</p>
       </div>
     </div>
-    <div class="ar-quests"><b class="ar-h">MISIONES DE HOY</b>
-      ${QUESTS.map(q => { const r = ratio(q.id, log, g), done = r != null && r >= 1;
-        return `<div class="ar-q${done ? ' done' : ''}"><span>${done ? '■' : '□'} ${q.label} ${q.goal(g)}</span><span>+${A.today.parts[q.id] || 0}/25</span></div>`; }).join('')}
-      <div class="ar-q${A.today.combo ? ' done' : ''}"><span>${A.today.combo ? '■' : '□'} Combo: las tres</span><span>+${A.today.combo}/20</span></div>
-      ${A.today.bonus ? `<div class="ar-q done"><span>■ Racha de ${A.today.streak} días</span><span>+${A.today.bonus}</span></div>` : ''}
-      ${A.today.mult > 1 ? `<div class="ar-q${A.today.base ? ' done' : ''}"><span>${A.today.base ? '■' : '□'} Constancia ${fx(A.today.mult)} (${A.week.chain - (A.week.done ? 1 : 0)} sem. seguidas)</span><span>+${A.today.xp - A.today.base}</span></div>` : ''}
-      ${A.today.weekBonus ? `<div class="ar-q done"><span>■ ¡Misión semanal cumplida!</span><span>+${A.today.weekBonus}</span></div>` : ''}
-      ${A.today.monthBonus ? `<div class="ar-q done"><span>■ ¡Misión del mes cumplida!</span><span>+${A.today.monthBonus}</span></div>` : ''}
+    <p class="ar-msg">${msg}</p>
+    <div class="ar-strip">
+      <div><small>HOY</small><b>+${todayXP} XP</b></div>
+      <div><small>SEMANA</small><b>${W.meta}/${WEEK_GOAL}${W.done ? ' ✓' : ''}</b><span class="ar-mini" aria-hidden="true">${W.cells.map(c => `<i class="ar-d c${c.lvl}${c.today ? ' now' : ''}${c.future ? ' fut' : ''}"></i>`).join('')}</span></div>
+      <div><small>ÍNDICE</small><b>${num(A.compound.index)}</b></div>
     </div>
-    ${compoundHTML(A.compound)}
-    <div class="ar-periods">${periodHTML('ESTA SEMANA', A.week, WEEK_GOAL, 'semana', 'Semana pasada')}${periodHTML(`ESTE MES · ${A.month.label.toUpperCase()}`, A.month, MONTH_GOAL, 'mes', 'Mes pasado')}</div>
-    <div class="ar-legend" aria-hidden="true"><span><i class="ar-d c0"></i>Sin registro</span><span><i class="ar-d c1"></i>&lt; 50 %</span><span><i class="ar-d c2"></i>50-79 %</span><span><i class="ar-d c3"></i>En meta (≥ 80 %)</span></div>
-    <div class="ar-badges"><b class="ar-h">LOGROS ${A.badges.filter(b => b.ok).length}/${A.badges.length}</b>
-      <div>${A.badges.map(b => `<span class="ar-badge${b.ok ? ' ok' : ''}" title="${b.name}${b.ok ? '' : ' (bloqueado)'}">${b.ok ? b.icon : '🔒'}</span>`).join('')}</div></div>
-    <p class="ar-foot">XP total ${A.total} · Nivel ${A.level + 1} en ${A.span - A.into} XP</p>
-    <details class="ar-how"><summary>¿Cómo funciona el efecto compuesto?</summary>
-      <p>Lo que haces cada día se acumula. Tu <b>índice</b> empieza en 100: cada día con las tres misiones cumplidas
-      suma un 1 % sobre lo que ya llevas, y cada día sin registrar resta un 1 % (cumplir a medias suma o resta menos).
-      Un 1 % parece poco, pero un año entero así multiplica tu índice ×37,8; y un año de descuidos lo deja en ×0,03.</p>
-      <p><b>Misión semanal:</b> ${WEEK_GOAL} días en meta de lunes a domingo (+${WEEK_BONUS} XP). <b>Misión del mes:</b>
-      ${MONTH_GOAL} días en meta (+${MONTH_BONUS} XP). Un día está en meta cuando cumples al menos el 80 % de las tres misiones.</p>
-      <p><b>Constancia:</b> cada semana seguida con la misión cumplida hace que la XP de la semana siguiente valga un
-      10 % más (×1,1, ×1,21, ×1,33… hasta ×2). Si una semana no la cumples, vuelve a ×1.</p>
+    ${extras.length ? `<p class="ar-extras">${extras.join(' · ')}</p>` : ''}
+    <details class="ar-more" data-ui="ar-progress"${opt.progressOpen ? ' open' : ''}>
+      <summary><span>VER PROGRESO</span><small>Semana, mes y logros ${nBadges}/${A.badges.length}</small></summary>
+      ${compoundHTML(A.compound)}
+      <div class="ar-periods">${periodHTML('ESTA SEMANA', A.week, WEEK_GOAL, 'semana', 'Semana pasada')}${periodHTML(`ESTE MES · ${A.month.label.toUpperCase()}`, A.month, MONTH_GOAL, 'mes', 'Mes pasado')}</div>
+      <div class="ar-legend" aria-hidden="true"><span><i class="ar-d c0"></i>Sin registro</span><span><i class="ar-d c1"></i>&lt; 50 %</span><span><i class="ar-d c2"></i>50-79 %</span><span><i class="ar-d c3"></i>En meta (≥ 80 %)</span></div>
+      <div class="ar-badges"><b class="ar-h">LOGROS ${nBadges}/${A.badges.length}</b>
+        <div>${A.badges.map(b => `<span class="ar-badge${b.ok ? ' ok' : ''}" title="${b.name}${b.ok ? '' : ' (bloqueado)'}">${b.ok ? b.icon : '🔒'}</span>`).join('')}</div></div>
+      <p class="ar-foot">XP total ${A.total} · Nivel ${A.level + 1} en ${A.span - A.into} XP</p>
+      <details class="ar-how"><summary>¿Cómo funciona?</summary>
+        <p>Cada misión registrada da XP: sueño, comida y agua (+25 cada una si llegas a la meta) y +20 si cumples las tres.</p>
+        <p>Lo que haces cada día se acumula. Tu <b>índice</b> empieza en 100: cada día con las tres misiones cumplidas
+        suma un 1 % sobre lo que ya llevas, y cada día sin registrar resta un 1 % (cumplir a medias suma o resta menos).
+        Un 1 % parece poco, pero un año entero así multiplica tu índice ×37,8; y un año de descuidos lo deja en ×0,03.</p>
+        <p><b>Misión semanal:</b> ${WEEK_GOAL} días en meta de lunes a domingo (+${WEEK_BONUS} XP). <b>Misión del mes:</b>
+        ${MONTH_GOAL} días en meta (+${MONTH_BONUS} XP). Un día está en meta cuando cumples al menos el 80 % de las tres misiones.</p>
+        <p><b>Constancia:</b> cada semana seguida con la misión cumplida hace que la XP de la semana siguiente valga un
+        10 % más (×1,1, ×1,21, ×1,33… hasta ×2). Si una semana no la cumples, vuelve a ×1.</p>
+      </details>
+      <button type="button" class="ar-off-btn" data-ar-off>Ocultar el modo arcade</button>
     </details>
   </div>`;
 }

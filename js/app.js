@@ -1,19 +1,19 @@
 // ===== FitCoach Casa · app principal =====
-import { REGION_LABEL, BLOCK_SIZE, INTRA_REST, clampRest, CARDIO_FINAL, CARDIO_HINT, cardioMinutes, pickCardio, MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=87';
-import { createDemoPlayer, resolveDemo } from './demos.js?v=87';
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=87';
-import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=87';
-import { createPoseLandmarker } from './pose.js?v=87';
-import * as generator from './generator.js?v=87';
-import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=87';
-import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=87';
-import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=87';
-import * as api from './api.js?v=87';
-import * as store from './storage.js?v=87';
-import * as HB from './habits.js?v=87';
-import * as AR from './arcade.js?v=87';
-import * as ML from './meals.js?v=87';
-import { TechniqueMonitor, signatureOf, MovementMatcher } from './biomech.js?v=87';
+import { REGION_LABEL, BLOCK_SIZE, INTRA_REST, clampRest, CARDIO_FINAL, CARDIO_HINT, cardioMinutes, pickCardio, MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=88';
+import { createDemoPlayer, resolveDemo } from './demos.js?v=88';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=88';
+import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=88';
+import { createPoseLandmarker } from './pose.js?v=88';
+import * as generator from './generator.js?v=88';
+import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=88';
+import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=88';
+import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=88';
+import * as api from './api.js?v=88';
+import * as store from './storage.js?v=88';
+import * as HB from './habits.js?v=88';
+import * as AR from './arcade.js?v=88';
+import * as ML from './meals.js?v=88';
+import { TechniqueMonitor, signatureOf, MovementMatcher } from './biomech.js?v=88';
 
 const $  = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -120,11 +120,11 @@ const webmOk=()=> document.createElement('video').canPlayType('video/webm; codec
   const fig=document.querySelector('.hero-figure'), reps=document.getElementById('hero-reps');
   if(!fig) return;
   const base='media/3d/squat';
-  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=87`, alt:'', className:'hero-3d' });
+  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=88`, alt:'', className:'hero-3d' });
   img.onload=()=>fig.replaceWith(img);
   if(settings.reduceMotion) return;
   // Descarga completa como blob (igual que en la previsualización) para que el service worker la cachee
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=87`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=88`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       const v=Object.assign(document.createElement('video'), { src:URL.createObjectURL(blob), muted:true, loop:true, autoplay:true, playsInline:true, className:'hero-3d' });
@@ -851,7 +851,7 @@ $('#gb-quit').addEventListener('click', ()=>{ if(setActive) endSet(false); guide
 let previewEx=null, previewDemo=null, previewToken=0, previewBlobUrl=null;
 // Demos 3D pregrabadas (visor-3d → media/3d/<id>.webm|mp4|jpg); index.json lista los ids disponibles.
 let video3d=null;
-const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=87')
+const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=88')
   .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(a=>new Set(a))
   .catch(()=>{ video3d=null; return new Set(); });   // sin memorizar el fallo: se reintenta en la siguiente demo
 
@@ -871,11 +871,11 @@ function renderPreviewVideo(ex){
 function renderPreview3d(box, ex, token){
   const base=`media/3d/${ex.id}`;
   const img=document.createElement('img');
-  img.className='demo-video'; img.src=`${base}.jpg?v=87`; img.alt=`Demostración 3D: ${ex.name}`;
+  img.className='demo-video'; img.src=`${base}.jpg?v=88`; img.alt=`Demostración 3D: ${ex.name}`;
   box.appendChild(img);                         // póster inmediato (y único fotograma con movimiento reducido)
   if(settings.reduceMotion) return;
   // Se descarga entero como blob: <video> pide rangos (206) que el service worker no puede cachear
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=87`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=88`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       if(token!==previewToken) return;
@@ -2225,26 +2225,42 @@ function habitDayLabel(k){
   if(k === store.dateKey(y)) return 'Ayer';
   return HB.parseKey(k).toLocaleDateString('es-ES',{ weekday:'short', day:'numeric', month:'short' });
 }
+// Registro con la menor fricción posible: primero las tres misiones del avatar (sueño, agua, comida), todo con
+// uno o dos toques (sin teclado salvo los pasos). Sueño y movilidad proponen el último valor (o la meta): un
+// toque lo confirma y − / + lo ajusta. La XP de cada misión se ve en su fila.
+const HB_STEP = { sleepH:{ d:0.5, max:14, unit:'h', goal:'sleep' }, mobilityMin:{ d:5, max:240, unit:'min', goal:'mobility' } };
+const fmtN = v => String(v).replace('.', ',');
+function habitSuggest(f){
+  for(let i = 1; i <= 7; i++){ const d = HB.parseKey(habitDay); d.setDate(d.getDate() - i); const v = habitLogs[store.dateKey(d)]?.[f]; if(typeof v === 'number' && v > 0) return v; }
+  return habitGoals()[HB_STEP[f].goal];
+}
 function habitRowsHTML(){
-  const g = habitGoals(), k = habitDay, L = habitLogs[k] || {}, ctx = habitCtx(k);
-  const val = v => v == null ? '' : String(v);
+  const g = habitGoals(), k = habitDay, L = habitLogs[k] || {}, ctx = habitCtx(k), xpOn = !arcadeOff();
   const chips = (field, min, max, cur) => Array.from({length:max-min+1},(_,i)=>min+i)
-    .map(n=>`<button type="button" class="chip${cur===n?' on':''}" data-set="${field}" data-v="${n}">${n}</button>`).join('');
-  const row = (id, ctrl, sub='') => `<div class="hb-row" data-row="${id}">
-      <div><span class="hb-name">${escHTML(HB.HABITS.find(h=>h.id===id).label)}</span><span class="hb-val" data-val="${id}">${escHTML(HB.valueText(id, L, g))}</span>${sub ? `<span class="hb-sub">${escHTML(sub)}</span>` : ''}</div>
+    .map(n=>`<button type="button" class="chip${cur===n?' on':''}" data-set="${field}" data-v="${n}" aria-pressed="${cur===n}">${n}</button>`).join('');
+  const stepper = (f, label) => { const S = HB_STEP[f], v = L[f], has = typeof v === 'number', sv = has ? v : habitSuggest(f);
+    return `<button type="button" class="hb-btn hb-step" data-step="${f}" data-d="-${S.d}" aria-label="${label}: ${fmtN(S.d)} ${S.unit} menos">−</button>`
+      + `<button type="button" class="hb-btn hb-fill${has ? ' on' : ''}" data-fill="${f}" data-v="${sv}" aria-pressed="${has}" aria-label="${has ? `${label}: ${fmtN(v)} ${S.unit}. Toca para borrar` : `Registrar ${fmtN(sv)} ${S.unit}`}">${fmtN(sv)} ${S.unit}</button>`
+      + `<button type="button" class="hb-btn hb-step" data-step="${f}" data-d="${S.d}" aria-label="${label}: ${fmtN(S.d)} ${S.unit} más">+</button>`; };
+  const xp = id => { const q = xpOn && AR.questXP(id, L, g); if(!q) return '';
+    return `<span class="hb-xp${q.met ? ' met' : q.logged ? ' part' : ''}" title="${q.logged ? 'XP ganada' : 'XP que puedes ganar'}">${q.met ? '✓ ' : ''}+${q.logged ? q.xp : q.max} XP</span>`; };
+  const row = (id, ctrl, sub='') => { const r = id === 'training' ? null : HB.ratio(id, L, g, ctx);
+    return `<div class="hb-row hb-log" data-row="${id}">
+      <div class="hb-head"><span class="hb-name">${escHTML(HB.HABITS.find(h=>h.id===id).label)}</span>${xp(id)}<span class="hb-val" data-val="${id}">${escHTML(HB.valueText(id, L, g))}</span></div>
       <div class="hb-ctrl">${ctrl}</div>
-      <div class="hb-meterline" data-meter="${id}">${HB.meterHTML(id, L, g, ctx)}</div></div>`;
+      ${sub ? `<span class="hb-sub">${escHTML(sub)}</span>` : ''}
+      <div class="hb-meterline" data-meter="${id}"${r == null ? ' hidden' : ''}>${HB.meterHTML(id, L, g, ctx)}</div></div>`; };
   const trainedTxt = ctx.auto ? 'Registrado por la app' : L.trained ? 'Entrené' : 'Marcar como hecho';
+  const tapHint = f => typeof L[f] === 'number' ? '' : 'toca el valor para confirmarlo';
   return [
-    row('steps', `<input type="number" inputmode="numeric" min="0" step="500" data-field="steps" value="${val(L.steps)}" placeholder="pasos" aria-label="Pasos" />`,
+    row('sleep', stepper('sleepH', 'Sueño'), ['Anoche', tapHint('sleepH')].filter(Boolean).join(' · ')),
+    row('water', `<button type="button" class="hb-btn" data-water="-250" aria-label="Quitar 250 ml">−</button><button type="button" class="hb-btn" data-water="250">+250 ml</button><button type="button" class="hb-btn" data-water="500">+500 ml</button>`),
+    row('nutrition', chips('nutrition', 1, 5, L.nutrition), '1 = nada · 5 = totalmente según tu guía'),
+    row('steps', `<input type="number" inputmode="numeric" min="0" step="500" data-field="steps" value="${L.steps == null ? '' : L.steps}" placeholder="pasos" aria-label="Pasos" />`,
         'Del reloj o del teléfono'),
     row('training', `<button type="button" class="chip${(L.trained||ctx.auto)?' on':''}" data-toggle="trained" ${ctx.auto?'disabled':''}>${escHTML(trainedTxt)}</button>`,
         ctx.scheduled ? 'Tienes una sesión programada' : 'Día de descanso: si entrenas, márcalo'),
-    row('sleep', `<input type="number" inputmode="decimal" min="0" max="14" step="0.5" data-field="sleepH" value="${val(L.sleepH)}" placeholder="horas" aria-label="Horas de sueño" />`,
-        'Horas dormidas anoche'),
-    row('water', `<button type="button" class="hb-btn" data-water="-250" aria-label="Quitar 250 ml">−</button><button type="button" class="hb-btn" data-water="250">+250 ml</button><button type="button" class="hb-btn" data-water="500">+500 ml</button>`),
-    row('nutrition', chips('nutrition', 1, 5, L.nutrition), '1 = nada · 5 = totalmente según tu guía'),
-    row('mobility', `<input type="number" inputmode="numeric" min="0" step="5" data-field="mobilityMin" value="${val(L.mobilityMin)}" placeholder="min" aria-label="Minutos de movilidad" /><button type="button" class="hb-btn" data-add="mobilityMin" data-v="5">+5</button>`),
+    row('mobility', stepper('mobilityMin', 'Movilidad'), tapHint('mobilityMin').replace(/^t/, 'T')),
   ].join('');
 }
 function habitWellHTML(){
@@ -2263,13 +2279,16 @@ function refreshHabitStatus(){
   const g = habitGoals(), k = habitDay, L = habitLogs[k] || {}, ctx = habitCtx(k);
   const d = HB.dayScore(habitLogs[k], g, ctx);
   $('#hb-score').innerHTML = d.pct == null
-    ? `<p class="hb-empty">${habitDay === store.dateKey(new Date()) ? 'Aún no has registrado nada hoy. Empieza por lo que ya sabes: pasos, sueño o agua.' : 'Sin registro este día. Puedes completarlo ahora.'}</p>`
-    : `<b>${d.met} de ${d.total}</b><span>hábitos cumplidos · ${d.pct} % del día</span>`;
+    ? `<p class="hb-empty">${habitDay === store.dateKey(new Date()) ? 'Nada registrado aún hoy · tu coach lo verá.' : 'Sin registro este día. Puedes completarlo ahora.'}</p>`
+    : `<b>${d.met}/${d.total}</b><span>hábitos cumplidos · ${d.pct} % del día</span>`;
   HB.HABITS.forEach(h=>{
     const v = document.querySelector(`[data-val="${h.id}"]`); if(v) v.textContent = HB.valueText(h.id, L, g);
-    const m = document.querySelector(`[data-meter="${h.id}"]`); if(m) m.innerHTML = HB.meterHTML(h.id, L, g, ctx);
+    const m = document.querySelector(`[data-meter="${h.id}"]`);
+    if(m){ m.hidden = h.id === 'training' || HB.ratio(h.id, L, g, ctx) == null; m.innerHTML = HB.meterHTML(h.id, L, g, ctx); }
   });
-  renderHabitCharts();
+  const S7 = HB.series(habitLogs, g, 7, habitCtx);
+  $('#hb-more-sum').textContent = S7.avg != null ? `Últimos 7 días: ${S7.avg} % de cumplimiento · ${S7.logged} de 7 días registrados` : 'Aparecerán cuando registres algunos días';
+  if($('#hb-more').open) renderHabitCharts();
   renderArcade();
 }
 // ---------- Modo arcade ----------
@@ -2283,7 +2302,7 @@ function renderArcade(){
   $('#ar-body').hidden = off; card.classList.toggle('ar-off', off);
   const g = habitGoals(), today = store.dateKey(new Date());
   const A = AR.compute(habitLogs, g, today);
-  if(!off) $('#ar-body').innerHTML = AR.cardHTML(A, habitLogs[today] || {}, g);
+  if(!off){ $('#ar-body').innerHTML = AR.cardHTML(A, habitLogs[today] || {}, g, { progressOpen: uiOpen('ar-progress') }); watchUse($('#ar-body .ar-more')); }
   // Al registrar: «+N XP», moneda y, si sube de nivel, fanfarria
   if(arcadeAction && arcadeLast && A.total > arcadeLast.total && !off){
     const f = $('#ar-body .ar-float'); if(f){ f.textContent = `+${A.total - arcadeLast.total} XP`; f.classList.add('go'); }
@@ -2294,7 +2313,24 @@ function renderArcade(){
   }
   arcadeAction = false; arcadeLast = { total: A.total, level: A.level };
 }
-$('#ar-toggle')?.addEventListener('click', ()=>{ try{ localStorage.setItem('gp.arcade.off', arcadeOff() ? '0' : '1'); }catch{} renderArcade(); });
+const arcadeSwitch = ()=>{ try{ localStorage.setItem('gp.arcade.off', arcadeOff() ? '0' : '1'); }catch{} renderHabits(); };
+$('#ar-toggle')?.addEventListener('click', arcadeSwitch);
+$('#arcade-card')?.addEventListener('click', e=>{ if(e.target.closest('[data-ar-off]')) arcadeSwitch(); });
+// ---------- Secciones plegables que se adaptan al uso ----------
+// Los gráficos y el progreso del avatar empiezan plegados. Si el cliente los abre, siguen abiertos mientras los
+// mire; si pasa una semana sin abrirlos ni mirarlos (≥ 2 s en pantalla), se vuelven a plegar solos.
+const UI_TTL = 7 * 864e5;
+function uiOpen(id){ try{ const v = JSON.parse(localStorage.getItem('gp.ui.' + id)); return !!(v && v.open && Date.now() - v.t < UI_TTL); }catch{ return false; } }
+function uiMark(id, open){ try{ localStorage.setItem('gp.ui.' + id, JSON.stringify({ open, t: Date.now() })); }catch{} }
+const uiTimers = new Map(); let uiWatched = null;
+const uiIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(en => {
+  const d = en.target; clearTimeout(uiTimers.get(d));
+  if(en.isIntersecting && d.open) uiTimers.set(d, setTimeout(() => { if(d.isConnected && d.open) uiMark(d.dataset.ui, true); }, 2000));
+}), { threshold: 0.3 }) : null;
+function watchUse(d){ if(!uiIO || !d) return; if(uiWatched && uiWatched !== d) uiIO.unobserve(uiWatched); uiWatched = d; uiIO.observe(d); }
+document.addEventListener('click', e=>{ const s = e.target.closest('details[data-ui] > summary'); if(s) uiMark(s.parentElement.dataset.ui, !s.parentElement.open); });
+$('#hb-more')?.addEventListener('toggle', ()=>{ if($('#hb-more').open) renderHabitCharts(); });
+if($('#hb-more')){ $('#hb-more').open = uiOpen('hb-charts'); uiIO?.observe($('#hb-more')); }
 function renderHabitCharts(){
   const g = habitGoals();
   const S = HB.series(habitLogs, g, habitRange, habitCtx);
@@ -2333,7 +2369,7 @@ document.addEventListener('click', e=>{ if(!e.target.closest('[data-goto-habits]
   document.querySelector('button[data-view="habitos"]')?.click(); });
 $('#hb-prev')?.addEventListener('click', ()=>shiftHabitDay(-1));
 $('#hb-next')?.addEventListener('click', ()=>shiftHabitDay(1));
-$('#hb-range')?.addEventListener('click', e=>{ const c = e.target.closest('[data-r]'); if(!c) return; habitRange = +c.dataset.r; renderHabitCharts(); });
+$('#hb-range')?.addEventListener('click', e=>{ const c = e.target.closest('[data-r]'); if(!c) return; habitRange = +c.dataset.r; uiMark('hb-charts', true); renderHabitCharts(); });
 $('#habits-card')?.addEventListener('input', e=>{
   const el = e.target.closest('[data-field]'); if(!el) return;
   const L = habitLog(); L[el.dataset.field] = el.dataset.text ? el.value : habitNum(el.value);
@@ -2346,6 +2382,9 @@ $('#habits-card')?.addEventListener('click', e=>{
   else if(e.target.closest('[data-toggle]')){ L.trained = !L.trained; }
   else if(e.target.closest('[data-water]')){ L.waterMl = Math.max(0, (L.waterMl || 0) + +e.target.closest('[data-water]').dataset.water); }
   else if(e.target.closest('[data-add]')){ const b = e.target.closest('[data-add]'); L[b.dataset.add] = (L[b.dataset.add] || 0) + +b.dataset.v; }
+  else if(e.target.closest('[data-fill]')){ const b = e.target.closest('[data-fill]'), f = b.dataset.fill; L[f] = typeof L[f] === 'number' ? null : +b.dataset.v; }
+  else if(e.target.closest('[data-step]')){ const b = e.target.closest('[data-step]'), f = b.dataset.step, S = HB_STEP[f];
+    const cur = typeof L[f] === 'number' ? L[f] : habitSuggest(f); L[f] = Math.max(0, Math.min(S.max, Math.round((cur + +b.dataset.d) * 10) / 10)); }
   else return;
   const open = $('#hb-well').open;
   arcadeAction = true; renderHabits(); $('#hb-well').open = open;

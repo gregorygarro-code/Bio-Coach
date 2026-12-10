@@ -66,3 +66,17 @@ test('la tarjeta se genera sin valores vacíos en todos los casos', () => {
     assert.match(html, /EFECTO COMPUESTO/); assert.match(html, /ESTA SEMANA/); assert.match(html, /ESTE MES/);
   }
 });
+
+test('XP por misión junto a cada fila: potencial, parcial y cumplida', () => {
+  assert.deepEqual(AR.questXP('sleep', {}, g), { xp: 0, max: 25, met: false, logged: false });
+  assert.equal(AR.questXP('sleep', { sleepH: 6 }, g).xp, 10 + Math.round(15 * 6 / 7.5));
+  assert.equal(AR.questXP('water', { waterMl: 2500 }, g).met, true);
+  assert.equal(AR.questXP('steps', { steps: 9000 }, g), null);   // los pasos no son misión del avatar
+});
+
+test('el progreso del avatar va plegado salvo que el cliente lo tenga abierto', () => {
+  const logs = logsFor('PPP', '2026-12-09'), A = AR.compute(logs, g, '2026-12-09');
+  assert.match(AR.cardHTML(A, logs['2026-12-09'], g), /<details class="ar-more" data-ui="ar-progress">/);
+  assert.match(AR.cardHTML(A, logs['2026-12-09'], g, { progressOpen: true }), /<details class="ar-more" data-ui="ar-progress" open>/);
+  assert.match(AR.cardHTML(A, logs['2026-12-09'], g), /data-ar-off/);
+});

@@ -1,5 +1,23 @@
 # Registro de cambios — FitCoach Casa
 
+## Hábitos: registrar primero, avatar protagonista y gráficos plegados (v88)
+Antes, en el móvil había que bajar 2,5 pantallas (la tarjeta del avatar medía 1.682 px) para empezar a
+registrar, y la misma información aparecía dos veces (misiones del avatar y filas de registro; dos juegos de
+barras). Ahora:
+- **El avatar es una tarjeta compacta arriba** (346 px): nivel, XP, sueño/comida/agua, y tres cifras: XP de hoy,
+  misión semanal con sus 7 días e índice compuesto. Reacciona en vivo a cada registro. El detalle (índice,
+  semana, mes, logros y «¿Cómo funciona?») va plegado en «Ver progreso».
+- **El registro queda justo debajo**, con las tres misiones primero (sueño, agua, comida) y su XP en la fila
+  («+25 XP» → «✓ +25 XP»). La lista «Misiones de hoy» del avatar desaparece porque repetía estas filas.
+- **Menos toques y sin teclado:** sueño y movilidad proponen el último valor registrado (o la meta): un toque lo
+  confirma y − / + lo ajusta (antes había que escribir el número). Agua y comida siguen con un toque. Solo los
+  pasos usan teclado. En el móvil los controles van debajo del nombre, a todo el ancho; textos más cortos.
+- **Gráficos plegados con resumen** («Últimos 7 días: 73 % · 6 de 7 días registrados»); solo se dibujan al abrirlos.
+- **Se pliegan solos si no se usan:** «Mis gráficos» y «Ver progreso» empiezan plegados; si el cliente los abre,
+  siguen abiertos mientras los mire, y si pasa una semana sin abrirlos ni verlos en pantalla, se vuelven a plegar.
+- «Ocultar el modo arcade» pasa al final de «Ver progreso» (con el modo oculto, también desaparece la XP de las filas).
+- La página de Hábitos pasa de 3.947 px a 1.735 px en el móvil.
+
 ## Modo arcade: progreso semanal y mensual con efecto compuesto (v87)
 Antes el avatar solo medía el día (misiones de hoy, racha y XP total). Ahora sigue también la semana y el mes,
 con la idea del efecto compuesto: pequeñas acciones diarias, mantenidas, se multiplican; y los descuidos también.
