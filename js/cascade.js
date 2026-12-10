@@ -8,9 +8,9 @@
 //   6 Adherencia     gustos, rechazos, confianza, reacción ante fallos → formatos y primer bloque fácil
 // Determinista y sin IA: los mismos datos dan siempre el mismo plan (se prueba en tests/cascade.test.mjs).
 // Módulo puro, sin DOM ni Firebase.
-import { OBJECTIVES, populationRules, EXERCISES } from './exercises.js?v=94';
-import { sportProfile, guessSport, QUALITY_LABEL } from './sports.js?v=94';
-import { TESTS, rateTest } from './assess.js?v=94';
+import { OBJECTIVES, populationRules, EXERCISES } from './exercises.js?v=95';
+import { sportProfile, guessSport, QUALITY_LABEL } from './sports.js?v=95';
+import { TESTS, rateTest } from './assess.js?v=95';
 
 // ---------- Modos: cómo se organiza el plan en el tiempo ----------
 export const MODES = {

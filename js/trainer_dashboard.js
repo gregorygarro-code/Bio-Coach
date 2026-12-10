@@ -1,23 +1,23 @@
 // Panel del coach · un solo coach (rol 'coach' o 'admin', asignado en la consola de Firebase).
 // Expediente del cliente, programa (lo que usa la app del cliente), planes asignados,
 // valoración del estado físico y guía de nutrición.
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=94';
-import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL } from './exercises.js?v=94';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=95';
+import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL } from './exercises.js?v=95';
 import { EQUIPMENT_DETAIL, capsFromDetail, buildGuidedPlan, OBJECTIVES, DEFAULT_OBJECTIVE, POPULATIONS,
-         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL, EXERCISES, stepDose, METHODS } from './exercises.js?v=94';
-import * as V from './volume.js?v=94';
-import { injuriesToExclude } from './generator.js?v=94';
-import * as C from './coach_calc.js?v=94';
-import * as IQ from './intake.js?v=94';
-import * as PP from './proposal.js?v=94';
-import * as HB from './habits.js?v=94';
-import * as MN from './menu.js?v=94';
-import * as NV from './nutri_view.js?v=94';
-import * as A from './assess.js?v=94';
-import { mountJumpLab } from './jumplab_ui.js?v=94';
-import { buildFicha, fichaHTML } from './ficha.js?v=94';
-import * as CS from './cascade.js?v=94';
-import { SPORTS, FAMILIES, SPORT_ORDER } from './sports.js?v=94';
+         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL, EXERCISES, stepDose, METHODS } from './exercises.js?v=95';
+import * as V from './volume.js?v=95';
+import { injuriesToExclude } from './generator.js?v=95';
+import * as C from './coach_calc.js?v=95';
+import * as IQ from './intake.js?v=95';
+import * as PP from './proposal.js?v=95';
+import * as HB from './habits.js?v=95';
+import * as MN from './menu.js?v=95';
+import * as NV from './nutri_view.js?v=95';
+import * as A from './assess.js?v=95';
+import { mountJumpLab } from './jumplab_ui.js?v=95';
+import { buildFicha, fichaHTML } from './ficha.js?v=95';
+import * as CS from './cascade.js?v=95';
+import { SPORTS, FAMILIES, SPORT_ORDER } from './sports.js?v=95';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -71,7 +71,7 @@ const EQUIP_PRESETS = {
   none:  ['yoga_mat'],
   home:  ['yoga_mat','dumbbells','bands'],
   condo: ['yoga_mat','dumbbells','bench','multigym','cable_station','treadmill','bike'],
-  full:  ['yoga_mat','dumbbells','kettlebell','bands','bench','squat_rack','barbell','plates','pullup_bar','landmine','multigym','cable_station','smith','leg_press','gym_machines','dip_station','hyper_bench','ab_wheel','plyo_box','treadmill','bike','elliptical','rower'],
+  full:  ['yoga_mat','dumbbells','kettlebell','bands','trx','bench','squat_rack','barbell','plates','pullup_bar','landmine','multigym','cable_station','smith','leg_press','gym_machines','dip_station','hyper_bench','ab_wheel','plyo_box','treadmill','bike','elliptical','rower'],
 };
 const LIKES = [
   ['fuerza','Fuerza / pesas'], ['funcional','Entrenamiento funcional'], ['crossfit','Crossfitness / WOD'],

@@ -1,6 +1,6 @@
 // ===== Biblioteca de ejercicios + motor biomecánico =====
-import { LM, angle, angleFromVertical, midpoint, vis, clamp, X } from './utils.js?v=94';
-import { sportProfile } from './sports.js?v=94';
+import { LM, angle, angleFromVertical, midpoint, vis, clamp, X } from './utils.js?v=95';
+import { sportProfile } from './sports.js?v=95';
 
 // --- helpers de ángulos sobre landmarks ---
 function tri(lm, a, b, c){
@@ -199,6 +199,7 @@ export const EQUIPMENT_DETAIL = [
   { id:'dumbbells',  label:'Mancuernas',           ic:'🏋️', caps:['dumbbell'], weight:true, unit:'lb', wl:'Pesos disponibles (lb)', ph:'ej. 10, 15, 20, 25' },
   { id:'kettlebell', label:'Kettlebell',           ic:'🔔', caps:['dumbbell'], weight:true, unit:'lb', wl:'Pesos (lb)', ph:'ej. 25, 35, 45' },
   { id:'bands',      label:'Bandas elásticas',     ic:'🎗️', caps:['band'], weight:true, wl:'Resistencias', ph:'ej. media, fuerte' },
+  { id:'trx',        label:'TRX / suspensión',     ic:'🪢', caps:['trx'] },
   { id:'med_ball',   label:'Balón medicinal',      ic:'⚽', caps:['dumbbell'], weight:true, unit:'lb', wl:'Peso (lb)', ph:'ej. 10' },
   { id:'plyo_box',   label:'Cajón pliométrico',    ic:'📦', caps:['box'] },
   { id:'bench',      label:'Banca',                ic:'🛋️', caps:['bar','dumbbell'] },
@@ -909,7 +910,7 @@ const ENDURANCE = [
     rep:{ measure:knee, effort:'low', effortThresh:100, resetThresh:160 }, gauges:[{label:'Rodilla', get:knee, min:60, max:175}],
     cues:['Barra en la clavícula, codos altos','Tronco vertical','Baja profundo','Empuja desde el talón'] },
   { id:'trx_row', name:'Remo en TRX', emoji:'🎗️', group:'upper', category:'fuerza', objetivo:'endurance', bilateral:false,
-    equipment:['band'], muscles:'Espalda · bíceps · core', view:'De lado, cuerpo entero',
+    equipment:['trx'], muscles:'Espalda · bíceps · core', view:'De lado, cuerpo entero',
     rep:{ measure:elbow, effort:'low', effortThresh:75, resetThresh:155 }, gauges:[{label:'Codo', get:elbow, min:40, max:175}],
     cues:['Cuerpo recto en tensión','Lleva el pecho a las manos','Aprieta la escápula','Baja controlando'] },
   { id:'kb_swing_end', name:'Kettlebell Swing', emoji:'🔔', group:'full', category:'fuerza', objetivo:'endurance', bilateral:false,
@@ -925,7 +926,7 @@ const ENDURANCE = [
     rep:{ measure:bodyLineAngle, effort:'high', effortThresh:176, resetThresh:168 }, gauges:[{label:'Cuerpo', get:bodyLineAngle, min:150, max:185}],
     cues:['Apoyo firme, brazos extendidos','Deja caer los hombros (depresión)','Empuja hacia arriba con las escápulas','Codos siempre rectos'] },
   { id:'trx_squat', name:'Sentadilla en TRX', emoji:'🎗️', group:'lower', category:'fuerza', objetivo:'endurance', bilateral:false,
-    equipment:['band'], muscles:'Cuádriceps · glúteo (asistida)', view:'De frente, cuerpo entero',
+    equipment:['trx'], muscles:'Cuádriceps · glúteo (asistida)', view:'De frente, cuerpo entero',
     rep:{ measure:knee, effort:'low', effortThresh:100, resetThresh:160 }, gauges:[{label:'Rodilla', get:knee, min:60, max:175}],
     cues:['Sujeta las cintas en tensión','Baja profundo con el pecho alto','Talones apoyados','Sube apretando el glúteo'] },
   { id:'single_leg_dl', name:'Peso Muerto a 1 Pierna', emoji:'🦩', group:'lower', category:'fuerza', objetivo:'endurance', bilateral:true,
@@ -1848,6 +1849,8 @@ export function exerciseDosing(ex, level){
   if(ex.guia){
     let [lo, hi] = ex.guia;
     if(level === 'principiante' && lo < 8){ lo = 8; hi = Math.max(hi, 12); }
+    // Fuera de los bloques de fuerza máxima (que fijan sus 3-6 en blockDose), nunca por debajo de 6 repeticiones
+    if(lo < 6){ lo = 6; hi = Math.max(hi, lo + 2); }
     d.reps = [lo, hi];
   }
   return d;
@@ -2202,10 +2205,10 @@ export const POPULATIONS = {
   adolescente:  { label:'Adolescente', rirPlus:1,
     note:'Técnica antes que carga; sin máximos ni fallo. Variedad de patrones.' },
   embarazo:     { label:'Embarazo', lowImpact:true, rirPlus:1, maxZone:'base', minRir:2,
-    exclude:[...FLEXION_CORE,...SUPINE,'superman','cobra','plank','plank_static','plank_dynamic','mountain_climber','sentadilla_trasera','peso_muerto_convencional','buenos_dias','nordic_curl','landmine_rotation'],
+    exclude:[...FLEXION_CORE,...SUPINE,'superman','cobra','plank','plank_static','plank_dynamic','mountain_climber','sentadilla_trasera','peso_muerto_convencional','buenos_dias','nordic_curl','landmine_rotation','hollow_hold','rueda_abdominal','renegade_row'],
     note:'Requiere autorización médica. Sin fallo ni apnea (Valsalva), sin impacto y evita estar boca arriba mucho tiempo desde el segundo trimestre.' },
   posparto:     { label:'Posparto', lowImpact:true, rirPlus:1, maxZone:'base',
-    exclude:[...FLEXION_CORE,'mountain_climber','plank_dynamic'],
+    exclude:[...FLEXION_CORE,'mountain_climber','plank_dynamic','hollow_hold','rueda_abdominal'],
     note:'Con alta médica. Reintroduce el core desde la respiración y el suelo pélvico; valora diástasis antes de cargar.' },
   hipertension: { label:'Hipertensión', rirPlus:1, minRir:2, longRest:true, exclude:['pushup_decline','pike_pushup'],   // cabeza por debajo del corazón
     note:'Evita el fallo y la apnea (Valsalva). Mide la presión antes de entrenar; no entrenes si está descontrolada.' },
@@ -2219,7 +2222,7 @@ export const POPULATIONS = {
     note:'Prioriza la fuerza con cargas progresivas (salud ósea y masa muscular) y algo de impacto controlado si no hay osteoporosis. Cuida hidratación y descanso.' },
   ciclo:        { label:'Mujer · ajuste al ciclo menstrual', rirPlus:0,
     note:'Fase folicular: buen momento para progresar cargas. Fase lútea tardía y menstruación: si hay fatiga, dolor o mal descanso, deja 1 repetición más en reserva y alarga el descanso.' },
-  lumbalgia:    { label:'Dolor lumbar', rirPlus:1, exclude:['crunch','crunch_peso','leg_raise','russian_twists_disco','side_bends','buenos_dias','peso_muerto_convencional','sentadilla_trasera','remo_pendlay','landmine_rotation'],
+  lumbalgia:    { label:'Dolor lumbar', rirPlus:1, exclude:['crunch','crunch_peso','leg_raise','russian_twists_disco','side_bends','buenos_dias','peso_muerto_convencional','sentadilla_trasera','remo_pendlay','landmine_rotation','hollow_hold','rueda_abdominal'],
     note:'Core por funciones (anti-extensión, anti-rotación). Sin dolor durante ni después; deriva si hay síntomas neurológicos.' },
   higado_graso: { label:'Hígado graso (MASLD)', rirPlus:0, cardioPlus:true,
     note:'Suma cardio y fuerza: 150-300 min/semana de cardio moderado y fuerza 2-3 días (la fuerza reduce la grasa del hígado aunque no baje el peso). Sin alcohol y pérdida de peso gradual (0,5-1 kg/semana).' },
@@ -2236,6 +2239,7 @@ export const POPULATIONS = {
   asma:         { label:'Asma', rirPlus:0,
     note:'Inhalador de rescate a mano y calentamiento progresivo de 10-15 min. Intervalos intensos con cuidado y en ambiente templado; detén ante silbidos o falta de aire.' },
   cardiopatia:  { label:'Cardiopatía o evento cardíaco previo', lowImpact:true, rirPlus:1, minRir:2, longRest:true, maxZone:'base', noIntervals:true, cardioPlus:true,
+    exclude:['pushup_decline','pike_pushup'],   // cabeza por debajo del corazón (como en hipertensión)
     note:'Solo con alta médica (idealmente tras rehabilitación cardíaca). Sin fallo ni apnea; intensidad moderada (puede hablar mientras se ejercita). Detén ante dolor en el pecho, mareo o palpitaciones.' },
 };
 const ZONE_ORDER = ['mantenimiento','base','progreso'];
@@ -2355,7 +2359,7 @@ export const CARDIO_HINT = 'Ritmo suave y constante: puedes hablar en frases (zo
 // Minutos del cardio final según la duración de la sesión (y más largo si la condición lo pide)
 // Cardio final suave: corto por defecto (la sesión prioriza la fuerza; el volumen aeróbico semanal se completa
 // fuera de la sesión). Con condiciones que lo requieren (hígado graso, cardiopatía…), más largo.
-export const cardioMinutes = (minutes, plus) => plus ? (minutes >= 75 ? 20 : minutes >= 60 ? 15 : minutes >= 45 ? 10 : 7) : (minutes >= 75 ? 10 : minutes >= 60 ? 8 : minutes >= 45 ? 6 : 4);
+export const cardioMinutes = (minutes, plus) => plus ? (minutes >= 75 ? 20 : minutes >= 60 ? 15 : minutes >= 45 ? 10 : 5) : (minutes >= 75 ? 10 : minutes >= 60 ? 8 : minutes >= 45 ? 6 : 4);
 // Ejercicio del cardio final: la modalidad pedida (o la primera máquina disponible en «auto»); caminata si no hay
 export function pickCardio(kind, equip, exclude = new Set()){
   const ok = id => { const e = getExercise(id); return e && !exclude.has(id) && e.equipment.some(k => equip.has(k)) ? e : null; };
@@ -2367,8 +2371,10 @@ const METCON_GEAR_OK = e => !e.equipment.every(k=>['bar','smith','leg_press','ma
 const WOD_REGRESSION = new Set(['chair_squat','wall_pushup','marching','crunch','bicycle','seated_knee']);
 const byPriority = list => [...shuffle(list.filter(e=>!WOD_REGRESSION.has(e.id))), ...shuffle(list.filter(e=>WOD_REGRESSION.has(e.id)))];
 // over: { work, rest, intervals, label } — intervalos con la relación esfuerzo-pausa del deporte (prefer: sus ejercicios)
-function buildConditioning(kind, equip, exclude, age, mk, used=new Set(), minutes=45, over=null, prefer=[]){
+function buildConditioning(kind, equip, exclude, age, mk, used=new Set(), minutes=45, over=null, prefer=[], level='intermedio'){
   if(!FINISHERS[kind]) return [];
+  // Principiantes: sin saltos (pliometría) si hay al menos 3 alternativas
+  const soft = list => level === 'principiante' && list.filter(e => !e.explosive).length >= 3 ? list.filter(e => !e.explosive) : list;
   const has = e => !e.dup && !e.steadyOnly && !exclude.has(e.id) && !used.has(e.id) && e.equipment.some(k=>equip.has(k)) && !(age>=60 && e.explosive) && !e.bilateral;
   const size = minutes <= 30 ? 0 : minutes <= 45 ? 1 : 2;   // escala la duración al tiempo de sesión
   const label = over && over.label || FINISHERS[kind].label;
@@ -2382,7 +2388,7 @@ function buildConditioning(kind, equip, exclude, age, mk, used=new Set(), minute
     const f = over ? { work:over.work, rest:over.rest, intervals:Math.max(4, Math.round(over.intervals * [0.67, 1, 1.33][size])) }
       : kind==='tabata' ? { work:20, rest:10, intervals:8 } : { work:30, rest:30, intervals:6 };
     // Bloque funcional: ejercicios funcionales/WOD alternos (las máquinas de cardio van al cardio final)
-    const base = EXERCISES.filter(e=>hasMethod(e,'cardio') && has(e) && e.group!=='cardio');
+    const base = soft(EXERCISES.filter(e=>hasMethod(e,'cardio') && has(e) && e.group!=='cardio'));
     const lead = prefer.map(id=>base.find(e=>e.id===id)).filter(Boolean);
     const pool = [...lead, ...byPriority(base.filter(e=>!lead.includes(e)))];
     pool.slice(0,2).forEach(ex=>add(ex, 'hold', 0, f.work, f));
@@ -2393,7 +2399,7 @@ function buildConditioning(kind, equip, exclude, age, mk, used=new Set(), minute
     const lower = shuffle(pool.filter(e=>e.group==='lower'))[0], upper = shuffle(pool.filter(e=>e.group==='upper'))[0];
     [lower, upper].filter(Boolean).forEach(ex=>add(ex, 'reps', 5, 0, { minutes:minEdt, rest:0 }));
   }else{
-    const pool = EXERCISES.filter(e=>has(e) && hasMethod(e,'wod') && e.type!=='hold' && e.group!=='cardio' && METCON_GEAR_OK(e));
+    const pool = soft(EXERCISES.filter(e=>has(e) && hasMethod(e,'wod') && e.type!=='hold' && e.group!=='cardio' && METCON_GEAR_OK(e)));
     // Un ejercicio de piernas, uno de empuje/tracción y uno de cuerpo completo o cardio (core si no hay)
     const pick = n => { const lo=byPriority(pool.filter(e=>e.group==='lower')), up=byPriority(pool.filter(e=>e.group==='upper')),
       ca=[...byPriority(pool.filter(e=>e.group==='full' || (e.cardio && e.group!=='core'))), ...byPriority(pool.filter(e=>e.group==='core'))];
@@ -2546,7 +2552,7 @@ function buildPlanInner(group, equip, minutes, opts={}){
     coreBlock.unshift(st); if(coreBlock.length > nCore) coreBlock.pop();
   }
   // Bloque funcional (formato: Tabata, HIIT, AMRAP, EMOM, por tiempo, EDT): opcional, tras la fuerza.
-  const condBlock = buildConditioning(finisher, equip, new Set([...exclude, ...avoid]), age, mk, new Set(coreBlock.map(x=>x.id)), minutes, condOver, prof ? prof.condEx || [] : []);
+  let condBlock = buildConditioning(finisher, equip, new Set([...exclude, ...avoid]), age, mk, new Set(coreBlock.map(x=>x.id)), minutes, condOver, prof ? prof.condEx || [] : [], level);
   // Cardio final: aeróbico continuo suave, independiente del bloque funcional. opts.cardio: 'auto' (por defecto:
   // máquina si hay; si no, caminata, en cualquier duración), '' sin cardio, o una modalidad.
   const cardioKind = opts.cardio === undefined ? 'auto' : opts.cardio;
@@ -2638,6 +2644,8 @@ function buildPlanInner(group, equip, minutes, opts={}){
   for(const ex of mainList){
     // Sin repetir variante en la misma sesión (dos hip thrust, dos press de banca…)
     if(steps.some(s => s.phase === 'main' && variantKey(s.ex) === variantKey(ex))) continue;
+    // Como mucho 2 ejercicios del mismo patrón por sesión (no tres sentadillas distintas)
+    const patE = patternOf(ex.id); if(patE && steps.filter(s => s.phase === 'main' && patternOf(s.id) === patE).length >= 2) continue;
     let st;
     const dose = blockDose(ex, exerciseDosing(ex, level), block, role, level, equip);
     if(ex.type==='hold'){
@@ -2661,6 +2669,12 @@ function buildPlanInner(group, equip, minutes, opts={}){
     else break;
   }
 
+  // El bloque funcional no repite ejercicios de la fuerza (se eligió antes): si coincide alguno, se rehace sin ellos
+  const mainIds = new Set(steps.filter(s => s.phase === 'main').map(s => s.id));
+  if(condBlock.some(s => mainIds.has(s.id))){
+    const again = buildConditioning(finisher, equip, new Set([...exclude, ...avoid, ...mainIds]), age, mk, new Set(coreBlock.map(x=>x.id)), minutes, condOver, prof ? prof.condEx || [] : [], level);
+    if(again.length) condBlock = again;
+  }
   steps.push(...condBlock, ...coreBlock, ...cardioBlock);
   const flex = () => flexBlock(steps, { minutes, older, available:stretchPool, mk });
   steps.push(...flex());

@@ -11,10 +11,10 @@
 //    (deporte, ajustes de la valoración, recuperación y adherencia): cada tipo de bloque tiene sus fases por
 //    semana, su dosis (dosis por bloque en exercises.js) y su bloque funcional; los días alternan pesado (A) y
 //    dinámico (B). La semana de descarga lleva las pruebas para medir el bloque.
-import { buildGuidedPlan, capsFromDetail, OBJECTIVES, GROUPS, ladderPick, tierFor, getExercise, stepDose, loadFor, HEAVY_BLOCKS, METHODS } from './exercises.js?v=94';
-import { blockPhases, BLOCKS } from './cascade.js?v=94';
-import { sportProfile } from './sports.js?v=94';
-import { volumeTargets, balanceTemplates, templateSeconds, primaryOf, musclesOf, fitTargetsToTime, volumeOf, coverable, MUSCLES, MUSCLE_GROUP, sessionCap, sessionTargets } from './volume.js?v=94';
+import { buildGuidedPlan, capsFromDetail, OBJECTIVES, GROUPS, ladderPick, tierFor, getExercise, stepDose, loadFor, HEAVY_BLOCKS, METHODS, variantKey } from './exercises.js?v=95';
+import { blockPhases, BLOCKS } from './cascade.js?v=95';
+import { sportProfile } from './sports.js?v=95';
+import { volumeTargets, balanceTemplates, templateSeconds, primaryOf, musclesOf, fitTargetsToTime, volumeOf, coverable, MUSCLES, MUSCLE_GROUP, sessionCap, sessionTargets } from './volume.js?v=95';
 
 export const WEEKDAY = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 export const SPLITS = {
@@ -98,7 +98,7 @@ export function applyPhase(steps, phase, progIndex = 0){
       if(st.phase !== 'main') return st;
       mainIdx++;
       if(phase === 'base'){ st.sets = Math.max(2, (st.sets || 3) - 1); st.rir = shiftRir(st.rir, 1); }
-      else if(phase === 'progreso' && progIndex >= 1 && mainIdx < 2){ st.sets = Math.min(5, (st.sets || 3) + 1); }
+      else if(phase === 'progreso' && progIndex >= 1 && mainIdx < 2 && (getExercise(st.id) || {}).compound){ st.sets = Math.min(5, (st.sets || 3) + 1); }   // la serie extra, solo a multiarticulares
       else if(phase === 'descarga'){ st.sets = Math.max(1, Math.ceil((st.sets || 3) / 2)); st.rir = shiftRir(st.rir, 2); }
       else if(phase === 'afinar'){ st.sets = Math.max(2, Math.ceil((st.sets || 3) / 2)); }        // misma intensidad, mitad de volumen (Bosquet 2007)
       return st;
@@ -147,6 +147,7 @@ export function stepsForWeek(t, week, phase){
   if(!pk) return t.steps;
   const equip = new Set(pk.caps), exclude = new Set(pk.exclude), tier0 = tierFor(pk.level, week, phase), adj = pk.tierAdj || {};
   const used = new Set(t.steps.filter(s => !s.pat).map(s => s.id));
+  const keys = new Set(t.steps.filter(s => !s.pat && s.phase === 'main').map(s => variantKey(s.id)));   // sin repetir variante
   let k = 0;
   return t.steps.map(s => {
     if(!s.pat || s.phase !== 'main') return s;
@@ -156,10 +157,11 @@ export function stepsForWeek(t, week, phase){
     const sig = id => musclesOf(id).map(x => x.m + x.w).join('|'), want = primaryOf(s.id), wantAll = sig(s.id), r0 = pk.slot + (week - 1) + k++;
     const tries = [];
     for(let d = 0; d < 6; d++){ const c = ladderPick(s.pat, { equip, exclude, used, group: t.group, level: pk.level, tier, rot: r0 + d, age: pk.age }); if(c && !tries.includes(c)) tries.push(c); }
-    let ex = tries.find(c => sig(c.id) === wantAll) || tries.find(c => primaryOf(c.id) === want) || null;
+    const okT = tries.filter(c => !keys.has(variantKey(c.id)));
+    let ex = okT.find(c => sig(c.id) === wantAll) || okT.find(c => primaryOf(c.id) === want) || null;
     ex = ex || getExercise(s.id);
     if(!ex) return s;
-    used.add(ex.id);
+    used.add(ex.id); keys.add(variantKey(ex.id));
     if(ex.id === s.id) return s;
     const d = stepDose(ex, pk.populations, pk.level, pk.block, pk.role, equip);
     const hold = ex.type === 'hold';
@@ -211,7 +213,7 @@ export function sessionsFrom(p){
 export function targetsFor(cp){
   const E = cp.engine || {};
   return volumeTargets({ mode: E.mode || null, zone: cp.zone || (OBJECTIVES[cp.objective] || {}).zone || 'progreso', level: cp.level || 'intermedio',
-    block: cp.block || null, inSeason: !!cp.inSeason, sport: E.sport || null, sportRole: E.sportRole || null });
+    block: cp.block || null, inSeason: !!cp.inSeason, sport: E.sport || null, sportRole: E.sportRole || null, injuries: cp.injuries || [] });
 }
 const FASTER = { rectas: 'superserie', superserie: 'circuito' };
 const GROUP_LABEL = { upper: 'tren superior', lower: 'tren inferior', full: 'cuerpo completo' };
@@ -235,10 +237,14 @@ export function buildProposal(cp, { start = nextMonday(), weeks = 4, weekdays, e
   const n = Math.min(6, Math.max(1, (weekdays && weekdays.length) || +cp.daysPerWeek || 3));
   const days = (weekdays && weekdays.length ? weekdays : pickWeekdays(n, cp.weekdays || [], E.sportDays || [])).slice().sort((a, b) => mondayOrder(a) - mondayOrder(b));
   // Deportistas: cuerpo completo en cada sesión (2-3 días); con más días, el reparto habitual
-  const split = E.sportRole === 'principal' && days.length <= 3 ? days.map(() => 'full') : (SPLITS[days.length] || SPLITS[3]);
+  let split = E.sportRole === 'principal' && days.length <= 3 ? days.map(() => 'full') : (SPLITS[days.length] || SPLITS[3]);
   // El tope de series de cada día sale del objetivo por músculo (así una sesión larga llega al volumen que necesita)
   const T0 = targetsFor(cp);
-  const templates = days.map((wd, i) => makeTemplate(cp, split[i], exclude, i, method || 'auto', sessionCap(T0, split[i], split)));
+  const build = sp => days.map((wd, i) => makeTemplate(cp, sp[i], exclude, i, method || 'auto', sessionCap(T0, sp[i], sp)));
+  let templates = build(split);
+  // Si las lesiones o el equipo dejan un día de torso o de pierna con menos de 3 ejercicios, todo a cuerpo completo
+  if(split.some(g => g !== 'full') && templates.some(t => t.steps.filter(x => x.phase === 'main').length < 3)){
+    split = days.map(() => 'full'); templates = build(split); }
   const obj = OBJECTIVES[cp.objective], B = cp.block && BLOCKS[cp.block], prof = E.sport ? sportProfile(E.sport) : null;
   const p = {
     status: 'sugerida', start, weeks, weekdays: days, minutes: +cp.minutes || 45, zone: cp.zone || '',

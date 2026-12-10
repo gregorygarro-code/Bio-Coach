@@ -3,8 +3,8 @@
 // ejecuta el filtrado/selección según los parámetros del usuario. La parte
 // biomecánica (funciones de medición/checks) sigue viviendo en exercises.js;
 // aquí trabajamos solo con la parte declarativa + el historial (sobrecarga).
-import { buildGuidedPlan, getExercise, IPT_CONTRA, BLOCK_SIZE, INTRA_REST, clampRest } from './exercises.js?v=94';
-import { lastResultFor, loadPlans } from './storage.js?v=94';
+import { buildGuidedPlan, getExercise, IPT_CONTRA, BLOCK_SIZE, INTRA_REST, clampRest } from './exercises.js?v=95';
+import { lastResultFor, loadPlans } from './storage.js?v=95';
 
 // Semana del mesociclo (1..4+) a partir del primer día auto-planificado en el calendario
 function mesoWeek(){
@@ -29,7 +29,7 @@ let _catalog = null, _loading = null;
 export async function loadCatalog(){
   if(_catalog) return _catalog;
   if(_loading) return _loading;
-  _loading = fetch('data/exercises.json?v=94')
+  _loading = fetch('data/exercises.json?v=95')
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
     .then(j=>{ _catalog = j.exercises || []; return _catalog; })
     .catch(err=>{ console.warn('[generator] no se pudo cargar el catálogo JSON:', err.message); _catalog = []; return _catalog; });
@@ -51,6 +51,12 @@ const INJURY_CONTRA = {
   codo:     ['dip','pullup','triceps_ext'],
 };
 for(const [k, ids] of Object.entries(IPT_CONTRA)) (INJURY_CONTRA[k] ||= []).push(...ids);   // ejercicios de la guía IPT 2026
+// Huecos detectados con los casos simulados (v95): empuje por encima de la cabeza con lesión de hombro; apoyo en
+// extensión de muñeca (posición de rack, por encima de la cabeza, plancha sobre las manos) con lesión de muñeca
+INJURY_CONTRA.lumbar.push('hollow_hold', 'rueda_abdominal');
+INJURY_CONTRA.hombro.push('elevacion_lateral_polea', 'elevacion_lateral_apoyado', 'elevacion_lateral_sentado', 'elevaciones_frontales', 'remo_alto_unilateral_polea', 'press_hombros_sentado', 'press_militar_barra', 'press_hombro_maquina', 'press_militar_smith', 'overhead_squat', 'push_jerk', 'hang_power_snatch', 'pike_pushup');
+INJURY_CONTRA.muneca.push('front_squat', 'overhead_squat', 'push_press', 'thruster', 'landmine_thruster', 'db_snatch', 'db_clean_press', 'renegade_row',
+  'hang_power_clean', 'power_clean', 'push_jerk', 'hang_power_snatch', 'bird_dog_adv', 'plank_static', 'plank_dynamic', 'bear_crawl', 'burpee', 'pushup_knees', 'wall_pushup');
 // Normaliza texto de lesión (minúsculas, sin acentos) para casar con las claves
 const norm = s => (s||'').toString().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 

@@ -1,5 +1,41 @@
 # Registro de cambios — FitCoach Casa
 
+## Prueba con 10 casos simulados y 1500 aleatorios: seguridad, equipo, tiempo y estructura (v95)
+Diez clientes con variables mezcladas (objetivos, poblaciones, lesiones, gustos y equipos) y tres muestras de 500
+casos aleatorios. Ninguno falló al ejecutarse. Se corrigió lo siguiente:
+- **Seguridad:**
+  - El hollow (y la rueda abdominal) ya no salen en embarazo, posparto ni con dolor lumbar.
+  - La flexión pica y la declinada ya no salen con cardiopatía (cabeza por debajo del corazón, como en hipertensión).
+  - Con lesión de **hombro**: fuera el press de hombros sentado, los press militares, la sentadilla overhead y las
+    elevaciones laterales y frontales.
+  - Con lesión de **muñeca**: fuera el front squat, la sentadilla overhead, los olímpicos, el thruster, el press con
+    impulso, el remo renegado, las planchas sobre las manos, el burpee y el gateo.
+- **Equipo:** el TRX es un equipo propio («TRX / suspensión»). Antes bastaban unas bandas para que salieran
+  «Sentadilla en TRX» y «Remo en TRX».
+- **Dosis:** fuera de los bloques de fuerza máxima, ningún ejercicio baja de 6 repeticiones. Ya no salen «fondos
+  4 × 3-8» o «press de banca 3-8» en estética o hipertrofia.
+- **Principiantes:** sin saltos en el bloque funcional si hay alternativas.
+- **Estructura:**
+  - Como mucho 2 ejercicios del mismo patrón por sesión.
+  - El bloque funcional no repite ejercicios de la fuerza.
+  - La variante semanal no repite un ejercicio ya presente.
+  - La serie extra de las semanas de progreso va solo a multiarticulares.
+  - Si las lesiones o el equipo dejan un día de torso o de pierna con menos de 3 ejercicios, la semana pasa a cuerpo
+    completo.
+- **Tiempo:** si una sesión no cabe, primero se quitan series, luego un ejercicio de relleno y, por último, el bloque
+  funcional. El cardio extra de las sesiones de 30 min baja de 7 a 5 minutos. Las sesiones de 30 min que se pasaban
+  pasaron de 138 a 0 en la muestra principal; solo quedan casos con cardiopatía, hasta ~3 minutos por encima.
+- **Ajuste de volumen:**
+  - Nunca cambia un ejercicio de patrón (bisagra, zancada…) por un aislamiento.
+  - No pone dos ejercicios del mismo músculo pequeño en una sesión.
+  - Los monoarticulares (gemelos, curl femoral) no llevan más series que los básicos.
+- **Objetivo de volumen:**
+  - En salud y clínico, y cuando el tiempo no da para el ideal, bíceps, tríceps y gemelos quedan sin mínimo: primero
+    los grupos grandes.
+  - El músculo de una zona lesionada (hombro → deltoides; codo → brazos) tampoco se exige.
+  - Casos sin ninguna incidencia en la muestra principal: de 172 a 247 de 500.
+- **Pruebas permanentes:** `tests/simulated.test.mjs` (los 10 casos + 200 aleatorios); 99 pruebas en total.
+
 ## Casos del quiz con objetivo hipertrofia: selección y adaptación (v94)
 - **Sin variantes repetidas en una sesión.** Hip thrust y hip thrust en multipower, o press de banca y press de banca
   en Smith, son el mismo ejercicio (`variantKey`). Ni el generador ni el ajuste de volumen los repiten.
