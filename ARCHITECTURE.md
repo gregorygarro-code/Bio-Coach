@@ -133,3 +133,4 @@ git push origin main                  # Vercel despliega solo (bio-coach.vercel.
 - Módulos *puros* sin DOM siempre que se pueda (se prueban en Node).
 - Los textos visibles van en español neutro; los comentarios explican el porqué.
 - Seguridad: ver [`SECURITY.md`](SECURITY.md).
+- Material de referencia del coach (no se publica): `research/`, p. ej. `research/ref_crossfitness_ipt.md`.
