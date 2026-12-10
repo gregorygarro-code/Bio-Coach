@@ -1,5 +1,6 @@
 // ===== Biblioteca de ejercicios + motor biomecánico =====
-import { LM, angle, angleFromVertical, midpoint, vis, clamp, X } from './utils.js?v=88';
+import { LM, angle, angleFromVertical, midpoint, vis, clamp, X } from './utils.js?v=89';
+import { sportProfile } from './sports.js?v=89';
 
 // --- helpers de ángulos sobre landmarks ---
 function tri(lm, a, b, c){
@@ -1838,8 +1839,12 @@ export function getExercise(id){ return EXERCISES.find(e=>e.id===id); }
 // sin diferencias más allá de 90 s). Las fases de apoyo tienen un tope para que la fuerza ocupe el resto:
 // calentamiento ~10 % (ACSM 5-10 min; en fuerza, lo más útil es el calentamiento específico: una serie de
 // aproximación ligera del primer ejercicio), flexibilidad ~10 %, cardio final corto.
-export const BLOCK_SIZE = 3, INTRA_REST = 20, REST_MIN = 90, REST_MAX = 120;
-export const clampRest = r => Math.max(REST_MIN, Math.min(REST_MAX, r || REST_MIN));
+// Excepción aprobada por el coach: en los bloques de fuerza máxima (deportistas y modo fuerza) los básicos con carga
+// descansan 2-3 min (ACSM/Ratamess 2009: 2-3 min o más con cargas altas); el paso lo indica con `restMax` (≤ 180 s).
+export const BLOCK_SIZE = 3, INTRA_REST = 20, REST_MIN = 90, REST_MAX = 120, REST_HEAVY = 180;
+export const clampRest = (r, max) => Math.max(REST_MIN, Math.min(Math.min(REST_HEAVY, max || REST_MAX), r || REST_MIN));
+// Carga para unas repeticiones dejando `rir` en reserva a partir del 1RM (Epley invertida), redondeada a 2,5 kg
+export const loadFor = (oneRm, reps, rir = 2) => oneRm ? Math.round(oneRm / (1 + (reps + rir) / 30) / 2.5) * 2.5 : null;
 // Tiempo real de los ejercicios principales ejecutados en bloques de 3 (como los hace la app)
 export function mainSeconds(mainSteps, workOf){
   let t = 0;
@@ -1917,7 +1922,12 @@ export function flexBlock(steps, { minutes = 45, older = false, available, mk })
 const FLEX_RESERVE = { upper:4, lower:4, full:6, core:3 };
 
 // ===== Rutina guiada del día (ajustada al tiempo, al objetivo y con variedad) =====
-function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+// Azar de la selección: libre en las sesiones sueltas (variedad); con semilla en la programación (rot definido), para
+// que los mismos datos den siempre el mismo plan (reproducible y comprobable en las pruebas).
+let rand = Math.random;
+const seeded = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const hashStr = t => { let h = 2166136261; for(const c of String(t)){ h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(rand()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 const PUSH_IDS=['pushup','ohp','lateral','dip','bench','triceps_ext','upright_row','push_press','wall_pushup','landmine_press','landmine_chest_press'];
 const PULL_IDS=['row','facepull','pullup','curl','landmine_row','landmine_meadows_row'];
 
@@ -2032,10 +2042,37 @@ export function sessionPatterns(group, rot = 0){
   if(group === 'upper') return odd ? ['vpush','hpull','hpush','vpull'] : ['hpush','hpull','vpush','vpull'];
   return [];
 }
+// ===== Dosis por tipo de bloque (programación por bloques: deportistas y modo fuerza) =====
+// Solo cambia los compuestos con carga (los «básicos» de cada patrón); aislamiento y ejercicios por tiempo, como siempre.
+// role: 'A' = día pesado · 'B' = día dinámico (ondulación dentro de la semana, Moesgaard 2022).
+// Principiantes: nunca por debajo de 6 repeticiones ni sin reserva (técnica antes que carga).
+export const HEAVY_BLOCKS = new Set(['fuerza', 'transferencia', 'mantenimiento', 'puesta']);
+// Compuestos que se pueden cargar (los de peso corporal en barra o paralelas progresan por variante, no por carga)
+const BW_ON_BAR = new Set(['pullup', 'remo_invertido', 'dip', 'fondos_paralelas', 'scap_dips', 'elevacion_rodillas', 'table_row']);
+const LOAD_GEAR = ['bar', 'dumbbell', 'landmine', 'machine', 'gym_machine', 'cable', 'smith', 'leg_press'];
+// equip (capacidades del cliente, opcional): con equipo conocido, solo si tiene con qué cargar ese ejercicio
+const loadable = (e, equip) => e.compound && e.weighted && !BW_ON_BAR.has(e.id)
+  && (e.equipment || []).some(k => LOAD_GEAR.includes(k) && (!equip || equip.has(k)));
+export function blockDose(ex, d, block, role = 'A', level = 'intermedio', equip = null){
+  if(!block || !ex || ex.type === 'hold' || ex.isolation) return d;
+  const out = { ...d };
+  if(block === 'adaptacion'){ out.reps = [Math.max(8, d.reps[0]), Math.max(12, d.reps[1])]; out.rir = shiftRir(d.rir, 1); return out; }
+  if(!HEAVY_BLOCKS.has(block)) return d;
+  // Balísticos (swing, cargadas, saltos): potencia, pocas repeticiones rápidas y con margen
+  if(ex.explosive) return { ...d, reps: [3, 5], rir: '3-4', rest: 120, cat: 'Potencia' };
+  if(!loadable(ex, equip)) return d;
+  const novice = level === 'principiante';
+  out.reps = novice ? (block === 'transferencia' || block === 'puesta' ? [5, 8] : [6, 8])
+    : block === 'fuerza' ? (role === 'B' ? [5, 6] : [3, 5]) : block === 'mantenimiento' ? [3, 6] : [3, 5];
+  out.rir = novice ? '2-3' : block === 'mantenimiento' ? '2' : '1-2';
+  out.rest = (ex.equipment || []).includes('bar') ? REST_HEAVY : 150; out.restMax = REST_HEAVY; out.cat = 'Fuerza máxima';
+  return out;
+}
 // Dosis de un ejercicio para una población (la usa la programación al cambiar de variante)
-export function stepDose(ex, populations = [], level){
-  const pop = populationRules(populations), d = exerciseDosing(ex, level);
-  return { cat:d.cat, reps:d.reps, rir:shiftRir(d.rir, pop.rirPlus, pop.minRir), rest: clampRest(pop.longRest ? Math.max(d.rest, REST_MAX) : d.rest) };
+export function stepDose(ex, populations = [], level, block, role, equip){
+  const pop = populationRules(populations), d = blockDose(ex, exerciseDosing(ex, level), block, role, level, equip);
+  return { cat:d.cat, reps:d.reps, rir:shiftRir(d.rir, pop.rirPlus, pop.minRir), restMax:d.restMax || null,
+    rest: clampRest(pop.longRest ? Math.max(d.rest, REST_MAX) : d.rest, d.restMax) };
 }
 function selectRotating(pool, g, n, bias){
   const seq = g==='upper' ? ['chest','back','shoulder','biceps','triceps']
@@ -2170,12 +2207,18 @@ function usable(id, equip, exclude){
 }
 // Devuelve [{ex, kind:'Movilidad'|'Activación'}] — el primero de cada lista es el más específico;
 // el resto rota para dar variedad entre sesiones.
-function warmupFor(g, equip, exclude, minutes){
+// pref: { mob:[ids], act:[ids] } van primero (movilidad clave del deporte o de la valoración; prevención de sus
+// zonas de riesgo en la activación), sin repetir.
+function warmupFor(g, equip, exclude, minutes, pref = {}){
   const plan = WARMUP_PLAN[g] || WARMUP_PLAN.full;
   const [nMob, nAct] = WARMUP_COUNT[minutes] || WARMUP_COUNT[45];
-  const pick = (ids, n) => { const ok = ids.map(id=>usable(id, equip, exclude)).filter(Boolean);
-    return g==='full' ? ok.slice(0, n) : [ok[0], ...shuffle(ok.slice(1))].filter(Boolean).slice(0, n); };
-  return [...pick(plan.mob, nMob).map(ex=>({ ex, kind:'Movilidad' })), ...pick(plan.act, nAct).map(ex=>({ ex, kind:'Activación' }))];
+  const pick = (ids, n, first = []) => {
+    const lead = [...new Set(first)].map(id=>usable(id, equip, exclude)).filter(Boolean);
+    const ok = ids.map(id=>usable(id, equip, exclude)).filter(e=>e && !lead.includes(e));
+    return [...lead, ...(g==='full' ? ok : [ok[0], ...shuffle(ok.slice(1))].filter(Boolean))].slice(0, n); };
+  const mob = pick(plan.mob, nMob, pref.mob || []);
+  const act = pick(plan.act, nAct, pref.act || []).filter(e=>!mob.includes(e));
+  return [...mob.map(ex=>({ ex, kind:'Movilidad' })), ...act.map(ex=>({ ex, kind:(pref.act || []).includes(ex.id) && ex.group==='prevencion' ? 'Prevención' : 'Activación' }))];
 }
 // Core por funciones: su trabajo principal es RESISTIR el movimiento.
 export const CORE_FUNCTIONS = [
@@ -2237,21 +2280,25 @@ const METCON_GEAR_OK = e => !e.equipment.every(k=>['bar','smith','leg_press','ma
 // Regresiones (bajo impacto o muy sencillas): en un WOD solo si no hay alternativa (p.ej. poblaciones de bajo impacto)
 const WOD_REGRESSION = new Set(['chair_squat','wall_pushup','marching','crunch','bicycle','seated_knee']);
 const byPriority = list => [...shuffle(list.filter(e=>!WOD_REGRESSION.has(e.id))), ...shuffle(list.filter(e=>WOD_REGRESSION.has(e.id)))];
-function buildConditioning(kind, equip, exclude, age, mk, used=new Set(), minutes=45){
+// over: { work, rest, intervals, label } — intervalos con la relación esfuerzo-pausa del deporte (prefer: sus ejercicios)
+function buildConditioning(kind, equip, exclude, age, mk, used=new Set(), minutes=45, over=null, prefer=[]){
   if(!FINISHERS[kind]) return [];
   const has = e => !e.dup && !e.steadyOnly && !exclude.has(e.id) && !used.has(e.id) && e.equipment.some(k=>equip.has(k)) && !(age>=60 && e.explosive) && !e.bilateral;
   const size = {30:0, 45:1, 60:2}[minutes] ?? 1;           // escala la duración al tiempo de sesión
-  const label = FINISHERS[kind].label;
+  const label = over && over.label || FINISHERS[kind].label;
   const out = [];
   const add = (ex, mode, reps, secs, fmt) => {
     const st = mk(ex, mode, 1, reps, secs, 'cond', mode==='reps' ? String(reps) : null);
-    st.fmt = { type:kind, label, ...fmt }; st.fn = label; st.rest = fmt.rest || 0;
+    st.fmt = { type:kind, label, ...fmt, ...(over ? { sport:true } : {}) }; st.fn = label; st.rest = fmt.rest || 0;
     out.push(st); return st;
   };
   if(kind==='tabata' || kind==='hiit'){
-    const f = kind==='tabata' ? { work:20, rest:10, intervals:8 } : { work:30, rest:30, intervals:6 };
+    const f = over ? { work:over.work, rest:over.rest, intervals:Math.max(4, Math.round(over.intervals * [0.67, 1, 1.33][size])) }
+      : kind==='tabata' ? { work:20, rest:10, intervals:8 } : { work:30, rest:30, intervals:6 };
     // Bloque funcional: ejercicios funcionales/WOD alternos (las máquinas de cardio van al cardio final)
-    const pool = byPriority(EXERCISES.filter(e=>hasMethod(e,'cardio') && has(e) && e.group!=='cardio'));
+    const base = EXERCISES.filter(e=>hasMethod(e,'cardio') && has(e) && e.group!=='cardio');
+    const lead = prefer.map(id=>base.find(e=>e.id===id)).filter(Boolean);
+    const pool = [...lead, ...byPriority(base.filter(e=>!lead.includes(e)))];
     pool.slice(0,2).forEach(ex=>add(ex, 'hold', 0, f.work, f));
   }else if(kind==='edt'){
     const minEdt = [8,10,15][size];
@@ -2277,9 +2324,24 @@ function buildConditioning(kind, equip, exclude, age, mk, used=new Set(), minute
 }
 
 // Devuelve {steps:[{id,ex,name,emoji,type,mode,sets,reps,repsLabel,secs,phase,est}], estMin, minutes, goal}
+// Opciones del motor en cascada (js/cascade.js → proposal.js): block (tipo de bloque), role ('A' pesado · 'B' dinámico),
+// sport (id o perfil) + sportRole ('principal' | 'recreativo'), tierAdj {patrón: ±n}, mob/act (calentamiento),
+// coreExtra, cardioPlus, balance (unilateral primero), loads {id: 1RM}, avoid [ids fuera del bloque funcional y del
+// cardio], condFmt (intervalos del deporte).
 export function buildGuidedPlan(group, equip, minutes, opts={}){
+  if(!Number.isFinite(opts.rot)) return buildPlanInner(group, equip, minutes, opts);
+  const prev = rand;
+  rand = seeded(hashStr([group, minutes, opts.rot, opts.week || 1, opts.block || '', opts.role || '', opts.sport && (opts.sport.id || opts.sport) || '', opts.level || ''].join('|')));
+  try{ return buildPlanInner(group, equip, minutes, opts); } finally { rand = prev; }
+}
+function buildPlanInner(group, equip, minutes, opts={}){
   const level = opts.level || 'intermedio';
   const pop = populationRules(opts.populations || []);
+  const block = opts.block || null, role = opts.role || 'A';
+  const prof = opts.sport ? (typeof opts.sport === 'string' ? sportProfile(opts.sport) : opts.sport) : null;
+  const athlete = !!prof && opts.sportRole === 'principal';
+  const tierAdj = opts.tierAdj || {};
+  const avoid = new Set(opts.avoid || []);
   // La población puede limitar la zona de volumen (p.ej. embarazo → como máximo MEV)
   let goalId = resolveGoalId(opts.goal);
   if(pop.maxZone && ZONE_ORDER.indexOf(goalId) > ZONE_ORDER.indexOf(pop.maxZone)) goalId = pop.maxZone;
@@ -2288,6 +2350,7 @@ export function buildGuidedPlan(group, equip, minutes, opts={}){
   const obj = objective ? OBJECTIVES[objective] : null;
   let finisher = opts.finisher !== undefined ? opts.finisher : (obj && obj.finisher) || '';
   if(pop.noIntervals && ['tabata','hiit'].includes(finisher)) finisher = '';   // cardiopatía, cirrosis: sin intervalos intensos
+  const condOver = finisher === 'hiit' && opts.condFmt ? opts.condFmt : null;
   // Descanso completo entre series efectivas (la tensión mecánica manda sobre el estrés metabólico)
   const restMain = goal.rest;
   const trans = 20;
@@ -2346,9 +2409,14 @@ export function buildGuidedPlan(group, equip, minutes, opts={}){
   const maxMainSets = perPattern * nPatterns;
   // El core va en su propio bloque (por funciones), salvo en una sesión de core
   // Calentamiento (movilidad + activación del grupo); sus ejercicios no se repiten en la parte central
-  const warmSteps = warmupFor(g, equip, exclude, minutes).map(({ex, kind})=>{
+  // Calentamiento: movilidad clave (valoración y deporte) y prevención de sus zonas de riesgo (rota entre sesiones)
+  const rot0 = Number.isFinite(opts.rot) ? opts.rot : 0;
+  const prehab = prof ? prof.prehab.filter(id => !exclude.has(id)) : [];
+  const prehabNow = prehab.length ? [prehab[rot0 % prehab.length], prehab[(rot0 + 1) % prehab.length]] : [];
+  const warmPref = { mob:[...(opts.mob || []), ...(prof ? prof.mobility : [])], act:[...(opts.act || []), ...prehabNow] };
+  const warmSteps = warmupFor(g, equip, exclude, minutes, warmPref).map(({ex, kind})=>{
     const st = ex.type==='hold' ? mk(ex,'hold',1,0,Math.min(ex.holdDefault||30,30),'warmup')
-                                : mk(ex,'reps',1,kind==='Activación'?12:10,0,'warmup', kind==='Activación'?'12':'10');
+                                : mk(ex,'reps',1,kind!=='Movilidad'?12:10,0,'warmup', kind!=='Movilidad'?'12':'10');
     st.fn = kind; return st;
   });
   const warmIds = new Set(warmSteps.map(s=>s.id));
@@ -2361,21 +2429,37 @@ export function buildGuidedPlan(group, equip, minutes, opts={}){
   const nonMain=()=>steps.filter(s=>s.phase!=='main').reduce((s,x)=>s+x.est,0);
   const total=()=>nonMain()+mainSeconds(steps.filter(s=>s.phase==='main'), workOf);
   // Bloques posteriores a la parte central: core por funciones y condición física opcional.
-  const coreBlock = g==='core' ? [] : buildCoreBlock(equip, exclude, {30:1,45:2,60:2}[minutes] || 2, mk);
+  const nCore = ({30:1,45:2,60:2}[minutes] || 2) + (opts.coreExtra ? 1 : 0);
+  const coreBlock = g==='core' ? [] : buildCoreBlock(equip, exclude, nCore, mk);
+  // Ejercicios «firma» del deporte (solo deporte principal y bloques con dosis por bloque): los de core encabezan el
+  // bloque de core; el resto entra en la parte principal tras los 3 primeros patrones.
+  const sigKey = block === 'transferencia' || block === 'puesta' ? 'transferencia' : 'fuerza';
+  const sigUsable = id => { const e = getExercise(id);
+    return e && !e.dup && !exclude.has(id) && e.equipment.some(k => equip.has(k)) && !(age >= 60 && e.explosive) && !(level === 'principiante' && e.explosive) ? e : null; };
+  const sigAll = athlete && block ? (prof.signature[sigKey] || []).map(sigUsable).filter(Boolean) : [];
+  const sig = sigAll.length ? [0, 1].map(i => sigAll[(rot0 + i) % sigAll.length]).filter((e, i, a) => e && a.indexOf(e) === i).slice(0, minutes <= 30 ? 1 : 2) : [];
+  const coreSig = sig.find(e => e.group === 'core'), mainSig = sig.filter(e => e.group !== 'core');
+  if(coreSig && !coreBlock.some(st => st.id === coreSig.id)){
+    const st = coreSig.type==='hold' ? mk(coreSig,'hold',2,0,coreSig.holdDefault||30,'core') : mk(coreSig,'reps',2,10,0,'core','10');
+    st.fn = `Específico de ${prof.label}`; st.rest = 45;
+    coreBlock.unshift(st); if(coreBlock.length > nCore) coreBlock.pop();
+  }
   // Bloque funcional (formato: Tabata, HIIT, AMRAP, EMOM, por tiempo, EDT): opcional, tras la fuerza.
-  const condBlock = buildConditioning(finisher, equip, exclude, age, mk, new Set(coreBlock.map(x=>x.id)), minutes);
+  const condBlock = buildConditioning(finisher, equip, new Set([...exclude, ...avoid]), age, mk, new Set(coreBlock.map(x=>x.id)), minutes, condOver, prof ? prof.condEx || [] : []);
   // Cardio final: aeróbico continuo suave, independiente del bloque funcional. opts.cardio: 'auto' (por defecto:
   // máquina si hay; si no, caminata, en cualquier duración), '' sin cardio, o una modalidad.
   const cardioKind = opts.cardio === undefined ? 'auto' : opts.cardio;
   let cardioBlock = [];
   // Sesiones de hasta 45 min con bloque funcional: ese bloque ya es el trabajo de condición; el cardio final automático
   // se omite para no restar tiempo a la fuerza (salvo que lo elija el coach o lo pida la condición del cliente)
-  const skipAutoCardio = cardioKind === 'auto' && minutes <= 45 && condBlock.length && !pop.cardioPlus;
+  const cardioPlus = pop.cardioPlus || !!opts.cardioPlus;
+  const skipAutoCardio = cardioKind === 'auto' && minutes <= 45 && condBlock.length && !cardioPlus;
+  const exCardio = new Set([...exclude, ...avoid]);
   if(cardioKind && !skipAutoCardio){
     const auto = cardioKind === 'auto';
-    const ex = auto ? (pickCardio('', equip, exclude) || pickCardio('caminata', equip, exclude))
-                    : pickCardio(cardioKind, equip, exclude);
-    if(ex){ const secs = cardioMinutes(minutes, pop.cardioPlus) * 60;
+    const ex = auto ? (pickCardio('', equip, exCardio) || pickCardio('caminata', equip, exCardio))
+                    : pickCardio(cardioKind, equip, exCardio);
+    if(ex){ const secs = cardioMinutes(minutes, cardioPlus) * 60;
       const st = mk(ex,'hold',1,0,secs,'cardio'); st.fn = 'Cardio final'; st.rest = 0; st.est = secs + 15; cardioBlock = [st]; }
   }
   const flexEach = (older ? 30 : 20) * 1.6 + 10;   // ~media con lados
@@ -2394,8 +2478,14 @@ export function buildGuidedPlan(group, equip, minutes, opts={}){
   const tierNow = opts.tier || tierFor(level, opts.week || 1, opts.phase);
   const rot = Number.isFinite(opts.rot) ? opts.rot : Math.floor(Math.random() * 6);
   const poolIds = new Set(pool.map(e => e.id)), picked = [], pickedPat = new Map();
-  sessionPatterns(g, rot).forEach((pat, k) => {
-    const e = ladderPick(pat, { equip, exclude, used: new Set([...warmIds, ...picked.map(x => x.id)]), group: g, level, tier: tierNow, rot: rot + k, age });
+  // Orden de los patrones: el del deporte principal (sus patrones prioritarios primero); con poco equilibrio o
+  // asimetría, la zancada (unilateral) sube al segundo puesto
+  let pats = sessionPatterns(g, rot);
+  if(athlete) pats = pats.slice().sort((a, b) => prof.patterns.indexOf(a) - prof.patterns.indexOf(b));
+  if(opts.balance && pats.includes('lunge')) pats = [pats[0] === 'lunge' ? 'lunge' : pats[0], ...(pats[0] === 'lunge' ? [] : ['lunge']), ...pats.slice(1).filter(p => p !== 'lunge')];
+  pats.forEach((pat, k) => {
+    const tierPat = Math.max(1, Math.min(5, tierNow + (tierAdj[pat] || 0)));
+    const e = ladderPick(pat, { equip, exclude, used: new Set([...warmIds, ...picked.map(x => x.id), ...sig.map(x => x.id)]), group: g, level, tier: tierPat, rot: rot + k, age });
     if(e && poolIds.has(e.id)){ picked.push(e); pickedPat.set(e.id, pat); }
   });
   if(picked.length){
@@ -2405,15 +2495,21 @@ export function buildGuidedPlan(group, equip, minutes, opts={}){
     const near = e => Math.abs((tierOf(e.id) || tierNow) - tierNow);       // variantes del nivel del cliente primero
     mainList = [...picked, ...others.filter(e => !usedPats.has(patternOf(e.id))), ...others.filter(e => usedPats.has(patternOf(e.id))).sort((a, b) => near(a) - near(b))];
   }
+  if(mainSig.length){ const at = Math.min(3, picked.length); mainList = [...mainList.slice(0, at).filter(e => !mainSig.includes(e)), ...mainSig, ...mainList.slice(at).filter(e => !mainSig.includes(e))]; }
   // El relleno también respeta el nivel: principiantes sin explosivos ni variantes de escalones altos
   const LT = LEVEL_TIER[level] || LEVEL_TIER.intermedio;
-  const fits = e => pickedPat.has(e.id) || ((tierOf(e.id) || 0) <= LT.max + 1 && !(level === 'principiante' && e.explosive));
+  const fits = e => pickedPat.has(e.id) || mainSig.includes(e) || ((tierOf(e.id) || 0) <= LT.max + 1 && !(level === 'principiante' && e.explosive));
   if(mainList.filter(fits).length >= MIN_MAIN) mainList = mainList.filter(fits);
   // Fuerza / powerlifting: los básicos primero (sentadilla, press, peso muerto con barra)
   if(objective==='fuerza') mainList = [...mainList].sort((a,b)=>(exerciseDosing(b).cat==='Básico')-(exerciseDosing(a).cat==='Básico'));
-  // Rendimiento: bloque de potencia y velocidad al inicio (si la población lo permite)
-  if(objective==='rendimiento' && g!=='core'){
-    const power = shuffle(pool.filter(e=>e.explosive && (g==='full' || e.group===g || e.group==='full')))[0];
+  // Potencia al inicio (si la población y la edad lo permiten): objetivo de rendimiento sin bloques, o deportista en
+  // transferencia, puesta a punto, mantenimiento y el día dinámico (B) del bloque de fuerza. Prefiere los del deporte.
+  const powerBlock = block ? ((athlete || objective==='rendimiento') && (['transferencia','puesta','mantenimiento'].includes(block) || (block==='fuerza' && role==='B')))
+                           : objective==='rendimiento';
+  if(powerBlock && g!=='core' && level!=='principiante'){
+    const okP = e => e.explosive && (g==='full' || e.group===g || e.group==='full') && !mainSig.includes(e);
+    const fav = prof ? prof.power.map(id => pool.find(e => e.id === id)).filter(e => e && okP(e)) : [];
+    const power = fav.length ? fav[rot0 % fav.length] : shuffle(pool.filter(okP))[0];
     if(power){
       const st = mk(power,'reps',3,5,0,'main','3-5');
       st.cat='Potencia'; st.rir='3-4'; st.rest=120;
@@ -2431,7 +2527,7 @@ export function buildGuidedPlan(group, equip, minutes, opts={}){
   }
   for(const ex of mainList){
     let st;
-    const dose = exerciseDosing(ex, level);
+    const dose = blockDose(ex, exerciseDosing(ex, level), block, role, level, equip);
     if(ex.type==='hold'){
       st = mk(ex,'hold',sets,0,ex.holdDefault||40,'main');
     }else{
@@ -2439,7 +2535,9 @@ export function buildGuidedPlan(group, equip, minutes, opts={}){
       st = mk(ex,'reps',sets,hi,0,'main', `${lo}-${hi}`);  // el contador usa el extremo alto
     }
     st.cat = dose.cat; st.rir = shiftRir(dose.rir, pop.rirPlus, pop.minRir);
-    st.rest = clampRest(pop.longRest ? Math.max(dose.rest, REST_MAX) : dose.rest);   // 90-120 s entre vueltas
+    st.rest = clampRest(pop.longRest ? Math.max(dose.rest, REST_MAX) : dose.rest, dose.restMax);   // 90-120 s (180 en fuerza máxima)
+    if(dose.restMax) st.restMax = dose.restMax;
+    if(mainSig.includes(ex)) st.fn = `Específico de ${prof.label}`;
     if(pickedPat.has(ex.id)) st.pat = pickedPat.get(ex.id);   // la programación puede cambiar la variante por semana
     const mainCount = steps.filter(s=>s.phase==='main').length;
     const mainSets = steps.filter(s=>s.phase==='main').reduce((a,s)=>a+s.sets,0);
@@ -2489,7 +2587,13 @@ export function buildGuidedPlan(group, equip, minutes, opts={}){
   const mains = steps.filter(s => s.phase === 'main');
   for(let i = 0; i < mains.length; i += BLOCK_SIZE){ const b = mains.slice(i, i + BLOCK_SIZE), t = mainSeconds(b, workOf); b.forEach(s => { s.est = t / b.length; }); }
   if(mains[0] && mains[0].mode === 'reps' && mains[0].ex && !mains[0].ex.explosive) mains[0].approach = true;
-  return { steps, estMin:Math.round(total()/60), minutes, goal:meta, objective, notes:pop.notes, tier:tierNow, exclude:[...exclude] };
+  // Carga de partida desde el 1RM de la valoración (extremo alto del rango y su reserva)
+  const loads = opts.loads || {};
+  mains.forEach(s => { const rm = loads[s.id]; if(rm && s.mode === 'reps'){ const hi = parseInt(String(s.repsLabel || s.reps).split('-').pop(), 10) || s.reps;
+    const rir = parseInt(String(s.rir || '2').split('-')[0], 10); s.kg = loadFor(rm, hi, isFinite(rir) ? rir : 2); } });
+  const notes = [...pop.notes];
+  if(prof && !athlete) notes.push(`${prof.label} (deporte secundario): calentamiento con prevención de ${prof.risk}; evita la fuerza pesada el mismo día que el deporte o sepárala al menos 3 h.`);
+  return { steps, estMin:Math.round(total()/60), minutes, goal:meta, objective, notes, tier:tierNow, exclude:[...exclude], block, role };
 }
 
 // Filtra por equipamiento seleccionado (set de claves) y texto de búsqueda

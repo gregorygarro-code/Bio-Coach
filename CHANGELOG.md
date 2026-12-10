@@ -1,5 +1,53 @@
 # Registro de cambios — FitCoach Casa
 
+## Motor en cascada: plan personalizado con todas las variables del cliente (v89)
+Antes el cuestionario guardaba unas 70 respuestas y la valoración varias pruebas, pero el plan usaba unas 13
+variables: los resultados de la valoración no influían y el deporte era un texto que el motor no leía. Ahora el plan
+lo decide un **motor en cascada** (`js/cascade.js`, sin IA: determinista y explicable) con seis capas, cada una con
+su porqué visible para el coach:
+1. **Seguridad:** condiciones, poblaciones, lesiones, dolor, PAR-Q y autorización médica (si falta, avisa al aprobar).
+2. **Propósito → modo:** rendimiento (deporte principal), fuerza, composición, salud o clínico. El modo decide la
+   organización en el tiempo. Un deporte **secundario** no cambia el modo: añade prevención y evita la fuerza pesada
+   en sus días.
+3. **Logística:** con 3-4 sesiones de su deporte, 2 de fuerza (1-2 en temporada), en días distintos a los del deporte.
+   Si coinciden, la sesión lo avisa (separar ≥ 3 h).
+4. **Punto de partida (la valoración alimenta el plan):** pruebas bajas bajan el escalón de su patrón (flexiones →
+   empuje; sentadilla en pared o a una pierna → sentadilla y zancada), suman movilidad al calentamiento (sentadilla
+   por encima de la cabeza, alcance de espalda, rodilla a la pared…) o un ejercicio de core (plancha); el 1RM da la
+   carga de partida del ejercicio evaluado («Peso sugerido: ~70 kg»); una asimetría ≥ 15 % en saltos pone lo
+   unilateral primero.
+5. **Recuperación:** sueño, estrés, energía y agenda (del registro de hábitos de las últimas 2 semanas si lo hay) y la
+   carga del deporte: con dos o más factores baja un escalón el volumen semanal.
+6. **Adherencia:** gustos → formato del bloque funcional y del cardio; lo que no le gusta sale del bloque funcional y
+   del cardio; con riesgo de abandono, primer bloque de adaptación con volumen base.
+
+**Periodización (modelo híbrido aprobado):** bloques en el macrociclo, días alternos pesado/dinámico en la semana y
+RIR. Deportistas: adaptación → fuerza (5 sem.) → transferencia (4 sem.); con fecha de competencia, cuenta atrás hasta
+una puesta a punto de 1-2 semanas; en temporada, mantenimiento. En los bloques de fuerza máxima los básicos con carga
+van a 3-6 repeticiones con **2-3 min de descanso** (excepción aprobada; principiantes nunca por debajo de 6 reps).
+Cada bloque termina con una **semana de descarga y pruebas**.
+
+**Deportes como datos:** 6 familias (agarre, golpeo, raqueta, equipo, resistencia, rotación) y 19 deportes en
+`js/sports.js`, cada uno con sus cualidades, patrones, ejercicios firma, potencia, prevención, movilidad e intervalos
+con su relación esfuerzo-pausa (p. ej. BJJ 50/10). Un deporte nuevo es una entrada de datos, no una pantalla.
+
+**Simplificación:**
+- Panel del coach en tres pasos: **Valorar** (cuestionario, pruebas, saltos) → **Programar** (programa, propuesta,
+  nutrición) → **Seguir** (hábitos y feedback).
+- El coach revisa en vez de configurar: tarjeta «Lo que decide el sistema» y ajustes manuales plegados (zona,
+  formato y cardio en «automático» por defecto).
+- **Cuestionario adaptativo:** las preguntas del deporte (cuál, papel, sesiones, días, temporada, fecha) y la fecha del
+  evento solo aparecen cuando aplican.
+- La propuesta muestra el macrociclo y sugiere el bloque que toca; la ficha técnica añade las decisiones del sistema
+  y la evidencia de la periodización y del deporte.
+
+**Carga del deporte (Hábitos):** si tiene deporte, el cliente registra minutos y esfuerzo con un toque (fila nueva);
+el coach ve la carga semanal (minutos × esfuerzo) y un aviso cuando hay un pico (≥ 1,5 veces su media).
+
+**Corrección:** desde la v86 las sesiones publicadas por el coach perdían el formato del bloque funcional (Tabata,
+AMRAP…), que se convertía en cardio final, y la categoría de cada ejercicio (`js/prescribed.js`). Ya no; hay una
+prueba que lo vigila. Pruebas: 76 (13 nuevas del motor).
+
 ## Hábitos: registrar primero, avatar protagonista y gráficos plegados (v88)
 Antes, en el móvil había que bajar 2,5 pantallas (la tarjeta del avatar medía 1.682 px) para empezar a
 registrar, y la misma información aparecía dos veces (misiones del avatar y filas de registro; dos juegos de

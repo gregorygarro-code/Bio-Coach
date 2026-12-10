@@ -1,19 +1,21 @@
 // ===== FitCoach Casa · app principal =====
-import { REGION_LABEL, BLOCK_SIZE, INTRA_REST, clampRest, CARDIO_FINAL, CARDIO_HINT, cardioMinutes, pickCardio, MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=88';
-import { createDemoPlayer, resolveDemo } from './demos.js?v=88';
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=88';
-import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=88';
-import { createPoseLandmarker } from './pose.js?v=88';
-import * as generator from './generator.js?v=88';
-import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=88';
-import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=88';
-import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=88';
-import * as api from './api.js?v=88';
-import * as store from './storage.js?v=88';
-import * as HB from './habits.js?v=88';
-import * as AR from './arcade.js?v=88';
-import * as ML from './meals.js?v=88';
-import { TechniqueMonitor, signatureOf, MovementMatcher } from './biomech.js?v=88';
+import { SPORTS } from './sports.js?v=89';
+import { BLOCKS } from './cascade.js?v=89';
+import { REGION_LABEL, BLOCK_SIZE, INTRA_REST, clampRest, CARDIO_FINAL, CARDIO_HINT, cardioMinutes, pickCardio, MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=89';
+import { createDemoPlayer, resolveDemo } from './demos.js?v=89';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=89';
+import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=89';
+import { createPoseLandmarker } from './pose.js?v=89';
+import * as generator from './generator.js?v=89';
+import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=89';
+import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=89';
+import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=89';
+import * as api from './api.js?v=89';
+import * as store from './storage.js?v=89';
+import * as HB from './habits.js?v=89';
+import * as AR from './arcade.js?v=89';
+import * as ML from './meals.js?v=89';
+import { TechniqueMonitor, signatureOf, MovementMatcher } from './biomech.js?v=89';
 
 const $  = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -120,11 +122,11 @@ const webmOk=()=> document.createElement('video').canPlayType('video/webm; codec
   const fig=document.querySelector('.hero-figure'), reps=document.getElementById('hero-reps');
   if(!fig) return;
   const base='media/3d/squat';
-  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=88`, alt:'', className:'hero-3d' });
+  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=89`, alt:'', className:'hero-3d' });
   img.onload=()=>fig.replaceWith(img);
   if(settings.reduceMotion) return;
   // Descarga completa como blob (igual que en la previsualización) para que el service worker la cachee
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=88`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=89`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       const v=Object.assign(document.createElement('video'), { src:URL.createObjectURL(blob), muted:true, loop:true, autoplay:true, playsInline:true, className:'hero-3d' });
@@ -379,6 +381,9 @@ function plainNote(n){
   if(/^Semana de progreso/i.test(n)) return 'Semana de progreso: si completas todas las repeticiones con margen, sube un poco el peso.';
   if(/^Semana de descarga/i.test(n)) return 'Semana de recuperación: menos series y más suave, para que tu cuerpo asimile lo trabajado.';
   if(/^Mantén las cargas/i.test(n)) return 'Mantén el mismo peso y cuida la técnica.';
+  if(/^Semana de puesta a punto/i.test(n)) return 'Semana de puesta a punto: menos series con el mismo peso, para llegar fresco y fuerte.';
+  if(/^Semana de pruebas/i.test(n)) return 'Esta semana repites las pruebas con tu coach para ver cuánto has mejorado.';
+  if(/^Bloque de /i.test(n)) return n.replace(/: (.)/, (m, c) => ': ' + c.toLowerCase()).replace(/\(MEV\)|\(MAV\)/g, '');
   for(const [id,p] of Object.entries(POPULATIONS)) if(n.startsWith(p.label+':')) return POP_PLAIN[id] || n.slice(p.label.length+1).trim();
   return n.replace(/con el RIR indicado/gi,'con margen').replace(/\bRIR\s*(\d)/g,'$1 de sobra');
 }
@@ -444,7 +449,8 @@ function renderCoachCard(){
   $('#coach-card-body').innerHTML = `
     <div class="coach-facts">
       ${fact('Objetivo', obj && obj.label)}
-      ${fact('Frecuencia', cp.daysPerWeek ? cp.daysPerWeek+' días/semana' : '')}${fact('Sesión', cp.minutes ? cp.minutes+' min' : '')}
+      ${fact('Frecuencia', (cp.weekdays && cp.weekdays.length) || cp.daysPerWeek ? ((cp.weekdays && cp.weekdays.length) || cp.daysPerWeek)+' días/semana' : '')}${fact('Sesión', cp.minutes ? cp.minutes+' min' : '')}
+      ${(()=>{ const bp = coachPlanToday || upcoming[0]; return bp && bp.block && BLOCKS[bp.block] ? fact('Etapa', `${BLOCKS[bp.block].label} · semana ${bp.week || 1}`) : ''; })()}
     </div>
     ${pops.length ? `<p class="muted small">Se tiene en cuenta: ${pops.map(escHTML).join(' · ')}</p>` : ''}
     ${cp.notes ? `<p class="coach-note">${escHTML(cp.notes)}</p>` : ''}
@@ -513,10 +519,11 @@ function gpItemHTML(s, n, chip){
   const tag = n ? `<span class="gp-station">${n}</span>` : '';
   const rir = s.rir ? `<span class="gp-phase" title="Elige un peso con el que podrías hacer ${s.rir} repeticiones más al acabar la serie">Termina con ${s.rir} de sobra</span>` : '';
   const appr = s.approach ? `<span class="gp-phase" title="Calentamiento específico: prepara el ejercicio mejor que el calentamiento general">Antes: 1 serie ligera de aproximación</span>` : '';
+  const kg = s.kg ? `<span class="gp-phase" title="Carga de partida calculada por tu coach a partir de tu valoración">Peso sugerido: ~${String(s.kg).replace('.', ',')} kg</span>` : '';
   return `<details class="gp-item">
     <summary class="gp-sum">
       ${tag}<span class="gp-emoji">${s.emoji}</span>
-      <span class="gp-main"><span class="gp-name">${s.name}</span> ${chip?`<span class="gp-phase">${chip}</span>`:''} ${appr} ${rir} ${ov}</span>
+      <span class="gp-main"><span class="gp-name">${s.name}</span> ${chip?`<span class="gp-phase">${chip}</span>`:''} ${appr} ${kg} ${rir} ${ov}</span>
       <span class="gp-sets">${dose}</span>
       <span class="gp-chevron">▾</span>
     </summary>
@@ -578,7 +585,7 @@ function renderGuidedPreview(){
       emom:`${f.minutes} min: al empezar cada minuto haz las repeticiones de un ejercicio y descansa lo que quede de ese minuto.`,
       edt:`${f.minutes} min: alterna 5 repeticiones de cada ejercicio con un peso exigente; descansa lo que necesites.`,
     }[f.type] || `${cond[0].secs} s de trabajo y ${cond[0].rest} s de pausa.`;
-    html += blockHTML(`Bloque funcional · ${FMT_NAME[f.type] || f.label}`, 'main', cond.map(s=>gpItemHTML({...s, rir:null, sets:1})).join(''), desc);
+    html += blockHTML(`Bloque funcional · ${f.sport ? f.label : (FMT_NAME[f.type] || f.label)}`, 'main', cond.map(s=>gpItemHTML({...s, rir:null, sets:1})).join(''), desc);
   }
   if(coreB.length){
     html += blockHTML('Abdomen', 'main', coreB.map(s=>gpItemHTML({...s, rir:null, overload:null})).join(''),
@@ -617,7 +624,8 @@ const PHASE_REST = 10;   // descanso tras calentamiento/movilidad
 // corto entre estaciones y un descanso COMPLETO entre rondas (el del ejercicio más
 // exigente del bloque): los descansos largos favorecen la tensión mecánica.
 function blockRest(block, fallback){
-  return clampRest(Math.max(...block.map(s=>s.rest||0), 0) || fallback);   // fuerza: 90-120 s entre vueltas
+  // fuerza: 90-120 s entre vueltas (hasta 180 s si el bloque de fuerza máxima lo indica con restMax)
+  return clampRest(Math.max(...block.map(s=>s.rest||0), 0) || fallback, Math.max(0, ...block.map(s=>s.restMax||0)) || undefined);
 }
 function buildSupersetQueue(steps, fullRest){
   const warm = steps.filter(s=>s.phase==='warmup');
@@ -683,7 +691,7 @@ const CARDIO_NAME = { tabata:'Tabata', hiit:'HIIT', amrap:'AMRAP, máximas ronda
 const CARDIO_INFO = { tabata:'Trabaja fuerte y descansa poco, alternando ejercicios.', hiit:'Trabaja fuerte y descansa, alternando ejercicios.',
   amrap:'Haz tantas vueltas como puedas en el tiempo.', rft:'Completa las vueltas lo más rápido que puedas, con buena técnica.',
   emom:'Al empezar cada minuto haz las repeticiones y descansa lo que quede.', edt:'Alterna los dos ejercicios, cinco repeticiones de cada uno.' };
-const cardioName = f => CARDIO_NAME[f.type] || f.label;
+const cardioName = f => (f.sport && f.label) || CARDIO_NAME[f.type] || f.label;
 function ivStart(c){
   ivStop();
   const f=c.fmt, cap = f.intervals ? null : (f.minutes||10)*60;
@@ -851,7 +859,7 @@ $('#gb-quit').addEventListener('click', ()=>{ if(setActive) endSet(false); guide
 let previewEx=null, previewDemo=null, previewToken=0, previewBlobUrl=null;
 // Demos 3D pregrabadas (visor-3d → media/3d/<id>.webm|mp4|jpg); index.json lista los ids disponibles.
 let video3d=null;
-const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=88')
+const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=89')
   .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(a=>new Set(a))
   .catch(()=>{ video3d=null; return new Set(); });   // sin memorizar el fallo: se reintenta en la siguiente demo
 
@@ -871,11 +879,11 @@ function renderPreviewVideo(ex){
 function renderPreview3d(box, ex, token){
   const base=`media/3d/${ex.id}`;
   const img=document.createElement('img');
-  img.className='demo-video'; img.src=`${base}.jpg?v=88`; img.alt=`Demostración 3D: ${ex.name}`;
+  img.className='demo-video'; img.src=`${base}.jpg?v=89`; img.alt=`Demostración 3D: ${ex.name}`;
   box.appendChild(img);                         // póster inmediato (y único fotograma con movimiento reducido)
   if(settings.reduceMotion) return;
   // Se descarga entero como blob: <video> pide rangos (206) que el service worker no puede cachear
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=88`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=89`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       if(token!==previewToken) return;
@@ -984,6 +992,15 @@ function configureObjective(ex){
   const hint = $('#weight-hint');
   if(ex.weighted){
     const s = suggestWeight(ex);
+    // Carga de partida del coach (desde el 1RM de la valoración) mientras no haya historial propio
+    const cell = guided.active && guided.queue && guided.queue[guided.qi];
+    const ckg = cell && cell.ex && cell.ex.id === ex.id && cell.step && cell.step.kg;
+    if(ckg && !store.lastResultFor(ex.id)?.weight){
+      const v = s.unit === 'lb' ? Math.round(ckg / 0.4536) : ckg;
+      const { ladder } = loadLadder(ex);
+      s.weight = ladder.length ? ladder.reduce((a, b) => Math.abs(b - v) < Math.abs(a - v) ? b : a, ladder[0]) : v;
+      s.hint = `Peso de partida que te propone tu coach: ~${String(ckg).replace('.', ',')} kg`;
+    }
     ex.suggestedWeight = s.weight || 0; ex.suggestedUnit = s.unit;   // inyectado en el objeto (P3)
     $('#in-weight').value = s.weight || 0;
     const wu = $('#in-wunit'); if(wu) wu.value = s.unit;
@@ -2228,11 +2245,13 @@ function habitDayLabel(k){
 // Registro con la menor fricción posible: primero las tres misiones del avatar (sueño, agua, comida), todo con
 // uno o dos toques (sin teclado salvo los pasos). Sueño y movilidad proponen el último valor (o la meta): un
 // toque lo confirma y − / + lo ajusta. La XP de cada misión se ve en su fila.
-const HB_STEP = { sleepH:{ d:0.5, max:14, unit:'h', goal:'sleep' }, mobilityMin:{ d:5, max:240, unit:'min', goal:'mobility' } };
+const HB_STEP = { sleepH:{ d:0.5, max:14, unit:'h', goal:'sleep' }, mobilityMin:{ d:5, max:240, unit:'min', goal:'mobility' }, sportMin:{ d:15, max:300, unit:'min', def:60 } };
+// Esfuerzo de la sesión del deporte (escala 1-10 simplificada): minutos × esfuerzo = carga (lo ve el coach)
+const SPORT_RPE = [[3,'Suave'],[5,'Moderado'],[7,'Duro'],[9,'Muy duro']];
 const fmtN = v => String(v).replace('.', ',');
 function habitSuggest(f){
   for(let i = 1; i <= 7; i++){ const d = HB.parseKey(habitDay); d.setDate(d.getDate() - i); const v = habitLogs[store.dateKey(d)]?.[f]; if(typeof v === 'number' && v > 0) return v; }
-  return habitGoals()[HB_STEP[f].goal];
+  return HB_STEP[f].goal ? habitGoals()[HB_STEP[f].goal] : (HB_STEP[f].def || 0);
 }
 function habitRowsHTML(){
   const g = habitGoals(), k = habitDay, L = habitLogs[k] || {}, ctx = habitCtx(k), xpOn = !arcadeOff();
@@ -2261,7 +2280,19 @@ function habitRowsHTML(){
     row('training', `<button type="button" class="chip${(L.trained||ctx.auto)?' on':''}" data-toggle="trained" ${ctx.auto?'disabled':''}>${escHTML(trainedTxt)}</button>`,
         ctx.scheduled ? 'Tienes una sesión programada' : 'Día de descanso: si entrenas, márcalo'),
     row('mobility', stepper('mobilityMin', 'Movilidad'), tapHint('mobilityMin').replace(/^t/, 'T')),
+    sportRowHTML(L),
   ].join('');
+}
+// Su deporte (solo si el coach lo registró): minutos con un toque y el esfuerzo de la sesión
+function sportRowHTML(L){
+  const sp = coachProfile && SPORTS[coachProfile.sport]; if(!sp) return '';
+  const has = typeof L.sportMin === 'number', v = has ? L.sportMin : habitSuggest('sportMin');
+  const val = has ? `${L.sportMin} min${L.sportRpe ? ' · ' + (SPORT_RPE.find(r=>r[0]===L.sportRpe)||[,''])[1].toLowerCase() : ''}` : '—';
+  return `<div class="hb-row hb-log" data-row="sport">
+    <div class="hb-head"><span class="hb-name">${escHTML(sp.label)}</span><span class="hb-val">${escHTML(val)}</span></div>
+    <div class="hb-ctrl"><button type="button" class="hb-btn hb-step" data-step="sportMin" data-d="-15" aria-label="${escHTML(sp.label)}: 15 min menos">−</button><button type="button" class="hb-btn hb-fill${has ? ' on' : ''}" data-fill="sportMin" data-v="${v}" aria-pressed="${has}" aria-label="${has ? `${escHTML(sp.label)}: ${L.sportMin} min. Toca para borrar` : `Registrar ${v} min de ${escHTML(sp.label)}`}">${v} min</button><button type="button" class="hb-btn hb-step" data-step="sportMin" data-d="15" aria-label="${escHTML(sp.label)}: 15 min más">+</button></div>
+    ${has ? `<div class="hb-ctrl">${SPORT_RPE.map(([n, l])=>`<button type="button" class="chip${L.sportRpe===n?' on':''}" data-set="sportRpe" data-v="${n}" aria-pressed="${L.sportRpe===n}">${l}</button>`).join('')}</div>` : ''}
+    <span class="hb-sub">${has ? '¿Qué tan dura fue la sesión?' : 'Si hoy entrenaste tu deporte, toca los minutos'}</span></div>`;
 }
 function habitWellHTML(){
   const L = habitLogs[habitDay] || {};

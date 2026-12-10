@@ -42,7 +42,9 @@ Módulos (`js/`), agrupados por responsabilidad. Los marcados *puro* no tocan el
 |---|---|---|
 | Catálogo y programación | `exercises.js` *puro* | Biblioteca de ejercicios (211), equipamiento, dosis, progresiones por patrón, rutina guiada del día, **contador de repeticiones** (`RepCounter`) |
 | | `generator.js` | Sistema experto de rutinas (bloques, lesiones → contraindicaciones) |
-| | `proposal.js` *puro* | Propuesta de mesociclo que el coach revisa y aprueba |
+| | `cascade.js` *puro* | **Motor en cascada**: cruza todas las variables del cliente en 6 capas (seguridad → propósito → logística → punto de partida → recuperación → adherencia), decide el modo, el macrociclo y el bloque que toca, y deja escrito el porqué |
+| | `sports.js` *puro* | Perfiles de deporte por familias (agarre, golpeo, raqueta, equipo, resistencia, rotación): datos que lee el motor |
+| | `proposal.js` *puro* | Propuesta del bloque (mesociclo) que el coach revisa y aprueba |
 | | `planner.js`, `prescribed.js` | Esqueleto mensual; plan publicado por el coach → sesión del cliente |
 | | `ficha.js` *puro* | Ficha técnica del programa (lógica de selección para explicar al cliente) |
 | Visión y técnica | `pose.js` | Carga MediaPipe Pose (GPU con respaldo a CPU) |
@@ -54,8 +56,8 @@ Módulos (`js/`), agrupados por responsabilidad. Los marcados *puro* no tocan el
 | | `habits.js`, `arcade.js`, `meals.js`, `menu.js` | Hábitos (registro con 1-2 toques, gráficos plegados) y avatar compacto arriba (día, semana, mes e índice compuesto plegado en «Ver progreso»; se calcula de los registros diarios), menú personalizado |
 | | `demos.js` | Animaciones 2D de respaldo cuando no hay vídeo 3D |
 | | `audio.js`, `storage.js` | Sonidos; historial local (`localStorage`) |
-| Coach | `trainer_dashboard.js` | Panel del coach (pestañas) |
-| | `intake.js` *puro* | Cuestionario del cliente: definición, validación y resumen para programar |
+| Coach | `trainer_dashboard.js` | Panel del coach en 3 pasos: Valorar (cuestionario, pruebas, saltos) → Programar (programa, propuesta, nutrición) → Seguir (hábitos y feedback) |
+| | `intake.js` *puro* | Cuestionario del cliente: definición, validación y resumen para programar. Adaptativo: las preguntas del deporte y de la fecha solo aparecen cuando aplican (`when` con `eq`, `ne`, `has`, `filled`, `any`, `all`) |
 | | `assess.js`, `coach_calc.js`, `nutri_view.js` | Valoración, antropometría y nutrición |
 | Infraestructura | `firebase.js`, `firebase-config.js` | Firebase perezoso (Auth + Firestore). La config web es pública por diseño |
 | | `demo.js` | Modo demostración (`?demo=1`): Firestore simulado en memoria |
@@ -80,9 +82,24 @@ la consola. Se publican con `firebase deploy --only firestore:rules` (cuenta del
 
 1. **Alta del cliente:** `onboarding.html` crea la cuenta (rol `client`) y guarda el cuestionario en
    `clients_dossier/{uid}.intake`. El coach también puede darlo de alta desde el panel.
-2. **Programación:** en el panel, `proposal.js` sugiere un mesociclo a partir del cuestionario
-   (`intake.js → derive`), el coach lo ajusta, mira la **ficha técnica** (`ficha.js`) y al aprobar se publica
-   cada sesión en `assigned_plans`. La app del cliente la lee (`prescribed.js`) y la convierte en rutina guiada.
+2. **Programación (motor en cascada):** `trainer_dashboard.js → cascadeFor()` junta el programa del coach, el
+   cuestionario (`intake.js → derive`), las valoraciones, los saltos y los hábitos, y llama a `cascade.js`:
+   - **Modo** (primer filtro: el propósito): rendimiento (deporte principal), fuerza, composición, salud o clínico
+     (la seguridad manda). El modo decide la arquitectura en el tiempo; un deporte secundario solo modifica.
+   - **Macrociclo** (`buildMacro`): sin fecha, ciclo que se repite (deportistas: adaptación → fuerza 5 sem →
+     transferencia 4 sem); con fecha objetivo, cuenta atrás hasta la puesta a punto; en temporada, mantenimiento.
+     Se fija al aprobar el primer bloque (`coachProfile.macroStart/macroAdapt/macroKey`) y se rehace si cambia
+     objetivo, deporte, fecha o temporada (`macroKeyOf`). `blockAt(macro, fecha)` da el bloque que toca.
+   - **Bloque** (`proposal.js`): fases por semana según el tipo (`blockPhases`), días alternos pesado (A) y dinámico
+     (B), dosis por bloque (`blockDose` en exercises.js: básicos con carga a 3-6 reps y 2-3 min en fuerza máxima,
+     `restMax`), ejercicios firma, potencia y prevención del deporte (`sports.js`), intervalos con su relación
+     esfuerzo-pausa en transferencia, y la última semana de **descarga y pruebas**.
+   - **Valoración → plan**: pruebas bajas bajan el escalón de su patrón (`tierAdj`), suman movilidad al
+     calentamiento o core; el 1RM da la carga de partida (`kg`); la asimetría en saltos pone lo unilateral primero.
+   - Determinista: con `rot` definido la selección usa una semilla, así que los mismos datos dan el mismo plan.
+   El coach ve las decisiones en «Lo que decide el sistema» (pestaña Programa) y en la **ficha técnica**
+   (`ficha.js`); al aprobar se publica cada sesión en `assigned_plans`. La app del cliente la lee
+   (`prescribed.js`) y la convierte en rutina guiada.
 3. **Sesión con cámara (contador):**
    `cámara → MediaPipe (pose.js) → puntos 2D + proporción de imagen → LandmarkSmoother (utils.js)`
    `→ RepCounter.update(ex.rep.measure(lm))` (exercises.js) y `→ TechniqueMonitor.observe(lm, counter)` (biomech.js).
@@ -94,7 +111,8 @@ la consola. Se publican con `firebase deploy --only firestore:rules` (cuenta del
 4. **Estructura de la sesión (`buildGuidedPlan`, exercises.js):** calentamiento → **fuerza** (prioridad) →
    funcional/abdomen → caminata opcional → flexibilidad. Los principales se hacen en circuitos de
    `BLOCK_SIZE = 3` ejercicios, `INTRA_REST = 20` s entre estaciones y descanso entre vueltas acotado por
-   `clampRest()` a `REST_MIN`–`REST_MAX` (90-120 s). `mainSeconds()` estima el tiempo con esa misma estructura
+   `clampRest()` a `REST_MIN`–`REST_MAX` (90-120 s; hasta `REST_HEAVY` = 180 s si el paso trae `restMax`, solo
+   en los bloques de fuerza máxima). `mainSeconds()` estima el tiempo con esa misma estructura
    (la usan el generador, `generator.js` y `prescribed.js`). Una prueba exige que la fuerza (principal + abdomen)
    sea ≥ 50 % del tiempo y que cada fase secundaria ocupe menos que ella.
 5. **Flexibilidad (final de la sesión):** `flexBlock()` (exercises.js) calcula los grupos musculares de los
@@ -109,7 +127,7 @@ la consola. Se publican con `firebase deploy --only firestore:rules` (cuenta del
 Cada `import`/`<script>` lleva `?v=NN` y `sw.js` tiene `const V = 'vNN'`. **Al publicar cambios, sube el número
 en todos los archivos a la vez** (si no, los clientes con la PWA instalada seguirán con la versión anterior):
 ```bash
-grep -rl "?v=88" --include=*.html --include=*.js . | xargs sed -i 's/?v=88/?v=89/g'; sed -i "s/const V = 'v88'/const V = 'v89'/" sw.js
+grep -rl "?v=89" --include=*.html --include=*.js . | xargs sed -i 's/?v=89/?v=90/g'; sed -i "s/const V = 'v89'/const V = 'v90'/" sw.js
 ```
 `data/exercises.json` es una exportación del catálogo para usos externos; regenérala si cambias ejercicios.
 
@@ -117,7 +135,7 @@ grep -rl "?v=88" --include=*.html --include=*.js . | xargs sed -i 's/?v=88/?v=89
 
 ```bash
 python3 server.py                     # http://localhost:8000 (o iniciar.bat en Windows); ?demo=1 sin Firebase
-node --test tests/*.test.mjs          # pruebas: contador, técnica, saltos, catálogo, rutinas y modo arcade (Node ≥ 20, sin instalar nada)
+node --test tests/*.test.mjs          # pruebas: contador, técnica, saltos, catálogo, rutinas, modo arcade y motor en cascada (Node ≥ 20, sin instalar nada)
 node tools/check-previews.mjs --videos --style   # cada ejercicio tiene vídeo/animación y los vídeos cumplen el estilo
 git push origin main                  # Vercel despliega solo (bio-coach.vercel.app)
 ```
@@ -134,3 +152,8 @@ git push origin main                  # Vercel despliega solo (bio-coach.vercel.
 - Los textos visibles van en español neutro; los comentarios explican el porqué.
 - Seguridad: ver [`SECURITY.md`](SECURITY.md).
 - Material de referencia del coach (no se publica): `research/`, p. ej. `research/ref_crossfitness_ipt.md`.
+- **Reglas de claridad** (acordadas con el coach): (1) el conocimiento entra como datos, no como pantallas (un deporte
+  nuevo = una entrada en `sports.js`); (2) el coach tiene un solo flujo, Valorar → Programar → Seguir: lo nuevo se
+  integra en uno de esos pasos, nunca como pestaña nueva; (3) el cliente solo ve qué toca hoy y su progreso, sin
+  pestañas nuevas, y lo avanzado plegado; (4) una mejora solo entra si cambia lo que hace el cliente o lo que decide el
+  coach.

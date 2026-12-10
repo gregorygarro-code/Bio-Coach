@@ -9,7 +9,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=88" />
+  <link rel="stylesheet" href="css/styles.css?v=89" />
   <style>
     .td-wrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;max-width:1240px;margin:0 auto}
     @media(max-width:860px){ .td-wrap{grid-template-columns:minmax(0,1fr)} }
@@ -21,6 +21,31 @@
     .td-tags span{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin:2px;font-size:12px}
     .td-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px}
     .td-tabs .tab{padding:8px 14px}
+    /* Flujo del coach en 3 pasos: Valorar → Programar → Seguir */
+    .td-flow{gap:8px 10px;align-items:stretch}
+    .td-stepgrp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+    .td-steplbl{width:100%;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+    .td-stepgrp.on{border-color:var(--txt)} .td-stepgrp.on .td-steplbl{color:var(--txt)}
+    /* Decisiones del sistema (motor en cascada) */
+    .cs-card{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:12px 14px;margin:6px 0 12px}
+    .cs-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+    .cs-head h3{margin:0;font-size:16px} .cs-mode{font-weight:700}
+    .cs-arch{margin:4px 0 8px;font-size:13.5px;color:var(--muted)}
+    .cs-macro{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0}
+    .cs-blk{flex:1 1 90px;min-width:84px;border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:12.5px;background:var(--panel2)}
+    .cs-blk b{display:block;font-size:13px} .cs-blk span{color:var(--muted)}
+    .cs-blk.now{background:var(--txt);color:var(--bg);border-color:var(--txt)} .cs-blk.now span{color:inherit;opacity:.8}
+    .cs-layer{border-top:1px solid var(--line);padding:6px 0}
+    .cs-layer summary{cursor:pointer;font-weight:700;font-size:14px;padding:4px 0}
+    .cs-layer summary small{font-weight:500;color:var(--muted);margin-left:6px}
+    .cs-item{display:grid;grid-template-columns:minmax(120px,38%) minmax(0,1fr);gap:4px 10px;font-size:13.5px;padding:4px 0}
+    .cs-item span{color:var(--muted)} .cs-item em{grid-column:2;font-style:normal;color:var(--muted);font-size:12.5px}
+    @media(max-width:560px){ .cs-item{grid-template-columns:minmax(0,1fr)} .cs-item em{grid-column:1} }
+    .cs-flag{margin:6px 0;padding:8px 10px;border-radius:10px;font-size:13.5px;background:var(--panel2);border-left:4px solid var(--muted)}
+    .cs-flag.alto,.cs-flag.bloqueo{border-left-color:var(--accent)} .cs-flag.bloqueo{font-weight:700}
+    .td-manual summary{cursor:pointer;font-weight:700}
+    .hg-sport{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;background:var(--panel)}
+    .hg-sport b{font-size:18px}
     .td-pane[hidden]{display:none}
 
     .td-pane .pf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -273,7 +298,7 @@
   </style>
 </head>
 <body>
-  <header class="topbar"><div class="brand"><img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=88" alt="Grego Personal Coach" width="160" height="50" /><div class="brand-sub"><h1>Panel del coach</h1><p class="tagline" id="td-me"></p></div></div>
+  <header class="topbar"><div class="brand"><img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=89" alt="Grego Personal Coach" width="160" height="50" /><div class="brand-sub"><h1>Panel del coach</h1><p class="tagline" id="td-me"></p></div></div>
     <nav class="tabs"><a class="link" href="/">App de clientes</a><button id="td-logout" class="link" hidden>Cerrar sesión</button></nav>
   </header>
 
@@ -319,15 +344,18 @@
               <div><h2 id="td-c-name"></h2><p id="td-c-sub" class="muted small"></p></div>
               <span id="td-c-tag" class="pill"></span>
             </div>
-            <div class="td-tabs" role="tablist">
-              <button class="tab active" data-pane="exp">Expediente</button>
-              <button class="tab" data-pane="prog">Programa</button>
-              <button class="tab" data-pane="plan">Programación</button>
-              <button class="tab" data-pane="eval">Valoración</button>
-              <button class="tab" data-pane="nut">Nutrición</button>
-              <button class="tab" data-pane="pn">Plan nutricional</button>
-              <button class="tab" data-pane="jl">Saltos</button>
-              <button class="tab" data-pane="hab">Hábitos</button>
+            <div class="td-tabs td-flow" role="tablist" aria-label="Flujo del coach">
+              <div class="td-stepgrp"><span class="td-steplbl">1 · Valorar</span>
+                <button class="tab active" data-pane="exp">Cuestionario</button>
+                <button class="tab" data-pane="eval">Pruebas</button>
+                <button class="tab" data-pane="jl">Saltos</button></div>
+              <div class="td-stepgrp"><span class="td-steplbl">2 · Programar</span>
+                <button class="tab" data-pane="prog">Programa</button>
+                <button class="tab" data-pane="plan">Propuesta</button>
+                <button class="tab" data-pane="nut">Nutrición</button>
+                <button class="tab" data-pane="pn">Plan nutricional</button></div>
+              <div class="td-stepgrp"><span class="td-steplbl">3 · Seguir</span>
+                <button class="tab" data-pane="hab">Hábitos y feedback</button></div>
             </div>
 
             <!-- Expediente (cuestionario del cliente) -->
@@ -338,19 +366,26 @@
 
             <!-- Programa: parámetros que usa la app del cliente -->
             <div class="td-pane" data-pane="prog" hidden>
-              <p class="td-hint">Con estos parámetros el sistema te sugiere la programación. Tú la revisas y apruebas en «Programación».</p>
+              <p class="td-hint">El sistema cruza todas las variables del cliente (cuestionario, pruebas, saltos y hábitos) y propone el plan. Tú revisas, ajustas lo que haga falta y apruebas en «Propuesta».</p>
               <div id="cp-prefill"></div>
-              <div class="td-sec"><h3>Objetivo y volumen</h3>
+              <div id="cp-cascade" class="cs-card" aria-live="polite"></div>
+              <div class="td-sec"><h3>Objetivo y nivel</h3>
                 <div class="pf-grid">
                   <div class="setting"><label for="cp-objective">Objetivo principal</label><select id="cp-objective"></select></div>
-                  <div class="setting"><label for="cp-zone">Zona de volumen semanal</label><select id="cp-zone"></select></div>
                   <div class="setting"><label for="cp-level">Nivel</label><select id="cp-level"><option value="principiante">Principiante</option><option value="intermedio" selected>Intermedio</option><option value="avanzado">Avanzado</option></select></div>
-                  <div class="setting"><label for="cp-finisher">Bloque funcional (formato)</label><select id="cp-finisher"></select></div>
-                  <div class="setting"><label for="cp-cardio">Cardio final (aeróbico suave)</label><select id="cp-cardio"></select></div>
                 </div>
                 <p id="cp-objective-info" class="td-hint"></p>
-                <p id="cp-finisher-info" class="td-hint"></p>
-                <p class="td-hint">Orden de la sesión: calentamiento → fuerza → bloque funcional (opcional) → core → cardio final suave → estiramientos.</p>
+              </div>
+              <div class="td-sec"><h3>Deporte y calendario</h3>
+                <div class="pf-grid">
+                  <div class="setting"><label for="cp-sport">Deporte</label><select id="cp-sport"></select></div>
+                  <div class="setting"><label for="cp-sport-role">Papel del deporte</label><select id="cp-sport-role"><option value="principal">Principal: quiere rendir más en él</option><option value="recreativo">Secundario: lo practica por gusto o salud</option></select></div>
+                  <div class="setting"><label for="cp-sport-sessions">Sesiones del deporte por semana</label><select id="cp-sport-sessions"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></div>
+                  <div class="setting"><label for="cp-event">Fecha objetivo (competencia o evento)</label><input id="cp-event" type="date" /></div>
+                </div>
+                <div class="setting col"><label>Días del deporte</label><div id="cp-sport-days" class="chips"></div></div>
+                <label class="iq-check"><input id="cp-season" type="checkbox" /> <span>En plena temporada de competencias (bloques de mantenimiento)</span></label>
+                <p class="td-hint">Principal: el plan se organiza por fases para su deporte (macrociclo). Secundario: no cambia el modo, solo añade prevención y evita la fuerza pesada en sus días.</p>
               </div>
               <div class="td-sec"><h3>Datos personales y agenda</h3>
                 <div class="pf-grid">
@@ -380,6 +415,15 @@
               <div class="td-sec"><h3>Mensaje para el cliente</h3>
                 <textarea id="cp-notes" rows="3" style="width:100%" placeholder="Lo verá en su app, en la tarjeta «Tu programa»."></textarea>
               </div>
+              <details class="td-sec td-manual"><summary>Ajustes manuales <span class="muted small">· opcional: por defecto decide el sistema</span></summary>
+                <div class="pf-grid">
+                  <div class="setting"><label for="cp-zone">Zona de volumen semanal</label><select id="cp-zone"></select></div>
+                  <div class="setting"><label for="cp-finisher">Bloque funcional (formato)</label><select id="cp-finisher"></select></div>
+                  <div class="setting"><label for="cp-cardio">Cardio final (aeróbico suave)</label><select id="cp-cardio"></select></div>
+                </div>
+                <p id="cp-finisher-info" class="td-hint"></p>
+                <p class="td-hint">Orden de la sesión: calentamiento → fuerza → bloque funcional (opcional) → core → cardio final suave → estiramientos.</p>
+              </details>
               <div class="td-sec"><h3>Sesiones libres</h3>
                 <label class="iq-check"><input id="cp-free" type="checkbox" /> <span>Permitir que el cliente genere sesiones libres cuando no tenga una sesión publicada.</span></label>
               </div>
@@ -390,10 +434,12 @@
             <!-- Planes: generar, ajustar y asignar -->
             <div class="td-pane" data-pane="plan" hidden>
               <div class="td-sec" style="margin-top:4px"><h3>Propuesta de programación</h3>
-                <p class="td-hint">El sistema sugiere un bloque a partir del programa y del cuestionario. Revísalo, ajústalo y apruébalo: solo entonces aparece en la agenda del cliente.</p>
+                <p class="td-hint">El sistema sugiere el bloque que toca en su macrociclo. Revísalo, ajústalo y apruébalo: solo entonces aparece en la agenda del cliente.</p>
+                <div id="pp-macro"></div>
                 <div class="pf-grid">
                   <div class="setting"><label for="pp-start">Inicio</label><input id="pp-start" type="date" /></div>
-                  <div class="setting"><label for="pp-weeks">Semanas</label><select id="pp-weeks"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></div>
+                  <div class="setting"><label for="pp-block">Bloque</label><select id="pp-block"></select></div>
+                  <div class="setting"><label for="pp-weeks">Semanas</label><select id="pp-weeks"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
                 </div>
                 <div class="setting col"><label>Días de entrenamiento</label><div id="pp-days" class="chips"></div></div>
                 <div class="td-actions"><button id="pp-gen" class="btn accent">Generar propuesta</button></div>
@@ -445,6 +491,7 @@
 
             <!-- Valoración del estado físico -->
             <div class="td-pane" data-pane="eval" hidden>
+              <div id="ev-testweek"></div>
               <div class="pf-grid"><div class="setting"><label for="ev-date">Fecha de la valoración</label><input id="ev-date" type="date" /></div></div>
               <div class="td-sec"><h3>Cribado de salud (PAR-Q+)</h3><div id="ev-parq" class="td-parq"></div><div id="ev-parq-out"></div></div>
               <div class="td-sec"><h3>Antropometría</h3>
@@ -574,6 +621,7 @@
               </div>
               <div class="td-actions"><button id="hg-save" class="btn accent">Guardar metas</button></div>
               <p id="hg-msg" class="muted small"></p>
+              <div id="hg-sport"></div>
               <div class="hb-charts-head">
                 <h3>Cumplimiento</h3>
                 <div id="hg-range" class="chips"><button type="button" class="chip" data-r="7">7 días</button><button type="button" class="chip on" data-r="30">30 días</button></div>
@@ -640,6 +688,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/trainer_dashboard.js?v=88"></script>
+  <script type="module" src="js/trainer_dashboard.js?v=89"></script>
 </body>
 </html>

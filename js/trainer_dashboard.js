@@ -1,20 +1,22 @@
 // Panel del coach · un solo coach (rol 'coach' o 'admin', asignado en la consola de Firebase).
 // Expediente del cliente, programa (lo que usa la app del cliente), planes asignados,
 // valoración del estado físico y guía de nutrición.
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=88';
-import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL } from './exercises.js?v=88';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=89';
+import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL } from './exercises.js?v=89';
 import { EQUIPMENT_DETAIL, capsFromDetail, buildGuidedPlan, OBJECTIVES, DEFAULT_OBJECTIVE, POPULATIONS,
-         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL } from './exercises.js?v=88';
-import { injuriesToExclude } from './generator.js?v=88';
-import * as C from './coach_calc.js?v=88';
-import * as IQ from './intake.js?v=88';
-import * as PP from './proposal.js?v=88';
-import * as HB from './habits.js?v=88';
-import * as MN from './menu.js?v=88';
-import * as NV from './nutri_view.js?v=88';
-import * as A from './assess.js?v=88';
-import { mountJumpLab } from './jumplab_ui.js?v=88';
-import { buildFicha, fichaHTML } from './ficha.js?v=88';
+         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL } from './exercises.js?v=89';
+import { injuriesToExclude } from './generator.js?v=89';
+import * as C from './coach_calc.js?v=89';
+import * as IQ from './intake.js?v=89';
+import * as PP from './proposal.js?v=89';
+import * as HB from './habits.js?v=89';
+import * as MN from './menu.js?v=89';
+import * as NV from './nutri_view.js?v=89';
+import * as A from './assess.js?v=89';
+import { mountJumpLab } from './jumplab_ui.js?v=89';
+import { buildFicha, fichaHTML } from './ficha.js?v=89';
+import * as CS from './cascade.js?v=89';
+import { SPORTS, FAMILIES, SPORT_ORDER } from './sports.js?v=89';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -75,10 +77,7 @@ const LIKES = [
   ['hiit','HIIT / Tabata'], ['cardio','Cardio en máquinas'], ['ciclismo','Indoor cycling'],
   ['movilidad','Movilidad / pilates'], ['grupal','Clases grupales'], ['deporte','Deportes'], ['aire_libre','Aire libre'],
 ];
-// Bloque final sugerido por gustos (si el objetivo no trae uno)
-// Gustos → formato del bloque funcional; los gustos de cardio eligen la modalidad del cardio final (no un formato)
-const LIKE_FINISHER = { crossfit:'amrap', hiit:'tabata', funcional:'emom' };
-const LIKE_CARDIO = { ciclismo:'bici' };
+// Gustos → formato del bloque funcional y modalidad del cardio final: los decide la cascada (js/cascade.js, capa de adherencia)
 const PHASE_LABEL = { warmup:'Calentamiento · movilidad y activación', main:'Bloque principal (fuerza)', cond:'Bloque funcional', core:'Core', cardio:'Cardio final (aeróbico suave)', cooldown:'Flexibilidad (estiramientos de lo trabajado)' };
 // Métodos del catálogo que se muestran junto a cada ejercicio (fuerza se da por hecho)
 const methodTags = ex => ((ex && ex.methods) || []).filter(m => m === 'funcional' || m === 'wod').map(m => METHOD_LABEL[m]);
@@ -87,9 +86,20 @@ let staticDone = false;
 function initStatic(){
   if(staticDone) return; staticDone = true;
   $('#cp-objective').innerHTML = Object.entries(OBJECTIVES).map(([k, o]) => opt(k, o.label)).join('');
-  $('#cp-zone').innerHTML = opt('', 'Según el objetivo') + Object.entries(TRAIN_GOALS).map(([k, g]) => opt(k, g.label)).join('');
+  $('#cp-zone').innerHTML = opt('', 'Automático (lo decide el sistema)') + Object.entries(TRAIN_GOALS).map(([k, g]) => opt(k, g.label)).join('');
   const fin = opt('', 'Ninguno (solo fuerza)') + Object.entries(FINISHERS).map(([k, f]) => opt(k, f.label)).join('');
-  $('#cp-finisher').innerHTML = fin; $('#pl-finisher').innerHTML = fin;
+  $('#cp-finisher').innerHTML = opt('auto', 'Automático (según el bloque y sus gustos)') + fin; $('#pl-finisher').innerHTML = fin;
+  $('#cp-sport').innerHTML = opt('', 'Ninguno') + Object.entries(FAMILIES).map(([fk, F]) => `<optgroup label="${esc(F.label)}">${
+    SPORT_ORDER.filter(id => SPORTS[id].family === fk).map(id => opt(id, SPORTS[id].label)).join('')}</optgroup>`).join('');
+  $('#cp-sport-days').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => `<button type="button" class="chip" data-sd="${d}">${PP.WEEKDAY[d]}</button>`).join('');
+  $$('#cp-sport-days [data-sd]').forEach(b => b.onclick = () => { b.classList.toggle('on'); renderCascade(); });
+  $('#pp-block').innerHTML = opt('', 'El que toca en su macrociclo') + Object.entries(CS.BLOCKS).map(([k, b]) => opt(k, b.label)).join('');
+  // La tarjeta «Lo que decide el sistema» se recalcula en vivo al editar el programa
+  const prog = $('[data-pane="prog"]');
+  ['input', 'change'].forEach(ev => prog.addEventListener(ev, () => renderCascade()));
+  prog.addEventListener('click', e => { if(e.target.closest('.chip, .chip-check')) setTimeout(renderCascade); });
+  $('#pp-start').addEventListener('change', () => { syncBlockControls(); });
+  $('#pp-block').addEventListener('change', () => { syncBlockControls(); });
   const car = opt('auto', 'Automático (máquina si hay; si no, caminata)') + opt('', 'Ninguno') + Object.entries(CARDIO_FINAL).map(([k, c]) => opt(k, c.label)).join('');
   $('#cp-cardio').innerHTML = car; $('#pl-cardio').innerHTML = car;
   const finInfo = () => { const f = FINISHERS[$('#cp-finisher').value]; $('#cp-finisher-info').textContent = f ? `${f.label}: ${f.info}` : ''; };
@@ -127,6 +137,7 @@ function initStatic(){
 }
 function selectPane(p){
   $$('.td-tabs .tab').forEach(t => t.classList.toggle('active', t.dataset.pane === p));
+  $$('.td-stepgrp').forEach(g => g.classList.toggle('on', !!g.querySelector(`.tab[data-pane="${p}"]`)));
   $$('.td-pane').forEach(el => el.hidden = el.dataset.pane !== p);
   if(p !== 'jl') JL.stop();          // apaga la cámara del laboratorio de saltos al cambiar de pestaña
 }
@@ -157,7 +168,7 @@ function renderList(){
 // ---------- Ficha del cliente ----------
 async function openClient(id){
   const user = clients.find(c => c.id === id) || { id };
-  cur = { id, user, dossier:null, cp:{}, intake:{}, evals:[], plans:[], proposals:[], habits:{}, feedback:[] };
+  cur = { id, user, dossier:null, cp:{}, intake:{}, evals:[], plans:[], proposals:[], habits:{}, feedback:[], jumps:[] };
   hgDay = null;
   draft = null; review = null;
   renderList();
@@ -172,11 +183,19 @@ async function openClient(id){
   cur.cp = (cur.dossier && cur.dossier.coachProfile) || {};
   cur.intake = IQ.fromLegacy(cur.dossier || {});
   renderDossier(); fillProgram(); resetPlanTab();
-  await Promise.all([loadPlans(), loadEvals(), loadProposals(), loadHabitsCoach(), loadFeedback()]);
+  await Promise.all([loadPlans(), loadEvals(), loadProposals(), loadHabitsCoach(), loadFeedback(), loadJumpsSummary()]);
   renderTag(); renderHabitsCoach();   // con los planes ya cargados (días programados)
+  renderCascade(); renderTestWeek();
   JL.open();
   fillEvalForm(cur.evals[0] || null); fillNutrition();
   if(!$('[data-pane="plan"].td-pane').hidden) ensureSuggestion();
+}
+// Saltos guardados (resumen por sesión): la cascada usa la asimetría y el CMJ
+async function loadJumpsSummary(){
+  try{
+    const snap = await M.getDocs(M.collection(M.db, 'clients_dossier', cur.id, 'jumps'));
+    cur.jumps = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  }catch{ cur.jumps = []; }
 }
 function renderTag(){
   const o = OBJECTIVES[cur.cp.objective];
@@ -269,7 +288,15 @@ function fillProgram(){
   $('#cp-objective-info').textContent = (OBJECTIVES[$('#cp-objective').value] || {}).info || '';
   $('#cp-zone').value = cp.zone || '';
   $('#cp-level').value = cp.level || 'intermedio';
-  $('#cp-finisher').value = cp.finisher ?? (OBJECTIVES[$('#cp-objective').value] || {}).finisher ?? '';
+  // Programas anteriores al motor en cascada: «sin elegir» pasa a automático
+  $('#cp-finisher').value = cp.finisher == null || (!cp.engineV && cp.finisher === '') ? 'auto' : cp.finisher;
+  $('#cp-sport').value = cp.sport ?? dv.sport ?? '';
+  $('#cp-sport-role').value = cp.sportRole || dv.sportRole || (cp.objective === 'rendimiento' ? 'principal' : 'recreativo');
+  $('#cp-sport-sessions').value = String(cp.sportSessions ?? dv.sportSessions ?? '');
+  const sd = cp.sportDays || dv.sportDays || [];
+  $$('#cp-sport-days [data-sd]').forEach(b => b.classList.toggle('on', sd.includes(+b.dataset.sd)));
+  $('#cp-event').value = cp.eventDate ?? dv.eventDate ?? '';
+  $('#cp-season').checked = !!(cp.inSeason ?? dv.inSeason);
   $('#cp-finisher').dispatchEvent(new Event('change')); delete $('#cp-finisher').dataset.touched;
   $('#cp-cardio').value = cp.cardio ?? 'auto';
   $('#cp-age').value = cp.age ?? '';
@@ -284,6 +311,7 @@ function fillProgram(){
   $('#cp-likes-text').value = cp.likesText || (f.sports || []).join(', ');
   $('#cp-notes').value = cp.notes || '';
   $('#cp-msg').textContent = cp.updatedAt ? `Última actualización: ${new Date(cp.updatedAt).toLocaleString('es')}` : 'Programa sin guardar todavía.';
+  renderCascade();
 }
 function readProgram(){
   const eq = collectEquip();
@@ -299,6 +327,10 @@ function readProgram(){
     likes, likesText: $('#cp-likes-text').value.trim(), notes: $('#cp-notes').value.trim(),
     allowFree: $('#cp-free').checked,
     weekdays: cur.cp.weekdays || IQ.derive(cur.intake).weekdays,
+    sport: $('#cp-sport').value, sportRole: $('#cp-sport').value ? $('#cp-sport-role').value : null,
+    sportSessions: $('#cp-sport-sessions').value ? +$('#cp-sport-sessions').value : null,
+    sportDays: $$('#cp-sport-days .chip.on').map(b => +b.dataset.sd), eventDate: $('#cp-event').value || null,
+    inSeason: $('#cp-season').checked, engineV: 2,
   };
 }
 async function saveCoachProfile(patch, msgEl){
@@ -312,16 +344,7 @@ async function saveCoachProfile(patch, msgEl){
   }catch(err){ msgEl.textContent = err.message; return false; }
 }
 $('#cp-save').onclick = async () => {
-  const p = readProgram();
-  // Sin bloque final elegido: sugerencia por gustos
-  if(!p.finisher && !$('#cp-finisher').dataset.touched){
-    const like = p.likes.find(l => LIKE_FINISHER[l]);
-    if(like) p.finisher = LIKE_FINISHER[like];
-  }
-  if(p.cardio === 'auto' && !$('#cp-cardio').dataset.touched){
-    const like = p.likes.find(l => LIKE_CARDIO[l]);
-    if(like) p.cardio = LIKE_CARDIO[like];
-  }
+  const p = readProgram();   // formato del bloque funcional y cardio: «automático» → los decide la cascada (gustos incluidos)
   if(await saveCoachProfile(p, $('#cp-msg'))){
     resetPlanTab();
     if(review && review.status === 'sugerida') review = null;     // la sugerencia se rehace con el programa nuevo
@@ -336,7 +359,7 @@ function resetPlanTab(){
   draft = null;
   const cp = cur.cp;
   $('#pl-minutes').value = String(cp.minutes || 45);
-  $('#pl-finisher').value = cp.finisher || '';
+  $('#pl-finisher').value = FINISHERS[cp.finisher] ? cp.finisher : '';
   $('#pl-cardio').value = cp.cardio ?? 'auto';
   $('#pl-group').value = 'full';
   $('#pl-title').value = '';
@@ -472,21 +495,69 @@ const STATUS_LABEL = { sugerida:'Sugerida · sin guardar', pendiente:'Pendiente 
 function effectiveProgram(){
   const dv = IQ.derive(cur.intake);
   return { level: dv.level, age: dv.age, sex: dv.sex, objective: dv.objective || DEFAULT_OBJECTIVE, daysPerWeek: dv.daysPerWeek || 3,
-    minutes: dv.minutes || 45, populations: dv.populations, equipment: dv.equipment, weekdays: dv.weekdays, ...cur.cp };
+    minutes: dv.minutes || 45, populations: dv.populations, equipment: dv.equipment, weekdays: dv.weekdays,
+    sport: dv.sport, sportRole: dv.sportRole, sportSessions: dv.sportSessions, sportDays: dv.sportDays, inSeason: dv.inSeason, eventDate: dv.eventDate,
+    ...cur.cp };
+}
+// ---------- Motor en cascada: todas las variables del cliente → decisiones con su porqué ----------
+function cascadeFor(cp, date){
+  return CS.cascade({ cp, intake: cur.intake, evals: cur.evals || [], jumps: cur.jumps || [], habits: cur.habits || {}, date: date || todayKey(),
+    approvedBefore: (cur.proposals || []).some(p => p.status === 'aprobada'), exclude: injuriesToExclude(cp.injuries || []) });
+}
+const fmtShort = k => new Date(k + 'T12:00:00').toLocaleDateString('es', { day:'numeric', month:'short' });
+function macroHTML(C, at){
+  const k = CS.mondayOf(at || todayKey());
+  return `<div class="cs-macro" role="list">${C.macro.blocks.map(b => `<div class="cs-blk${k >= b.start && k < b.end ? ' now' : ''}" role="listitem"><b>${esc(b.label)}</b>
+    <span>${b.weeks} sem. · ${esc(fmtShort(b.start))}</span></div>`).join('')}${C.macro.event ? `<div class="cs-blk"><b>🏁 ${esc(fmtShort(C.macro.event))}</b><span>fecha objetivo</span></div>` : '<div class="cs-blk"><b>↻</b><span>el ciclo se repite</span></div>'}</div>`;
+}
+const flagsHTML = C => C.flags.map(f => `<p class="cs-flag ${f.level}">${esc(f.text)}</p>`).join('');
+function renderCascade(){
+  const box = $('#cp-cascade'); if(!box || !cur) return;
+  let C;
+  try{ C = cascadeFor({ ...effectiveProgram(), ...readProgram() }); }
+  catch(err){ box.innerHTML = `<p class="muted small">No se pudo calcular: ${esc(err.message)}</p>`; return; }
+  box.innerHTML = `<div class="cs-head"><h3>Lo que decide el sistema</h3><span class="cs-mode">Modo: ${esc(C.modeLabel)}</span></div>
+    <p class="cs-arch">${esc(C.arch)}${C.block ? ` Ahora: <b>${esc(C.block.label)}</b>, semana ${C.block.week} de ${C.block.weeks}.` : ''}</p>
+    ${flagsHTML(C)}${macroHTML(C)}
+    ${C.layers.map((l, i) => `<details class="cs-layer"><summary>${i + 1} · ${esc(l.label)} <small>${esc(l.items[0] ? l.items[0].v : '—')}</small></summary>
+      ${l.items.map(it => `<div class="cs-item"><span>${esc(it.k)}</span><b>${esc(it.v)}</b>${it.why ? `<em>${esc(it.why)}</em>` : ''}</div>`).join('')}</details>`).join('')}`;
 }
 function setPropControls(p){
   $('#pp-start').value = p ? p.start : PP.nextMonday();
-  $('#pp-weeks').value = String(p ? p.weeks : 4);
-  const cp = effectiveProgram();
-  const days = p ? p.weekdays : PP.pickWeekdays(Math.min(6, Math.max(1, +cp.daysPerWeek || 3)), cp.weekdays || []);
+  $('#pp-block').value = p && p.block && p.blockManual ? p.block : '';
+  const C = cascadeFor(effectiveProgram(), $('#pp-start').value);
+  $('#pp-weeks').value = String(p ? p.weeks : Math.min(8, Math.max(1, C.block ? C.block.weeksLeft : 4)));
+  const cp = C.program;
+  // Días posibles: los que dijo en el cuestionario y los que ya entrena; la fuerza evita los días de su deporte
+  const avail = [...new Set([...(IQ.derive(cur.intake).weekdays || []), ...(cp.weekdays || [])])];
+  const days = p ? p.weekdays : PP.pickWeekdays(Math.min(6, Math.max(1, +cp.daysPerWeek || 3)), avail, cp.engine.sportDays || []);
   $$('#pp-days [data-wd]').forEach(b => b.classList.toggle('on', days.includes(+b.dataset.wd)));
+  renderMacro(C);
+}
+// Inicio o bloque elegido a mano → semanas por defecto y macrociclo resaltado
+function syncBlockControls(){
+  if(!cur) return;
+  const C = cascadeFor(effectiveProgram(), $('#pp-start').value || PP.nextMonday()), manual = $('#pp-block').value;
+  $('#pp-weeks').value = String(Math.min(8, Math.max(1, manual ? CS.BLOCKS[manual].weeks : (C.block ? C.block.weeksLeft : 4))));
+  renderMacro(C);
+}
+function renderMacro(C){
+  const box = $('#pp-macro'); if(!box) return;
+  const at = $('#pp-start').value || PP.nextMonday();
+  box.innerHTML = `<p class="td-hint"><b>Macrociclo · ${esc(C.modeLabel)}</b>${C.macroStarted ? '' : ' · empieza con este bloque al aprobarlo'}</p>${flagsHTML(C)}${macroHTML(C, at)}`;
 }
 function buildFromControls(){
-  const cp = effectiveProgram();
+  const start = $('#pp-start').value || PP.nextMonday();
+  const C = cascadeFor(effectiveProgram(), start);
   const weekdays = $$('#pp-days .chip.on').map(b => +b.dataset.wd);
   if(!weekdays.length){ $('#pp-msg').textContent = 'Elige al menos un día.'; return null; }
-  return PP.buildProposal(cp, { start: $('#pp-start').value || PP.nextMonday(), weeks: +$('#pp-weeks').value,
-    weekdays, exclude: injuriesToExclude(cp.injuries || []) });
+  const manual = $('#pp-block').value, block = manual || (C.block && C.block.type) || null;
+  const cp = { ...C.program, block };
+  const p = PP.buildProposal(cp, { start, weeks: +$('#pp-weeks').value, weekdays, exclude: injuriesToExclude(cp.injuries || []) });
+  // Para fijar el macrociclo al aprobar el primer bloque (y rehacerlo si cambian objetivo, deporte, fecha o temporada)
+  Object.assign(p, { blockManual: !!manual, macroKey: C.macroKey, macroStart: C.macro.start, macroAdapt: C.adapt, cascadeMode: C.mode,
+    flags: C.flags.map(f => f.text) });
+  return p;
 }
 // Al abrir Programación: muestra la propuesta pendiente o genera una sugerencia sin guardar
 function ensureSuggestion(){
@@ -528,7 +599,9 @@ function renderFicha(){
   $('#pp-ficha-btn').setAttribute('aria-expanded', String(open)); $('#pp-ficha-print').hidden = !open;
   if(!open){ box.innerHTML = ''; return; }
   try{
-    box.innerHTML = fichaHTML(buildFicha({ cp: effectiveProgram(), derived: IQ.derive(cur.intake), proposal: review, clientName: cur.user.name || cur.user.email || '' }));
+    const C = cascadeFor(effectiveProgram(), review.start);
+    box.innerHTML = fichaHTML(buildFicha({ cp: { ...C.program, block: review.block }, derived: IQ.derive(cur.intake), proposal: review, cascade: C,
+      clientName: cur.user.name || cur.user.email || '' }));
   }catch(err){ box.innerHTML = `<p class="muted small">No se pudo generar la ficha: ${esc(err.message)}</p>`; }
 }
 $('#pp-ficha-btn').onclick = () => { $('#pp-ficha').hidden = !$('#pp-ficha').hidden; renderFicha(); };
@@ -605,7 +678,8 @@ $('#pp-approve').onclick = async () => {
   const p = review; if(!p || !p.sessions.length) return;
   const taken = new Set(cur.plans.map(x => x.date));
   const clash = p.sessions.filter(s => taken.has(s.date)).length;
-  if(!confirm(`Se publicarán ${p.sessions.length} sesiones en la agenda del cliente.${clash ? `\n${clash} fecha(s) ya tienen sesión publicada y se reemplazarán.` : ''}\n¿Aprobar?`)) return;
+  const block = cascadeFor(effectiveProgram(), p.start).flags.filter(f => f.level === 'bloqueo').map(f => f.text);
+  if(!confirm(`${block.length ? `⚠️ ${block.join(' ')}\n\n` : ''}Se publicarán ${p.sessions.length} sesiones en la agenda del cliente.${clash ? `\n${clash} fecha(s) ya tienen sesión publicada y se reemplazarán.` : ''}\n¿Aprobar?`)) return;
   $('#pp-msg').textContent = 'Publicando…';
   try{
     if(!p.id) p.id = 'prop-' + Date.now();
@@ -613,13 +687,17 @@ $('#pp-approve').onclick = async () => {
       await M.setDoc(M.doc(M.db, 'clients_dossier', cur.id, 'assigned_plans', s.date), clean({
         planId: s.date, date: s.date, clientId: cur.id, trainerId: meUid, title: s.title, goal: p.zone || (OBJECTIVES[p.objective] || {}).zone || 'progreso',
         objective: p.objective, minutes: s.minutes, estMin: s.estMin, steps: s.steps, notes: s.notes, week: s.week, phaseLabel: s.phaseLabel,
+        block: s.block || null, role: s.role || null, test: !!s.test, phase: s.phase || null,
         proposalId: p.id, status: 'publicado', createdAt: Date.now(),
       }));
     }
     p.approvedAt = Date.now();
     await saveProposal('aprobada');
-    await saveCoachProfile({ weekdays: p.weekdays }, $('#cp-msg'));
-    await loadPlans(); renderReview(); renderTag();
+    // El primer bloque aprobado fija el macrociclo (o lo rehace si cambió el objetivo, el deporte, la fecha o la temporada)
+    const patch = { weekdays: p.weekdays };
+    if(p.macroKey && (!cur.cp.macroStart || cur.cp.macroKey !== p.macroKey)) Object.assign(patch, { macroStart: p.macroStart, macroAdapt: !!p.macroAdapt, macroKey: p.macroKey });
+    await saveCoachProfile(patch, $('#cp-msg'));
+    await loadPlans(); renderReview(); renderTag(); renderCascade(); renderTestWeek();
     $('#pp-msg').textContent = `Aprobada: ${p.sessions.length} sesiones publicadas. El cliente ya las ve en su app.`;
   }catch(err){ $('#pp-msg').textContent = err.message; }
 };
@@ -647,6 +725,23 @@ async function loadProposals(){
   });
 }
 
+// ---------- Semana de pruebas (fin de cada bloque) ----------
+function renderTestWeek(){
+  const box = $('#ev-testweek'); if(!box || !cur) return;
+  const t = CS.testWeek(cur.proposals || [], todayKey());
+  box.innerHTML = t ? `<p class="td-flag"><b>Semana de pruebas</b> · cierra el bloque${t.block && CS.BLOCKS[t.block] ? ` de ${esc(CS.BLOCKS[t.block].label.toLowerCase())}` : ''}: repite la batería de pruebas${(cur.jumps || []).length ? ' y los saltos' : ''} para medir el bloque. Al guardarlas, la próxima propuesta se ajusta sola.</p>` : '';
+}
+// Carga del deporte registrada por el cliente (minutos × esfuerzo): resumen para el coach
+function renderSportLoad(){
+  const box = $('#hg-sport'); if(!box || !cur) return;
+  const cp = effectiveProgram();
+  if(!cp.sport || !SPORTS[cp.sport]){ box.innerHTML = ''; return; }
+  const L = CS.sportLoad(cur.habits || {}, todayKey());
+  box.innerHTML = `<div class="hg-sport"><h3>Carga de ${esc(SPORTS[cp.sport].label)}</h3>
+    ${L.sessions7 || L.chronic ? `<p><b>${L.minutes7} min</b> en 7 días · ${L.sessions7} ${L.sessions7 === 1 ? 'sesión' : 'sesiones'} · ${L.acute} UA (minutos × esfuerzo)${L.ratio != null ? ` · <b>${L.ratio}×</b> su media de 4 semanas (${L.chronic} UA)` : ''}</p>
+    ${L.ratio != null && L.ratio >= 1.5 ? '<p class="td-flag">Pico de carga: baja el volumen de fuerza esta semana o cambia el día pesado.</p>' : L.ratio != null && L.ratio <= 0.6 ? '<p class="td-hint">Carga baja: buena semana para el día pesado.</p>' : ''}`
+    : '<p class="muted small">Aún no registra su deporte en Hábitos. Lo hace con un toque al terminar cada sesión.</p>'}</div>`;
+}
 // ---------- Hábitos del cliente ----------
 let hgRange = 30;
 const HG_FIELDS = { steps:'#hg-steps', sleep:'#hg-sleep', water:'#hg-water', mobility:'#hg-mobility', nutrition:'#hg-nutrition', target:'#hg-target' };
@@ -660,6 +755,7 @@ async function loadHabitsCoach(){
   renderHabitsCoach();
 }
 function renderHabitsCoach(){
+  renderSportLoad();
   const g = habitGoalsOf();
   for(const [k, id] of Object.entries(HG_FIELDS)) $(id).value = g[k];
   const sched = new Set(cur.plans.map(p => p.date));

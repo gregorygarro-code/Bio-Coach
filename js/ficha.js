@@ -4,9 +4,11 @@
 // Solo describe reglas que existen en exercises.js / proposal.js; si cambia una regla, cambia aquí su texto.
 // buildFicha() devuelve datos; fichaHTML() los pinta (panel del coach y versión imprimible).
 import { OBJECTIVES, TRAIN_GOALS, POPULATIONS, populationRules, EQUIPMENT_DETAIL, capsFromDetail, getExercise,
-  LEVEL_TIER, LADDERS, PATTERN_LABEL, patternOf, tierOf, buildGuidedPlan, FINISHERS, EXERCISES, GROUPS, REGION_LABEL } from './exercises.js?v=88';
-import { injuriesToExclude } from './generator.js?v=88';
-import { PHASES, WEEKDAY } from './proposal.js?v=88';
+  LEVEL_TIER, LADDERS, PATTERN_LABEL, patternOf, tierOf, buildGuidedPlan, FINISHERS, EXERCISES, GROUPS, REGION_LABEL } from './exercises.js?v=89';
+import { injuriesToExclude } from './generator.js?v=89';
+import { PHASES, WEEKDAY } from './proposal.js?v=89';
+import { BLOCKS } from './cascade.js?v=89';
+import { sportProfile, QUALITY_LABEL } from './sports.js?v=89';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const exName = id => getExercise(id)?.name || id;
@@ -33,6 +35,16 @@ const REFS = {
   lauersen: { t:'Lauersen, Bertelsen y Andersen (2014). Prevención de lesiones deportivas: la fuerza reduce las lesiones a menos de un tercio; el estiramiento no tuvo efecto protector (metaanálisis). Br J Sports Med 48:871-7.', u:'https://pubmed.ncbi.nlm.nih.gov/24100287/' },
   vanhooren:{ t:'Van Hooren y Peake (2018). ¿Hace falta vuelta a la calma? La vuelta a la calma activa apenas mejora la recuperación y no previene lesiones (revisión). Sports Med 48:1575-95.', u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC5999142/' },
   afonso:   { t:'Afonso et al. (2021). El entrenamiento de fuerza con recorrido completo mejora el rango de movimiento igual que el estiramiento (metaanálisis, 11 estudios). Healthcare 9:427.', u:'https://pubmed.ncbi.nlm.nih.gov/33917036/' },
+  // Periodización y deportistas (motor en cascada)
+  moesgaard:{ t:'Moesgaard et al. (2022). Periodización con volumen igualado (metaanálisis): periodizar da algo más de fuerza máxima que no periodizar, y el modelo ondulante algo más que el lineal (efectos pequeños); sin diferencias en hipertrofia. Sports Med 52:1647-66.', u:'https://pubmed.ncbi.nlm.nih.gov/35044672/' },
+  issurin:  { t:'Issurin (2010). Periodización por bloques: acumulación → transformación → realización, con cargas concentradas. Sports Med 40:189-206.', u:'' },
+  ronnestad:{ t:'Rønnestad, Nymark y Raastad (2011). En temporada, 1 sesión de fuerza por semana mantuvo la fuerza, el sprint y el salto ganados en pretemporada durante 12 semanas (futbolistas). J Strength Cond Res 25:2653-60.', u:'https://pubmed.ncbi.nlm.nih.gov/21873897/' },
+  spiering: { t:'Spiering et al. (2021). Dosis mínima para conservar la fuerza: 1 sesión por semana y 1 serie por ejercicio mientras se mantenga la intensidad (jóvenes); los mayores necesitan algo más. Sports Med 51:1427-37.', u:'https://pubmed.ncbi.nlm.nih.gov/33629972' },
+  schumann: { t:'Schumann et al. (2022). Entrenamiento concurrente (metaanálisis, 43 estudios): no frena la fuerza máxima ni la hipertrofia, pero sí la potencia, sobre todo en la misma sesión (separar ≥ 3 h). Sports Med 52:601-12.', u:'https://pubmed.ncbi.nlm.nih.gov/34757594/' },
+  bosquet:  { t:'Bosquet et al. (2007). Puesta a punto (metaanálisis): unas 2 semanas reduciendo el volumen un 41-60 % y manteniendo la intensidad y la frecuencia. Med Sci Sports Exerc 39:1358-65.', u:'' },
+  andreato: { t:'Andreato et al. (2017). Perfil físico del jiu-jitsu brasileño (revisión sistemática, 58 estudios): la fuerza máxima, isométrica y de resistencia se asocian con el éxito; la capacidad aeróbica no distingue niveles. Sports Med Open 3:9.', u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC5306420' },
+  ovretveit:{ t:'Øvretveit y Tøien (2018). Añadir fuerza máxima al BJJ mejoró la sentadilla (+15 %), el press de banca (+11 %) y el salto (+9 %); el BJJ solo no. J Strength Cond Res 32:3326-32.', u:'https://ntnuopen.ntnu.no/ntnu-xmlui/handle/11250/2592737' },
+  foster:   { t:'Foster et al. (2001). Carga de la sesión = minutos × esfuerzo percibido (sRPE): método sencillo y válido para seguir la carga de entrenamiento. J Strength Cond Res 15:109-15.', u:'' },
 };
 // Evidencia por condición: qué recomienda la fuente y cómo se traduce en el plan
 const EVIDENCE = {
@@ -87,7 +99,7 @@ function sessionShape(cp, group){
   return { plan, by, total:plan.estMin };
 }
 
-export function buildFicha({ cp = {}, derived = {}, proposal = null, clientName = '' } = {}){
+export function buildFicha({ cp = {}, derived = {}, proposal = null, clientName = '', cascade = null } = {}){
   const obj = OBJECTIVES[cp.objective] || null;
   const zoneId = cp.zone || obj?.zone || 'progreso', zone = TRAIN_GOALS[zoneId];
   const lvl = cp.level || 'intermedio', tiers = LEVEL_TIER[lvl] || LEVEL_TIER.intermedio;
@@ -217,7 +229,25 @@ export function buildFicha({ cp = {}, derived = {}, proposal = null, clientName 
       e:'Estirar al terminar no reduce las agujetas, no previene lesiones ni acelera la recuperación (Herbert 2011; Lauersen 2014; Van Hooren y Peake 2018). Sí mejora el rango de movimiento con la práctica regular (Konrad 2024), y el ACSM lo recomienda ≥ 2 días/semana para cada grupo principal. La fuerza con recorrido completo también lo mejora (Afonso 2021): por eso los ejercicios se hacen con todo el recorrido. En la sesión se usan 20 s por estiramiento (30 s en mayores de 65) para que el bloque sea corto; para acercarse a la dosis completa del ACSM (60 s por grupo), repetir el bloque en casa los días sin entrenamiento.',
       refs:['acsm', 'konrad', 'herbert', 'lauersen', 'vanhooren', 'afonso'] });
   }
-  const flags = derived.flags || [];
+  // Programación por bloques y deporte (motor en cascada)
+  const B = proposal?.block && BLOCKS[proposal.block];
+  const prof = proposal?.sport ? sportProfile(proposal.sport) : null, athlete = prof && proposal?.sportRole === 'principal';
+  if(B){
+    const refs = ['moesgaard', 'issurin', ...(proposal.block === 'mantenimiento' ? ['ronnestad', 'spiering'] : []), ...(proposal.block === 'puesta' ? ['bosquet'] : [])];
+    refs.forEach(r => used.add(r));
+    notas.push({ t:`Bloque de ${B.label.toLowerCase()}`, p:`${B.note} Los días alternan pesado (A) y dinámico (B): ondulación dentro de la semana. La última semana es de descarga y pruebas para medir el bloque.${['fuerza', 'transferencia', 'mantenimiento', 'puesta'].includes(proposal.block) ? ' Los básicos con carga descansan 2-3 min (fuerza máxima, ACSM 2009).' : ''}`,
+      e:'Periodizar da algo más de fuerza máxima que no hacerlo, y alternar intensidades dentro de la semana algo más que el modelo lineal (Moesgaard 2022). Los bloques concentran el objetivo de cada etapa (Issurin 2010).', refs });
+  }
+  if(athlete){
+    ['schumann', ...(prof.family === 'agarre' ? ['andreato', 'ovretveit'] : [])].forEach(r => used.add(r));
+    notas.push({ t:`Deporte: ${prof.label} (familia ${prof.familyLabel})`, p:`Prioridades: ${prof.qualities.map(q => QUALITY_LABEL[q]).join(', ')}. Calentamiento con prevención de ${prof.risk}. ${prof.cond ? `En transferencia, bloque funcional con su relación esfuerzo-pausa (${prof.cond.label}).` : 'Sin bloque funcional: su volumen aeróbico ya lo hace en su deporte.'} La fuerza va en días distintos del deporte; si coinciden, separadas al menos 3 h.`,
+      e:`El entrenamiento concurrente no frena la fuerza máxima, pero sí la potencia si se hace en la misma sesión (Schumann 2022).${prof.family === 'agarre' ? ' En BJJ la fuerza máxima, isométrica y de resistencia se asocian con el éxito (Andreato 2017), y añadir fuerza máxima la mejora en pocas semanas (Øvretveit 2018).' : ''}`,
+      refs:['schumann'] });
+  }
+  const flags = [...(derived.flags || []), ...((cascade && cascade.flags) || []).map(f => f.text)];
+  // ---- 0. Decisiones del sistema (cascada) ----
+  const decisiones = cascade ? cascade.layers.flatMap(l => l.items.map((it, i) => [i ? '' : l.label, it.k, it.v, it.why || ''])) : [];
+  const macro = cascade ? cascade.macro.blocks.map(b => [b.label, `${b.weeks} sem.`, `${fmtD(b.start)} → ${fmtD(addD(b.end, -1))}`, BLOCKS[b.type].note]) : [];
 
   // ---- 6. Mensajes clave para explicar el plan en la sesión ----
   const mensajes = [
@@ -229,10 +259,13 @@ export function buildFicha({ cp = {}, derived = {}, proposal = null, clientName 
   ].filter(Boolean);
 
   return { clientName, title:proposal?.title || 'Programa', start:sessions[0]?.date, end:sessions[sessions.length - 1]?.date,
+    mode: cascade ? `${cascade.modeLabel}: ${cascade.arch}` : '', decisiones, macro,
     perfil, seleccion, ejercicios, dosis, progresion, notas, flags, mensajes, refs:[...used].map(k => REFS[k]).filter(Boolean) };
 }
 
 const fmt = k => k ? new Date(k + 'T12:00:00').toLocaleDateString('es', { day:'numeric', month:'short', year:'numeric' }) : '';
+function fmtD(k){ return k ? new Date(k + 'T12:00:00').toLocaleDateString('es', { day:'numeric', month:'short' }) : ''; }
+function addD(k, n){ const d = new Date(k + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toLocaleDateString('sv-SE'); }
 export function fichaHTML(F){
   const table = (head, rows, cls = '') => `<div class="fi-scroll"><table class="fi-table ${cls}"><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>
     <tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td data-l="${esc(head[i])}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
@@ -240,6 +273,9 @@ export function fichaHTML(F){
     <header class="fi-head"><h2>Ficha técnica del programa</h2>
       <p>${esc([F.clientName, F.title, F.start && `del ${fmt(F.start)} al ${fmt(F.end)}`].filter(Boolean).join(' · '))}</p></header>
     ${F.flags.length ? `<div class="fi-flags">${F.flags.map(f => `<p>⚠️ ${esc(f)}</p>`).join('')}</div>` : ''}
+    ${F.decisiones && F.decisiones.length ? `<section><h3>Decisiones del sistema (motor en cascada)</h3>${F.mode ? `<p class="fi-mode"><b>Modo:</b> ${esc(F.mode)}</p>` : ''}
+      ${F.macro.length ? table(['Bloque', 'Duración', 'Fechas', 'Para qué'], F.macro) : ''}
+      ${table(['Capa', 'Variable', 'Valor', 'Qué decide'], F.decisiones, 'fi-casc')}</section>` : ''}
     <section><h3>1. Parámetros del cliente</h3>${table(['Campo', 'Valor', 'Origen'], F.perfil, 'fi-perfil')}</section>
     <section><h3>2. Lógica de selección de los ejercicios</h3>${table(['Criterio', 'Regla que aplica el motor', 'En este plan'], F.seleccion)}</section>
     ${F.ejercicios.length ? `<section><h3>3. Ejercicios del bloque y criterio de selección</h3>${table(['Ejercicio', 'Patrón y escalón', 'Criterio técnico', 'Uso en el bloque'], F.ejercicios)}</section>` : ''}

@@ -1,9 +1,16 @@
 // Cuestionario de conocimiento del cliente (anamnesis ampliada).
 // Un único esquema alimenta el asistente del cliente (onboarding.html) y el editor del coach
 // (panel). Las respuestas se guardan en clients_dossier/{uid}.intake = { seccion: { campo: valor } }.
-import { EQUIPMENT_DETAIL } from './exercises.js?v=88';
+import { EQUIPMENT_DETAIL } from './exercises.js?v=89';
+import { SPORTS, SPORT_ORDER, guessSport } from './sports.js?v=89';
 
 const o = (...pairs) => pairs.map(p => Array.isArray(p) ? p : [p, p]);
+const WEEKDAYS = o(['1','Lun'],['2','Mar'],['3','Mié'],['4','Jue'],['5','Vie'],['6','Sáb'],['0','Dom']);
+const SPORT_OPTS = [...SPORT_ORDER.map(id => [id, SPORTS[id].label]), ['otro', 'Otro']];
+// Preguntas del deporte: solo si el deporte importa para este cliente (objetivo de rendimiento, le gustan los deportes
+// o ya escribió alguno). Cuestionario adaptativo: cada respuesta tiene un destino en el plan.
+const SPORT_WHEN = { any: [{ s:'objetivos', k:'objective', eq:'rendimiento' }, { s:'experiencia', k:'sports', filled:true }, { s:'gustos', k:'likes', has:'deporte' }] };
+const HAS_SPORT = { s:'experiencia', k:'sportMain', filled:true };
 const ZONES = o(['rodilla','Rodilla'],['hombro','Hombro'],['espalda','Espalda alta'],['lumbar','Zona lumbar'],['cadera','Cadera'],
   ['tobillo','Tobillo'],['muñeca','Muñeca'],['cuello','Cuello'],['codo','Codo']);
 
@@ -25,6 +32,7 @@ export const INTAKE = [
     { k:'whyNow', t:'textarea', label:'¿Por qué ahora? ¿Qué cambió?', ph:'Lo que te hizo decidir empezar' },
     { k:'successSign', t:'textarea', label:'¿Cómo sabrás que lo lograste?', ph:'ej. me queda la ropa, subo escaleras sin cansarme, termino mi primera carrera' },
     { k:'event', t:'text', label:'¿Tienes alguna fecha importante?', ph:'boda, competencia, viaje, vacaciones…' },
+    { k:'eventDate', t:'date', label:'¿Qué día es?', when:{ s:'objetivos', k:'event', filled:true }, hint:'Tu plan se organiza para que llegues en tu mejor momento a esa fecha.' },
   ]},
   { id:'salud', title:'Salud', lead:'Para entrenar seguro. Si algo requiere autorización médica, tu coach te lo dirá.', fields:[
     { k:'conditions', t:'multi', label:'¿Tienes alguna de estas condiciones?', other:true, opts:o(['ninguna','Ninguna'],['hipertension','Presión alta'],
@@ -48,6 +56,14 @@ export const INTAKE = [
     { k:'sinceLast', t:'choice', label:'¿Cuánto llevas sin entrenar?', opts:o(['activo','Entreno ahora'],['<1m','Menos de 1 mes'],['1-6m','1 a 6 meses'],['6-12m','6 a 12 meses'],['1a+','Más de 1 año']) },
     { k:'currentActivity', t:'textarea', label:'¿Qué actividad física haces hoy?', ph:'qué, cuántas veces por semana y cuánto tiempo' },
     { k:'sports', t:'text', label:'Deportes que practicas o practicaste', ph:'ej. fútbol, natación, ciclismo' },
+    { k:'sportMain', t:'choice', label:'Tu deporte principal hoy', when:SPORT_WHEN, opts:SPORT_OPTS },
+    { k:'sportRole', t:'choice', label:'¿Qué papel tiene en tu plan?', when:{ all:[HAS_SPORT, { s:'experiencia', k:'sportMain', ne:'otro' }] },
+      opts:o(['principal','Es mi prioridad: quiero rendir más en él'],['recreativo','Lo practico por gusto o salud']) },
+    { k:'sportSessions', t:'choice', label:'Sesiones de tu deporte por semana', when:HAS_SPORT, opts:o(['1','1'],['2','2'],['3','3'],['4','4'],['5','5'],['6','6'],['7','7 o más']) },
+    { k:'sportDays', t:'multi', label:'¿Qué días lo practicas?', when:HAS_SPORT, hint:'La fuerza irá en otros días para no restarle a tu deporte.', opts:WEEKDAYS },
+    { k:'season', t:'choice', label:'¿Estás compitiendo?', when:{ s:'experiencia', k:'sportRole', eq:'principal' },
+      opts:o(['no','No compito'],['preparando','Me preparo para una competencia'],['temporada','Estoy en plena temporada de competencias']) },
+    { k:'competitionDate', t:'date', label:'Fecha de la competencia', when:{ s:'experiencia', k:'season', eq:'preparando' } },
     { k:'selfStrength', t:'scale', label:'Tu fuerza hoy', min:1, max:5, lo:'Muy baja', hi:'Muy alta' },
     { k:'selfEndurance', t:'scale', label:'Tu resistencia hoy', min:1, max:5, lo:'Muy baja', hi:'Muy alta' },
     { k:'selfMobility', t:'scale', label:'Tu movilidad hoy', min:1, max:5, lo:'Muy baja', hi:'Muy alta' },
@@ -56,7 +72,7 @@ export const INTAKE = [
     { k:'hardAt', t:'text', label:'Ejercicios que te cuestan', ph:'ej. flexiones, dominadas' },
   ]},
   { id:'agenda', title:'Agenda, lugar y equipo', lead:'Tu plan tiene que caber en tu vida real.', fields:[
-    { k:'days', t:'multi', label:'Días en los que puedes entrenar', opts:o(['1','Lun'],['2','Mar'],['3','Mié'],['4','Jue'],['5','Vie'],['6','Sáb'],['0','Dom']) },
+    { k:'days', t:'multi', label:'Días en los que puedes entrenar', opts:WEEKDAYS },
     { k:'daysPerWeek', t:'choice', label:'¿Cuántos días por semana quieres entrenar?', opts:o(['2','2'],['3','3'],['4','4'],['5','5'],['6','6']) },
     { k:'minutes', t:'choice', label:'Tiempo por sesión', opts:o(['30','30 min'],['45','45 min'],['60','60 min']) },
     { k:'timeOfDay', t:'multi', label:'Horario preferido', opts:o(['temprano','Muy temprano'],['manana','Mañana'],['mediodia','Mediodía'],['tarde','Tarde'],['noche','Noche']) },
@@ -134,7 +150,17 @@ export const INTAKE = [
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const sectionById = id => INTAKE.find(s => s.id === id);
 const labelOf = (f, v) => (f.opts || []).find(([k]) => String(k) === String(v))?.[1] ?? v;
-const visible = (f, all) => !f.when || (all?.[f.when.s]?.[f.when.k] ?? '') === f.when.eq;
+// Condiciones de visibilidad: { s, k, eq | ne | has | filled } o combinadas con { any:[…] } / { all:[…] }
+function cond(c, all){
+  if(c.any) return c.any.some(x => cond(x, all));
+  if(c.all) return c.all.every(x => cond(x, all));
+  const v = all?.[c.s]?.[c.k];
+  if(c.filled) return Array.isArray(v) ? v.length > 0 : (v != null && String(v).trim() !== '');
+  if(c.has) return Array.isArray(v) && v.includes(c.has);
+  if(c.ne !== undefined) return v != null && v !== '' && v !== c.ne;
+  return (v ?? '') === c.eq;
+}
+const visible = (f, all) => !f.when || cond(f.when, all);
 const EQUIP = EQUIPMENT_DETAIL.filter(e => e.id !== 'bodyweight');
 
 // ---------- Render ----------
@@ -147,6 +173,7 @@ function fieldHTML(sec, f, val, all){
   switch(f.t){
     case 'text': input = `<input id="${id}" type="text" value="${esc(val ?? '')}" placeholder="${esc(f.ph || '')}" />`; break;
     case 'textarea': input = `<textarea id="${id}" rows="2" placeholder="${esc(f.ph || '')}">${esc(val ?? '')}</textarea>`; break;
+    case 'date': input = `<input id="${id}" type="date" value="${esc(val ?? '')}" />`; break;
     case 'number': input = `<span class="iq-num"><input id="${id}" type="number" inputmode="decimal" min="${f.min ?? ''}" max="${f.max ?? ''}" step="${f.step ?? 1}" value="${esc(val ?? '')}" />${f.unit ? `<small>${esc(f.unit)}</small>` : ''}</span>`; break;
     case 'choice':
     case 'multi': {
@@ -217,6 +244,7 @@ export function readSection(sec, root){
   for(const f of sec.fields){
     const el = box.querySelector(`.iq-field[data-k="${f.k}"]`); if(!el) continue;
     if(f.t === 'text' || f.t === 'textarea'){ out[f.k] = el.querySelector('input,textarea').value.trim(); }
+    else if(f.t === 'date'){ out[f.k] = el.querySelector('input').value || null; }
     else if(f.t === 'number'){ const v = parseFloat(el.querySelector('input').value); out[f.k] = isFinite(v) ? v : null; }
     else if(f.t === 'multi'){ out[f.k] = [...el.querySelectorAll('.chip.on')].map(c => c.dataset.v); }
     else if(f.t === 'choice'){ out[f.k] = el.querySelector('.chip.on')?.dataset.v ?? null; }
@@ -282,7 +310,11 @@ export function derive(intake = {}){
   if(sa.medicalClearance === 'pendiente') flags.push('El cliente debe consultar a su médico antes de entrenar.');
   if(sa.painNow >= 6) flags.push(`Dolor actual alto (${sa.painNow}/10): valora y adapta antes de cargar.`);
   const injuries = [...(sa.injuryZones || [])];
+  const sport = ex.sportMain && ex.sportMain !== 'otro' ? ex.sportMain : guessSport(ex.sports);
   return {
+    sport: sport || null, sportRole: sport ? (ex.sportRole || (ob.objective === 'rendimiento' ? 'principal' : 'recreativo')) : null,
+    sportSessions: ex.sportSessions ? +ex.sportSessions : null, sportDays: (ex.sportDays || []).map(Number),
+    inSeason: ex.season === 'temporada', eventDate: (ex.season === 'preparando' && ex.competitionDate) || ob.eventDate || null,
     age: p.age ?? null, sex: p.sex || '', objective: ob.objective || null, level,
     daysPerWeek: ag.daysPerWeek ? +ag.daysPerWeek : null, minutes: ag.minutes ? +ag.minutes : null,
     weekdays: (ag.days || []).map(Number),
@@ -328,6 +360,7 @@ function valueText(f, v, data){
   if(f.t === 'scale') return `${v} / ${f.max}`;
   if(f.t === 'number') return `${v}${f.unit ? ' ' + f.unit : ''}`;
   if(f.t === 'check') return v ? 'Sí' : 'No';
+  if(f.t === 'date'){ const d = new Date(v + 'T12:00:00'); return isNaN(d) ? String(v) : d.toLocaleDateString('es', { day:'numeric', month:'long', year:'numeric' }); }
   if(f.t === 'equip'){ const lab = id => (EQUIP.find(x => x.id === id) || {}).label || id;
     return (v.ids || []).map(id => lab(id) + (v.weights?.[id] ? ` (${v.weights[id]})` : '')).join(' · '); }
   return String(v);
@@ -353,7 +386,8 @@ export function keysHTML(intake = {}){
   const d = derive(intake);
   const blocks = [
     ['Objetivo', [row('Principal', t('objetivos', 'objective')), row('Meta', t('objetivos', 'goalText')), row('Plazo', t('objetivos', 'horizon')),
-      row('Por qué ahora', t('objetivos', 'whyNow')), row('Fecha clave', t('objetivos', 'event'))]],
+      row('Por qué ahora', t('objetivos', 'whyNow')), row('Fecha clave', [t('objetivos', 'event'), t('objetivos', 'eventDate')].filter(Boolean).join(' · ')),
+      row('Deporte', [t('experiencia', 'sportMain'), t('experiencia', 'sportRole'), t('experiencia', 'sportSessions') && t('experiencia', 'sportSessions') + ' por semana', t('experiencia', 'season'), t('experiencia', 'competitionDate')].filter(Boolean).join(' · '))]],
     ['Agenda', [row('Días', t('agenda', 'days')), row('Frecuencia', t('agenda', 'daysPerWeek') && t('agenda', 'daysPerWeek') + ' días/semana'),
       row('Sesión', t('agenda', 'minutes')), row('Lugar', t('agenda', 'place')), row('Horario', t('agenda', 'timeOfDay'))]],
     ['Mentalidad', [row('Inspiración deportiva', t('mentalidad', 'athleteInspiration')), row('Le inspira', t('mentalidad', 'inspirations')),
