@@ -2,7 +2,7 @@
 // Cachea los estáticos locales (HTML, CSS, JS, JSON de ejercicios, iconos) para
 // funcionar sin conexión y sin servidor. Los recursos externos (MediaPipe, fuentes,
 // Supabase) se cachean bajo demanda tras el primer uso.
-const V = 'v103';
+const V = 'v104';
 const CACHE = 'fitcoach-' + V;
 
 // Estáticos locales a precachear. Las rutas con ?v= deben coincidir con index.html.
@@ -14,33 +14,33 @@ const ASSETS = [
   'apple-touch-icon.png',
   'icon-192.png',
   'og-image.svg',
-  'brand/logo/grego-horizontal-corto-color.svg?v=103',
-  'css/styles.css?v=103',
-  'js/app.js?v=103',
-  'js/exercises.js?v=103',
-  'js/biomech.js?v=103',
-  'js/generator.js?v=103',
-  'js/demos.js?v=103',
-  'js/pose.js?v=103',
-  'js/utils.js?v=103',
-  'js/menu.js?v=103',
-  'js/meals.js?v=103',
-  'js/arcade.js?v=103',
-  'js/audio.js?v=103',
-  'js/storage.js?v=103',
-  'js/api.js?v=103',
-  'js/config.js?v=103',
-  'js/sports.js?v=103',
-  'js/cascade.js?v=103',
-  'js/assess.js?v=103',
-  'js/volume.js?v=103',
-  'js/adherence.js?v=103',
-  'js/journey.js?v=103',
-  'js/checkin.js?v=103',
-  'js/hardday.js?v=103',
-  'js/prescribed.js?v=103',
-  'data/exercises.json?v=103',
-  'media/3d/index.json?v=103',   // los vídeos 3D se cachean al verlos (app.js los pide enteros)
+  'brand/logo/grego-horizontal-corto-color.svg?v=104',
+  'css/styles.css?v=104',
+  'js/app.js?v=104',
+  'js/exercises.js?v=104',
+  'js/biomech.js?v=104',
+  'js/generator.js?v=104',
+  'js/demos.js?v=104',
+  'js/pose.js?v=104',
+  'js/utils.js?v=104',
+  'js/menu.js?v=104',
+  'js/meals.js?v=104',
+  'js/arcade.js?v=104',
+  'js/audio.js?v=104',
+  'js/storage.js?v=104',
+  'js/api.js?v=104',
+  'js/config.js?v=104',
+  'js/sports.js?v=104',
+  'js/cascade.js?v=104',
+  'js/assess.js?v=104',
+  'js/volume.js?v=104',
+  'js/adherence.js?v=104',
+  'js/journey.js?v=104',
+  'js/checkin.js?v=104',
+  'js/hardday.js?v=104',
+  'js/prescribed.js?v=104',
+  'data/exercises.json?v=104',
+  'media/3d/index.json?v=104',   // los vídeos 3D se cachean al verlos (app.js los pide enteros)
 ];
 
 self.addEventListener('install', e=>{

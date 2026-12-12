@@ -1,7 +1,7 @@
 {
   "name": "Grego Personal Coach",
   "short_name": "Grego",
-  "description": "Entrenamiento personal con método: tu plan, tu valoración y tu nutrición, con una app que te guía serie a serie y corrige tu técnica.",
+  "description": "Coaching personal integral: valoración, plan a tu medida, seguimiento semanal, hábitos, nutrición y motivación, con una app que te guía en cada sesión.",
   "id": "/",
   "start_url": "./",
   "scope": "./",

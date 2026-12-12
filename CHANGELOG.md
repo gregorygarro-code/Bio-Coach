@@ -1,5 +1,32 @@
 # Registro de cambios — FitCoach Casa
 
+## Portada e información general: de app de ejercicios a coaching integral (v104)
+La portada contaba sobre todo la app de guía con cámara. Ahora presenta el servicio completo, con cifras reales del
+producto y sin testimonios ni datos inventados.
+- **Portada:**
+  - **Hero:** «Entrena con método. Avanza acompañado.» Valoración, plan y seguimiento semanal, más hábitos, nutrición y
+    motivación. «Quiero empezar» es la acción principal y «Probar una rutina gratis», la secundaria; «¿Ya eres
+    cliente? Entra a tu cuenta» queda debajo.
+  - **El método:** seis pilares (valoración, plan a tu medida, técnica guiada, seguimiento real, mentalidad y
+    motivación, hábitos y nutrición).
+  - **Cómo funciona:** cuatro pasos (conversación, valoración, tu plan, entrena y seguimos). Se añade el bucle de
+    seguimiento.
+  - **Lo que tienes en tu app:** seis vistas de ejemplo de la app de cliente (sesión, check-in, etapa del proceso, mi
+    porqué, hábitos, día difícil), marcadas como ilustrativas.
+  - **Para quién es:** desde cero, perder grasa, fuerza y músculo, rendimiento deportivo (21 deportes en 7 familias),
+    salud y condiciones especiales, etapas de la vida.
+  - **Privacidad** resumida y **8 preguntas frecuentes**, revisadas y sincronizadas con los datos estructurados. Se
+    corrige la que decía que solo funciona en ordenador con webcam.
+  - CTA final («Tu próximo paso: una conversación») y pie con enlaces.
+- **Contacto configurable** (`js/config.js · contact`): «Quiero empezar» abre WhatsApp o el correo del coach con un
+  mensaje listo. Sin configurar, lleva a la sección final con la indicación de escribir por el medio habitual.
+- **SEO y redes:** título, descripción, palabras clave, Open Graph, Twitter y JSON-LD orientados al coaching integral.
+  Se quitan términos técnicos («MediaPipe», «IA fitness»). Descripción del manifiesto actualizada y `/privacidad`
+  añadida al sitemap.
+- **Aviso de privacidad (12 dic 2026):** incluye el resumen de cada sesión guiada, el check-in semanal, los planes
+  «si… entonces», el porqué y la presión de pie, y explica que con esos datos se calcula la adherencia.
+- README y guía de lanzamiento al día.
+
 ## Valoración: mejoras de seguridad del módulo «Salud deportiva» (v103)
 Puntos 1-7 de `research/ref_valoracion_ipt.md`.
 1. **Orden de la batería** (`assess.js · TEST_STAGE`). Primero movimiento, equilibrio y movilidad; después fuerza y

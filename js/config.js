@@ -4,4 +4,7 @@
 window.APP_CONFIG = {
   supabaseUrl: '',
   supabaseAnonKey: '',
+  // Contacto para quien aún no es cliente (botón «Quiero empezar» de la portada). Vacío = el botón lleva a la sección
+  // final con la indicación de escribir por el medio habitual. whatsapp: número con prefijo de país, solo dígitos.
+  contact: { whatsapp: '', email: '', message: 'Hola, quiero empezar con Grego Personal Coach.' },
 };

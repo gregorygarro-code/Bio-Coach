@@ -2,13 +2,21 @@
 
 ![Grego Personal Coach](brand/png/grego-og.png)
 
-App de clientes y panel del coach de **Grego Personal Coach**: planes personalizados,
-valoración, nutrición y entrenamiento guiado con **webcam + análisis biomecánico en directo**.
+Plataforma de **coaching personal integral** de **Grego Personal Coach**: app de clientes y panel del coach.
 Guía de marca y logos en [`brand/`](brand/guia.html). **Para arrancar con un cliente: [`LANZAMIENTO.md`](LANZAMIENTO.md).**
-Detecta tu postura con IA (MediaPipe Pose), cuenta series y repeticiones,
-mide el rango de movimiento (ROM) y te **corrige la técnica en tiempo real**.
-Se adapta al **equipamiento** que tengas: peso corporal, mancuernas/kettlebell,
-bandas elásticas y barra/banco.
+
+- **Valoración:** cuestionario adaptativo (salud, agenda, hábitos, gustos y mentalidad), PAR-Q, medidas, presión
+  arterial (sentado y de pie), baterías de pruebas por perfil y laboratorio de saltos.
+- **Programación:** motor en cascada de 6 capas (seguridad → propósito → logística → punto de partida → recuperación →
+  adherencia), macrociclo por bloques, volumen semanal por músculo, 20 poblaciones especiales, 21 deportes en 7 familias
+  y cuatro metodologías (series rectas, superseries, circuito y clase funcional).
+- **Seguimiento:** adherencia real (sesiones y series frente a lo programado), check-in semanal con curva de motivación
+  y alertas con mensaje sugerido para el coach.
+- **Mentalidad y hábitos:** «Mi porqué», mapa del viaje por semanas, versión corta para días difíciles, planes
+  «si… entonces», registro diario de hábitos con modo arcade, guía de nutrición y menú personalizado.
+- **Entrenamiento guiado:** más de 220 ejercicios con vídeo 3D; con la cámara (opcional) detecta la postura con
+  MediaPipe Pose, cuenta series y repeticiones y **corrige la técnica en tiempo real**, con el equipo que tenga cada
+  cliente.
 
 Todo el procesamiento ocurre **en tu navegador**: el vídeo nunca sale de tu equipo.
 

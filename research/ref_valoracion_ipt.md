@@ -56,7 +56,7 @@ están en este análisis.
 | Historia clínica | Cuestionario: condiciones, medicación, lesiones y zonas, dolor actual, ciclo, tabaco, alcohol, sueño, deporte |
 | Presión arterial, peso, talla, perímetros, % graso | Valoración: PA (una toma), FC en reposo, peso, talla, cintura, cadera, cuello, % graso (fórmula de la Marina de EE. UU. o manual), IMC, índice cintura-cadera |
 | Pruebas | Sit-Rising, flexiones, plancha, sentadilla en pared, sentadilla a una pierna a silla, Chair Stand 30 s, TUG 3 m, equilibrio a una pierna, marcha 2 min, Ruffier-Dickson, Overhead Squat (con compensaciones marcables), Toe Touch, Back Scratch, rodilla a la pared, Bird Dog, WOD de referencia |
-| Poblaciones especiales | 22 poblaciones (cardiopatía, hipertensión, diabetes, metabólico, obesidad, osteoporosis, artrosis, lumbalgia, asma, embarazo, posparto, mayores…) con ajustes de RIR, impacto y ejercicios |
+| Poblaciones especiales | 20 poblaciones, contando EPOC desde la v103 (cardiopatía, hipertensión, diabetes, metabólico, obesidad, osteoporosis, artrosis, lumbalgia, asma, embarazo, posparto, mayores…) con ajustes de RIR, impacto y ejercicios |
 | Autopercepción | RPE por serie (modo manual) y esfuerzo de la sesión 1-5 |
 | La valoración alimenta el plan | Pruebas bajas → tier del patrón, movilidad, activación, core o cardio extra (motor en cascada) |
 
