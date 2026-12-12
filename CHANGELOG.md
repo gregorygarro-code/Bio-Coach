@@ -1,5 +1,33 @@
 # Registro de cambios — FitCoach Casa
 
+## Check-in semanal, curva de motivación y alertas con mensaje sugerido (v101)
+- **Check-in semanal (`js/checkin.js`, puro, con pruebas).** En 30 segundos, en el inicio del cliente:
+  motivación, confianza en cumplir el plan y satisfacción con el progreso (1-10), «¿Qué te costó esta semana?» y
+  «¿Qué salió bien?».
+  - Aparece desde el jueves si el programa ya empezó. De lunes a miércoles pregunta por la semana pasada si quedó
+    sin hacer.
+  - Se guarda en el expediente (`clients_dossier/{id}.checkins`, por lunes de la semana). Sin cambios en las
+    reglas: el cliente ya escribe su expediente salvo `coachProfile`.
+- **Curva de motivación.** Tres líneas (paleta categórica validada para daltonismo, con nombre y valor en la
+  leyenda), bandas grises en las semanas de descarga o de pruebas y, al pasar el cursor o tocar una semana, sus
+  valores y la adherencia de esa semana.
+  - El cliente la ve en «Mi motivación» con una lectura propia: «Tu motivación bajó esta semana. En la semana 3
+    también bajó (4) y después subió a 6: es parte del proceso».
+  - El coach la ve en la pestaña «Motivación», con la tabla de todas las semanas (valores, adherencia, qué le costó
+    y qué salió bien).
+- **Alertas con mensaje sugerido** (pestaña «Motivación»):
+  - Se activan con una caída de 3 puntos o motivación ≤ 4, confianza ≤ 4, satisfacción ≤ 4, dos semanas sin
+    check-in, adherencia baja o dos sesiones seguidas sin hacer, y ánimo o energía ≤ 2.
+  - El panel propone un mensaje según cómo quiere el cliente que le acompañes (cercano, directo, con datos, con
+    retos, con refuerzo positivo, explicándole el porqué) y cómo reacciona ante un fallo. Incluye lo que le costó y
+    la explicación de su etapa del mapa del viaje. Lo editas y lo envías como feedback; nunca se envía solo.
+  - Con una buena semana propone un mensaje de reconocimiento.
+- **Vista general:** la etiqueta «motivación» marca a los clientes con alertas del check-in.
+- Los hábitos del cliente se cargan 13 semanas en el panel (antes 30 días) para la adherencia de cada semana de la
+  curva.
+- Mapa del viaje: el «por qué pasa» de «Se pasa la novedad» se reformula para no presentar el abandono como lo
+  esperable.
+
 ## Motivación: «Mi porqué» y mapa del viaje (v100)
 Primera pieza del acompañamiento mental: el cliente sabe de antemano lo que puede sentir y recuerda por qué empezó.
 - **Mapa del viaje (`js/journey.js`, puro, con pruebas).** En su inicio, el cliente ve cada semana «Lo que puedes

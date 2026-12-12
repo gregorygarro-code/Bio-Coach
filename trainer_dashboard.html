@@ -9,7 +9,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=100" />
+  <link rel="stylesheet" href="css/styles.css?v=101" />
   <style>
     .td-wrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;max-width:1240px;margin:0 auto}
     @media(max-width:860px){ .td-wrap{grid-template-columns:minmax(0,1fr)} }
@@ -355,6 +355,10 @@
     .mo-entries summary{cursor:pointer;font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-height:32px}
     .mo-entries summary small{font-weight:400;color:var(--muted)}
     .mo-entries .setting textarea{width:100%}
+    .mo-alert{border:1px solid var(--accent-soft-line);background:var(--accent-soft);border-radius:12px;padding:10px 12px;margin:8px 0 12px}
+    .mo-alert.ok{background:var(--panel2);border-color:var(--line)}
+    .mo-alert ul{margin:4px 0 8px;padding-left:18px} .mo-alert textarea{width:100%;margin-top:6px}
+    .mo-ci td.txt{white-space:normal;min-width:160px}
     .mo-form .setting{display:flex;flex-direction:column;align-items:stretch;gap:4px}
     .mo-form .setting textarea,.mo-form .setting input{width:100%;max-width:none}
     .mo-form .as-two{grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));align-items:start}
@@ -363,7 +367,7 @@
   </style>
 </head>
 <body>
-  <header class="topbar"><div class="brand"><img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=100" alt="Grego Personal Coach" width="160" height="50" /><div class="brand-sub"><h1>Panel del coach</h1><p class="tagline" id="td-me"></p></div></div>
+  <header class="topbar"><div class="brand"><img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=101" alt="Grego Personal Coach" width="160" height="50" /><div class="brand-sub"><h1>Panel del coach</h1><p class="tagline" id="td-me"></p></div></div>
     <nav class="tabs"><a class="link" href="/">App de clientes</a><button id="td-logout" class="link" hidden>Cerrar sesión</button></nav>
   </header>
 
@@ -690,6 +694,14 @@
 
             <!-- Motivación: su porqué y el mapa del viaje (js/journey.js) -->
             <div class="td-pane" data-pane="mot" hidden>
+              <div class="td-sec">
+                <h3>Check-in semanal</h3>
+                <p class="td-hint">El cliente lo responde cada semana en 30 segundos, desde el jueves: motivación, confianza y satisfacción con su progreso (1-10), qué le costó y qué salió bien.</p>
+                <div id="mo-alerts"></div>
+                <div class="ci-plot" id="mo-plot"><div class="hb-tip" hidden></div><div class="ci-svgbox" id="mo-curve"></div></div>
+                <div id="mo-legend"></div>
+                <div id="mo-ci-table" class="td-table-wrap"></div>
+              </div>
               <div class="td-sec mo-form">
                 <h3>Su porqué</h3>
                 <p class="td-hint">El cliente lo ve en su inicio y reaparece en los días difíciles (sesiones perdidas, ánimo bajo). Parte de sus palabras del cuestionario: púlelo con él en la primera sesión y revísalo en cada bloque.</p>
@@ -798,6 +810,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/trainer_dashboard.js?v=100"></script>
+  <script type="module" src="js/trainer_dashboard.js?v=101"></script>
 </body>
 </html>

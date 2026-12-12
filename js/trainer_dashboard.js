@@ -1,25 +1,26 @@
 // Panel del coach · un solo coach (rol 'coach' o 'admin', asignado en la consola de Firebase).
 // Expediente del cliente, programa (lo que usa la app del cliente), planes asignados,
 // valoración del estado físico y guía de nutrición.
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=100';
-import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL, usableWith } from './exercises.js?v=100';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=101';
+import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL, usableWith } from './exercises.js?v=101';
 import { EQUIPMENT_DETAIL, capsFromDetail, buildGuidedPlan, OBJECTIVES, DEFAULT_OBJECTIVE, POPULATIONS,
-         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL, EXERCISES, stepDose, METHODS } from './exercises.js?v=100';
-import * as V from './volume.js?v=100';
-import { injuriesToExclude } from './generator.js?v=100';
-import * as C from './coach_calc.js?v=100';
-import * as IQ from './intake.js?v=100';
-import * as PP from './proposal.js?v=100';
-import * as HB from './habits.js?v=100';
-import * as ADH from './adherence.js?v=100';
-import * as JR from './journey.js?v=100';
-import * as MN from './menu.js?v=100';
-import * as NV from './nutri_view.js?v=100';
-import * as A from './assess.js?v=100';
-import { mountJumpLab } from './jumplab_ui.js?v=100';
-import { buildFicha, fichaHTML } from './ficha.js?v=100';
-import * as CS from './cascade.js?v=100';
-import { SPORTS, FAMILIES, SPORT_ORDER } from './sports.js?v=100';
+         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL, EXERCISES, stepDose, METHODS } from './exercises.js?v=101';
+import * as V from './volume.js?v=101';
+import { injuriesToExclude } from './generator.js?v=101';
+import * as C from './coach_calc.js?v=101';
+import * as IQ from './intake.js?v=101';
+import * as PP from './proposal.js?v=101';
+import * as HB from './habits.js?v=101';
+import * as ADH from './adherence.js?v=101';
+import * as JR from './journey.js?v=101';
+import * as CI from './checkin.js?v=101';
+import * as MN from './menu.js?v=101';
+import * as NV from './nutri_view.js?v=101';
+import * as A from './assess.js?v=101';
+import { mountJumpLab } from './jumplab_ui.js?v=101';
+import { buildFicha, fichaHTML } from './ficha.js?v=101';
+import * as CS from './cascade.js?v=101';
+import { SPORTS, FAMILIES, SPORT_ORDER } from './sports.js?v=101';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -993,8 +994,62 @@ async function loadJourneyLib(){
   try{ const d = await M.getDoc(M.doc(M.db, 'users', meUid)); moLib = (d.exists() && d.data().journeyLib) || {}; }catch{ moLib = {}; }
   return moLib;
 }
+// Check-in semanal: alertas con mensaje sugerido, curva y tabla
+function motivationAlerts(){
+  const today = todayKey(), plans = cur.plans || [], habits = cur.habits || {};
+  const alerts = CI.checkinAlerts((cur.dossier || {}).checkins || {}, today);
+  const A = plans.length ? ADH.adherence({ habits, plans, days: 14, now: today }) : null;
+  if(A && (A.missedStreak >= 2 || A.status === 'rojo')) alerts.unshift({ id: 'falta', text: A.alerts[0] || `${A.done} de ${A.scheduled} sesiones en 14 días.` });
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  const low = [today, y.toLocaleDateString('sv-SE')].filter(k => { const L = habits[k]; return L && ((L.mood != null && L.mood <= 2) || (L.energy != null && L.energy <= 2)); });
+  if(low.length) alerts.push({ id: 'animo', text: `Ánimo o energía ≤ 2 ${low.length === 2 ? 'hoy y ayer' : low[0] === today ? 'hoy' : 'ayer'}.` });
+  return { alerts: alerts.some(a => !a.ok) ? alerts.filter(a => !a.ok) : alerts, A };
+}
+function renderCheckinCoach(){
+  const today = todayKey(), checkins = (cur.dossier || {}).checkins || {};
+  const rows = CI.checkinRows({ checkins, plans: cur.plans || [], habits: cur.habits || {}, today, weeks: 12, cp: cur.cp });
+  const { alerts, A } = motivationAlerts();
+  const keys = Object.keys(checkins).filter(k => k <= today).sort(), last = keys.length ? checkins[keys[keys.length - 1]] : null;
+  const J = JR.journeyFor({ cp: cur.cp, plans: cur.plans || [], habits: cur.habits || {}, today });
+  const me = cur.intake.mentalidad || {};
+  const pm = new Date(CI.weekKey(today) + 'T12:00:00'); pm.setDate(pm.getDate() - 7);
+  const recentHard = last && keys[keys.length - 1] >= pm.toLocaleDateString('sv-SE') ? last.hard || '' : '';   // solo lo de la última semana
+  const msg = alerts.length ? CI.suggestMessage({ alerts, name: (cur.user && cur.user.name) || '', style: me.coachStyle || [], setback: me.setbackReaction || '',
+    hard: recentHard, A, why: J ? J.why : '' }) : '';
+  const ok = alerts.length && alerts.every(a => a.ok);
+  $('#mo-alerts').innerHTML = alerts.length ? `<div class="mo-alert${ok ? ' ok' : ''}"><b>${ok ? 'Para reconocer' : 'Contactar esta semana'}</b>
+      <ul>${alerts.map(a => `<li>${esc(a.text)}</li>`).join('')}</ul>
+      <label for="mo-fb" class="small"><b>Mensaje sugerido</b> · según cómo quiere que le acompañes (${esc(IQ.textOf(cur.intake, 'mentalidad', 'coachStyle') || 'sin preferencia')}). Edítalo antes de enviarlo.</label>
+      <textarea id="mo-fb" rows="4" maxlength="1200">${esc(msg)}</textarea>
+      <div class="td-actions" style="margin-top:8px"><button id="mo-fb-send" class="btn accent">Enviar como feedback</button><span id="mo-fb-msg" class="muted small" role="status"></span></div></div>`
+    : `<p class="muted small">${keys.length ? 'Sin alertas: motivación, confianza y satisfacción en rango.' : 'Aún no ha hecho ningún check-in. Le aparece en su inicio desde el jueves cuando su programa ya empezó.'}</p>`;
+  const plot = $('#mo-plot');
+  plot.hidden = rows.filter(r => r.mot != null).length < 1;
+  if(!plot.hidden){
+    $('#mo-curve').innerHTML = CI.curveSVG(rows, { width: Math.min(720, $('#mo-curve').clientWidth || 600) });
+    if(!plot.dataset.tips){ HB.bindTooltips(plot); plot.dataset.tips = '1'; }
+    $('#mo-legend').innerHTML = CI.legendHTML(rows) + '<p class="td-hint">Bandas grises: semanas de descarga o de pruebas. Pasa el cursor por una semana para ver los valores y su adherencia.</p>';
+  }else $('#mo-legend').innerHTML = '';
+  const tr = rows.slice().reverse().filter(r => r.mot != null || r.adh != null);
+  $('#mo-ci-table').innerHTML = tr.length ? `<table class="td-table mo-ci"><thead><tr><th>Semana</th><th>Fase</th><th>Motivación</th><th>Confianza</th><th>Satisfacción</th><th>Adherencia</th><th>Le costó</th><th>Salió bien</th></tr></thead><tbody>
+    ${tr.map(r => `<tr><td><b>${r.n ? 'S' + r.n : esc(r.week)}</b></td><td>${esc(r.test ? 'pruebas' : r.phase || '—')}</td><td>${r.mot ?? '—'}</td><td>${r.conf ?? '—'}</td><td>${r.sat ?? '—'}</td>
+      <td>${r.adh != null ? `${r.adh}&nbsp;% (${r.done}/${r.scheduled})` : '—'}</td><td class="txt">${esc(r.hard || '—')}</td><td class="txt">${esc(r.good || '—')}</td></tr>`).join('')}</tbody></table>` : '';
+}
+$('#mo-alerts')?.addEventListener('click', async e => {
+  if(!e.target.closest('#mo-fb-send') || !cur) return;
+  const text = $('#mo-fb').value.trim(); if(!text) return;
+  const f = { kind: 'semana', date: todayKey(), text, createdAt: Date.now(), coachId: meUid, source: 'motivacion' }, id = 'fb-' + Date.now();
+  $('#mo-fb-msg').textContent = 'Enviando…';
+  try{
+    await M.setDoc(M.doc(M.db, 'clients_dossier', cur.id, 'feedback', id), f);
+    cur.feedback.unshift({ id, ...f }); renderFeedbackList();
+    $('#mo-fb-msg').textContent = 'Enviado. Lo verá en su app (Hábitos).';
+  }catch(err){ $('#mo-fb-msg').textContent = err.message; }
+});
+
 async function renderMotivationPane(){
   if(!cur) return;
+  renderCheckinCoach();
   const id = cur.id, me = cur.intake.mentalidad || {}, W = JR.whyOf(cur.intake, cur.cp);
   const t = (sec, k) => IQ.textOf(cur.intake, sec, k);
   const ans = [['Motivación principal', t('mentalidad', 'motivation')], ['En sus palabras', me.motivationText], ['Le mueve', t('mentalidad', 'drivers')],
@@ -1075,7 +1130,7 @@ const habitGoalsOf = () => HB.defaultGoals(cur.cp, cur.intake);
 async function loadHabitsCoach(){
   cur.habits = {};
   try{
-    const snap = await M.getDocs(M.query(M.collection(M.db, 'clients_dossier', cur.id, 'habits'), M.where('date', '>=', HB.rangeKeys(30)[0])));
+    const snap = await M.getDocs(M.query(M.collection(M.db, 'clients_dossier', cur.id, 'habits'), M.where('date', '>=', HB.rangeKeys(91)[0])));   // 13 semanas: curva de motivación
     snap.docs.forEach(d => { cur.habits[d.id] = d.data(); });
   }catch{}
   renderHabitsCoach();
@@ -1164,27 +1219,28 @@ async function loadOverview(){
       fb = f.docs.map(d => d.data());
     }catch{}
     let goals = HB.defaultGoals();
-    let iqChanged = false;
+    let iqChanged = false, ciAlerts = [];
     try{ const d = await M.getDoc(M.doc(M.db, 'clients_dossier', c.id)); if(d.exists()){ const x = d.data(); goals = HB.defaultGoals(x.coachProfile || {}, x.intake || {});
+      ciAlerts = CI.checkinAlerts(x.checkins || {}, todayKey()).filter(a => !a.ok);
       iqChanged = !!x.intakeReviewed && IQ.intakeChanges(x.intakeReviewed, x.intake || {}).length > 0; } }catch{}
     const S = HB.series(habits, goals, 7, k => ({ scheduled: plans.has(k), auto: !!habits[k]?.trainedAuto }));
     const last = Object.keys(habits).sort().pop();
     // Adherencia al entrenamiento (14 días): aparte de los hábitos y contando los días programados sin registro
     const A = ADH.adherence({ habits, plans: planDocs, days: 14, now: todayKey() });
-    const alerts = HB.insights(S, goals).filter(i => i.kind === 'alert').length + (S.avg != null && S.avg < 60 ? 1 : 0) + (!last || last < start ? 1 : 0) + A.alerts.length;
+    const alerts = HB.insights(S, goals).filter(i => i.kind === 'alert').length + (S.avg != null && S.avg < 60 ? 1 : 0) + (!last || last < start ? 1 : 0) + A.alerts.length + ciAlerts.length;
     const lastFb = fb.map(x => x.createdAt).sort().pop();
-    return { c, S, A, last, alerts, lastFb, iqChanged };
+    return { c, S, A, last, alerts, lastFb, iqChanged, ciAlerts };
   }));
   data.sort((a, b) => b.alerts - a.alerts || (a.A.index ?? 101) - (b.A.index ?? 101) || (a.S.avg ?? -1) - (b.S.avg ?? -1));
   const ago = k => { if(!k) return 'nunca'; const d = Math.round((HB.parseKey(HB.rangeKeys(1)[0]) - HB.parseKey(k)) / 864e5); return d === 0 ? 'hoy' : d === 1 ? 'ayer' : `hace ${d} días`; };
   const adhCell = A => A.index == null ? `—<small>${A.rows.length ? 'Sin sesiones vencidas' : 'Sin sesiones programadas'}</small>`
     : `<span class="bar ${A.status}"><i style="width:${A.index}%"></i></span>${A.index}&nbsp;%<small>${ADH.STATUS_LABEL[A.status]} · ${A.done} de ${A.scheduled} ${A.scheduled === 1 ? 'sesión' : 'sesiones'}${A.completeness != null ? ` · series ${Math.round(A.completeness * 100)} %` : ''}</small>`;
   box.innerHTML = `<table class="td-ov"><thead><tr><th>Cliente</th><th>Adherencia 14 días</th><th>Hábitos 7 días</th><th>Último registro</th><th>Racha</th><th>Último feedback</th><th></th></tr></thead><tbody>
-    ${data.map(({ c, S, A, last, alerts, lastFb, iqChanged }) => `<tr data-id="${esc(c.id)}"><td><b>${esc(c.name || c.email)}</b></td>
+    ${data.map(({ c, S, A, last, alerts, lastFb, iqChanged, ciAlerts }) => `<tr data-id="${esc(c.id)}"><td><b>${esc(c.name || c.email)}</b></td>
       <td>${adhCell(A)}</td>
       <td>${S.avg != null ? `<span class="bar"><i style="width:${S.avg}%"></i></span>${S.avg}&nbsp;%<small>${S.logged} de 7 días registrados</small>` : '—<small>Sin registros</small>'}</td>
       <td>${esc(ago(last))}</td><td>${S.streak} d</td><td>${lastFb ? esc(new Date(lastFb).toLocaleDateString('es')) : '—'}</td>
-      <td>${alerts ? `<span class="pill">revisar</span>` : ''}${iqChanged ? ` <span class="pill">cuestionario</span>` : ''}</td></tr>`).join('')}</tbody></table>
+      <td>${alerts ? `<span class="pill">revisar</span>` : ''}${ciAlerts.length ? ` <span class="pill" title="${esc(ciAlerts.map(a => a.text).join(' '))}">motivación</span>` : ''}${iqChanged ? ` <span class="pill">cuestionario</span>` : ''}</td></tr>`).join('')}</tbody></table>
     <p class="td-hint">Adherencia: parte del trabajo programado que hizo (sesiones × series); un día programado sin registro cuenta como no hecho. Hábitos: media de los días que registró.</p>`;
   box.querySelectorAll('tr[data-id]').forEach(tr => tr.onclick = () => { openClient(tr.dataset.id); selectPane('hab'); });
   // Marca en la lista lateral

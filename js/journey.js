@@ -5,7 +5,7 @@
 // reescribe con su voz (coachProfile.journey del cliente) y puede aplicarlos a todos sus clientes.
 // Prioridad: situación > fase del bloque > momento del proceso.
 
-import { adherence } from './adherence.js?v=100';
+import { adherence } from './adherence.js?v=101';
 
 export const ENTRIES = [
   // ---- Momento del proceso (semanas desde el inicio) ----
@@ -15,7 +15,7 @@ export const ENTRIES = [
     todo: 'Prioriza la técnica sobre el peso y cumple las sesiones aunque no salgan perfectas. Las agujetas no indican que la sesión fuera mejor.' },
   { id: 'novedad', kind: 'etapa', from: 3, to: 6, label: 'Se pasa la novedad', when: 'Semanas 3-6',
     feel: 'El entusiasmo baja, cuesta más arrancar y puede que la báscula no se mueva o incluso suba.',
-    why: 'Es una de las etapas en que más gente abandona: la novedad se acaba y los cambios aún no se ven en el espejo. La fuerza mejora antes que la imagen, y el peso fluctúa por el agua y el glucógeno.',
+    why: 'La novedad se acaba y los cambios aún no se ven en el espejo: es la etapa en la que más cuesta seguir. La fuerza mejora antes que la imagen, y el peso fluctúa por el agua y el glucógeno.',
     todo: 'Mira tus registros, no solo el peso: repeticiones, cargas, sueño y energía. Mantén tus horarios y apóyate en lo que sí controlas: las sesiones de la semana.' },
   { id: 'habito', kind: 'etapa', from: 7, to: 12, label: 'El hábito se asienta', when: 'Semanas 7-12',
     feel: 'Notas los primeros cambios (ropa, fuerza, energía) y entrenar empieza a salir solo. A veces dan ganas de hacer más.',

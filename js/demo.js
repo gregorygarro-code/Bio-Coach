@@ -5,8 +5,8 @@
 // arranca fuerte (semanas 1-2), tiene una semana de cierre contable con poco sueño, estrés alto,
 // sesiones perdidas y comida emocional (semana 3), y se está recuperando (semana 4) con una molestia
 // de rodilla puntual. Su coach ya le dejó dos mensajes. Contexto: Carlos (constante) y Marta (sin registrar).
-import { buildProposal, nextMonday } from './proposal.js?v=100';
-import { sessionSummary } from './jumplab.js?v=100';
+import { buildProposal, nextMonday } from './proposal.js?v=101';
+import { sessionSummary } from './jumplab.js?v=101';
 
 const FS = 'gp_demo_fs', USER = 'gp_demo_user';
 const pad = n => String(n).padStart(2, '0');
@@ -57,7 +57,15 @@ function seed(){
     nutrition: { kcal: 1750, protein: 140, carbs: 175, fat: 55, waterMl: 3000, phase: 'definicion' },
     habitGoals: { steps: 7000, sleep: 7, water: 2.5, mobility: 10, nutrition: 4, target: 80 }, updatedAt: Date.now() - 30 * 864e5 };
   s['users/cli-laura'] = { uid: 'cli-laura', email: 'laura@demo.grego', name: 'Laura Méndez', role: 'client' };
-  s['clients_dossier/cli-laura'] = { uid: 'cli-laura', intake: lauraIntake, intakeStatus: 'completo', coachProfile: lauraCp };
+  // Check-ins semanales (lunes de cada semana): arranque con ganas, bache en la semana de cierre y recuperación parcial
+  const monAgo = w => { const d = daysAgo(7 * w); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return key(d); };
+  const lauraCheckins = {
+    [monAgo(4)]: { mot: 8, conf: 7, sat: 8, hard: '', good: 'Arranqué con muchas ganas', at: daysAgo(26).getTime() },
+    [monAgo(3)]: { mot: 7, conf: 6, sat: 7, hard: 'Las agujetas de los primeros días', good: 'Hice las 3 sesiones', at: daysAgo(19).getTime() },
+    [monAgo(2)]: { mot: 4, conf: 4, sat: 5, hard: 'El cierre contable: salía a las 9 de la noche y no entrené', good: '', at: daysAgo(12).getTime() },
+    [monAgo(1)]: { mot: 6, conf: 6, sat: 6, hard: 'Me costó volver después del cierre', good: 'Volví a caminar 8.000 pasos', at: daysAgo(5).getTime() },
+  };
+  s['clients_dossier/cli-laura'] = { uid: 'cli-laura', intake: lauraIntake, intakeStatus: 'completo', coachProfile: lauraCp, checkins: lauraCheckins };
   const lauraSched = publish(s, 'cli-laura', lauraCp, 27, 6);
   const r = rng(7), rs = rng(13);
   for(let n = 27; n >= 1; n--){
@@ -86,6 +94,9 @@ function seed(){
     if(n % 7 === 1) log.weightKg = Math.round((84 - (27 - n) * 0.09 + (crunch ? 0.4 : 0)) * 10) / 10;
     s[`clients_dossier/cli-laura/habits/${k}`] = log;
   }
+  // Primera semana del programa (antes del registro diario): las tres sesiones hechas, guiadas por la app
+  [...lauraSched].filter(k => k < key(daysAgo(27))).forEach((k, i) => { s[`clients_dossier/cli-laura/habits/${k}`] = { date: k, trained: true,
+    sessions: [{ planned: 22, done: 22 - i, feel: 3, coach: true, ts: new Date(k + 'T18:00:00').getTime() }] }; });
   s[`clients_dossier/cli-laura/feedback/fb-1`] = { kind: 'semana', date: key(daysAgo(20)), createdAt: daysAgo(20).getTime(), coachId: 'coach-demo', readAt: daysAgo(19).getTime(),
     text: '¡Primera semana completa, Laura! 3 de 3 sesiones y tus pasos por encima de la meta. Esta semana el foco: agua (vas en 2 L, la meta es 2,5).' };
   s[`clients_dossier/cli-laura/feedback/fb-2`] = { kind: 'dia', date: key(daysAgo(10)), createdAt: daysAgo(9).getTime(), coachId: 'coach-demo', readAt: daysAgo(9).getTime(),
@@ -99,7 +110,11 @@ function seed(){
   const carlosCp = { objective: 'hipertrofia', level: 'intermedio', age: 29, sex: 'M', daysPerWeek: 4, minutes: 60, equipment: ['dumbbells', 'bench', 'barbell', 'squat_rack', 'pullup_bar', 'cable_station'],
     weekdays: [1, 2, 4, 5], habitGoals: { steps: 8000, sleep: 7.5, water: 3, mobility: 10, nutrition: 4, target: 80 }, updatedAt: Date.now() };
   s['users/cli-carlos'] = { uid: 'cli-carlos', email: 'carlos@demo.grego', name: 'Carlos Rojas', role: 'client' };
-  s['clients_dossier/cli-carlos'] = { uid: 'cli-carlos', intakeStatus: 'completo', coachProfile: carlosCp, intake: { personal: { age: 29, sex: 'M', weightKg: 76, heightCm: 178 } } };
+  const cMon = w => { const d = daysAgo(7 * w); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return key(d); };
+  s['clients_dossier/cli-carlos'] = { uid: 'cli-carlos', intakeStatus: 'completo', coachProfile: carlosCp, intake: { personal: { age: 29, sex: 'M', weightKg: 76, heightCm: 178 } },
+    checkins: { [cMon(2)]: { mot: 8, conf: 8, sat: 7, hard: '', good: 'Subí peso en sentadilla', at: daysAgo(12).getTime() },
+      [cMon(1)]: { mot: 9, conf: 8, sat: 8, hard: 'Poco sueño el miércoles', good: 'Récord en press banca', at: daysAgo(5).getTime() },
+      [cMon(0)]: { mot: 9, conf: 9, sat: 8, hard: '', good: 'Todas las sesiones completas', at: daysAgo(0).getTime() } } };
   const carlosSched = publish(s, 'cli-carlos', carlosCp, 20);
   const r2 = rng(11), rc = rng(17);
   for(let n = 20; n >= 0; n--){

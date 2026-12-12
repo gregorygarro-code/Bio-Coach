@@ -1,24 +1,25 @@
 // ===== FitCoach Casa · app principal =====
-import { SPORTS } from './sports.js?v=100';
-import { BLOCKS } from './cascade.js?v=100';
-import { REGION_LABEL, usableWith, loadTags, BLOCK_SIZE, INTRA_REST, SESSION_MINUTES, nearestMinutes, blockSizeOf, clampRest, CARDIO_FINAL, CARDIO_HINT, cardioMinutes, pickCardio, MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=100';
-import { createDemoPlayer, resolveDemo } from './demos.js?v=100';
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=100';
-import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=100';
-import { createPoseLandmarker } from './pose.js?v=100';
-import * as generator from './generator.js?v=100';
-import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=100';
-import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=100';
-import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=100';
-import * as api from './api.js?v=100';
-import * as store from './storage.js?v=100';
-import * as HB from './habits.js?v=100';
-import * as ADH from './adherence.js?v=100';
-import * as JR from './journey.js?v=100';
-import { intakeChanges, changesHTML } from './intake.js?v=100';
-import * as AR from './arcade.js?v=100';
-import * as ML from './meals.js?v=100';
-import { TechniqueMonitor, signatureOf, MovementMatcher } from './biomech.js?v=100';
+import { SPORTS } from './sports.js?v=101';
+import { BLOCKS } from './cascade.js?v=101';
+import { REGION_LABEL, usableWith, loadTags, BLOCK_SIZE, INTRA_REST, SESSION_MINUTES, nearestMinutes, blockSizeOf, clampRest, CARDIO_FINAL, CARDIO_HINT, cardioMinutes, pickCardio, MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=101';
+import { createDemoPlayer, resolveDemo } from './demos.js?v=101';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=101';
+import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=101';
+import { createPoseLandmarker } from './pose.js?v=101';
+import * as generator from './generator.js?v=101';
+import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=101';
+import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=101';
+import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=101';
+import * as api from './api.js?v=101';
+import * as store from './storage.js?v=101';
+import * as HB from './habits.js?v=101';
+import * as ADH from './adherence.js?v=101';
+import * as JR from './journey.js?v=101';
+import * as CI from './checkin.js?v=101';
+import { intakeChanges, changesHTML } from './intake.js?v=101';
+import * as AR from './arcade.js?v=101';
+import * as ML from './meals.js?v=101';
+import { TechniqueMonitor, signatureOf, MovementMatcher } from './biomech.js?v=101';
 
 const $  = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -125,11 +126,11 @@ const webmOk=()=> document.createElement('video').canPlayType('video/webm; codec
   const fig=document.querySelector('.hero-figure'), reps=document.getElementById('hero-reps');
   if(!fig) return;
   const base='media/3d/squat';
-  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=100`, alt:'', className:'hero-3d' });
+  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=101`, alt:'', className:'hero-3d' });
   img.onload=()=>fig.replaceWith(img);
   if(settings.reduceMotion) return;
   // Descarga completa como blob (igual que en la previsualización) para que el service worker la cachee
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=100`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=101`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       const v=Object.assign(document.createElement('video'), { src:URL.createObjectURL(blob), muted:true, loop:true, autoplay:true, playsInline:true, className:'hero-3d' });
@@ -294,6 +295,7 @@ let coachProfile = null;      // clients_dossier/{uid}.coachProfile
 let coachPlanToday = null;    // plan asignado para hoy o null
 let coachUpcoming = [];       // próximas sesiones publicadas por el coach
 let clientIntake = {};        // cuestionario del cliente (para metas de hábitos por defecto)
+let clientCheckins = {};      // check-ins semanales de motivación (expediente.checkins)
 let intakeByCoach = [];       // cambios que hizo el coach en el cuestionario y el cliente aún no ha visto
 let coachFeedback = [];       // feedback del coach (más reciente primero)
 let coachPlansAll = [];       // todas las sesiones publicadas (calendario del cliente)
@@ -336,6 +338,7 @@ async function loadCoachProfile(uid){
     coachProfile = d.coachProfile || null;
     intakeStatus = d.intakeStatus || (d.fisico ? 'completo' : null);
     clientIntake = d.intake || {};
+    clientCheckins = d.checkins || {};
     intakeByCoach = d.intakeClientSeen && d.intakeEditedByCoachAt ? intakeChanges(d.intakeClientSeen, clientIntake) : [];
   }catch{}
   await loadUpcoming(uid);
@@ -428,7 +431,71 @@ function journeyState(){
   return JR.journeyFor({ cp: coachProfile || {}, plans: coachPlansAll.length ? coachPlansAll : coachUpcoming, habits: habitLogs,
     today: store.dateKey(new Date()), known: !!habitsFor });
 }
+// ---- Check-in semanal (js/checkin.js): 30 s, una vez por semana, lo lee el coach ----
+let ciDraft = {};
+function checkinRowsNow(){
+  return CI.checkinRows({ checkins: clientCheckins, plans: coachPlansAll, habits: habitLogs, today: store.dateKey(new Date()), weeks: 12, cp: coachProfile || {} });
+}
+function renderCheckin(){
+  const card = $('#checkin-card'); if(!card) return;
+  if(!isClientSession()){ card.hidden = true; return; }
+  const today = store.dateKey(new Date()), mon = CI.weekKey(today);
+  const due = CI.dueWeek(clientCheckins, today, JR.programStart({ cp: coachProfile || {}, plans: coachPlansAll }));
+  const keys = Object.keys(clientCheckins).sort();
+  card.hidden = !due && !keys.length;
+  if(card.hidden) return;
+  if(due){
+    if(card.dataset.week === due && card.querySelector('#ci-send')) return;   // no borra lo que está escribiendo
+    card.dataset.week = due; ciDraft = {};
+    card.innerHTML = `<div class="row-between"><h2>${due === mon ? 'Check-in de la semana' : '¿Cómo fue la semana pasada?'}</h2><span class="pill">30 segundos</span></div>
+      <p class="muted small">Tu coach lo lee para acompañarte mejor. No hay respuestas buenas ni malas.</p>
+      ${CI.CHECKIN.map(f => `<div class="ci-q"><p class="ci-label" id="ci-l-${f.k}">${escHTML(f.q)}</p>
+        <div class="ci-scale" role="group" aria-labelledby="ci-l-${f.k}">${Array.from({ length: 10 }, (_, i) => i + 1).map(n => `<button type="button" class="chip" data-ci-k="${f.k}" data-v="${n}" aria-pressed="false">${n}</button>`).join('')}</div>
+        <div class="ci-ends"><span>1 · ${escHTML(f.lo)}</span><span>10 · ${escHTML(f.hi)}</span></div></div>`).join('')}
+      <label class="ci-label" for="ci-hard">¿Qué te costó esta semana?</label><textarea id="ci-hard" rows="2" maxlength="400" placeholder="Opcional"></textarea>
+      <label class="ci-label" for="ci-good">¿Qué salió bien?</label><textarea id="ci-good" rows="2" maxlength="400" placeholder="Opcional"></textarea>
+      <div class="ci-actions"><button type="button" id="ci-send" class="btn accent" disabled>Enviar a mi coach</button><span id="ci-msg" class="muted small" role="status"></span></div>`;
+    return;
+  }
+  card.dataset.week = '';
+  const rows = checkinRowsNow(), last = clientCheckins[keys[keys.length - 1]], thisWeek = !!clientCheckins[mon];
+  const insight = CI.clientInsight(rows);
+  const open = card.querySelector('details.ci-curve')?.open;
+  card.innerHTML = `<div class="row-between"><h2>Mi motivación</h2>${thisWeek ? '<span class="pill">Check-in hecho</span>' : ''}</div>
+    <p class="ci-last">${thisWeek ? 'Esta semana' : 'Último check-in'}: ${CI.CHECKIN.map(f => `${f.label} <b>${last[f.k]}</b>`).join(' · ')}</p>
+    ${insight ? `<p class="ci-insight">${escHTML(insight)}</p>` : ''}
+    ${rows.filter(r => r.mot != null).length >= 2 ? `<details class="ci-curve"${open ? ' open' : ''}><summary>Ver mi curva</summary><div class="ci-plot"><div class="hb-tip" hidden></div><div class="ci-svgbox"></div></div>${CI.legendHTML(rows)}
+      <p class="muted small">Las bandas grises son semanas de descarga o de pruebas. Toca una semana para ver el detalle.</p></details>` : ''}`;
+  if(open) drawClientCurve();
+}
+function drawClientCurve(){
+  const box = $('#checkin-card .ci-svgbox'); if(!box) return;
+  box.innerHTML = CI.curveSVG(checkinRowsNow(), { width: box.clientWidth || 320 });
+  const plot = box.parentElement; if(!plot.dataset.tips){ HB.bindTooltips(plot); plot.dataset.tips = '1'; }
+}
+$('#checkin-card')?.addEventListener('toggle', e => { if(e.target.matches('details.ci-curve') && e.target.open) drawClientCurve(); }, true);
+$('#checkin-card')?.addEventListener('click', async e => {
+  const b = e.target.closest('[data-ci-k]');
+  if(b){
+    ciDraft[b.dataset.ciK] = +b.dataset.v;
+    $$(`#checkin-card [data-ci-k="${b.dataset.ciK}"]`).forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+    $('#ci-send').disabled = !CI.makeEntry(ciDraft);
+    return;
+  }
+  if(!e.target.closest('#ci-send')) return;
+  const week = $('#checkin-card').dataset.week, entry = CI.makeEntry({ ...ciDraft, hard: $('#ci-hard').value, good: $('#ci-good').value });
+  if(!week || !entry) return;
+  $('#ci-send').disabled = true; $('#ci-msg').textContent = 'Enviando…';
+  try{
+    const r = await habitsRef(); if(!r) throw new Error('Inicia sesión para enviarlo.');
+    await r.m.setDoc(r.m.doc(r.m.db,'clients_dossier',r.uid), { uid: r.uid, checkins: { [week]: entry } }, { merge: true });
+    clientCheckins = { ...clientCheckins, [week]: entry };
+    renderMotivation();
+  }catch(err){ $('#ci-msg').textContent = 'No se pudo enviar: ' + err.message; $('#ci-send').disabled = false; }
+});
+
 function renderMotivation(){
+  renderCheckin();
   const jc = $('#journey-card'), wc = $('#why-card'); if(!jc || !wc) return;
   const on = isClientSession();
   const J = on ? journeyState() : null, W = JR.whyOf(clientIntake || {}, coachProfile || {});
@@ -929,7 +996,7 @@ $('#gb-quit').addEventListener('click', ()=>{ if(setActive) endSet(false); if(gu
 let previewEx=null, previewDemo=null, previewToken=0, previewBlobUrl=null;
 // Demos 3D pregrabadas (visor-3d → media/3d/<id>.webm|mp4|jpg); index.json lista los ids disponibles.
 let video3d=null;
-const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=100')
+const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=101')
   .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(a=>new Set(a))
   .catch(()=>{ video3d=null; return new Set(); });   // sin memorizar el fallo: se reintenta en la siguiente demo
 
@@ -949,11 +1016,11 @@ function renderPreviewVideo(ex){
 function renderPreview3d(box, ex, token){
   const base=`media/3d/${ex.id}`;
   const img=document.createElement('img');
-  img.className='demo-video'; img.src=`${base}.jpg?v=100`; img.alt=`Demostración 3D: ${ex.name}`;
+  img.className='demo-video'; img.src=`${base}.jpg?v=101`; img.alt=`Demostración 3D: ${ex.name}`;
   box.appendChild(img);                         // póster inmediato (y único fotograma con movimiento reducido)
   if(settings.reduceMotion) return;
   // Se descarga entero como blob: <video> pide rangos (206) que el service worker no puede cachear
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=100`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=101`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       if(token!==previewToken) return;
@@ -2681,7 +2748,7 @@ async function initAccount(){
           if(!COACH_ROLES.includes(auth.user.role)) loadCoachProfile(u.uid);
         }else{
           auth.backend=true; auth.loggedIn=false; auth.user=null;
-          coachProfile=null; coachPlanToday=null; prescribedLock=false; coachUpcoming=[]; intakeStatus=null; clientIntake={}; intakeByCoach=[]; habitsFor=null; setCoachClasses();
+          coachProfile=null; coachPlanToday=null; prescribedLock=false; coachUpcoming=[]; intakeStatus=null; clientIntake={}; clientCheckins={}; intakeByCoach=[]; habitsFor=null; setCoachClasses();
         }
         profileData = store.loadProfile();
         renderHistory();
