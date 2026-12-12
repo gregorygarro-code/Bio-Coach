@@ -61,6 +61,8 @@ están en este análisis.
 | La valoración alimenta el plan | Pruebas bajas → tier del patrón, movilidad, activación, core o cardio extra (motor en cascada) |
 
 ## Huecos y mejoras propuestas
+Hechos en la v103: puntos 1 a 7 (ver CHANGELOG).
+
 Prioridad alta (seguridad y criterio profesional):
 1. **Orden de la batería para evitar falsos positivos por fatiga.** Hoy, en la batería «Salud», la sentadilla con
    brazos arriba va después de flexiones, plancha y sentadilla en pared. Orden propuesto:

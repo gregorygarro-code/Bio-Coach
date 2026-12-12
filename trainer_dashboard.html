@@ -9,7 +9,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=102" />
+  <link rel="stylesheet" href="css/styles.css?v=103" />
   <style>
     .td-wrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;max-width:1240px;margin:0 auto}
     @media(max-width:860px){ .td-wrap{grid-template-columns:minmax(0,1fr)} }
@@ -371,7 +371,7 @@
   </style>
 </head>
 <body>
-  <header class="topbar"><div class="brand"><img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=102" alt="Grego Personal Coach" width="160" height="50" /><div class="brand-sub"><h1>Panel del coach</h1><p class="tagline" id="td-me"></p></div></div>
+  <header class="topbar"><div class="brand"><img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=103" alt="Grego Personal Coach" width="160" height="50" /><div class="brand-sub"><h1>Panel del coach</h1><p class="tagline" id="td-me"></p></div></div>
     <nav class="tabs"><a class="link" href="/">App de clientes</a><button id="td-logout" class="link" hidden>Cerrar sesión</button></nav>
   </header>
 
@@ -594,12 +594,16 @@
                   <div class="setting"><label for="ev-rhr">FC en reposo (lpm)</label><input id="ev-rhr" type="number" /></div>
                   <div class="setting"><label for="ev-sys">Presión sistólica</label><input id="ev-sys" type="number" /></div>
                   <div class="setting"><label for="ev-dia">Presión diastólica</label><input id="ev-dia" type="number" /></div>
+                  <div class="setting"><label for="ev-sys2">Sistólica de pie (1-3 min)</label><input id="ev-sys2" type="number" /></div>
+                  <div class="setting"><label for="ev-dia2">Diastólica de pie (1-3 min)</label><input id="ev-dia2" type="number" /></div>
                 </div>
+                <p class="td-hint">Presión sentado tras 5 min de reposo y, después, de pie entre el minuto 1 y el 3. Si baja 20 mmHg o más la sistólica, o 10 o más la diastólica, hay hipotensión ortostática (importa sobre todo en mayores y con medicación para la presión).</p>
               </div>
               <div class="td-sec as" id="as-sec">
                 <div class="row-between"><h3>Evaluación de capacidades</h3><button id="as-guided" class="btn ghost" type="button">Modo guiado</button></div>
                 <p class="td-hint">Sin material: suelo, silla, pared y el cronómetro de abajo. Elige la batería; cada prueba trae el protocolo, cómo puntuar y precauciones para este cliente. Puedes saltarte las que no apliquen.</p>
                 <div id="as-batt" class="chips"></div>
+                <p class="td-hint">Orden de las pruebas: primero movimiento y movilidad, luego fuerza y al final lo cardiorrespiratorio, para que la fatiga no dé falsos positivos en las compensaciones.</p>
                 <div id="as-progress" class="as-progress"></div>
                 <div id="as-list" class="as-list"></div>
                 <div id="as-nav" class="as-nav" hidden><button id="as-prev" class="btn ghost" type="button">← Anterior</button><span id="as-pos"></span><button id="as-next" class="btn accent" type="button">Siguiente →</button></div>
@@ -821,6 +825,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/trainer_dashboard.js?v=102"></script>
+  <script type="module" src="js/trainer_dashboard.js?v=103"></script>
 </body>
 </html>

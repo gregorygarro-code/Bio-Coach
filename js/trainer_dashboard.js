@@ -1,27 +1,27 @@
 // Panel del coach · un solo coach (rol 'coach' o 'admin', asignado en la consola de Firebase).
 // Expediente del cliente, programa (lo que usa la app del cliente), planes asignados,
 // valoración del estado físico y guía de nutrición.
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=102';
-import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL, usableWith } from './exercises.js?v=102';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=103';
+import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL, usableWith } from './exercises.js?v=103';
 import { EQUIPMENT_DETAIL, capsFromDetail, buildGuidedPlan, OBJECTIVES, DEFAULT_OBJECTIVE, POPULATIONS,
-         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL, EXERCISES, stepDose, METHODS } from './exercises.js?v=102';
-import * as V from './volume.js?v=102';
-import { injuriesToExclude } from './generator.js?v=102';
-import * as C from './coach_calc.js?v=102';
-import * as IQ from './intake.js?v=102';
-import * as PP from './proposal.js?v=102';
-import * as HB from './habits.js?v=102';
-import * as ADH from './adherence.js?v=102';
-import * as JR from './journey.js?v=102';
-import * as CI from './checkin.js?v=102';
-import * as HD from './hardday.js?v=102';
-import * as MN from './menu.js?v=102';
-import * as NV from './nutri_view.js?v=102';
-import * as A from './assess.js?v=102';
-import { mountJumpLab } from './jumplab_ui.js?v=102';
-import { buildFicha, fichaHTML } from './ficha.js?v=102';
-import * as CS from './cascade.js?v=102';
-import { SPORTS, FAMILIES, SPORT_ORDER } from './sports.js?v=102';
+         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL, EXERCISES, stepDose, METHODS } from './exercises.js?v=103';
+import * as V from './volume.js?v=103';
+import { injuriesToExclude } from './generator.js?v=103';
+import * as C from './coach_calc.js?v=103';
+import * as IQ from './intake.js?v=103';
+import * as PP from './proposal.js?v=103';
+import * as HB from './habits.js?v=103';
+import * as ADH from './adherence.js?v=103';
+import * as JR from './journey.js?v=103';
+import * as CI from './checkin.js?v=103';
+import * as HD from './hardday.js?v=103';
+import * as MN from './menu.js?v=103';
+import * as NV from './nutri_view.js?v=103';
+import * as A from './assess.js?v=103';
+import { mountJumpLab } from './jumplab_ui.js?v=103';
+import { buildFicha, fichaHTML } from './ficha.js?v=103';
+import * as CS from './cascade.js?v=103';
+import { SPORTS, FAMILIES, SPORT_ORDER } from './sports.js?v=103';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -143,6 +143,8 @@ function initStatic(){
   $$('#pp-days [data-wd]').forEach(b => b.onclick = () => b.classList.toggle('on'));
   $('#td-search').oninput = renderList;
   $$('[data-pane="eval"] input, [data-pane="eval"] textarea').forEach(el => el.addEventListener('input', renderEvalOut));
+  // La presión de pie cambia las precauciones de las pruebas (hipotensión ortostática): se actualizan al terminar de escribir
+  ['#ev-sys', '#ev-dia', '#ev-sys2', '#ev-dia2'].forEach(id => $(id)?.addEventListener('change', () => { if(cur && $('#as-list')) renderAssess(); }));
   $$('[data-pane="nut"] input, [data-pane="nut"] select').forEach(el => el.addEventListener('input', renderNutOut));
   $$('[data-pane="nut"] select').forEach(el => el.addEventListener('change', renderNutOut));
   $('#nu-phase').addEventListener('change', () => { const ph = $('#nu-phase').value; $('#nu-prot').value = C.defaultProtein(ph, { vegan: isVegan() }); $('#nu-fat').value = C.defaultFat(ph); nuAdj = null; renderNutOut(); });
@@ -516,6 +518,8 @@ async function assignPlan(steps, { title, dates, estMin, goal, notes, method }, 
 }
 $('#pl-send').onclick = () => {
   if(!draft || !draft.steps.length) return;
+  const warn = cascadeFor(effectiveProgram()).flags.filter(f => f.level === 'bloqueo' || f.id === 'sin_valoracion').map(f => f.text);
+  if(warn.length && !confirm(`⚠️ ${warn.join(' ')}\n\n¿Asignar la sesión de todos modos?`)) return;
   const base = $('#pl-date').value || todayKey(), n = +$('#pl-repeat').value || 1;
   const dates = Array.from({ length:n }, (_, i) => addDays(base, i * 7));
   assignPlan(draft.steps.map(serializeStep), { title: $('#pl-title').value.trim(), dates, estMin: draft.estMin, goal: draft.goal, notes: draft.notes, method: draft.method });
@@ -886,7 +890,8 @@ $('#pp-approve').onclick = async () => {
   const p = review; if(!p || !p.sessions.length) return;
   const taken = new Set(cur.plans.map(x => x.date));
   const clash = p.sessions.filter(s => taken.has(s.date)).length;
-  const block = cascadeFor(effectiveProgram(), p.start).flags.filter(f => f.level === 'bloqueo').map(f => f.text);
+  const fl = cascadeFor(effectiveProgram(), p.start).flags;
+  const block = fl.filter(f => f.level === 'bloqueo' || f.id === 'sin_valoracion').map(f => f.text);
   if(!confirm(`${block.length ? `⚠️ ${block.join(' ')}\n\n` : ''}Se publicarán ${p.sessions.length} sesiones en la agenda del cliente.${clash ? `\n${clash} fecha(s) ya tienen sesión publicada y se reemplazarán.` : ''}\n¿Aprobar?`)) return;
   $('#pp-msg').textContent = 'Publicando…';
   try{
@@ -1295,7 +1300,7 @@ $('#hg-save').onclick = async () => {
 
 // ---------- Valoración ----------
 const EV_FIELDS = { weightKg:'#ev-weight', heightCm:'#ev-height', waist:'#ev-waist', hip:'#ev-hip', neck:'#ev-neck',
-  bodyFatMeasured:'#ev-bf', restHr:'#ev-rhr', sys:'#ev-sys', dia:'#ev-dia', rmWeight:'#ev-rm-w', rmReps:'#ev-rm-r' };
+  bodyFatMeasured:'#ev-bf', restHr:'#ev-rhr', sys:'#ev-sys', dia:'#ev-dia', sysUp:'#ev-sys2', diaUp:'#ev-dia2', rmWeight:'#ev-rm-w', rmReps:'#ev-rm-r' };
 function readEval(){
   const e = { date: $('#ev-date').value || todayKey(), rmExercise: $('#ev-rm-ex').value.trim(), notes: $('#ev-notes').value.trim(),
               parq: $$('#ev-parq [data-parq]').map(c => c.checked) };
@@ -1307,7 +1312,7 @@ function evalComputed(e){
   const bmiV = C.bmi(e.weightKg, e.heightCm);
   const navy = C.navyBodyFat({ sex, heightCm:e.heightCm, waist:e.waist, neck:e.neck, hip:e.hip });
   const bodyFat = e.bodyFatMeasured || navy;
-  return { bmi:bmiV, bmiClass:C.bmiClass(bmiV), whr:C.waistHip(e.waist, e.hip, sex), whtr:C.waistHeight(e.waist, e.heightCm),
+  return { bmi:bmiV, bmiClass:C.bmiFor(bmiV, age, sex), ortho:C.orthostatic(e.sys, e.dia, e.sysUp, e.diaUp), whr:C.waistHip(e.waist, e.hip, sex), whtr:C.waistHeight(e.waist, e.heightCm),
     bodyFat, bfMethod: e.bodyFatMeasured ? 'medido' : navy ? 'perímetros (Navy)' : '',
     fatKg: bodyFat && e.weightKg ? Math.round(e.weightKg * bodyFat / 10) / 10 : null,
     bp: C.bpClass(e.sys, e.dia), hr: C.hrZones(age, e.restHr), oneRm: C.oneRepMax(e.rmWeight, e.rmReps),
@@ -1324,12 +1329,14 @@ function renderEvalOut(){
     + tile('% grasa', k.bodyFat != null ? k.bodyFat + ' %' : null, k.bfMethod)
     + tile('Masa grasa / magra', k.fatKg != null ? `${k.fatKg} / ${Math.round((e.weightKg - k.fatKg) * 10) / 10} kg` : null)
     + tile('Presión arterial', k.bp && `${e.sys}/${e.dia}`, k.bp && k.bp.label)
+    + tile('De pie', k.ortho && `${e.sysUp}/${e.diaUp}`, k.ortho && (k.ortho.ortho ? `baja ${k.ortho.ds}/${k.ortho.dd}: hipotensión ortostática` : `baja ${Math.max(0, k.ortho.ds)}/${Math.max(0, k.ortho.dd)}: normal`))
     + tile('FC máx. estimada', k.hr && k.hr.max + ' lpm', k.hr && `Z2: ${k.hr.zones[1][1]}-${k.hr.zones[1][2]} lpm (${k.hr.method})`)
     + tile('1RM estimado', k.oneRm != null ? k.oneRm + ' kg' : null, e.rmExercise || 'Epley')
     || '<p class="muted small">Rellena los datos para ver los resultados.</p>';
   const flags = [];
   $('#ev-parq-out').innerHTML = `<p class="${k.parq.clear ? 'td-ok' : 'td-flag'}">${esc(k.parq.label)}</p>`;
   if(k.bp && (k.bp.id === 'crisis' || k.bp.id === 'hta2')) flags.push(`<p class="td-flag"><b>Presión arterial:</b> ${esc(k.bp.label)}.</p>`);
+  if(k.ortho && k.ortho.ortho) flags.push(`<p class="td-flag"><b>Hipotensión ortostática:</b> la presión baja ${k.ortho.ds}/${k.ortho.dd} mmHg al ponerse de pie. Cambios de posición lentos (del suelo a de pie, al terminar un ejercicio tumbado), buena hidratación, y coméntalo con su médico.</p>`);
   if(!cur.cp.age || !cur.cp.sex) flags.push('<p class="td-flag">Completa edad y sexo en «Programa» para afinar % de grasa, riesgo y zonas de FC.</p>');
   const sug = C.suggestPopulations({ age:cur.cp.age, sex:cur.cp.sex, bmiValue:k.bmi, bp:k.bp }, cur.cp.populations || []);
   if(sug.length) flags.push(`<p class="td-flag">Sugerencia: considera ${sug.map(s => `<b>${esc(POPULATIONS[s.id].label)}</b> (${esc(s.why)}) <button class="link" data-addpop="${s.id}">añadir al programa</button>`).join(' · ')}</p>`);
@@ -1361,7 +1368,7 @@ $('#ev-save').onclick = async () => {
   try{
     await M.setDoc(M.doc(M.db, 'clients_dossier', cur.id, 'evaluations', e.date), clean({
       ...e, computed: { bmi:k.bmi, whr:k.whr && k.whr.value, whtr:k.whtr && k.whtr.value, bodyFat:k.bodyFat,
-        bfMethod:k.bfMethod, bp:k.bp && k.bp.id, oneRm:k.oneRm, parqClear:k.parq.clear, assessAvg:e.tests.avg },
+        bfMethod:k.bfMethod, bp:k.bp && k.bp.id, ortho:k.ortho, oneRm:k.oneRm, parqClear:k.parq.clear, assessAvg:e.tests.avg },
       createdAt: Date.now(), coachId: meUid }));
     msg.textContent = `Valoración del ${e.date} guardada.`;
     await loadEvals(); fillNutrition();
@@ -1373,6 +1380,7 @@ async function loadEvals(){
     const snap = await M.getDocs(M.collection(M.db, 'clients_dossier', cur.id, 'evaluations'));
     cur.evals = snap.docs.map(d => ({ id:d.id, ...d.data() })).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   }catch(err){ box.innerHTML = `<p class="muted small">${esc(err.message)}</p>`; return; }
+  renderCascade();   // la valoración cambia lo que decide el sistema (compensaciones, avisos)
   if(!cur.evals.length){ box.innerHTML = '<p class="muted small">Sin valoraciones todavía.</p>'; return; }
   const cols = [ ['Peso', e => e.weightKg, 'kg'], ['IMC', e => e.computed && e.computed.bmi, ''], ['Cintura', e => e.waist, 'cm'],
     ['% grasa', e => e.computed && e.computed.bodyFat, '%'], ['PA', e => e.sys && e.dia ? `${e.sys}/${e.dia}` : null, null],
@@ -1400,7 +1408,7 @@ const asCtx = () => {
   const parq = $$('#ev-parq [data-parq]').map(c => c.checked);
   return { sex: cur.cp.sex, age: cur.cp.age, pops: cur.cp.populations || [],
     zones: [...new Set([...((cur.intake && cur.intake.salud && cur.intake.salud.injuryZones) || []), ...(cur.cp.injuries || [])])],
-    parqClear: !parq.some(Boolean) };
+    parqClear: !parq.some(Boolean), ortho: !!(C.orthostatic(num('#ev-sys'), num('#ev-dia'), num('#ev-sys2'), num('#ev-dia2')) || {}).ortho };
 };
 const asIds = () => A.BATTERIES[as.battery].tests;
 // Valoración anterior con datos de esta prueba (para comparar)
@@ -1434,9 +1442,11 @@ function asRecordHTML(id){
   if(t.kind === 'reps' || t.kind === 'secs') f = (t.variants ? selHTML(id, 'variant', 'Variante', t.variants) : '') + fieldHTML(id, 'v', t.kind === 'secs' ? 'Resultado (s)' : `Resultado (${t.unit || 'reps'})`, 'min="0" step="' + (t.kind === 'secs' ? '0.1' : '1') + '"');
   else if(t.kind === 'sitrise') f = `<div class="as-three">${fieldHTML(id, 'down', 'Apoyos al bajar', 'min="0" max="5" step="1"')}${fieldHTML(id, 'up', 'Apoyos al subir', 'min="0" max="5" step="1"')}${fieldHTML(id, 'wobble', 'Desequilibrios', 'min="0" max="10" step="1"')}</div>`;
   else if(t.kind === 'ruffier') f = `<div class="as-three">${fieldHTML(id, 'p0', 'P0 en reposo')}${fieldHTML(id, 'p1', 'P1 al terminar')}${fieldHTML(id, 'p2', 'P2 al minuto')}</div>`;
-  else if(t.kind === 'choice') f = selHTML(id, 'opt', 'Resultado', t.options) + (t.comps ? `<label class="k" style="font-size:12.5px;color:var(--muted)">Compensaciones</label><div class="as-chips">${t.comps.map(c => `<label><input type="checkbox" data-as="${id}" data-comp="${c[0]}"${(d.comps || []).includes(c[0]) ? ' checked' : ''}>${esc(c[1])}</label>`).join('')}</div>` : '');
+  else if(t.kind === 'choice') f = selHTML(id, 'opt', 'Resultado', t.options);
   else if(t.kind === 'sides') f = `<div class="as-two">${t.choice ? selHTML(id, 'r', 'Derecha', t.options) + selHTML(id, 'l', 'Izquierda', t.options)
       : fieldHTML(id, 'r', `Derecha (${t.unit})`, `min="0" ${t.max ? `max="${t.max}"` : ''} step="${t.unit === 's' ? '0.1' : '1'}"`) + fieldHTML(id, 'l', `Izquierda (${t.unit})`, `min="0" ${t.max ? `max="${t.max}"` : ''} step="${t.unit === 's' ? '0.1' : '1'}"`)}</div>`;
+  // Compensaciones observadas (cualquier tipo de prueba): van al calentamiento y a la vuelta a la calma del plan
+  if(t.comps) f += `<label class="k" style="font-size:12.5px;color:var(--muted)">Compensaciones (marca las que veas)</label><div class="as-chips">${t.comps.map(c => `<label><input type="checkbox" data-as="${id}" data-comp="${c[0]}"${(d.comps || []).includes(c[0]) ? ' checked' : ''}>${esc(c[1])}</label>`).join('')}</div>`;
   return `<div class="as-rec">${timer}${f}<div class="as-res" data-res="${id}"></div>
     <label class="as-skip"><input type="checkbox" data-skip="${id}"${as.skip[id] ? ' checked' : ''}> No se hizo esta prueba</label></div>`;
 }

@@ -1,5 +1,31 @@
 # Registro de cambios — FitCoach Casa
 
+## Valoración: mejoras de seguridad del módulo «Salud deportiva» (v103)
+Puntos 1-7 de `research/ref_valoracion_ipt.md`.
+1. **Orden de la batería** (`assess.js · TEST_STAGE`). Primero movimiento, equilibrio y movilidad; después fuerza y
+   resistencia; al final lo cardiorrespiratorio, para que la fatiga no dé falsos positivos en las compensaciones.
+   Antes, en «Salud», la sentadilla con brazos arriba iba después de flexiones, plancha y sentadilla en pared.
+2. **Compensaciones → plan** (`cascade.js · COMP_EFFECTS`), con las tablas del Overhead Squat Test y del Single Leg
+   Squat Test.
+   - Cada compensación marcada activa lo débil en el calentamiento (va delante de lo genérico) y estira lo tenso al
+     principio de la vuelta a la calma (`engine.str`, nuevo parámetro `prefer` de `flexBlock`).
+   - La sentadilla con brazos arriba suma rodillas hacia fuera, puntas que se abren, pies que se aplanan y lumbar
+     arqueada.
+   - La sentadilla a una pierna tiene ahora compensaciones: rodilla hacia dentro, rotación del tronco y pelvis que
+     sube o cae.
+   - El panel muestra el porqué. Por ejemplo: «Rodillas hacia dentro: glúteo medio y mayor débiles; aductores y TFL
+     tensos».
+3. **«Sin valoración, sin plan»:** aviso alto al publicar el primer bloque o una sesión suelta sin valoración, y aviso
+   si la valoración no tiene PAR-Q.
+4. **Población especial con objetivo estético:** aviso de que se programa por la mejora de su salud. Embarazo con
+   pérdida de grasa o estética: aviso alto.
+5. **EPOC o enfermedad respiratoria crónica:** nueva población (más reserva, pausas largas, sin intervalos intensos,
+   cardio continuo), opción en el cuestionario y precauciones en las pruebas.
+6. **IMC desde los 65 años:** bandas por edad y sexo de la batería ECFA en lugar de los cortes de la OMS, y aviso de
+   IMC bajo según GLIM (< 20 antes de los 70; < 22 desde los 70).
+7. **Presión de pie (1-3 min):** detecta hipotensión ortostática (caída ≥ 20/10 mmHg). Lo muestra en la valoración,
+   en la cascada y en las precauciones de «Levantarse del suelo» y «Levantarse y caminar».
+
 ## Día difícil (versión corta) y planes «si… entonces» (v102)
 - **Versión corta de la sesión (`js/hardday.js`, puro, con pruebas).** Con una sesión del coach hoy, el cliente ve
   el botón «Día difícil: versión corta» junto a «Empezar».

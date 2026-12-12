@@ -37,7 +37,7 @@ const byRange = (v, [lo, hi]) => v > hi ? 5 : v >= (lo + hi) / 2 ? 4 : v >= lo ?
 // (Kliszczewicz 2015, Fernández-Fernández 2015)
 const WOD_CAUTIONS = [
   { parq: true, msg: 'PAR-Q+ con alguna respuesta afirmativa: no lo hagas sin autorización médica.', skip: true },
-  { pops: ['cardiopatia', 'cirrosis', 'embarazo'], msg: 'Cardiopatía, cirrosis o embarazo: no lo hagas (esfuerzo máximo, FC cerca del 90 % de la máxima).', skip: true },
+  { pops: ['cardiopatia', 'cirrosis', 'embarazo', 'epoc'], msg: 'Cardiopatía, cirrosis, EPOC o embarazo: no lo hagas (esfuerzo máximo, FC cerca del 90 % de la máxima).', skip: true },
   { pops: ['adulto_mayor', 'osteoporosis'], msg: 'Adulto mayor u osteoporosis: usa la marcha de 2 min o el Ruffier en su lugar.', skip: true },
   { pops: ['hipertension'], msg: 'Hipertensión: mide la presión antes; no lo hagas si supera 160/100. Que respire sin bloquear el aire.' },
   { pops: ['asma'], msg: 'Asma: inhalador a mano; detén ante silbidos o falta de aire.' },
@@ -69,6 +69,7 @@ export const TESTS = {
       { zones: ['rodilla', 'cadera', 'lumbar'], pops: ['artrosis'], msg: 'Artrosis o molestia en rodilla, cadera o zona lumbar: hazlo solo si no hay dolor y permite los apoyos que necesite.' },
       { pops: ['adulto_mayor', 'osteoporosis'], msg: 'Quédate al lado, sobre superficie blanda, listo para asistir.' },
       { pops: ['embarazo'], msg: 'Embarazo: usa apoyos libremente; no lo califiques como bajo.', skip: true },
+      { ortho: true, msg: 'Hipotensión ortostática en la valoración: que se levante despacio, con apoyo cerca, y se quede de pie unos segundos antes de seguir.' },
     ],
     rate: v => ({ level: v >= 10 ? 5 : v >= 8 ? 4 : v >= 6 ? 3 : v >= 3.5 ? 2 : 1,
       ref: '10 excelente · 8-9,5 bueno · 6-7,5 regular · 3,5-5,5 bajo · 0-3 muy bajo' }),
@@ -155,6 +156,7 @@ export const TESTS = {
     cautions: [{ zones: ['rodilla', 'cadera', 'tobillo'], pops: ['artrosis'], msg: 'Artrosis o molestia en rodilla, cadera o tobillo: usa una silla más alta o sáltala.' }],
     rate: v => ({ level: byMin(v, [12, 8, 4, 1]), ref: 'Referencia práctica por pierna: ≥ 12 excelente · 8 bueno · 4 regular · 1 bajo' }),
     asym: (l, r) => Math.abs(l - r) >= Math.max(2, Math.max(l, r) * 0.2),
+    comps: [['rodilla', 'Rodilla hacia dentro'], ['tronco_in', 'El tronco rota hacia dentro'], ['tronco_out', 'El tronco rota hacia fuera'], ['pelvis', 'La cadera del lado libre sube o cae']],
     tip: 'Sentadilla búlgara, step-up y sentadilla a una pierna asistida; empezar por la pierna débil.',
   },
   chair30: {
@@ -188,7 +190,8 @@ export const TESTS = {
     scoring: 'Segundos (menos es mejor).',
     stop: 'Inestabilidad clara: camina a su lado.',
     errors: 'Dejar que corra; no contar hasta que se sienta del todo.',
-    cautions: [{ pops: ['adulto_mayor', 'osteoporosis'], msg: 'Camina a su lado durante toda la prueba.' }],
+    cautions: [
+      { ortho: true, msg: 'Hipotensión ortostática: que se levante de la silla despacio y espere unos segundos antes de caminar.' },{ pops: ['adulto_mayor', 'osteoporosis'], msg: 'Camina a su lado durante toda la prueba.' }],
     rate: (v, c) => { const n = TUG(Math.max(60, c.age));
       return { level: v <= n - 1.5 ? 5 : v <= n ? 4 : v <= 12 ? 3 : v < 13.5 ? 2 : 1,
         ref: `Media para su edad: ${nf(n)} s · ≥ 13,5 s indica riesgo de caídas`, flag: v >= 13.5 ? 'Riesgo de caídas: prioriza equilibrio y fuerza de piernas.' : '' }; },
@@ -229,7 +232,7 @@ export const TESTS = {
     errors: 'Contar pasos que no llegan a la marca.',
     cautions: [
       { pops: ['hipertension'], msg: 'Hipertensión: mide la presión antes; no la hagas si supera 160/100.' },
-      { pops: ['cardiopatia', 'asma'], msg: 'Cardiopatía o asma: ritmo cómodo; detén ante dolor en el pecho, silbidos o falta de aire.' },
+      { pops: ['cardiopatia', 'asma', 'epoc'], msg: 'Cardiopatía, asma o EPOC: ritmo cómodo; detén ante dolor en el pecho, silbidos o falta de aire desproporcionada.' },
       { zones: ['rodilla', 'cadera'], pops: ['artrosis'], msg: 'Artrosis o molestia en rodilla o cadera: baja la altura de la marca y anótalo.' },
     ],
     rate: (v, c) => { const r = ageRow(Math.max(60, c.age), STEP2[c.sex === 'M' ? 'M' : 'F']);
@@ -252,7 +255,7 @@ export const TESTS = {
     cautions: [
       { parq: true, msg: 'PAR-Q+ con alguna respuesta afirmativa: no la hagas sin autorización médica.', skip: true },
       { pops: ['hipertension', 'embarazo', 'cardiopatia', 'cirrosis'], msg: 'Hipertensión, embarazo, cardiopatía o cirrosis: no la hagas sin autorización médica.', skip: true },
-      { pops: ['asma'], msg: 'Asma: inhalador a mano; detén ante silbidos o falta de aire.' },
+      { pops: ['asma', 'epoc'], msg: 'Asma o EPOC: inhalador a mano; detén ante silbidos o falta de aire desproporcionada.' },
       { zones: ['rodilla'], msg: 'Molestia de rodilla: no la hagas; usa la marcha de 2 min.', skip: true },
     ],
     rate: v => ({ level: v <= 0 ? 5 : v <= 5 ? 4 : v <= 10 ? 3 : v <= 15 ? 2 : 1, ref: 'Índice: ≤ 0 excelente · 0-5 bueno · 5-10 regular · 10-15 bajo · > 15 muy bajo' }),
@@ -272,7 +275,9 @@ export const TESTS = {
     errors: 'Dar indicaciones durante la prueba; mirarlo solo de frente.',
     options: [['completa', 'Muslos por debajo de la horizontal, sin compensaciones', 5], ['comp1', 'Completa con 1 compensación', 4],
       ['comp2', 'Completa con 2 o más compensaciones', 3], ['parcial', 'No llega a muslos horizontales', 2], ['dolor', 'Dolor al hacerla', 1]],
-    comps: [['talones', 'Talones se levantan'], ['rodillas', 'Rodillas hacia dentro'], ['tronco', 'Tronco muy inclinado'], ['brazos', 'Brazos caen hacia delante'], ['lumbar', 'Zona lumbar se redondea'], ['asim', 'Se carga hacia un lado']],
+    comps: [['talones', 'Talones se levantan'], ['rodillas', 'Rodillas hacia dentro'], ['rodillas_fuera', 'Rodillas hacia fuera'], ['pies_fuera', 'Puntas de los pies se abren'],
+      ['plano', 'Pies se aplanan (cae el arco)'], ['tronco', 'Tronco muy inclinado'], ['arqueo', 'Zona lumbar se arquea'], ['lumbar', 'Zona lumbar se redondea'],
+      ['brazos', 'Brazos caen hacia delante'], ['asim', 'Se carga hacia un lado']],
     cautions: [{ zones: ['rodilla', 'cadera', 'hombro', 'lumbar'], pops: ['artrosis'], msg: 'Artrosis o molestia en rodilla, cadera, hombro o zona lumbar: hazla solo hasta donde no duela.' }],
     rate: v => ({ level: v, ref: 'Calificación por observación' }),
     tip: 'Movilidad de tobillo y torácica, sentadilla a cajón con brazos arriba y trabajo de glúteo medio.',
@@ -397,12 +402,22 @@ export const TESTS = {
 };
 
 // ---------- Baterías ----------
-export const BATTERIES = {
+// Orden para que la fatiga no dé falsos positivos (módulo de valoración IPT): primero movimiento, equilibrio y
+// movilidad (sin fatiga), después fuerza y resistencia muscular y al final lo cardiorrespiratorio.
+export const TEST_STAGE = {
+  overhead_squat: 1, bird_dog: 1, single_leg: 1, tug: 1, toe_touch: 1, back_scratch: 1, knee_wall: 1,
+  sit_rise: 2, pistol_chair: 2, chair30: 2, pushups: 2, plank: 2, wall_sit: 2,
+  step2min: 3, ruffier: 3, cindy_mod: 3, fran_mod: 3,
+};
+export const STAGE_LABEL = { 1: 'Movimiento y movilidad', 2: 'Fuerza y resistencia', 3: 'Cardiorrespiratorio' };
+export const orderTests = ids => ids.map((id, i) => [id, i]).sort((a, b) => (TEST_STAGE[a[0]] || 2) - (TEST_STAGE[b[0]] || 2) || a[1] - b[1]).map(([id]) => id);
+const RAW_BATTERIES = {
   salud:       { label: 'Salud general', sub: 'Adultos', tests: ['sit_rise', 'pushups', 'plank', 'bird_dog', 'wall_sit', 'single_leg', 'overhead_squat', 'toe_touch', 'back_scratch', 'knee_wall', 'ruffier'] },
   mayor:       { label: 'Adulto mayor', sub: 'Autonomía y caídas', tests: ['sit_rise', 'chair30', 'tug', 'single_leg', 'step2min', 'back_scratch', 'toe_touch'] },
   rendimiento: { label: 'Fuerza y rendimiento', sub: 'Clientes entrenados', tests: ['sit_rise', 'pushups', 'pistol_chair', 'wall_sit', 'plank', 'bird_dog', 'overhead_squat', 'knee_wall', 'single_leg', 'ruffier'] },
   mixto:       { label: 'Funcional / CrossFit', sub: 'Estabilidad y WOD de referencia', tests: ['bird_dog', 'overhead_squat', 'back_scratch', 'knee_wall', 'pushups', 'plank', 'single_leg', 'cindy_mod', 'fran_mod'] },
 };
+export const BATTERIES = Object.fromEntries(Object.entries(RAW_BATTERIES).map(([k, b]) => [k, { ...b, tests: orderTests(b.tests) }]));
 // family: familia del deporte (js/sports.js); los de fitness mixto (CrossFit, HYROX) van a su batería
 export function suggestBattery({ age, pops = [], objective, family } = {}){
   if(pops.includes('adulto_mayor') || age >= 65) return 'mayor';
@@ -415,7 +430,8 @@ export function suggestBattery({ age, pops = [], objective, family } = {}){
 // ctx: { sex, age, pops:[], zones:[], parqClear }
 export function cautionsFor(id, ctx){
   return (TESTS[id].cautions || []).filter(c =>
-    (c.pops || []).some(p => (ctx.pops || []).includes(p)) || (c.zones || []).some(z => (ctx.zones || []).includes(z)) || (c.parq && ctx.parqClear === false));
+    (c.pops || []).some(p => (ctx.pops || []).includes(p)) || (c.zones || []).some(z => (ctx.zones || []).includes(z)) || (c.parq && ctx.parqClear === false)
+    || (c.ortho && ctx.ortho));
 }
 
 // ---------- Valor y calificación ----------

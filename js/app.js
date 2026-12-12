@@ -1,26 +1,26 @@
 // ===== FitCoach Casa · app principal =====
-import { SPORTS } from './sports.js?v=102';
-import { BLOCKS } from './cascade.js?v=102';
-import { REGION_LABEL, usableWith, loadTags, BLOCK_SIZE, INTRA_REST, SESSION_MINUTES, nearestMinutes, blockSizeOf, clampRest, CARDIO_FINAL, CARDIO_HINT, cardioMinutes, pickCardio, MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=102';
-import { createDemoPlayer, resolveDemo } from './demos.js?v=102';
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=102';
-import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=102';
-import { createPoseLandmarker } from './pose.js?v=102';
-import * as generator from './generator.js?v=102';
-import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=102';
-import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=102';
-import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=102';
-import * as api from './api.js?v=102';
-import * as store from './storage.js?v=102';
-import * as HB from './habits.js?v=102';
-import * as ADH from './adherence.js?v=102';
-import * as JR from './journey.js?v=102';
-import * as CI from './checkin.js?v=102';
-import * as HD from './hardday.js?v=102';
-import { intakeChanges, changesHTML } from './intake.js?v=102';
-import * as AR from './arcade.js?v=102';
-import * as ML from './meals.js?v=102';
-import { TechniqueMonitor, signatureOf, MovementMatcher } from './biomech.js?v=102';
+import { SPORTS } from './sports.js?v=103';
+import { BLOCKS } from './cascade.js?v=103';
+import { REGION_LABEL, usableWith, loadTags, BLOCK_SIZE, INTRA_REST, SESSION_MINUTES, nearestMinutes, blockSizeOf, clampRest, CARDIO_FINAL, CARDIO_HINT, cardioMinutes, pickCardio, MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=103';
+import { createDemoPlayer, resolveDemo } from './demos.js?v=103';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=103';
+import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=103';
+import { createPoseLandmarker } from './pose.js?v=103';
+import * as generator from './generator.js?v=103';
+import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=103';
+import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=103';
+import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=103';
+import * as api from './api.js?v=103';
+import * as store from './storage.js?v=103';
+import * as HB from './habits.js?v=103';
+import * as ADH from './adherence.js?v=103';
+import * as JR from './journey.js?v=103';
+import * as CI from './checkin.js?v=103';
+import * as HD from './hardday.js?v=103';
+import { intakeChanges, changesHTML } from './intake.js?v=103';
+import * as AR from './arcade.js?v=103';
+import * as ML from './meals.js?v=103';
+import { TechniqueMonitor, signatureOf, MovementMatcher } from './biomech.js?v=103';
 
 const $  = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -127,11 +127,11 @@ const webmOk=()=> document.createElement('video').canPlayType('video/webm; codec
   const fig=document.querySelector('.hero-figure'), reps=document.getElementById('hero-reps');
   if(!fig) return;
   const base='media/3d/squat';
-  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=102`, alt:'', className:'hero-3d' });
+  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=103`, alt:'', className:'hero-3d' });
   img.onload=()=>fig.replaceWith(img);
   if(settings.reduceMotion) return;
   // Descarga completa como blob (igual que en la previsualización) para que el service worker la cachee
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=102`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=103`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       const v=Object.assign(document.createElement('video'), { src:URL.createObjectURL(blob), muted:true, loop:true, autoplay:true, playsInline:true, className:'hero-3d' });
@@ -1072,7 +1072,7 @@ $('#gb-quit').addEventListener('click', ()=>{ if(setActive) endSet(false); if(gu
 let previewEx=null, previewDemo=null, previewToken=0, previewBlobUrl=null;
 // Demos 3D pregrabadas (visor-3d → media/3d/<id>.webm|mp4|jpg); index.json lista los ids disponibles.
 let video3d=null;
-const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=102')
+const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=103')
   .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(a=>new Set(a))
   .catch(()=>{ video3d=null; return new Set(); });   // sin memorizar el fallo: se reintenta en la siguiente demo
 
@@ -1092,11 +1092,11 @@ function renderPreviewVideo(ex){
 function renderPreview3d(box, ex, token){
   const base=`media/3d/${ex.id}`;
   const img=document.createElement('img');
-  img.className='demo-video'; img.src=`${base}.jpg?v=102`; img.alt=`Demostración 3D: ${ex.name}`;
+  img.className='demo-video'; img.src=`${base}.jpg?v=103`; img.alt=`Demostración 3D: ${ex.name}`;
   box.appendChild(img);                         // póster inmediato (y único fotograma con movimiento reducido)
   if(settings.reduceMotion) return;
   // Se descarga entero como blob: <video> pide rangos (206) que el service worker no puede cachear
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=102`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=103`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       if(token!==previewToken) return;

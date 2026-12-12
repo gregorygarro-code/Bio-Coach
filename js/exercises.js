@@ -1,6 +1,6 @@
 // ===== Biblioteca de ejercicios + motor biomecánico =====
-import { LM, angle, angleFromVertical, midpoint, vis, clamp, X } from './utils.js?v=102';
-import { sportProfile } from './sports.js?v=102';
+import { LM, angle, angleFromVertical, midpoint, vis, clamp, X } from './utils.js?v=103';
+import { sportProfile } from './sports.js?v=103';
 
 // --- helpers de ángulos sobre landmarks ---
 function tri(lm, a, b, c){
@@ -2008,11 +2008,13 @@ export function regionsOf(ex){
   return out;
 }
 // steps de la sesión → estiramientos (fase 'cooldown') que cubren todos sus grupos
-export function flexBlock(steps, { minutes = 45, older = false, available, mk }){
+// prefer: estiramientos que van primero (lo que la valoración marcó como tenso: compensaciones de la sentadilla)
+export function flexBlock(steps, { minutes = 45, older = false, available, mk, prefer = [] }){
   const need = new Set();
   for(const s of steps) if(['main', 'cond', 'core'].includes(s.phase) && s.ex) regionsOf(s.ex).forEach(r => need.add(r));
   const pool = available.filter(e => STRETCH_TARGETS[e.id]);
   const chosen = [], left = new Set(need);
+  for(const id of prefer){ const e = pool.find(x => x.id === id); if(e && !chosen.includes(e) && chosen.length < 2){ chosen.push(e); STRETCH_TARGETS[e.id].forEach(r => { left.delete(r); need.add(r); }); } }
   while(left.size){
     // grupos cubiertos por segundo: prefiere los que estiran varios grupos y los que no van por lados
     let best = null, gain = 0;
@@ -2263,6 +2265,8 @@ export const POPULATIONS = {
     note:'Bajo impacto y rangos sin dolor (molestia ≤ 3/10 que no aumente al día siguiente). Fuerza de cuádriceps y glúteo: el movimiento mejora el dolor.' },
   asma:         { label:'Asma', rirPlus:0,
     note:'Inhalador de rescate a mano y calentamiento progresivo de 10-15 min. Intervalos intensos con cuidado y en ambiente templado; detén ante silbidos o falta de aire.' },
+  epoc:         { label:'EPOC o enfermedad respiratoria crónica', rirPlus:1, longRest:true, noIntervals:true, cardioPlus:true,
+    note:'Con alta médica y su medicación al día (el broncodilatador antes de entrenar si se lo han pautado). Dosifica por la falta de aire: que pueda hablar con frases cortas. Pausas más largas y sin apnea; prioriza la fuerza de piernas y la resistencia aeróbica continua. Detén ante falta de aire desproporcionada, labios morados, mareo o dolor en el pecho.' },
   cardiopatia:  { label:'Cardiopatía o evento cardíaco previo', lowImpact:true, rirPlus:1, minRir:2, longRest:true, maxZone:'base', noIntervals:true, cardioPlus:true,
     exclude:['pushup_decline','pike_pushup'],   // cabeza por debajo del corazón (como en hipertensión)
     note:'Solo con alta médica (idealmente tras rehabilitación cardíaca). Sin fallo ni apnea; intensidad moderada (puede hablar mientras se ejercita). Detén ante dolor en el pecho, mareo o palpitaciones.' },
@@ -2575,7 +2579,7 @@ function buildClassInner(equip, minutes, opts = {}){
   // 5) Vuelta a la calma: respiración y estiramientos de lo trabajado (lo que quepa en sus minutos)
   const stretchPool = exercisesForGroup('stretch', equip).filter(e => !exclude.has(e.id));
   const older = (opts.populations || []).includes('adulto_mayor') || age >= 65;
-  const flex = flexBlock(steps, { minutes, older, available: stretchPool, mk: (ex, mode, sets, reps, secs, phase) => mk(ex, mode, sets, reps, secs, phase) });
+  const flex = flexBlock(steps, { minutes, older, available: stretchPool, prefer: opts.str || [], mk: (ex, mode, sets, reps, secs, phase) => mk(ex, mode, sets, reps, secs, phase) });
   let coolSecs = 0;
   for(const st of flex){ if(coolSecs + st.est > T.cool * 60) break; coolSecs += st.est; steps.push(st); }
   const estMin = Math.round(steps.reduce((a, x) => a + (x.fmt ? 0 : x.est), 0) / 60 + T.tech + T.wod + 1);
@@ -2857,7 +2861,7 @@ function buildPlanInner(group, equip, minutes, opts={}){
     if(again.length) condBlock = again;
   }
   steps.push(...condBlock, ...coreBlock, ...cardioBlock);
-  const flex = () => flexBlock(steps, { minutes, older, available:stretchPool, mk });
+  const flex = () => flexBlock(steps, { minutes, older, available:stretchPool, mk, prefer: opts.str || [] });
   steps.push(...flex());
 
   // Recorta si se pasó del tiempo (respeta el rango; nunca baja de MIN_MAIN).

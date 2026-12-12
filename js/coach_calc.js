@@ -36,6 +36,29 @@ export function bmiClass(v){
   if(v < 40)   return 'Obesidad II';
   return 'Obesidad III';
 }
+// IMC a partir de 65 años: el corte de la OMS (≥ 25 sobrepeso) no sirve igual. Se usan las bandas por edad y sexo
+// de la batería ECFA (García Merino) para la condición física y, para el riesgo de desnutrición, el IMC bajo de GLIM
+// (< 20 antes de los 70 años, < 22 desde los 70). Umbrales [muy malo >, malo >, medio >, bueno >]; por debajo, muy bueno.
+const ECFA_BMI = {
+  M: [[65, [31.6, 29.7, 28.4, 26.0]], [70, [30.6, 28.9, 27.9, 26.0]], [75, [30.0, 28.7, 25.7, 24.1]], [80, [29.9, 27.6, 26.1, 23.0]]],   // hombres
+  F: [[65, [32.2, 30.1, 28.5, 26.3]], [70, [33.3, 29.3, 28.0, 26.1]], [75, [33.7, 30.8, 26.0, 25.0]], [80, [30.6, 29.5, 27.1, 22.4]]],   // mujeres
+};
+const ECFA_LBL = ['Muy malo', 'Malo', 'Medio', 'Bueno', 'Muy bueno'];
+export function bmiFor(v, age, sex){
+  if(v == null) return '';
+  const a = +age || 0;
+  if(a < 65 || !ECFA_BMI[sex]) return bmiClass(v);
+  if(v < (a >= 70 ? 22 : 20)) return 'Bajo para su edad: vigila desnutrición y masa muscular (GLIM)';
+  const t = ECFA_BMI[sex].filter(([from]) => a >= from).pop()[1];
+  const i = v > t[0] ? 0 : v > t[1] ? 1 : v > t[2] ? 2 : v > t[3] ? 3 : 4;
+  return `${ECFA_LBL[i]} para su edad (ECFA)`;
+}
+// Hipotensión ortostática: caída ≥ 20 mmHg de sistólica o ≥ 10 de diastólica al pasar de sentado a de pie (1-3 min)
+export function orthostatic(sys, dia, sysUp, diaUp){
+  if(!ok(sys) || !ok(dia) || !ok(sysUp) || !ok(diaUp)) return null;
+  const ds = Math.round(sys - sysUp), dd = Math.round(dia - diaUp);
+  return { ortho: ds >= 20 || dd >= 10, ds, dd };
+}
 // Índice cintura-cadera (OMS: riesgo alto ≥0,90 hombres · ≥0,85 mujeres)
 export function waistHip(waist, hip, sex){
   if(!ok(waist) || !ok(hip)) return null;

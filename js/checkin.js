@@ -4,8 +4,8 @@
 // (el cliente ya puede escribir su expediente salvo coachProfile: sin cambios en las reglas).
 // Con eso se dibuja la curva de motivación sobre las fases del bloque y el panel avisa al coach con un mensaje
 // sugerido según cómo quiere el cliente que le acompañe. El mensaje nunca se envía solo: el coach lo edita.
-import { adherence, mondayOf } from './adherence.js?v=102';
-import { weekOf, programStart } from './journey.js?v=102';
+import { adherence, mondayOf } from './adherence.js?v=103';
+import { weekOf, programStart } from './journey.js?v=103';
 
 export const CHECKIN = [
   { k: 'mot',  label: 'Motivación',   q: '¿Cuántas ganas tienes de entrenar?',                           lo: 'Ninguna', hi: 'Muchísimas' },

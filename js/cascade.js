@@ -8,10 +8,10 @@
 //   6 Adherencia     gustos, rechazos, confianza, reacción ante fallos → formatos y primer bloque fácil
 // Determinista y sin IA: los mismos datos dan siempre el mismo plan (se prueba en tests/cascade.test.mjs).
 // Módulo puro, sin DOM ni Firebase.
-import { OBJECTIVES, populationRules, EXERCISES, loadTags } from './exercises.js?v=102';
-import { sportProfile, guessSport, QUALITY_LABEL } from './sports.js?v=102';
-import { TESTS, rateTest } from './assess.js?v=102';
-import { adherence } from './adherence.js?v=102';
+import { OBJECTIVES, POPULATIONS, populationRules, EXERCISES, loadTags } from './exercises.js?v=103';
+import { sportProfile, guessSport, QUALITY_LABEL } from './sports.js?v=103';
+import { TESTS, rateTest } from './assess.js?v=103';
+import { adherence } from './adherence.js?v=103';
 
 // ---------- Modos: cómo se organiza el plan en el tiempo ----------
 export const MODES = {
@@ -159,6 +159,33 @@ const TEST_EFFECTS = {
   sit_rise:       { low:{ mob:['hip_9090', 'squat_to_stand'] } },
   bird_dog:       { low:{ coreExtra:1, act:['dead_bug', 'bird_dog'] } },
 };
+// Compensaciones marcadas en la sentadilla con brazos arriba y en la sentadilla a una pierna → activar lo hipoactivo
+// (calentamiento) y estirar lo hiperactivo (vuelta a la calma). Tablas del módulo de valoración IPT (vistas anterior,
+// lateral y posterior del Overhead Squat Test y Single Leg Squat Test). Valen aunque la prueba salga «regular».
+export const COMP_EFFECTS = {
+  overhead_squat: {
+    rodillas:       { act:['monster_walk', 'clamshell', 'glute_med_raise'], str:['adductor_stretch'], why:'glúteo medio y mayor débiles; aductores y TFL tensos' },
+    rodillas_fuera: { act:['glute_bridge'], str:['glute_fig4'], why:'glúteo mayor y aductores débiles; piramidal y TFL tensos' },
+    pies_fuera:     { act:['glute_med_raise'], mob:['ankle_mob'], str:['calf'], why:'glúteo medio débil; sóleo y gemelo externo tensos' },
+    plano:          { act:['glute_med_raise'], mob:['ankle_mob'], str:['calf'], why:'tibial anterior y glúteo medio débiles; peroneos y gemelo externo tensos' },
+    talones:        { mob:['ankle_mob'], str:['calf'], why:'tibial anterior débil; sóleo tenso' },
+    tronco:         { act:['glute_bridge', 'superman'], mob:['ankle_mob'], str:['hip_flexor', 'calf'], why:'glúteo mayor y erectores débiles; flexores de cadera y gemelos tensos' },
+    arqueo:         { act:['glute_bridge', 'dead_bug'], str:['hip_flexor', 'lat_side'], why:'glúteo, isquios y core profundo débiles; psoas, recto femoral y dorsal tensos' },
+    lumbar:         { act:['glute_bridge', 'bird_dog'], str:['hamstring', 'adductor_stretch'], why:'glúteo mayor, erectores y core débiles; isquios y aductor mayor tensos' },
+    brazos:         { act:['wall_slide', 'ytw'], mob:['thoracic_rot'], str:['lat_side', 'chest_open'], why:'trapecio medio e inferior débiles; dorsal y pectoral tensos' },
+    asim:           { act:['glute_med_raise'], balance:true, why:'carga asimétrica: más trabajo a una pierna' },
+  },
+  pistol_chair: {
+    rodilla:    { act:['monster_walk', 'glute_med_raise'], str:['adductor_stretch'], why:'glúteo medio débil; aductores y TFL tensos' },
+    tronco_in:  { act:['glute_med_raise', 'pallof_press'], str:['adductor_stretch'], why:'glúteo y oblicuo externo débiles; oblicuo interno, TFL y aductores tensos' },
+    tronco_out: { act:['glute_med_raise', 'pallof_press'], str:['glute_fig4'], why:'glúteo medio y menor débiles; oblicuo externo y piramidal tensos' },
+    pelvis:     { act:['glute_med_raise', 'side_plank'], why:'glúteo medio y cuadrado lumbar a reforzar' },
+  },
+};
+// Poblaciones con condición clínica: se programa por su salud, no por estética (módulo de valoración IPT)
+const CLINICAL = ['cardiopatia', 'hipertension', 'diabetes', 'metabolico', 'osteoporosis', 'artrosis', 'lumbalgia', 'asma', 'epoc', 'cirrosis',
+  'higado_graso', 'embarazo', 'posparto', 'adulto_mayor', 'hipotiroidismo', 'sop'];
+
 // Texto del 1RM («sentadilla») → ejercicio del catálogo (prefiere barra y compuestos)
 export function matchExercise(text){
   const t = norm(text).trim(); if(t.length < 3) return null;
@@ -206,6 +233,14 @@ export function cascade({ cp = {}, intake = {}, evals = [], jumps = [], habits =
   if(pain != null && pain >= 6){ flags.push({ level: 'alto', text: `Dolor actual ${pain}/10: valora y adapta antes de cargar.` }); seg('Dolor actual', `${pain}/10`, 'Valora antes de cargar.'); }
   if(sa.medicalClearance === 'pendiente') flags.push({ level: 'bloqueo', text: 'Pendiente de autorización médica: no publiques el plan hasta tenerla.' });
   if(lastEval && lastEval.computed && lastEval.computed.parqClear === false) flags.push({ level: 'alto', text: `PAR-Q con respuestas positivas (${lastEval.date}): confirma la autorización médica.` });
+  // «Un profesional no ofrece asesoría sin evaluar al cliente»
+  if(!lastEval && !approvedBefore) flags.push({ id: 'sin_valoracion', level: 'alto', text: 'Sin valoración inicial: antes de publicar el primer bloque haz al menos el PAR-Q, las medidas y la batería de pruebas. Un profesional no programa sin evaluar.' });
+  else if(lastEval && !evals.some(e => e && Array.isArray(e.parq) && e.parq.length)) flags.push({ level: 'info', text: 'La valoración no tiene PAR-Q: complétalo en «Pruebas».' });
+  const ortho = lastEval && lastEval.computed && lastEval.computed.ortho;
+  if(ortho && ortho.ortho){
+    flags.push({ level: 'alto', text: `Hipotensión ortostática (la presión baja ${ortho.ds}/${ortho.dd} mmHg al ponerse de pie): cambios de posición lentos (del suelo a de pie, al terminar un ejercicio tumbado), buena hidratación y coméntalo con su médico.` });
+    seg('Presión al ponerse de pie', `Baja ${ortho.ds}/${ortho.dd} mmHg`, 'Cambios de posición lentos.');
+  }
 
   // ===== 2 · Propósito =====
   const objective = OBJECTIVES[cp.objective] ? cp.objective : 'salud';
@@ -217,6 +252,11 @@ export function cascade({ cp = {}, intake = {}, evals = [], jumps = [], habits =
     : objective === 'fuerza' ? 'fuerza'
     : ['estetica', 'hipertrofia', 'perdida_grasa'].includes(objective) ? 'composicion' : 'salud';
   if(mode === 'rendimiento' && !sport) flags.push({ level: 'info', text: 'Objetivo de rendimiento sin deporte elegido: elige su deporte en «Programa» para perfilar el plan.' });
+  const clin = pops.filter(p => CLINICAL.includes(p));
+  if(pops.includes('embarazo') && ['perdida_grasa', 'estetica'].includes(objective))
+    flags.push({ level: 'alto', text: 'Embarazo: no se programa para perder grasa ni por estética. El objetivo es la salud de la madre y del bebé (cambia el objetivo a «Salud y bienestar»).' });
+  else if(clin.length && ['estetica', 'hipertrofia'].includes(objective))
+    flags.push({ level: 'info', text: `Población especial (${clin.map(p => (POPULATIONS[p] || {}).label || p).join(', ')}): se programa por la mejora de su salud, no por la estética. Revisa que el objetivo y la progresión respeten sus ajustes.` });
   const event = validDate(cp.eventDate) && cp.eventDate >= today ? cp.eventDate : null;
   const inSeason = mode === 'rendimiento' && !!cp.inSeason;
   const pro = L('proposito', 'Propósito');
@@ -249,7 +289,7 @@ export function cascade({ cp = {}, intake = {}, evals = [], jumps = [], habits =
   const pp = L('partida', 'Punto de partida');
   const level = cp.level || 'intermedio';
   pp('Nivel', { principiante:'Principiante', intermedio:'Intermedio', avanzado:'Avanzado' }[level] || level, 'Fija el escalón de partida de cada patrón.');
-  const tierAdj = {}, mob = [], act = [], why = [];
+  const tierAdj = {}, mob = [], act = [], str = [], why = [];
   let coreExtra = 0, cardioPlus = false, balance = false;
   const T = lastEval && lastEval.tests && lastEval.tests.data;
   if(T){
@@ -264,6 +304,16 @@ export function cascade({ cp = {}, intake = {}, evals = [], jumps = [], habits =
       why.push(`${TESTS[id].name}: ${r.label.toLowerCase()}`);
     }
     if(why.length) pp(`Valoración del ${lastEval.date}`, why.join(' · '), 'Ajusta el escalón de los patrones, la movilidad del calentamiento y el core.');
+    // Compensaciones: lo específico va delante de lo genérico en el calentamiento
+    const cMob = [], cAct = [];
+    for(const [id, map] of Object.entries(COMP_EFFECTS)){
+      const comps = (T[id] && T[id].comps) || []; if(!comps.length || !TESTS[id]) continue;
+      const lbl = Object.fromEntries(TESTS[id].comps || []), hit = comps.filter(c => map[c]);
+      if(!hit.length) continue;
+      hit.forEach(c => { const e = map[c]; (e.act || []).forEach(x => cAct.push(x)); (e.mob || []).forEach(x => cMob.push(x)); (e.str || []).forEach(x => str.push(x)); if(e.balance) balance = true; });
+      pp(`Compensaciones · ${TESTS[id].name}`, hit.map(c => lbl[c] || c).join(' · '), hit.map(c => `${lbl[c] || c}: ${map[c].why}`).join('. ') + '. Activación en el calentamiento y estiramiento de lo tenso al final.');
+    }
+    mob.unshift(...cMob); act.unshift(...cAct);
   }else pp('Valoración', 'Sin pruebas todavía', 'Con la batería de pruebas el plan ajusta escalones, movilidad y core por patrón.');
   if(Object.keys(tierAdj).length) pp('Escalones ajustados', Object.entries(tierAdj).filter(([, d]) => d).map(([p, d]) => `${p} ${d > 0 ? '+' : ''}${d}`).join(' · '));
   if(balance) pp('Equilibrio', 'Bajo', 'Más trabajo unilateral al principio de la sesión.');
@@ -368,7 +418,7 @@ export function cascade({ cp = {}, intake = {}, evals = [], jumps = [], habits =
     layers, flags, macro, block, adapt,
     program: {
       ...cp, objective, zone, finisher: condFin, cardio, daysPerWeek: days,
-      engine: { tierAdj, mob, act, coreExtra, cardioPlus, balance, loads, avoid: [...avoid], sport: sport ? sport.id : null, sportRole: role, sportDays, mode },
+      engine: { tierAdj, mob: [...new Set(mob)], act: [...new Set(act)], str: [...new Set(str)], coreExtra, cardioPlus, balance, loads, avoid: [...avoid], sport: sport ? sport.id : null, sportRole: role, sportDays, mode },
     },
   };
 }

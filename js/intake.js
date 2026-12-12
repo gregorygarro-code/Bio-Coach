@@ -1,8 +1,8 @@
 // Cuestionario de conocimiento del cliente (anamnesis ampliada).
 // Un único esquema alimenta el asistente del cliente (onboarding.html) y el editor del coach
 // (panel). Las respuestas se guardan en clients_dossier/{uid}.intake = { seccion: { campo: valor } }.
-import { EQUIPMENT_DETAIL } from './exercises.js?v=102';
-import { SPORTS, SPORT_ORDER, guessSport } from './sports.js?v=102';
+import { EQUIPMENT_DETAIL } from './exercises.js?v=103';
+import { SPORTS, SPORT_ORDER, guessSport } from './sports.js?v=103';
 
 const o = (...pairs) => pairs.map(p => Array.isArray(p) ? p : [p, p]);
 const WEEKDAYS = o(['1','Lun'],['2','Mar'],['3','Mié'],['4','Jue'],['5','Vie'],['6','Sáb'],['0','Dom']);
@@ -36,7 +36,7 @@ export const INTAKE = [
   ]},
   { id:'salud', title:'Salud', lead:'Para entrenar seguro. Si algo requiere autorización médica, tu coach te lo dirá.', fields:[
     { k:'conditions', t:'multi', label:'¿Tienes alguna de estas condiciones?', other:true, opts:o(['ninguna','Ninguna'],['hipertension','Presión alta'],
-      ['diabetes','Diabetes'],['cardiaco','Problema cardíaco'],['asma','Asma'],['colesterol','Colesterol alto'],['tiroides','Tiroides'],
+      ['diabetes','Diabetes'],['cardiaco','Problema cardíaco'],['asma','Asma'],['epoc','EPOC / bronquitis crónica / enfisema'],['colesterol','Colesterol alto'],['tiroides','Tiroides'],
       ['osteoporosis','Osteoporosis / osteopenia'],['artrosis','Artrosis'],['hernia','Hernia discal'],['embarazo','Embarazo actual'],
       ['posparto','Posparto (último año)'],['higado_graso','Hígado graso'],['prediabetes','Prediabetes / resistencia a la insulina'],
       ['sop','Síndrome de ovario poliquístico (SOP)'],['ansiedad','Ansiedad o depresión']) },
@@ -287,7 +287,7 @@ export function completion(intake = {}){
 
 // ---------- Del cuestionario al programa ----------
 const COND_TO_POP = { hipertension:'hipertension', diabetes:'diabetes', osteoporosis:'osteoporosis', embarazo:'embarazo', posparto:'posparto', hernia:'lumbalgia',
-  cardiaco:'cardiopatia', asma:'asma', colesterol:'metabolico', prediabetes:'metabolico', artrosis:'artrosis', higado_graso:'higado_graso', sop:'sop' };
+  cardiaco:'cardiopatia', asma:'asma', epoc:'epoc', colesterol:'metabolico', prediabetes:'metabolico', artrosis:'artrosis', higado_graso:'higado_graso', sop:'sop' };
 export function derive(intake = {}){
   const p = intake.personal || {}, ob = intake.objetivos || {}, sa = intake.salud || {}, ex = intake.experiencia || {},
         ag = intake.agenda || {}, gu = intake.gustos || {};
