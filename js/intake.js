@@ -1,8 +1,8 @@
 // Cuestionario de conocimiento del cliente (anamnesis ampliada).
 // Un único esquema alimenta el asistente del cliente (onboarding.html) y el editor del coach
 // (panel). Las respuestas se guardan en clients_dossier/{uid}.intake = { seccion: { campo: valor } }.
-import { EQUIPMENT_DETAIL } from './exercises.js?v=97';
-import { SPORTS, SPORT_ORDER, guessSport } from './sports.js?v=97';
+import { EQUIPMENT_DETAIL } from './exercises.js?v=98';
+import { SPORTS, SPORT_ORDER, guessSport } from './sports.js?v=98';
 
 const o = (...pairs) => pairs.map(p => Array.isArray(p) ? p : [p, p]);
 const WEEKDAYS = o(['1','Lun'],['2','Mar'],['3','Mié'],['4','Jue'],['5','Vie'],['6','Sáb'],['0','Dom']);

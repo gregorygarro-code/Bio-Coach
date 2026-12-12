@@ -9,7 +9,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=97" />
+  <link rel="stylesheet" href="css/styles.css?v=98" />
   <style>
     .td-wrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;max-width:1240px;margin:0 auto}
     @media(max-width:860px){ .td-wrap{grid-template-columns:minmax(0,1fr)} }
@@ -337,7 +337,7 @@
   </style>
 </head>
 <body>
-  <header class="topbar"><div class="brand"><img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=97" alt="Grego Personal Coach" width="160" height="50" /><div class="brand-sub"><h1>Panel del coach</h1><p class="tagline" id="td-me"></p></div></div>
+  <header class="topbar"><div class="brand"><img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=98" alt="Grego Personal Coach" width="160" height="50" /><div class="brand-sub"><h1>Panel del coach</h1><p class="tagline" id="td-me"></p></div></div>
     <nav class="tabs"><a class="link" href="/">App de clientes</a><button id="td-logout" class="link" hidden>Cerrar sesión</button></nav>
   </header>
 
@@ -479,7 +479,7 @@
                   <div class="setting"><label for="pp-start">Inicio</label><input id="pp-start" type="date" /></div>
                   <div class="setting"><label for="pp-block">Bloque</label><select id="pp-block"></select></div>
                   <div class="setting"><label for="pp-weeks">Semanas</label><select id="pp-weeks"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
-                  <div class="setting"><label for="pp-method">Metodología</label><select id="pp-method"><option value="">Automática</option><option value="rectas">Series rectas</option><option value="superserie">Superseries (A1-A2)</option><option value="circuito">Circuito de 3</option></select></div>
+                  <div class="setting"><label for="pp-method">Metodología</label><select id="pp-method"><option value="">Automática</option><option value="rectas">Series rectas</option><option value="superserie">Superseries (A1-A2)</option><option value="circuito">Circuito de 3</option><option value="clase">Clase funcional / cross training</option></select></div>
                 </div>
                 <p class="td-hint" id="pp-method-hint">Automática: la que deja más descanso entre series (rectas → superseries → circuito) sin perder volumen ni pasarse del tiempo.</p>
                 <div class="setting col"><label>Días de entrenamiento</label><div id="pp-days" class="chips"></div></div>
@@ -510,7 +510,7 @@
                 <div class="setting"><label for="pl-minutes">Minutos</label><select id="pl-minutes"><option>30</option><option selected>45</option><option>60</option><option>75</option><option>90</option></select></div>
                 <div class="setting"><label for="pl-finisher">Bloque funcional</label><select id="pl-finisher"></select></div>
                 <div class="setting"><label for="pl-cardio">Cardio final</label><select id="pl-cardio"></select></div>
-                <div class="setting"><label for="pl-method">Metodología</label><select id="pl-method"><option value="">Automática</option><option value="rectas">Series rectas</option><option value="superserie">Superseries (A1-A2)</option><option value="circuito">Circuito de 3</option></select></div>
+                <div class="setting"><label for="pl-method">Metodología</label><select id="pl-method"><option value="">Automática</option><option value="rectas">Series rectas</option><option value="superserie">Superseries (A1-A2)</option><option value="circuito">Circuito de 3</option><option value="clase">Clase funcional / cross training</option></select></div>
                 <div class="setting"><label for="pl-title">Título</label><input id="pl-title" type="text" placeholder="Semana 1 · Día A" /></div>
               </div>
               <div class="td-actions"><button id="pl-gen" class="btn accent">Generar con su programa</button><button id="pl-regen" class="btn ghost" disabled>Otra variante</button></div>
@@ -531,7 +531,7 @@
                   <div class="setting"><label for="pj-title">Título</label><input id="pj-title" type="text" placeholder="Día 1 · Torso A" /></div>
                   <div class="setting"><label for="pj-date">Primera fecha</label><input id="pj-date" type="date" /></div>
                   <div class="setting"><label for="pj-repeat">Repetir</label><select id="pj-repeat"><option value="1">Solo ese día</option><option value="4">Cada semana × 4</option><option value="5">Cada semana × 5</option><option value="6">Cada semana × 6</option></select></div>
-                  <div class="setting"><label for="pj-method">Metodología</label><select id="pj-method"><option value="rectas">Series rectas</option><option value="superserie">Superseries (A1-A2)</option><option value="circuito" selected>Circuito de 3</option></select></div>
+                  <div class="setting"><label for="pj-method">Metodología</label><select id="pj-method"><option value="rectas">Series rectas</option><option value="superserie">Superseries (A1-A2)</option><option value="circuito" selected>Circuito de 3</option><option value="clase">Clase funcional / cross training</option></select></div>
                 </div>
                 <textarea id="td-plan-json" placeholder='[{ "id": "sentadilla_trasera", "sets": 3, "reps": "6-8", "rest": 150, "phase": "main", "rir": "2-3" }]'></textarea>
                 <div class="td-actions"><input id="td-plan-file" type="file" accept="application/json,.json" hidden /><button id="td-plan-upload" class="btn ghost">Cargar archivo JSON</button><button id="td-plan-send" class="btn ghost">Asignar JSON</button></div>
@@ -741,6 +741,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/trainer_dashboard.js?v=97"></script>
+  <script type="module" src="js/trainer_dashboard.js?v=98"></script>
 </body>
 </html>

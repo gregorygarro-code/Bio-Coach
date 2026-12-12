@@ -11,10 +11,10 @@
 //    (deporte, ajustes de la valoración, recuperación y adherencia): cada tipo de bloque tiene sus fases por
 //    semana, su dosis (dosis por bloque en exercises.js) y su bloque funcional; los días alternan pesado (A) y
 //    dinámico (B). La semana de descarga lleva las pruebas para medir el bloque.
-import { buildGuidedPlan, capsFromDetail, OBJECTIVES, GROUPS, ladderPick, tierFor, getExercise, stepDose, loadFor, HEAVY_BLOCKS, METHODS, variantKey } from './exercises.js?v=97';
-import { blockPhases, BLOCKS } from './cascade.js?v=97';
-import { sportProfile } from './sports.js?v=97';
-import { volumeTargets, balanceTemplates, templateSeconds, primaryOf, musclesOf, fitTargetsToTime, volumeOf, coverable, MUSCLES, MUSCLE_GROUP, sessionCap, sessionTargets } from './volume.js?v=97';
+import { buildGuidedPlan, capsFromDetail, OBJECTIVES, GROUPS, ladderPick, tierFor, getExercise, stepDose, loadFor, HEAVY_BLOCKS, METHODS, variantKey } from './exercises.js?v=98';
+import { blockPhases, BLOCKS } from './cascade.js?v=98';
+import { sportProfile } from './sports.js?v=98';
+import { volumeTargets, balanceTemplates, templateSeconds, primaryOf, musclesOf, fitTargetsToTime, volumeOf, coverable, MUSCLES, MUSCLE_GROUP, sessionCap, sessionTargets } from './volume.js?v=98';
 
 export const WEEKDAY = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 export const SPLITS = {
@@ -89,12 +89,21 @@ export function serializeStep(s){
 }
 
 // Aplica la fase de la semana a los pasos (serializados) de la plantilla
+// Clase funcional: el WOD se mantiene siempre (es la clase); cambia su duración: base 80 % (aprender el WOD a ritmo
+// cómodo), descarga y puesta a punto 60 % (y la técnica 70 %). Se repite igual en las semanas de progreso para medir
+// la mejora (más vueltas o menos tiempo).
+const CLASS_SCALE = { base: { cond: 0.8 }, descarga: { cond: 0.6, tech: 0.7 }, afinar: { cond: 0.6, tech: 0.7 } };
 export function applyPhase(steps, phase, progIndex = 0){
   let mainIdx = -1;
   return steps
-    .filter(s => !((phase === 'descarga' || phase === 'afinar') && s.phase === 'cond' && s.fmt))   // en descarga y puesta a punto se quita el bloque funcional; el cardio final suave se mantiene
+    .filter(s => !((phase === 'descarga' || phase === 'afinar') && s.phase === 'cond' && s.fmt && !s.fmt.cls))   // en descarga y puesta a punto se quita el bloque funcional; el cardio final suave se mantiene
     .map(s => {
       const st = { ...s };
+      if(st.fmt && st.fmt.cls){
+        const k = (CLASS_SCALE[phase] || {})[st.phase];
+        if(k){ st.fmt = { ...st.fmt, minutes: Math.max(4, Math.round(st.fmt.minutes * k)) }; if(st.fmt.rounds) st.fmt.rounds = Math.max(2, Math.round(st.fmt.rounds * k)); }
+        return st;
+      }
       if(st.phase !== 'main') return st;
       mainIdx++;
       if(phase === 'base'){ st.sets = Math.max(2, (st.sets || 3) - 1); st.rir = shiftRir(st.rir, 1); }
@@ -198,8 +207,8 @@ export function sessionsFrom(p){
         block: p.block || null, role: t.role || null, test: test || undefined,
         title: B ? `${B.label} · Semana ${w + 1}${ph === 'descarga' ? ' · Descarga y pruebas' : ''} · ${GROUPS[t.group]?.label || t.group}${roleTxt}`
                  : `Semana ${w + 1} · ${PHASES[ph].label} · ${GROUPS[t.group]?.label || t.group}`,
-        minutes: p.minutes, estMin: t.estMin ? Math.round(t.estMin * (ph === 'descarga' || ph === 'afinar' ? 0.7 : 1)) : null, method: t.method || 'circuito',
-        notes: [...(t.notes || []), ...(B && w === 0 && firstOfWeek ? [`Bloque de ${B.label.toLowerCase()}: ${B.note}`] : []), PHASES[ph].note, ...(test ? [TEST_NOTE] : []),
+        minutes: p.minutes, estMin: t.estMin ? (t.method === 'clase' ? classEst(t, ph) : Math.round(t.estMin * (ph === 'descarga' || ph === 'afinar' ? 0.7 : 1))) : null, method: t.method || 'circuito',
+        notes: [...(t.notes || []), ...(B && w === 0 && firstOfWeek ? [`Bloque de ${B.label.toLowerCase()}: ${B.note}`] : []), (t.method === 'clase' && CLASS_NOTE[ph]) || PHASES[ph].note, ...(test ? [TEST_NOTE] : []),
           ...(p.sportDays && p.sportDays.includes(wd) ? [SPORT_DAY_NOTE(p.sportLabel)] : [])],
         steps: applyPhase(stepsForWeek(t, w + 1, ph), ph, ph === 'progreso' ? prog : 0),
       });
@@ -208,6 +217,20 @@ export function sessionsFrom(p){
   if(p.volume && p.volume.targets) [...new Set(out.map(s => s.week))].forEach(w => capWeek(out.filter(s => s.week === w), p.volume.targets));
   out.forEach(s => s.steps.forEach(st => { delete st.plus; }));
   return out;
+}
+const CLASS_NOTE = {
+  base: 'Semana base: aprende la técnica y el WOD a ritmo cómodo (el WOD es más corto).',
+  progreso: 'Semana de progreso: el mismo WOD; intenta una vuelta más que la vez anterior (o terminarlo antes) sin perder técnica.',
+  descarga: 'Descarga: técnica y WOD más cortos, a ritmo suave.',
+  afinar: 'Puesta a punto: técnica y WOD más cortos, con buena intensidad.',
+  mantener: 'Mantenimiento: el mismo WOD a un ritmo que puedas sostener.',
+};
+// Duración de una clase funcional en la semana: la de la plantilla menos lo que se acortan técnica y WOD
+function classEst(t, ph){
+  const sc = CLASS_SCALE[ph] || {}, blk = ph2 => (t.steps.find(x => x.phase === ph2 && x.fmt) || {}).fmt;
+  let est = t.estMin;
+  for(const ph2 of ['tech', 'cond']){ const f = blk(ph2); if(f && sc[ph2]) est -= f.minutes - Math.max(4, Math.round(f.minutes * sc[ph2])); }
+  return Math.round(est);
 }
 // Semana de sobrecarga: la serie extra de los básicos solo se queda si el músculo no pasa de su máximo semanal
 // (sube hacia el máximo, no por encima: el pico del mesociclo sin pasarse de lo recuperable)
@@ -234,7 +257,9 @@ export function targetsFor(cp){
 }
 const FASTER = { rectas: 'superserie', superserie: 'circuito' };
 const GROUP_LABEL = { upper: 'tren superior', lower: 'tren inferior', full: 'cuerpo completo' };
+const CLASS_LOG = 'Clase funcional: el WOD se mide por vueltas o tiempo, no por series por músculo; el volumen semanal se muestra solo como referencia.';
 const fitVolume = (p, opts = {}) => {
+  if(p.method === 'clase') return [CLASS_LOG];
   const T = p.volume.targets, log = balanceTemplates(p.templates, T, p.minutes, opts);
   // Metodología automática: si aún falta volumen por tiempo, ese día pasa a una metodología más rápida y se reajusta
   for(let k = 0; k < 2; k++){
@@ -254,7 +279,7 @@ export function buildProposal(cp, { start = nextMonday(), weeks = 4, weekdays, e
   const n = Math.min(6, Math.max(1, (weekdays && weekdays.length) || +cp.daysPerWeek || 3));
   const days = (weekdays && weekdays.length ? weekdays : pickWeekdays(n, cp.weekdays || [], E.sportDays || [])).slice().sort((a, b) => mondayOrder(a) - mondayOrder(b));
   // Deportistas: cuerpo completo en cada sesión (2-3 días); con más días, el reparto habitual
-  let split = E.sportRole === 'principal' && days.length <= 3 ? days.map(() => 'full') : (SPLITS[days.length] || SPLITS[3]);
+  let split = method === 'clase' || (E.sportRole === 'principal' && days.length <= 3) ? days.map(() => 'full') : (SPLITS[days.length] || SPLITS[3]);   // la clase funcional es siempre de cuerpo completo
   // El tope de series de cada día sale del objetivo por músculo (así una sesión larga llega al volumen que necesita)
   const T0 = targetsFor(cp);
   const build = sp => days.map((wd, i) => makeTemplate(cp, sp[i], exclude, i, method || 'auto', sessionCap(T0, sp[i], sp)));
@@ -285,6 +310,10 @@ export function fitSession(cp, group, { exclude = new Set(), method = 'auto', mi
   const split = E.sportRole === 'principal' && days <= 3 ? Array(days).fill('full') : (SPLITS[days] || SPLITS[3]);
   const T = sessionTargets(targetsFor(cp), group, split.includes(group) ? split : [group]);
   const mins = +minutes || +cp.minutes || 45;
+  if(method === 'clase'){   // clase funcional: estructura propia, sin ajuste por series
+    const t = makeTemplate({ ...cp, minutes: mins }, 'full', exclude, 0, 'clase');
+    return { template: t, targets: T, log: [CLASS_LOG] };
+  }
   const t = makeTemplate({ ...cp, minutes: mins }, group, exclude, 0, method, sessionCap(targetsFor(cp), group, split.includes(group) ? split : [group]));
   const log = balanceTemplates([t], T, mins);
   t.estMin = Math.round(templateSeconds(t) / 60);

@@ -57,3 +57,20 @@ sesión «clase funcional / cross training» que genere esa estructura.
 El AMRAP repetía la fuerza del día: peso muerto rumano con landmine en la fuerza y peso muerto rumano en el WOD.
 Ahora el bloque funcional no repite otra versión del mismo ejercicio. La variante semanal tampoco repite la del
 bloque funcional. En un WOD de 3, el tercero es de cuerpo completo antes que otra sentadilla.
+
+## Con el formato «clase funcional / cross training» (v98)
+Metodología «Clase funcional / cross training». Intermedio, equipo de box, 60 min, semana 2, día 1:
+
+| Bloque | Examen | App | Minutos |
+|---|---|---|---|
+| Calentamiento | 10 min | 90/90, pases de hombro con banda y balanceos de pierna (movilidad) · puente de glúteo, pull-apart y dead bug (activación) · boxeo de sombra, saltos de patinador y marcha (activación neuromuscular) | ~10 |
+| Bloque técnico | 10 min | Swing con kettlebell, EMOM 10 × 10 repeticiones, carga ligera-moderada (bisagra) | 10 |
+| WOD | 20-25 min | AMRAP 20: sentadilla landmine 15 · peso muerto rumano con landmine 12 · press de pecho con landmine 10 · remo inclinado 12 · bici 1 min | 20 |
+| Core | 5-8 min | 2 ejercicios por funciones, 2 series | ~5,5 |
+| Vuelta a la calma | 5 min | Estiramientos de lo trabajado | ~4,5 |
+
+Total ~51 min. Empuje, tracción, sentadilla, bisagra y metabólico: sí.
+
+- Día 2: técnica de front squat; día 3: técnica de press con impulso. La sentadilla, la bisagra, el empuje y la
+  tracción también están en cada WOD.
+- La semana base acorta el WOD a 16 min, las de progreso lo repiten (20 min) y la descarga lo deja en 12.

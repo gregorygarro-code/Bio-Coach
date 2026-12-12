@@ -1,5 +1,26 @@
 # Registro de cambios — FitCoach Casa
 
+## Formato de sesión «clase funcional / cross training» (v98)
+Nueva opción en Metodología (propuesta, sesión suelta y plan por JSON). Cada sesión es de cuerpo completo:
+- **Calentamiento** (10 min en sesiones de 60): movilidad articular, activación de estabilizadores y activación
+  neuromuscular (dinámicos cortos; sin saltos para principiantes, mayores de 60 o poblaciones de bajo impacto).
+- **Bloque técnico** (10 min): aprendizaje de un patrón en EMOM con carga ligera-moderada (RIR 4-5). Rota por día:
+  bisagra → sentadilla → empuje → tracción. Del más sencillo al más técnico según el nivel (p. ej. bisagra:
+  peso muerto rumano → swing → cargada colgante).
+- **WOD** (20 min; 12-30 según la duración): una estación de sentadilla, bisagra, empuje y tracción (otra variante
+  que la de la técnica) y un ejercicio metabólico (remo o bici si los hay). AMRAP por defecto; también por tiempo
+  o EMOM. Con cardiopatía o cirrosis, siempre EMOM.
+- **Core** (5-8 min) por funciones y **vuelta a la calma** (5 min) con estiramientos de lo trabajado. Sin cardio
+  final aparte.
+- **Progresión semanal:** el WOD se repite en las semanas de progreso para medir la mejora (más vueltas o menos
+  tiempo). La semana base lo acorta al 80 % y la descarga al 60 %; la técnica se mantiene para consolidar el patrón.
+- **Panel:** cabeceras con formato y minutos («Bloque técnico · EMOM 10 min», «WOD · AMRAP 20 min»). El panel de
+  volumen explica que el trabajo se mide por el WOD y no por series. La ficha técnica describe el formato.
+- **App del cliente:** bloque técnico y WOD con sus instrucciones. La sesión guiada ejecuta la técnica minuto a
+  minuto y el WOD con su reloj. En el WOD se muestran solo las repeticiones (sin «1 ×»).
+- Caso del trabajo modular (Gabriela, 60 min): calentamiento ~10 min, técnica 10, WOD 20, core ~5,5, calma
+  ~4,5. Total ~51 min, con empuje, tracción, sentadilla, bisagra y metabólico.
+
 ## Pantallas, cuestionario compartido, semana de sobrecarga y WOD sin repeticiones (v97)
 - **Responsive** (auditado de 320 a 1440 px y con letra grande):
   - Editor de sesiones del coach en el móvil: el nombre del ejercicio ocupa la fila entera; series, reps y descanso

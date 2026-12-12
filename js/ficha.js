@@ -4,11 +4,11 @@
 // Solo describe reglas que existen en exercises.js / proposal.js; si cambia una regla, cambia aquí su texto.
 // buildFicha() devuelve datos; fichaHTML() los pinta (panel del coach y versión imprimible).
 import { OBJECTIVES, TRAIN_GOALS, POPULATIONS, populationRules, EQUIPMENT_DETAIL, capsFromDetail, getExercise,
-  LEVEL_TIER, LADDERS, PATTERN_LABEL, patternOf, tierOf, buildGuidedPlan, FINISHERS, EXERCISES, GROUPS, REGION_LABEL, usableWith, loadTags } from './exercises.js?v=97';
-import { injuriesToExclude } from './generator.js?v=97';
-import { PHASES, WEEKDAY } from './proposal.js?v=97';
-import { BLOCKS } from './cascade.js?v=97';
-import { sportProfile, QUALITY_LABEL } from './sports.js?v=97';
+  LEVEL_TIER, LADDERS, PATTERN_LABEL, patternOf, tierOf, buildGuidedPlan, FINISHERS, EXERCISES, GROUPS, REGION_LABEL, usableWith, loadTags, CLASS_TIME } from './exercises.js?v=98';
+import { injuriesToExclude } from './generator.js?v=98';
+import { PHASES, WEEKDAY } from './proposal.js?v=98';
+import { BLOCKS } from './cascade.js?v=98';
+import { sportProfile, QUALITY_LABEL } from './sports.js?v=98';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const exName = id => getExercise(id)?.name || id;
@@ -89,12 +89,12 @@ const LIKE_LABEL = { crossfit:'CrossFit', hiit:'HIIT / Tabata', funcional:'Funci
   pesas:'Pesas', yoga:'Yoga', pilates:'Pilates', correr:'Correr', baile:'Baile', natacion:'Natación', calistenia:'Calistenia' };
 
 // minutos de una sesión por fase (mismo motor y parámetros que la propuesta)
-function sessionShape(cp, group){
+function sessionShape(cp, group, method){
   const equip = capsFromDetail(new Set(['bodyweight', ...(cp.equipment || [])]));
   const goal = cp.zone || (OBJECTIVES[cp.objective] || {}).zone || 'progreso';
   const plan = buildGuidedPlan(group, equip, +cp.minutes || 45, { goal, level:cp.level, age:cp.age, sex:cp.sex,
     exclude:injuriesToExclude(cp.injuries || []), finisher:cp.finisher ?? undefined, cardio:cp.cardio ?? undefined,
-    objective:cp.objective, populations:cp.populations || [], week:1, rot:0 });
+    objective:cp.objective, populations:cp.populations || [], week:1, rot:0, ...(method ? { method } : {}) });
   const by = {}; for(const s of plan.steps) by[s.phase] = (by[s.phase] || 0) + (s.est || 0) / 60;
   return { plan, by, total:plan.estMin };
 }
@@ -110,7 +110,8 @@ export function buildFicha({ cp = {}, derived = {}, proposal = null, clientName 
   const sessions = proposal?.sessions || [];
   const weekdays = proposal?.weekdays || cp.weekdays || [];
   const groups = proposal?.templates?.map(t => t.group) || [];
-  const shape = sessionShape(cp, groups[0] || 'full');
+  const isClass = proposal?.method === 'clase';
+  const shape = sessionShape(cp, groups[0] || 'full', isClass ? 'clase' : undefined);
   const fin = cp.finisher ? FINISHERS[cp.finisher] : null;
   const cardioKind = cp.cardio === undefined ? 'auto' : cp.cardio;
   const cardioStep = shape.plan.steps.find(s => s.phase === 'cardio');
@@ -159,6 +160,18 @@ export function buildFicha({ cp = {}, derived = {}, proposal = null, clientName 
       cardioStep ? `${exName(cardioStep.id)}, ${Math.round(cardioStep.secs / 60)} min` : 'Sin cardio final'],
     ['Orden de la sesión', 'Calentamiento (movilidad + activación, sin cardio) → fuerza → bloque funcional → core → cardio final → estiramientos. La fuerza va primero, con más energía.', 'Fuentes: Murlasits 2018; Eddens 2018'],
   ];
+
+  // Clase funcional / cross training: estructura propia (sustituye la explicación de fuerza + bloque funcional + cardio)
+  if(isClass){
+    const T = CLASS_TIME[[30, 45, 60, 75, 90].reduce((a, b) => Math.abs(b - (+cp.minutes || 60)) < Math.abs(a - (+cp.minutes || 60)) ? b : a, 60)];
+    const tech = shape.plan.steps.find(s => s.phase === 'tech'), wod = shape.plan.steps.filter(s => s.phase === 'cond');
+    const drop = new Set(['Bloque funcional', 'Cardio final', 'Orden de la sesión', 'Repeticiones', 'Progresión por escalones']);
+    for(let i = seleccion.length - 1; i >= 0; i--) if(drop.has(seleccion[i][0])) seleccion.splice(i, 1);
+    seleccion.unshift(['Formato: clase funcional / cross training',
+      `Calentamiento ${T.warm} min (movilidad articular, activación y activación neuromuscular) → bloque técnico ${T.tech} min (aprendizaje de un patrón en EMOM, carga ligera-moderada; rota por día: bisagra, sentadilla, empuje, tracción) → WOD ${T.wod} min (empuje, tracción, sentadilla, bisagra y un ejercicio metabólico) → core ${T.core} min → vuelta a la calma ${T.cool} min.`,
+      `Día 1: técnica de ${tech ? exName(tech.id) : '—'}; WOD ${wod[0]?.fmt?.label || ''}: ${wod.map(s => exName(s.id)).join(' + ') || '—'}`]);
+    seleccion.push(['Progresión semanal', 'El WOD se repite en las semanas de progreso para medir la mejora (más vueltas o menos tiempo); la semana base lo acorta al 80 % y la descarga al 60 %. La técnica se mantiene para consolidar el patrón.', 'Registro: vueltas o tiempo de cada WOD']);
+  }
 
   // ---- 3. Dosis semanal ----
   const w1 = sessions.filter(s => s.week === 1);

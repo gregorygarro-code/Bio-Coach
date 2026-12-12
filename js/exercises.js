@@ -1,6 +1,6 @@
 // ===== Biblioteca de ejercicios + motor biomecánico =====
-import { LM, angle, angleFromVertical, midpoint, vis, clamp, X } from './utils.js?v=97';
-import { sportProfile } from './sports.js?v=97';
+import { LM, angle, angleFromVertical, midpoint, vis, clamp, X } from './utils.js?v=98';
+import { sportProfile } from './sports.js?v=98';
 
 // --- helpers de ángulos sobre landmarks ---
 function tri(lm, a, b, c){
@@ -1944,6 +1944,7 @@ export const METHODS = {
   rectas:     { label: 'Series rectas', size: 1, info: 'Todas las series de un ejercicio con su descanso; después, el siguiente.' },
   superserie: { label: 'Superseries', size: 2, info: 'Dos ejercicios alternos (A1-A2) con 20 s entre ellos y el descanso completo tras cada vuelta.' },
   circuito:   { label: 'Circuito de 3', size: 3, info: 'Tres ejercicios seguidos (A-B-C) con 20 s entre estaciones y el descanso completo tras cada vuelta.' },
+  clase:      { label: 'Clase funcional / cross training', size: 3, info: 'Calentamiento con activación neuromuscular, técnica de un patrón (EMOM), WOD, core y vuelta a la calma.' },
 };
 export const blockSizeOf = method => (METHODS[method] || METHODS.circuito).size;
 // Segundos de trabajo de una serie (≈ 3,2 s por repetición; los unilaterales, por lado)
@@ -2440,12 +2441,165 @@ function buildConditioning(kind, equip, exclude, age, mk, used=new Set(), minute
   return out;
 }
 
+// ================= CLASE FUNCIONAL / CROSS TRAINING =================
+// Estructura de una clase funcional (módulo IPT de entrenamiento funcional y cross training):
+// calentamiento (movilidad + activación neuromuscular) → bloque técnico (aprendizaje de un patrón, EMOM con carga
+// ligera) → WOD (bloque metabólico) → core / estabilidad → vuelta a la calma. Cubre empuje, tracción, sentadilla,
+// bisagra y un ejercicio metabólico. Minutos de cada parte según la duración de la sesión:
+export const CLASS_TIME = {
+  30: { warm:5,  tech:5,  wod:12, core:4,  cool:3 },
+  45: { warm:8,  tech:8,  wod:15, core:5,  cool:4 },
+  60: { warm:10, tech:10, wod:20, core:7,  cool:5 },
+  75: { warm:12, tech:12, wod:25, core:8,  cool:6 },
+  90: { warm:12, tech:15, wod:30, core:10, cool:8 },
+};
+// Patrón del bloque técnico: rota por día (bisagra → sentadilla → empuje → tracción). Por nivel, de la variante más
+// sencilla a la más técnica; si no hay equipo para la del nivel, baja a la anterior.
+export const CLASS_TECH_ORDER = ['hinge', 'squat', 'push', 'pull'];
+const CLASS_TECH = {
+  hinge: { principiante:['rdl', 'landmine_rdl', 'hip_thrust', 'glute_bridge'], intermedio:['swing', 'rdl', 'landmine_rdl', 'single_leg_dl', 'glute_bridge'],
+           avanzado:['hang_power_clean', 'swing', 'rdl', 'landmine_rdl', 'single_leg_dl'] },
+  squat: { principiante:['sentadilla_copa', 'landmine_squat', 'trx_squat', 'squat', 'chair_squat'], intermedio:['front_squat', 'sentadilla_copa', 'landmine_squat', 'squat'],
+           avanzado:['overhead_squat', 'front_squat', 'sentadilla_copa', 'squat'] },
+  push:  { principiante:['landmine_press', 'pushup_knees', 'wall_pushup'], intermedio:['push_press', 'landmine_press', 'pushup', 'pike_pushup', 'pushup_knees'],
+           avanzado:['push_jerk', 'push_press', 'pushup', 'pike_pushup'] },
+  pull:  { principiante:['trx_row', 'remo_invertido', 'table_row', 'row'], intermedio:['remo_invertido', 'trx_row', 'remo_una_mano', 'table_row', 'row'],
+           avanzado:['pullup', 'remo_invertido', 'trx_row', 'remo_una_mano', 'table_row'] },
+};
+const CLASS_PAT_LABEL = { hinge:'bisagra de cadera', squat:'sentadilla', push:'empuje', pull:'tracción' };
+const WOD_PATS = { squat:['squat', 'lunge'], push:['hpush', 'vpush'], pull:['hpull', 'vpull'], hinge:['hinge'] };
+// Activación neuromuscular del calentamiento: ejercicios dinámicos cortos (sin impacto si la población lo pide)
+const NEURO_DRILLS = ['jumping_jacks', 'high_knees', 'skater', 'jump_rope', 'shadow_boxing', 'marching', 'bear_crawl'];
+// Ejercicio metabólico del WOD: monoestructural o de cuerpo completo
+const WOD_METABOLIC = ['remo_ergometro', 'bici_estatica', 'burpee', 'jump_rope', 'box_jump', 'jumping_jacks', 'high_knees', 'skater', 'mountain_climber', 'bear_crawl', 'shadow_boxing', 'marching'];
+const nearestClass = m => [30, 45, 60, 75, 90].reduce((a, b) => Math.abs(b - m) < Math.abs(a - m) ? b : a, 60);
+
+function buildClassInner(equip, minutes, opts = {}){
+  const level = opts.level || 'intermedio';
+  const pop = populationRules(opts.populations || []);
+  const age = +opts.age || 0;
+  const exclude = new Set([...(opts.exclude instanceof Set ? opts.exclude : (opts.exclude || [])), ...pop.exclude, ...(opts.avoid || [])]);
+  const T = CLASS_TIME[nearestClass(minutes)];
+  const noJump = level === 'principiante' || age >= 60 || pop.lowImpact;
+  const okEx = (e, { tech = false } = {}) => e && !e.dup && !exclude.has(e.id) && usableWith(e, equip) && !(noJump && e.explosive)
+    && !(e.technical && (level !== 'avanzado' || !tech));
+  const sides = ex => ex.bilateral ? 2 : 1;
+  const mk = (ex, mode, sets, reps, secs, phase, repsLabel) => ({ id:ex.id, ex, name:ex.name, emoji:ex.emoji, type:ex.type, mode, sets, reps, secs, phase,
+    repsLabel, bilateral:ex.bilateral, sides:sides(ex), est: sets * (workOf(mode, reps, secs, sides(ex)) + 15) });
+  const steps = [], used = new Set();
+  const take = st => { steps.push(st); used.add(st.id); return st; };
+  const rot = Number.isFinite(opts.rot) ? opts.rot : Math.floor(rand() * 4);
+
+  // 1) Calentamiento: movilidad articular + activación (estabilizadores) + activación neuromuscular (dinámicos cortos)
+  const warmSecs = T.warm * 60;
+  const nMob = T.warm >= 10 ? 4 : T.warm >= 8 ? 3 : 2, nAct = T.warm >= 10 ? 3 : 2;
+  const wf = warmupFor('full', equip, exclude, 90, { mob: opts.mob || [], act: opts.act || [] });
+  wf.filter(w => w.kind === 'Movilidad').slice(0, nMob).forEach(({ ex }) => {
+    const st = ex.type === 'hold' ? mk(ex, 'hold', 1, 0, 40, 'warmup') : mk(ex, 'reps', 1, 10, 0, 'warmup', '10'); st.fn = 'Movilidad'; take(st); });
+  wf.filter(w => w.kind !== 'Movilidad').slice(0, nAct).forEach(({ ex, kind }) => {
+    const st = ex.type === 'hold' ? mk(ex, 'hold', 1, 0, 30, 'warmup') : mk(ex, 'reps', 1, 12, 0, 'warmup', '12'); st.fn = kind; take(st); });
+  const neuro = shuffle(NEURO_DRILLS.map(getExercise).filter(e => okEx(e) && !used.has(e.id)));
+  for(const ex of neuro){
+    const warmNow = steps.reduce((a, x) => a + x.est, 0);
+    if(warmNow + 45 > warmSecs * 1.05 && steps.filter(x => x.fn === 'Activación neuromuscular').length >= 1) break;
+    const st = mk(ex, 'hold', 1, 0, 30, 'warmup'); st.fn = 'Activación neuromuscular'; take(st);
+    if(steps.filter(x => x.fn === 'Activación neuromuscular').length >= 3) break;
+  }
+  // Si sobra tiempo del calentamiento, una segunda vuelta de la movilidad (2 × en lugar de 1 ×)
+  const warmSteps = steps.filter(x => x.phase === 'warmup');
+  for(const st of warmSteps){ if(warmSteps.reduce((a, x) => a + x.est, 0) + st.est > warmSecs * 1.05) break; if(st.fn === 'Movilidad'){ st.sets = 2; st.est *= 2; } }
+
+  // 2) Bloque técnico: un patrón por día, EMOM con carga ligera-moderada y técnica perfecta
+  const techPat = opts.techPattern || CLASS_TECH_ORDER[rot % CLASS_TECH_ORDER.length];
+  const ladder = l => (CLASS_TECH[techPat] || CLASS_TECH.hinge)[l] || [];
+  const order = level === 'avanzado' ? ['avanzado', 'intermedio', 'principiante'] : level === 'intermedio' ? ['intermedio', 'principiante'] : ['principiante'];
+  let techEx = null;
+  for(const l of order){ techEx = ladder(l).map(getExercise).find(e => okEx(e, { tech: true }) && !used.has(e.id)); if(techEx) break; }
+  if(!techEx) for(const p of CLASS_TECH_ORDER){ techEx = CLASS_TECH[p].principiante.map(getExercise).find(e => okEx(e) && !used.has(e.id)); if(techEx) break; }
+  let techPatUsed = techPat;
+  if(techEx){
+    techPatUsed = Object.entries(CLASS_TECH).find(([, L]) => Object.values(L).some(ids => ids.includes(techEx.id)))?.[0] || techPat;
+    const reps = techEx.technical ? 3 : techEx.id === 'swing' ? 10 : 5;
+    const st = mk(techEx, 'reps', 1, reps, 0, 'tech', `${reps}${techEx.bilateral ? ' por lado' : ''}`);
+    st.fmt = { type:'emom', label:'Técnica', minutes:T.tech, rest:0, tech:true, cls:true, pattern:techPatUsed };
+    st.fn = `Técnica de ${CLASS_PAT_LABEL[techPatUsed] || 'patrón'}`; st.cat = 'Técnica'; st.rir = '4-5'; st.rest = 0; st.est = T.tech * 60 + 30;
+    take(st);
+  }
+
+  // 3) WOD: una estación por patrón (el del bloque técnico con otra variante) + un ejercicio metabólico
+  // Cardiopatía, cirrosis (sin intervalos intensos): EMOM, que reparte el trabajo con pausa cada minuto
+  const kind = pop.noIntervals ? 'emom' : ['amrap', 'rft', 'emom'].includes(opts.finisher) ? opts.finisher : 'amrap';
+  const techKey = techEx ? variantKey(techEx.id) : null;
+  // En el WOD (repeticiones con fatiga) la variante no pasa del escalón máximo del nivel
+  const wodOk = e => okEx(e) && !used.has(e.id) && !e.technical && variantKey(e.id) !== techKey && e.group !== 'stretch' && e.group !== 'prevencion' && METCON_GEAR_OK(e)
+    && (tierOf(e.id) || 0) <= (LEVEL_TIER[level] || LEVEL_TIER.intermedio).max;
+  const tierGoal = { principiante:1, intermedio:2, avanzado:3 }[level] || 2;
+  const gear = e => loadTags(e).some(k => k !== 'bodyweight' && equip.has(k)) && e.equipment.some(a => a.split('+').every(k => equip.has(k)) && a.split('+')[0] !== 'bodyweight');
+  const wodPick = pat => {
+    const c = EXERCISES.filter(e => WOD_PATS[pat].includes(patternOf(e.id)) && wodOk(e));
+    const pref = c.filter(e => hasMethod(e, 'wod'));
+    const list = (pref.length ? pref : c).slice();
+    // La variante más cercana al nivel; a igualdad, con material (si lo hay) y bilateral
+    const dist = e => Math.abs((tierOf(e.id) || tierGoal) - tierGoal);
+    const L = shuffle(list).sort((a, b) => dist(a) - dist(b) || gear(b) - gear(a) || (!!a.bilateral - !!b.bilateral));
+    return L[0] || null;
+  };
+  const station = [];
+  const pats = ['squat', 'hinge', 'push', 'pull'];
+  for(const pat of pats){ const e = wodPick(pat); if(e){ station.push({ e, pat }); used.add(e.id); } }
+  const met = shuffle(WOD_METABOLIC.slice()).map(getExercise).filter(e => okEx(e) && !used.has(e.id) && METCON_GEAR_OK(e) || (e && ['remo_ergometro', 'bici_estatica'].includes(e.id) && okEx(e) && !used.has(e.id)));
+  // Máquina de remo o bici si las hay; si no, de peso corporal
+  met.sort((a, b) => (b.group === 'cardio') - (a.group === 'cardio'));
+  if(met[0]){ station.push({ e: met[0], pat: 'met' }); used.add(met[0].id); }
+  const REPS = { squat:15, hinge:12, push:10, pull:12 };
+  const k = level === 'principiante' ? 0.75 : level === 'avanzado' ? 1.2 : 1;
+  const metDose = e => e.group === 'cardio' ? { mode:'hold', secs:60, label: e.id === 'remo_ergometro' ? '250 m (≈1 min)' : '1 min' }
+    : e.type === 'hold' ? { mode:'hold', secs:30 } : { mode:'reps', reps: { burpee:8, box_jump:10, jumping_jacks:30, high_knees:30, skater:20, mountain_climber:20 }[e.id] || 20 };
+  const fmt = { type:kind, label:FINISHERS[kind].label, minutes:T.wod, rest:0, cls:true, wod:true };
+  if(kind === 'rft'){ fmt.rounds = Math.max(3, Math.round(T.wod / 5)); }
+  station.forEach(({ e, pat }) => {
+    let st;
+    if(pat === 'met'){ const d = metDose(e); st = d.mode === 'hold' ? mk(e, 'hold', 1, 0, d.secs, 'cond') : mk(e, 'reps', 1, d.reps, 0, 'cond', String(Math.round(d.reps * (kind === 'emom' ? 0.6 : 1)))); if(d.label) st.repsLabel = d.label; }
+    else { let r = Math.round((e.id === 'swing' ? 15 : REPS[pat]) * k * (kind === 'emom' ? 0.6 : 1)); if(e.bilateral) r = Math.max(5, Math.round(r / 2)); st = mk(e, 'reps', 1, r, 0, 'cond', `${r}${e.bilateral ? ' por lado' : ''}`); }
+    st.fmt = fmt; st.fn = 'WOD'; st.rest = 0; st.est = Math.round(T.wod * 60 / station.length); if(pat !== 'met') st.pat = pat;
+    take(st);
+  });
+  // 4) Core / estabilidad: por funciones (anti-extensión, anti-rotación…)
+  const nCore = T.core >= 7 ? 3 : 2;
+  const core = buildCoreBlock(equip, new Set([...exclude, ...used]), nCore, (ex, mode, sets, reps, secs, phase, lbl) => mk(ex, mode, sets, reps, secs, phase, lbl));
+  core.forEach(st => { st.rest = 30; st.est = st.sets * (workOf(st.mode, st.reps, st.secs, st.sides) + 30); });
+  // Que quepa en sus minutos: quita el último ejercicio (mínimo 2) y, si aún se pasa, acorta la pausa a 20 s
+  while(core.length > 2 && core.reduce((a, x) => a + x.est, 0) > T.core * 60) core.pop();
+  if(core.reduce((a, x) => a + x.est, 0) > T.core * 60) core.forEach(st => { st.rest = 20; st.est = st.sets * (workOf(st.mode, st.reps, st.secs, st.sides) + 20); });
+  core.forEach(take);
+  // 5) Vuelta a la calma: respiración y estiramientos de lo trabajado (lo que quepa en sus minutos)
+  const stretchPool = exercisesForGroup('stretch', equip).filter(e => !exclude.has(e.id));
+  const older = (opts.populations || []).includes('adulto_mayor') || age >= 65;
+  const flex = flexBlock(steps, { minutes, older, available: stretchPool, mk: (ex, mode, sets, reps, secs, phase) => mk(ex, mode, sets, reps, secs, phase) });
+  let coolSecs = 0;
+  for(const st of flex){ if(coolSecs + st.est > T.cool * 60) break; coolSecs += st.est; steps.push(st); }
+  const estMin = Math.round(steps.reduce((a, x) => a + (x.fmt ? 0 : x.est), 0) / 60 + T.tech + T.wod + 1);
+  const notes = [...pop.notes,
+    `Clase funcional: técnica de ${CLASS_PAT_LABEL[techPatUsed] || 'un patrón'} (${T.tech} min) y WOD ${FINISHERS[kind].label} de ${T.wod} min. Anota las vueltas o el tiempo del WOD: es tu marca para la semana que viene.`,
+    ...(pop.noIntervals || pop.lowImpact || level === 'principiante' ? ['WOD a ritmo controlado: deberías poder hablar con frases cortas (esfuerzo 6 de 10).'] : [])];
+  return { steps, estMin, minutes, goal: { key:'clase', label:'Clase funcional', load:'Técnica: ligera-moderada · WOD: moderada', tempo:'Controlado en la técnica; constante en el WOD' },
+    objective: OBJECTIVES[opts.objective] ? opts.objective : null, notes, tier: null, exclude: [...exclude], block: opts.block || null, role: opts.role || null,
+    method: 'clase', format: 'clase', techPattern: techPatUsed };
+}
+
 // Devuelve {steps:[{id,ex,name,emoji,type,mode,sets,reps,repsLabel,secs,phase,est}], estMin, minutes, goal}
 // Opciones del motor en cascada (js/cascade.js → proposal.js): block (tipo de bloque), role ('A' pesado · 'B' dinámico),
 // sport (id o perfil) + sportRole ('principal' | 'recreativo'), tierAdj {patrón: ±n}, mob/act (calentamiento),
 // coreExtra, cardioPlus, balance (unilateral primero), loads {id: 1RM}, avoid [ids fuera del bloque funcional y del
 // cardio], condFmt (intervalos del deporte).
 export function buildGuidedPlan(group, equip, minutes, opts={}){
+  // Clase funcional / cross training: estructura propia (siempre de cuerpo completo)
+  if(opts.method === 'clase' && !['stretch', 'prevencion'].includes(group)){
+    if(!Number.isFinite(opts.rot)) return buildClassInner(equip, minutes, opts);
+    const prev = rand;
+    rand = seeded(hashStr(['clase', minutes, opts.rot, opts.level || '', opts.finisher || ''].join('|')));
+    try{ return buildClassInner(equip, minutes, opts); } finally { rand = prev; }
+  }
   // Metodología automática (por defecto desde 75 min): la que deja más descanso entre series (rectas → superseries →
   // circuito) sin perder volumen ni pasarse del tiempo. Hasta 60 min, circuito de 3 salvo que se elija otra.
   const method = opts.method ?? (minutes >= 75 ? 'auto' : 'circuito');

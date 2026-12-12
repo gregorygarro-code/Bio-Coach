@@ -1,23 +1,23 @@
 // Panel del coach · un solo coach (rol 'coach' o 'admin', asignado en la consola de Firebase).
 // Expediente del cliente, programa (lo que usa la app del cliente), planes asignados,
 // valoración del estado físico y guía de nutrición.
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=97';
-import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL, usableWith } from './exercises.js?v=97';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=98';
+import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL, usableWith } from './exercises.js?v=98';
 import { EQUIPMENT_DETAIL, capsFromDetail, buildGuidedPlan, OBJECTIVES, DEFAULT_OBJECTIVE, POPULATIONS,
-         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL, EXERCISES, stepDose, METHODS } from './exercises.js?v=97';
-import * as V from './volume.js?v=97';
-import { injuriesToExclude } from './generator.js?v=97';
-import * as C from './coach_calc.js?v=97';
-import * as IQ from './intake.js?v=97';
-import * as PP from './proposal.js?v=97';
-import * as HB from './habits.js?v=97';
-import * as MN from './menu.js?v=97';
-import * as NV from './nutri_view.js?v=97';
-import * as A from './assess.js?v=97';
-import { mountJumpLab } from './jumplab_ui.js?v=97';
-import { buildFicha, fichaHTML } from './ficha.js?v=97';
-import * as CS from './cascade.js?v=97';
-import { SPORTS, FAMILIES, SPORT_ORDER } from './sports.js?v=97';
+         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL, EXERCISES, stepDose, METHODS } from './exercises.js?v=98';
+import * as V from './volume.js?v=98';
+import { injuriesToExclude } from './generator.js?v=98';
+import * as C from './coach_calc.js?v=98';
+import * as IQ from './intake.js?v=98';
+import * as PP from './proposal.js?v=98';
+import * as HB from './habits.js?v=98';
+import * as MN from './menu.js?v=98';
+import * as NV from './nutri_view.js?v=98';
+import * as A from './assess.js?v=98';
+import { mountJumpLab } from './jumplab_ui.js?v=98';
+import { buildFicha, fichaHTML } from './ficha.js?v=98';
+import * as CS from './cascade.js?v=98';
+import { SPORTS, FAMILIES, SPORT_ORDER } from './sports.js?v=98';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -79,7 +79,13 @@ const LIKES = [
   ['movilidad','Movilidad / pilates'], ['grupal','Clases grupales'], ['deporte','Deportes'], ['aire_libre','Aire libre'],
 ];
 // Gustos → formato del bloque funcional y modalidad del cardio final: los decide la cascada (js/cascade.js, capa de adherencia)
-const PHASE_LABEL = { warmup:'Calentamiento · movilidad y activación', main:'Bloque principal (fuerza)', cond:'Bloque funcional', core:'Core', cardio:'Cardio final (aeróbico suave)', cooldown:'Flexibilidad (estiramientos de lo trabajado)' };
+const PHASE_LABEL = { warmup:'Calentamiento · movilidad y activación', tech:'Bloque técnico · aprendizaje del patrón (EMOM)', main:'Bloque principal (fuerza)', cond:'Bloque funcional', core:'Core', cardio:'Cardio final (aeróbico suave)', cooldown:'Flexibilidad (estiramientos de lo trabajado)' };
+// Cabecera de cada parte de la sesión (en la clase funcional, el bloque con formato es el WOD) con su formato y minutos
+const phaseLabel = st => {
+  const f = st.fmt;
+  const base = st.phase === 'cond' && f && f.cls ? 'WOD · bloque metabólico' : (PHASE_LABEL[st.phase] || st.phase);
+  return f && (f.cls || st.phase === 'cond') && f.minutes ? `${base} · ${st.phase === 'tech' ? 'EMOM' : f.label} ${f.minutes} min` : base;
+};
 // Métodos del catálogo que se muestran junto a cada ejercicio (fuerza se da por hecho)
 const methodTags = ex => ((ex && ex.methods) || []).filter(m => m === 'funcional' || m === 'wod').map(m => METHOD_LABEL[m]);
 
@@ -381,6 +387,10 @@ $('#cp-save').onclick = async () => {
   }
 };
 $('#cp-to-prop').onclick = () => { selectPane('plan'); ensureSuggestion(); };
+// Explicación de la metodología elegida
+const METHOD_HINT_AUTO = 'Automática: la que deja más descanso entre series (rectas → superseries → circuito) sin perder volumen ni pasarse del tiempo.';
+const methodHint = () => { const m = $('#pp-method').value; $('#pp-method-hint').textContent = m && METHODS[m] ? `${METHODS[m].label}: ${METHODS[m].info}` : METHOD_HINT_AUTO; };
+$('#pp-method').addEventListener('change', methodHint);
 $('#cp-finisher').addEventListener('change', e => { if(e.isTrusted) e.target.dataset.touched = '1'; });
 $('#cp-cardio').addEventListener('change', e => { e.target.dataset.touched = '1'; });
 
@@ -411,8 +421,9 @@ function generate(){
     const steps = t.steps.map(st => { const ex = getExercise(st.id); const hi = parseInt(String(st.reps ?? '').split('-').pop(), 10);
       return { ...st, ex, name: ex.name, emoji: ex.emoji, type: ex.type, bilateral: ex.bilateral, repsLabel: st.reps, reps: hi || st.reps }; });
     const rep = V.volumeReport([{ steps: t.steps }], targets).filter(r => r.max > 0);
-    draft = { steps, notes: [...(t.notes || []), `Volumen de esta sesión (objetivo por músculo): ${rep.map(r => `${r.m} ${fmtN(r.sets)} (${r.min}-${r.max})${r.status === 'ok' || r.status === 'opcional' ? '' : ' ' + r.status}`).join(' · ')}.`,
-      ...(log.length ? [`Ajustes automáticos: ${log.join(' · ')}.`] : [])], estMin: t.estMin, goal, method: t.method };
+    const volNote = t.method === 'clase' ? [] : [`Volumen de esta sesión (objetivo por músculo): ${rep.map(r => `${r.m} ${fmtN(r.sets)} (${r.min}-${r.max})${r.status === 'ok' || r.status === 'opcional' ? '' : ' ' + r.status}`).join(' · ')}.`];
+    draft = { steps, notes: [...(t.notes || []), ...volNote,
+      ...(log.length && t.method !== 'clase' ? [`Ajustes automáticos: ${log.join(' · ')}.`] : [])], estMin: t.estMin, goal, method: t.method };
   }else{
     const plan = buildGuidedPlan(group, equip, +$('#pl-minutes').value, {
       goal, level: cp.level, age: cp.age, sex: cp.sex,
@@ -448,7 +459,7 @@ function renderDraft(){
     + (draft.estMin ? `<p class="td-hint">Duración estimada: ~${draft.estMin} min · ${draft.steps.length} ejercicios · ${esc((METHODS[draft.method] || METHODS.circuito).label)}</p>` : '');
   let html = '<div class="td-step-head"><span>Ejercicio</span><span>Series</span><span>Reps / seg</span><span>Desc. (s)</span><span></span></div>', last = '';
   draft.steps.forEach((s, i) => {
-    if(s.phase !== last){ html += `<div class="td-phase">${esc(PHASE_LABEL[s.phase] || s.phase)}</div>`; last = s.phase; }
+    if(s.phase !== last){ html += `<div class="td-phase">${esc(phaseLabel(s))}</div>`; last = s.phase; }
     const hold = s.mode === 'hold';
     html += `<div class="td-step" data-i="${i}">
       <span class="nm">${s.emoji || ''} ${esc(s.name)}<small>${esc(stepMeta(s))}</small></span>
@@ -579,7 +590,7 @@ function renderCascade(){
 }
 function setPropControls(p){
   $('#pp-start').value = p ? p.start : PP.nextMonday();
-  $('#pp-method').value = p && p.method ? p.method : '';
+  $('#pp-method').value = p && p.method ? p.method : ''; methodHint();
   $('#pp-block').value = p && p.block && p.blockManual ? p.block : '';
   const C = cascadeFor(effectiveProgram(), $('#pp-start').value);
   $('#pp-weeks').value = String(p ? p.weeks : Math.min(8, Math.max(1, C.block ? C.block.weeksLeft : 4)));
@@ -636,10 +647,10 @@ function sessionStepsHTML(s, si, ro = false){
   let html = '<div class="td-step-head"><span>Ejercicio</span><span>Series</span><span>Reps / seg</span><span>Desc. (s)</span><span></span></div>', last = '';
   s.steps.forEach((st, k) => {
     const ex = getExercise(st.id) || { name: st.id, emoji: '' };
-    if(st.phase !== last){ html += `<div class="td-phase">${esc(PHASE_LABEL[st.phase] || st.phase)}</div>`; last = st.phase; }
+    if(st.phase !== last){ html += `<div class="td-phase">${esc(phaseLabel(st))}</div>`; last = st.phase; }
     const hold = st.mode === 'hold';
     const pat = st.phase === 'main' && (st.pat || patternOf(st.id)), lvl = pat && tierOf(st.id);
-    const meta = [pat && `${PATTERN_LABEL[pat]} · escalón ${lvl}`, st.fmt && st.fmt.label, st.cat, st.rir && 'RIR ' + st.rir, !st.fmt && st.fn, ...(st.phase === 'main' ? methodTags(ex) : [])].filter(Boolean).join(' · ');
+    const meta = [pat && `${PATTERN_LABEL[pat]} · escalón ${lvl}`, st.fmt && !st.fmt.cls && st.fmt.label, st.phase === 'tech' && st.fn, st.cat !== 'Técnica' && st.cat, st.rir && 'RIR ' + st.rir, !st.fmt && st.fn, ...(st.phase === 'main' ? methodTags(ex) : [])].filter(Boolean).join(' · ');
     const sw = !ro && (st.phase === 'main' || st.phase === 'core') ? `<button type="button" class="sw" data-swap="${si}:${k}">⇄ Cambiar</button>` : '';
     html += `<div class="td-step" data-s="${si}" data-k="${k}">
       <span class="nm">${ex.emoji || ''} ${esc(ex.name)}<small>${esc(meta)}</small>${sw}</span>
@@ -675,6 +686,10 @@ function volTargets(p){
 function renderVolume(){
   const box = $('#pp-volume'), p = review; if(!box) return;
   if(!p || !p.sessions.length){ box.innerHTML = ''; return; }
+  if(p.method === 'clase'){
+    box.innerHTML = `<div class="td-vol"><p><b>Clase funcional / cross training</b></p><p class="td-hint">Cada sesión: calentamiento (movilidad y activación neuromuscular), técnica de un patrón en EMOM (rota por día: bisagra, sentadilla, empuje, tracción), WOD con empuje, tracción, sentadilla, bisagra y un ejercicio metabólico, core y vuelta a la calma. El trabajo se mide por las vueltas o el tiempo del WOD, no por series por músculo. La semana base acorta el WOD (80 %), las de progreso lo repiten para medir la mejora y la descarga lo deja en el 60 %.</p></div>`;
+    return;
+  }
   const T = volTargets(p), weeks = [...new Set(p.sessions.map(s => s.week))].sort((a, b) => a - b);
   const ref = (p.sessions.find(s => ['progreso', 'mantener', 'afinar'].includes(s.phase)) || p.sessions[0]).week;
   if(!weeks.includes(volWeek)) volWeek = ref;
@@ -707,7 +722,7 @@ function retime(s, before){ if(s.estMin) s.estMin = Math.max(1, Math.round(s.est
 
 // ---------- Cambiar, añadir o quitar ejercicios de la propuesta ----------
 const PH_SETS = { base:2, progreso:3, descarga:2, afinar:2, mantener:3 };
-const PH_ORDER = ['warmup', 'main', 'cond', 'core', 'cardio', 'cooldown'];
+const PH_ORDER = ['warmup', 'tech', 'main', 'cond', 'core', 'cardio', 'cooldown'];
 function pickCtx(s){   // equipo, exclusiones y nivel del día (los de su plantilla)
   const pk = review.templates && review.templates[s.slot] && review.templates[s.slot].pick;
   if(pk) return { caps: new Set(pk.caps), exclude: new Set(pk.exclude || []), level: pk.level, populations: pk.populations || [], role: pk.role, block: pk.block };

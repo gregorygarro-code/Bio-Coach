@@ -1,5 +1,5 @@
 // Fase 4 · Consulta del plan prescrito por el entrenador e inyección en el motor.
-import { getExercise, clampRest, mainSeconds, workOf, blockSizeOf, METHODS } from './exercises.js?v=97';
+import { getExercise, clampRest, mainSeconds, workOf, blockSizeOf, METHODS } from './exercises.js?v=98';
 
 const todayKey = () => new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD local
 
@@ -15,7 +15,10 @@ export async function getTodaysPrescribedPlan(mods, clientId){
 // Minutos estimados de una sesión importada sin estimación (principales por bloques de su metodología, como se ejecutan)
 export function estimateMin(steps, method){
   const main = steps.filter(s => s.phase === 'main');
-  const other = steps.filter(s => s.phase !== 'main').reduce((a, s) => a + (s.sets || 1) * (workOf(s.mode, s.reps, s.secs, s.sides) + (s.rest || 15)), 0);
+  // Bloques con formato (técnica en EMOM, WOD, AMRAP…): duran lo que marca su reloj, una vez por bloque
+  const fmtSec = [...new Set(steps.filter(s => s.fmt && s.phase !== 'main').map(s => s.phase))].reduce((a, ph) => { const f = steps.find(s => s.phase === ph && s.fmt).fmt;
+    return a + (f.intervals ? f.intervals * ((f.work || 0) + (f.rest || 0)) : (f.minutes || 8) * 60); }, 0);
+  const other = steps.filter(s => s.phase !== 'main' && !s.fmt).reduce((a, s) => a + (s.sets || 1) * (workOf(s.mode, s.reps, s.secs, s.sides) + (s.rest || 15)), 0) + fmtSec;
   return steps.length ? Math.round((mainSeconds(main, workOf, blockSizeOf(method)) + other) / 60) : null;
 }
 // Convierte el JSON prescrito en el plan {steps:[...]} que consume startGuided().

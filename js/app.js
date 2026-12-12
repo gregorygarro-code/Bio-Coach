@@ -1,22 +1,22 @@
 // ===== FitCoach Casa · app principal =====
-import { SPORTS } from './sports.js?v=97';
-import { BLOCKS } from './cascade.js?v=97';
-import { REGION_LABEL, usableWith, loadTags, BLOCK_SIZE, INTRA_REST, SESSION_MINUTES, nearestMinutes, blockSizeOf, clampRest, CARDIO_FINAL, CARDIO_HINT, cardioMinutes, pickCardio, MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=97';
-import { createDemoPlayer, resolveDemo } from './demos.js?v=97';
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=97';
-import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=97';
-import { createPoseLandmarker } from './pose.js?v=97';
-import * as generator from './generator.js?v=97';
-import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=97';
-import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=97';
-import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=97';
-import * as api from './api.js?v=97';
-import * as store from './storage.js?v=97';
-import * as HB from './habits.js?v=97';
-import { intakeChanges, changesHTML } from './intake.js?v=97';
-import * as AR from './arcade.js?v=97';
-import * as ML from './meals.js?v=97';
-import { TechniqueMonitor, signatureOf, MovementMatcher } from './biomech.js?v=97';
+import { SPORTS } from './sports.js?v=98';
+import { BLOCKS } from './cascade.js?v=98';
+import { REGION_LABEL, usableWith, loadTags, BLOCK_SIZE, INTRA_REST, SESSION_MINUTES, nearestMinutes, blockSizeOf, clampRest, CARDIO_FINAL, CARDIO_HINT, cardioMinutes, pickCardio, MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=98';
+import { createDemoPlayer, resolveDemo } from './demos.js?v=98';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=98';
+import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=98';
+import { createPoseLandmarker } from './pose.js?v=98';
+import * as generator from './generator.js?v=98';
+import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=98';
+import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=98';
+import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=98';
+import * as api from './api.js?v=98';
+import * as store from './storage.js?v=98';
+import * as HB from './habits.js?v=98';
+import { intakeChanges, changesHTML } from './intake.js?v=98';
+import * as AR from './arcade.js?v=98';
+import * as ML from './meals.js?v=98';
+import { TechniqueMonitor, signatureOf, MovementMatcher } from './biomech.js?v=98';
 
 const $  = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -123,11 +123,11 @@ const webmOk=()=> document.createElement('video').canPlayType('video/webm; codec
   const fig=document.querySelector('.hero-figure'), reps=document.getElementById('hero-reps');
   if(!fig) return;
   const base='media/3d/squat';
-  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=97`, alt:'', className:'hero-3d' });
+  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=98`, alt:'', className:'hero-3d' });
   img.onload=()=>fig.replaceWith(img);
   if(settings.reduceMotion) return;
   // Descarga completa como blob (igual que en la previsualización) para que el service worker la cachee
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=97`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=98`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       const v=Object.assign(document.createElement('video'), { src:URL.createObjectURL(blob), muted:true, loop:true, autoplay:true, playsInline:true, className:'hero-3d' });
@@ -522,7 +522,7 @@ async function regenPlan(){
 function gpItemHTML(s, n, chip){
   const perSide = s.bilateral ? (s.mode==='hold' ? ' ×2 lados' : ' por lado') : '';
   const secs = s.secs >= 120 && s.secs % 60 === 0 ? `${s.secs/60} min` : `${s.secs}s`;   // cardio final en minutos
-  const dose = (s.mode==='hold' ? `${s.sets>1?s.sets+'× ':''}${secs}` : `${s.sets} × ${s.repsLabel||s.reps}`) + perSide;
+  const dose = (s.mode==='hold' ? `${s.sets>1?s.sets+'× ':''}${secs}` : s.fmt && (s.phase==='cond' || s.phase==='tech') ? `${String(s.repsLabel||s.reps).replace(/ por lado$/, '')} reps` : `${s.sets} × ${s.repsLabel||s.reps}`) + perSide;
   const ovTxt = s.overload ? plainOverload(s.overload.note) : '';
   const ov = ovTxt ? `<span class="gp-phase ov">${ovTxt}</span>` : '';
   const cues = s.ex.cues.map(c=>`<li>${c}</li>`).join('');
@@ -558,7 +558,8 @@ function renderGuidedPreview(){
   const main = plan.steps.filter(s=>s.phase==='main');
   const cool = plan.steps.filter(s=>s.phase==='cooldown');
   const coreB = plan.steps.filter(s=>s.phase==='core');
-  const cond = plan.steps.filter(s=>s.phase==='cond' && s.fmt);                       // bloque funcional
+  const tech = plan.steps.filter(s=>s.phase==='tech');                                 // clase funcional: bloque técnico
+  const cond = plan.steps.filter(s=>s.phase==='cond' && s.fmt);                       // bloque funcional (WOD en la clase)
   const cardioB = plan.steps.filter(s=>s.phase==='cardio' || (s.phase==='cond' && !s.fmt));   // cardio final (y planes antiguos)
   const STATION = i => String.fromCharCode(65+i);   // A, B, C…
 
@@ -576,6 +577,11 @@ function renderGuidedPreview(){
   if(warm.length){
     html += blockHTML('Calentamiento · movilidad y activación', 'warm', warm.map(s=>gpItemHTML(s, '', s.fn)).join(''),
       'Primero suelta las articulaciones y después activa los músculos que vas a usar. Ritmo suave, sin cansarte.');
+  }
+  if(tech.length){
+    const f = tech[0].fmt || { minutes:10 };
+    html += blockHTML(`Bloque técnico · ${escHTML((tech[0].fn || 'técnica').replace(/^Técnica de /, ''))}`, 'main', tech.map(s=>gpItemHTML({...s, rir:null, sets:1})).join(''),
+      `${f.minutes} min: al empezar cada minuto haz ${escHTML(String(tech[0].repsLabel || tech[0].reps))} repeticiones con técnica perfecta y carga ligera-moderada; descansa lo que quede del minuto. Si la técnica se rompe, baja el peso.`);
   }
   // Metodología: series rectas (1), superseries (2) o circuito de 3 (por defecto)
   const BS = blockSizeOf(plan.method), BNAME = BS === 1 ? 'Ejercicio' : BS === 2 ? 'Superserie' : 'Bloque';
@@ -603,7 +609,8 @@ function renderGuidedPreview(){
       emom:`${f.minutes} min: al empezar cada minuto haz las repeticiones de un ejercicio y descansa lo que quede de ese minuto.`,
       edt:`${f.minutes} min: alterna 5 repeticiones de cada ejercicio con un peso exigente; descansa lo que necesites.`,
     }[f.type] || `${cond[0].secs} s de trabajo y ${cond[0].rest} s de pausa.`;
-    html += blockHTML(`Bloque funcional · ${f.sport ? f.label : (FMT_NAME[f.type] || f.label)}`, 'main', cond.map(s=>gpItemHTML({...s, rir:null, sets:1})).join(''), desc);
+    html += blockHTML(`${f.wod ? 'WOD' : 'Bloque funcional'} · ${f.sport ? f.label : (FMT_NAME[f.type] || f.label)}`, 'main', cond.map(s=>gpItemHTML({...s, rir:null, sets:1})).join(''),
+      desc + (f.wod ? ' Apunta tus vueltas o tu tiempo: es tu marca para la próxima semana.' : ''));
   }
   if(coreB.length){
     html += blockHTML('Abdomen', 'main', coreB.map(s=>gpItemHTML({...s, rir:null, overload:null})).join(''),
@@ -620,7 +627,7 @@ function renderGuidedPreview(){
       `${groups.length ? `Grupos de hoy: ${groups.join(', ')}. ` : ''}Mantén cada estiramiento sin rebotes, hasta notar tensión (no dolor). Sirve para ganar movilidad con la práctica; no evita las agujetas.`);
   }
 
-  box.innerHTML = `<div class="gp-head"><span><b>${escHTML(label)}</b>${plan.estMin ? ` · ~${plan.estMin} min` : ''} · ${main.length + coreB.length + cond.length + cardioB.length} ejercicios</span></div>
+  box.innerHTML = `<div class="gp-head"><span><b>${escHTML(label)}</b>${plan.estMin ? ` · ~${plan.estMin} min` : ''} · ${main.length + tech.length + coreB.length + cond.length + cardioB.length} ejercicios</span></div>
     ${(plan.notes||[]).map(n=>`<div class="gp-scheme gp-note">${escHTML(plainNote(n))}</div>`).join('')}
     <div class="gp-glossary"><b>Cómo leer tu sesión.</b> «3 × 10» son 3 series de 10 repeticiones. <b>«Termina con 2 de sobra»</b>: elige un peso
       con el que podrías hacer 2 repeticiones más al acabar; debe costar, pero sin llegar al límite. Muévete controlado y descansa lo que indica
@@ -655,6 +662,9 @@ function buildSupersetQueue(steps, fullRest, bsize = BLOCK_SIZE){
       posInBlock:0, blockSize:1, restAfter:(set===t?rest:between), newExercise:(set===1) }); };
 
   warm.forEach(s=>single(s, s.fn || 'Calentamiento', PHASE_REST));
+  // Clase funcional: bloque técnico (EMOM de un ejercicio) antes de lo demás
+  const techB = steps.filter(s=>s.phase==='tech' && s.fmt);
+  if(techB.length) appendIntervalBlock(q, techB, ++blockNo);
 
   const TIPO = {1:'Serie', 2:'Superserie', 3:'Bloque de 3 ejercicios'};
   for(let i=0;i<main.length;i+=bsize){
@@ -711,13 +721,13 @@ const CARDIO_NAME = { tabata:'Tabata', hiit:'HIIT', amrap:'AMRAP, máximas ronda
 const CARDIO_INFO = { tabata:'Trabaja fuerte y descansa poco, alternando ejercicios.', hiit:'Trabaja fuerte y descansa, alternando ejercicios.',
   amrap:'Haz tantas vueltas como puedas en el tiempo.', rft:'Completa las vueltas lo más rápido que puedas, con buena técnica.',
   emom:'Al empezar cada minuto haz las repeticiones y descansa lo que quede.', edt:'Alterna los dos ejercicios, cinco repeticiones de cada uno.' };
-const cardioName = f => (f.sport && f.label) || CARDIO_NAME[f.type] || f.label;
+const cardioName = f => (f.tech && 'Bloque técnico') || (f.wod && `WOD ${CARDIO_NAME[f.type] || f.label}`) || (f.sport && f.label) || CARDIO_NAME[f.type] || f.label;
 function ivStart(c){
   ivStop();
   const f=c.fmt, cap = f.intervals ? null : (f.minutes||10)*60;
   ivClock = { blockNo:c.blockNo, f, cap, elapsed:0, cellElapsed:0, rounds:0, expired:false, timer:null };
   ivClock.timer = setInterval(ivTick, 1000);
-  speak(`${cardioName(f)}. ${CARDIO_INFO[f.type]||''}`, {force:true});
+  speak(`${cardioName(f)}. ${f.tech ? 'Cada minuto, las repeticiones con técnica perfecta y peso ligero; descansa lo que quede.' : (CARDIO_INFO[f.type]||'')}`, {force:true});
 }
 function ivStop(){ if(ivClock && ivClock.timer) clearInterval(ivClock.timer); ivClock=null; }
 function ivTick(){
@@ -879,7 +889,7 @@ $('#gb-quit').addEventListener('click', ()=>{ if(setActive) endSet(false); guide
 let previewEx=null, previewDemo=null, previewToken=0, previewBlobUrl=null;
 // Demos 3D pregrabadas (visor-3d → media/3d/<id>.webm|mp4|jpg); index.json lista los ids disponibles.
 let video3d=null;
-const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=97')
+const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=98')
   .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(a=>new Set(a))
   .catch(()=>{ video3d=null; return new Set(); });   // sin memorizar el fallo: se reintenta en la siguiente demo
 
@@ -899,11 +909,11 @@ function renderPreviewVideo(ex){
 function renderPreview3d(box, ex, token){
   const base=`media/3d/${ex.id}`;
   const img=document.createElement('img');
-  img.className='demo-video'; img.src=`${base}.jpg?v=97`; img.alt=`Demostración 3D: ${ex.name}`;
+  img.className='demo-video'; img.src=`${base}.jpg?v=98`; img.alt=`Demostración 3D: ${ex.name}`;
   box.appendChild(img);                         // póster inmediato (y único fotograma con movimiento reducido)
   if(settings.reduceMotion) return;
   // Se descarga entero como blob: <video> pide rangos (206) que el service worker no puede cachear
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=97`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=98`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       if(token!==previewToken) return;
