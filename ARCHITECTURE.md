@@ -55,6 +55,7 @@ Módulos (`js/`), agrupados por responsabilidad. Los marcados *puro* no tocan el
 | | `jumplab.js` *puro*, `jumplab_ui.js` | Cálculos de saltos (CMJ, RSI, perfil F-V) y su pestaña en el panel |
 | Cliente | `app.js` | La app del cliente (grande: ver índice de secciones con `grep -n "^// ===" js/app.js`) |
 | | `adherence.js` *puro* | **Adherencia al entrenamiento**, aparte de los hábitos: asistencia (los días programados sin registro cuentan como no hechos; una sesión movida en la misma semana cuenta), completitud de series, intensidad frente a la fase y persistencia. Lee `habits/{día}.sessions` (resumen que guarda la app al terminar cada sesión guiada) y `assigned_plans`. Lo usan la vista general, la ficha del cliente, la cascada y la app del cliente |
+| | `journey.js` *puro* | **Motivación**: mapa del viaje (qué puede sentir el cliente esta semana, por qué pasa y qué hacer, según el momento del proceso, la fase del bloque y su situación) y «Mi porqué». Textos por defecto editables por el coach (`coachProfile.journey`, biblioteca en `users/{coach}.journeyLib`) y porqué pulido (`coachProfile.why`) |
 | | `habits.js`, `arcade.js`, `meals.js`, `menu.js` | Hábitos (registro con 1-2 toques, gráficos plegados) y avatar compacto arriba (día, semana, mes e índice compuesto plegado en «Ver progreso»; se calcula de los registros diarios), menú personalizado |
 | | `demos.js` | Animaciones 2D de respaldo cuando no hay vídeo 3D |
 | | `audio.js`, `storage.js` | Sonidos; historial local (`localStorage`) |
@@ -142,7 +143,7 @@ la consola. Se publican con `firebase deploy --only firestore:rules` (cuenta del
 Cada `import`/`<script>` lleva `?v=NN` y `sw.js` tiene `const V = 'vNN'`. **Al publicar cambios, sube el número
 en todos los archivos a la vez** (si no, los clientes con la PWA instalada seguirán con la versión anterior):
 ```bash
-grep -rl "?v=99" --include=*.html --include=*.js . | xargs sed -i 's/?v=99/?v=100/g'; sed -i "s/const V = 'v99'/const V = 'v100'/" sw.js
+grep -rl "?v=100" --include=*.html --include=*.js . | xargs sed -i 's/?v=100/?v=101/g'; sed -i "s/const V = 'v100'/const V = 'v101'/" sw.js
 ```
 `data/exercises.json` es una exportación del catálogo (la lee `generator.js`); regenérala si cambias ejercicios o su equipo.
 

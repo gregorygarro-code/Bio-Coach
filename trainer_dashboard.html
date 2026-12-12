@@ -9,7 +9,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=99" />
+  <link rel="stylesheet" href="css/styles.css?v=100" />
   <style>
     .td-wrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;max-width:1240px;margin:0 auto}
     @media(max-width:860px){ .td-wrap{grid-template-columns:minmax(0,1fr)} }
@@ -347,11 +347,23 @@
     .ad-tile small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
     .ad-tab td.miss{color:var(--bad);font-weight:600}
     .ad-sec{margin-bottom:18px}
+    .mo-answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:8px;margin:8px 0 12px}
+    .mo-answers > div{background:var(--panel2);border-radius:10px;padding:8px 10px;min-width:0}
+    .mo-answers span{display:block;font-size:12px;color:var(--muted)} .mo-answers b{font-weight:600;overflow-wrap:anywhere}
+    .mo-now{background:var(--accent-soft);border:1px solid var(--accent-soft-line);border-radius:12px;padding:10px 12px;margin:8px 0 12px}
+    .mo-entries details{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0;background:var(--panel)}
+    .mo-entries summary{cursor:pointer;font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-height:32px}
+    .mo-entries summary small{font-weight:400;color:var(--muted)}
+    .mo-entries .setting textarea{width:100%}
+    .mo-form .setting{display:flex;flex-direction:column;align-items:stretch;gap:4px}
+    .mo-form .setting textarea,.mo-form .setting input{width:100%;max-width:none}
+    .mo-form .as-two{grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));align-items:start}
+    .mo-entries .mo-kind{margin:14px 0 4px;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
     .td-client .td-badge{display:inline-block;font-size:11px;font-weight:700;background:var(--accent);color:#111;border-radius:999px;padding:1px 7px;margin-left:6px}
   </style>
 </head>
 <body>
-  <header class="topbar"><div class="brand"><img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=99" alt="Grego Personal Coach" width="160" height="50" /><div class="brand-sub"><h1>Panel del coach</h1><p class="tagline" id="td-me"></p></div></div>
+  <header class="topbar"><div class="brand"><img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=100" alt="Grego Personal Coach" width="160" height="50" /><div class="brand-sub"><h1>Panel del coach</h1><p class="tagline" id="td-me"></p></div></div>
     <nav class="tabs"><a class="link" href="/">App de clientes</a><button id="td-logout" class="link" hidden>Cerrar sesión</button></nav>
   </header>
 
@@ -408,7 +420,8 @@
                 <button class="tab" data-pane="nut">Nutrición</button>
                 <button class="tab" data-pane="pn">Plan nutricional</button></div>
               <div class="td-stepgrp"><span class="td-steplbl">3 · Seguir</span>
-                <button class="tab" data-pane="hab">Hábitos y feedback</button></div>
+                <button class="tab" data-pane="hab">Hábitos y feedback</button>
+                <button class="tab" data-pane="mot">Motivación</button></div>
             </div>
 
             <!-- Expediente (cuestionario del cliente) -->
@@ -675,6 +688,28 @@
             <!-- Laboratorio de saltos (principios de My Jump Lab) -->
             <div class="td-pane pn jl" data-pane="jl" hidden><div id="jl-root"></div></div>
 
+            <!-- Motivación: su porqué y el mapa del viaje (js/journey.js) -->
+            <div class="td-pane" data-pane="mot" hidden>
+              <div class="td-sec mo-form">
+                <h3>Su porqué</h3>
+                <p class="td-hint">El cliente lo ve en su inicio y reaparece en los días difíciles (sesiones perdidas, ánimo bajo). Parte de sus palabras del cuestionario: púlelo con él en la primera sesión y revísalo en cada bloque.</p>
+                <div id="mo-answers" class="coach-keys mo-answers"></div>
+                <div class="setting"><label for="mo-text">Su porqué en una frase (en sus palabras)</label><textarea id="mo-text" rows="2" maxlength="240"></textarea></div>
+                <div class="as-two">
+                  <div class="setting"><label for="mo-goal">Meta de resultado</label><input id="mo-goal" type="text" maxlength="160" placeholder="ej. bajar 6 kg en 6 meses" /></div>
+                  <div class="setting"><label for="mo-process">Meta de proceso (lo que controla)</label><input id="mo-process" type="text" maxlength="160" placeholder="ej. 3 sesiones y 7 h de sueño a la semana" /></div>
+                </div>
+                <div class="td-actions"><button id="mo-save" class="btn accent">Guardar su porqué</button><span id="mo-msg" class="muted small" role="status"></span></div>
+              </div>
+              <div class="td-sec">
+                <h3>Mapa del viaje</h3>
+                <p class="td-hint">Cada semana el cliente ve en su inicio lo que puede sentir, por qué pasa y qué hacer. Depende del momento del proceso (semanas desde que empezó), de la fase del bloque y de su situación. Los textos son un punto de partida: reescríbelos con tu voz.</p>
+                <div id="mo-now"></div>
+                <div id="mo-entries" class="mo-entries"></div>
+                <div class="td-actions"><button id="mo-jr-save" class="btn accent">Guardar para este cliente</button><button id="mo-jr-all" class="btn ghost">Usar en todos mis clientes</button><span id="mo-jr-msg" class="muted small" role="status"></span></div>
+              </div>
+            </div>
+
             <!-- Hábitos diarios del cliente -->
             <div class="td-pane" data-pane="hab" hidden>
               <div class="td-sec ad-sec">
@@ -763,6 +798,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/trainer_dashboard.js?v=99"></script>
+  <script type="module" src="js/trainer_dashboard.js?v=100"></script>
 </body>
 </html>

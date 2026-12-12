@@ -1,24 +1,25 @@
 // Panel del coach · un solo coach (rol 'coach' o 'admin', asignado en la consola de Firebase).
 // Expediente del cliente, programa (lo que usa la app del cliente), planes asignados,
 // valoración del estado físico y guía de nutrición.
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=99';
-import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL, usableWith } from './exercises.js?v=99';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=100';
+import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL, usableWith } from './exercises.js?v=100';
 import { EQUIPMENT_DETAIL, capsFromDetail, buildGuidedPlan, OBJECTIVES, DEFAULT_OBJECTIVE, POPULATIONS,
-         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL, EXERCISES, stepDose, METHODS } from './exercises.js?v=99';
-import * as V from './volume.js?v=99';
-import { injuriesToExclude } from './generator.js?v=99';
-import * as C from './coach_calc.js?v=99';
-import * as IQ from './intake.js?v=99';
-import * as PP from './proposal.js?v=99';
-import * as HB from './habits.js?v=99';
-import * as ADH from './adherence.js?v=99';
-import * as MN from './menu.js?v=99';
-import * as NV from './nutri_view.js?v=99';
-import * as A from './assess.js?v=99';
-import { mountJumpLab } from './jumplab_ui.js?v=99';
-import { buildFicha, fichaHTML } from './ficha.js?v=99';
-import * as CS from './cascade.js?v=99';
-import { SPORTS, FAMILIES, SPORT_ORDER } from './sports.js?v=99';
+         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL, EXERCISES, stepDose, METHODS } from './exercises.js?v=100';
+import * as V from './volume.js?v=100';
+import { injuriesToExclude } from './generator.js?v=100';
+import * as C from './coach_calc.js?v=100';
+import * as IQ from './intake.js?v=100';
+import * as PP from './proposal.js?v=100';
+import * as HB from './habits.js?v=100';
+import * as ADH from './adherence.js?v=100';
+import * as JR from './journey.js?v=100';
+import * as MN from './menu.js?v=100';
+import * as NV from './nutri_view.js?v=100';
+import * as A from './assess.js?v=100';
+import { mountJumpLab } from './jumplab_ui.js?v=100';
+import { buildFicha, fichaHTML } from './ficha.js?v=100';
+import * as CS from './cascade.js?v=100';
+import { SPORTS, FAMILIES, SPORT_ORDER } from './sports.js?v=100';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -152,6 +153,7 @@ function selectPane(p){
   $$('.td-stepgrp').forEach(g => g.classList.toggle('on', !!g.querySelector(`.tab[data-pane="${p}"]`)));
   $$('.td-pane').forEach(el => el.hidden = el.dataset.pane !== p);
   if(p !== 'jl') JL.stop();          // apaga la cámara del laboratorio de saltos al cambiar de pestaña
+  if(p === 'mot') renderMotivationPane();
 }
 
 // ---------- Lista de clientes ----------
@@ -197,6 +199,7 @@ async function openClient(id){
   renderDossier(); fillProgram(); resetPlanTab();
   await Promise.all([loadPlans(), loadEvals(), loadProposals(), loadHabitsCoach(), loadFeedback(), loadJumpsSummary()]);
   renderTag(); renderHabitsCoach();   // con los planes ya cargados (días programados)
+  if(!$('.td-pane[data-pane="mot"]').hidden) renderMotivationPane();
   renderCascade(); renderTestWeek();
   JL.open();
   fillEvalForm(cur.evals[0] || null); fillNutrition();
@@ -982,6 +985,88 @@ function renderAdherence(){
     + '<p class="td-hint">Una sesión movida a otro día de la misma semana cuenta como hecha; la de hoy, cuando la termina. El esfuerzo se compara con lo esperado en su fase (en descarga, más llevadero). Las sesiones que el cliente se genera por su cuenta salen como «Extra».</p>';
 }
 $('#ad-range')?.addEventListener('click', e => { const ch = e.target.closest('[data-r]'); if(!ch || !cur) return; adRange = +ch.dataset.r; renderAdherence(); });
+
+// ---------- Motivación: su porqué y el mapa del viaje (js/journey.js) ----------
+let moLib = null;   // los textos del coach para todos sus clientes (users/{coach}.journeyLib)
+async function loadJourneyLib(){
+  if(moLib) return moLib;
+  try{ const d = await M.getDoc(M.doc(M.db, 'users', meUid)); moLib = (d.exists() && d.data().journeyLib) || {}; }catch{ moLib = {}; }
+  return moLib;
+}
+async function renderMotivationPane(){
+  if(!cur) return;
+  const id = cur.id, me = cur.intake.mentalidad || {}, W = JR.whyOf(cur.intake, cur.cp);
+  const t = (sec, k) => IQ.textOf(cur.intake, sec, k);
+  const ans = [['Motivación principal', t('mentalidad', 'motivation')], ['En sus palabras', me.motivationText], ['Le mueve', t('mentalidad', 'drivers')],
+    ['Su inspiración', [me.athleteInspiration, me.athleteWhy].filter(Boolean).join(' · ')], ['Qué quiere lograr', t('objetivos', 'goalText')],
+    ['Por qué ahora', t('objetivos', 'whyNow')], ['Sabrá que lo logró cuando', t('objetivos', 'successSign')], ['Ante un fallo', t('mentalidad', 'setbackReaction')],
+    ['Cómo quiere que le acompañes', t('mentalidad', 'coachStyle')], ['Confianza · disposición', [me.confidence, me.commitment].every(v => v != null && v !== '') ? `${me.confidence}/10 · ${me.commitment}/10` : '']]
+    .filter(([, v]) => v);
+  $('#mo-answers').innerHTML = ans.length ? ans.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')
+    : '<p class="muted small">Aún no ha respondido la sección «Mentalidad» del cuestionario.</p>';
+  const w = cur.cp.why || {};
+  $('#mo-text').value = w.text || me.motivationText || '';
+  $('#mo-goal').value = w.goal || (cur.intake.objetivos || {}).goalText || '';
+  $('#mo-process').value = w.process || '';
+  $('#mo-msg').textContent = W.by === 'coach' ? 'El cliente ve esta versión.' : W.text ? 'Ahora ve sus palabras del cuestionario.' : '';
+  // Mapa del viaje: lo que ve ahora y los textos (los de este cliente, o tu biblioteca, o los de por defecto)
+  const lib = await loadJourneyLib(); if(!cur || cur.id !== id) return;
+  const own = cur.cp.journey && Object.keys(cur.cp.journey).length ? cur.cp.journey : null;
+  const J = JR.journeyFor({ cp: cur.cp, plans: cur.plans || [], habits: cur.habits || {}, today: todayKey() });
+  $('#mo-now').innerHTML = J ? `<div class="mo-now"><b>Ahora ve: ${J.kind === 'etapa' && J.week ? `semana ${J.week} · ` : ''}${esc(J.label)}</b> <span class="muted small">(${esc(JR.KIND_LABEL[J.kind])})</span>
+      <p class="small" style="margin:6px 0 0">${esc(J.feel)}</p></div>`
+    : '<p class="muted small">Lo verá cuando publiques su primera sesión: las semanas se cuentan desde el inicio de su programa.</p>';
+  const src = own || lib;
+  let kind = '';
+  $('#mo-entries').innerHTML = (!own && Object.keys(lib).length ? '<p class="td-hint">Se muestran tus textos de la biblioteca. Pulsa «Guardar para este cliente» para que los vea.</p>' : '')
+    + JR.ENTRIES.map(e => {
+      const tx = JR.textsFor(e.id, src), head = e.kind !== kind ? `<p class="mo-kind">${esc(JR.KIND_LABEL[e.kind])}</p>` : '';
+      kind = e.kind;
+      const changed = src[e.id] && Object.keys(src[e.id]).length;
+      return `${head}<details data-jr="${e.id}"${J && J.id === e.id ? ' open' : ''}><summary>${esc(e.label)} <small>${esc(e.when)}${J && J.id === e.id ? ' · lo ve ahora' : ''}${changed ? ' · con tus textos' : ''}</small></summary>
+        ${JR.FIELDS.map(([k, label]) => `<div class="setting"><label for="jr-${e.id}-${k}">${esc(label)}</label><textarea id="jr-${e.id}-${k}" data-k="${k}" rows="2" maxlength="400">${esc(tx[k])}</textarea></div>`).join('')}
+        <button type="button" class="btn ghost" data-jr-reset="${e.id}">Volver al texto por defecto</button></details>`;
+    }).join('');
+  $('#mo-jr-msg').textContent = own ? 'Este cliente ve tus textos.' : 'Este cliente ve los textos por defecto.';
+}
+const readJourney = () => JR.diffOverrides(Object.fromEntries($$('#mo-entries details[data-jr]').map(d =>
+  [d.dataset.jr, Object.fromEntries([...d.querySelectorAll('textarea[data-k]')].map(t => [t.dataset.k, t.value]))])));
+$('#mo-entries')?.addEventListener('click', e => {
+  const b = e.target.closest('[data-jr-reset]'); if(!b) return;
+  const en = JR.ENTRY[b.dataset.jr];
+  b.closest('details').querySelectorAll('textarea[data-k]').forEach(t => { t.value = en[t.dataset.k]; });
+});
+$('#mo-save')?.addEventListener('click', async () => {
+  if(!cur) return;
+  const why = { text: $('#mo-text').value.trim(), goal: $('#mo-goal').value.trim(), process: $('#mo-process').value.trim(), updatedAt: Date.now() };
+  if(await saveCoachProfile({ why }, $('#mo-msg'))) $('#mo-msg').textContent = 'Guardado. Lo verá en su inicio como «Mi porqué».';
+});
+$('#mo-jr-save')?.addEventListener('click', async () => {
+  if(!cur) return;
+  if(await saveCoachProfile({ journey: readJourney() }, $('#mo-jr-msg'))) renderMotivationPane();
+});
+$('#mo-jr-all')?.addEventListener('click', async () => {
+  if(!cur) return;
+  const journey = readJourney(), n = clients.length;
+  if(!confirm(`Se aplicarán estos textos a tus ${n} clientes (reemplazan los que tuvieran) y quedarán como tu biblioteca para los nuevos. ¿Seguir?`)) return;
+  const msg = $('#mo-jr-msg'); msg.textContent = 'Aplicando…';
+  try{
+    await M.setDoc(M.doc(M.db, 'users', meUid), { journeyLib: journey }, { mergeFields: ['journeyLib'] });
+    moLib = journey;
+    let ok = 0;
+    for(const c of clients){
+      try{
+        const d = await M.getDoc(M.doc(M.db, 'clients_dossier', c.id));
+        const cp = { ...((d.exists() && d.data().coachProfile) || {}), journey, updatedAt: Date.now() };
+        await M.setDoc(M.doc(M.db, 'clients_dossier', c.id), { uid: c.id, coachProfile: cp }, { mergeFields: ['uid', 'coachProfile'] });
+        if(c.id === cur.id) cur.cp = cp;
+        ok++;
+      }catch{}
+    }
+    msg.textContent = `Aplicado a ${ok} de ${n} clientes.`;
+    renderMotivationPane();
+  }catch(err){ msg.textContent = err.message; }
+});
 
 // ---------- Hábitos del cliente ----------
 let hgRange = 30;

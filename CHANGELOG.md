@@ -1,5 +1,26 @@
 # Registro de cambios — FitCoach Casa
 
+## Motivación: «Mi porqué» y mapa del viaje (v100)
+Primera pieza del acompañamiento mental: el cliente sabe de antemano lo que puede sentir y recuerda por qué empezó.
+- **Mapa del viaje (`js/journey.js`, puro, con pruebas).** En su inicio, el cliente ve cada semana «Lo que puedes
+  sentir», «Por qué pasa» y «Qué hacer», según:
+  - **Momento del proceso** (semanas desde el inicio del programa): arranque (1-2), se pasa la novedad (3-6), el
+    hábito se asienta (7-12), la meseta (meses 3-6) y estilo de vida (desde el sexto mes).
+  - **Fase del bloque:** semana de descarga, semana de pruebas y puesta a punto.
+  - **Situación:** «Volver al plan» (dos sesiones seguidas sin hacer u 8 días sin entrenar, según la adherencia) y
+    «Día bajo» (ánimo o energía ≤ 2 hoy o ayer).
+  - Prioridad: situación > fase > momento. Los textos por defecto son un punto de partida.
+- **«Mi porqué».** Tarjeta en el inicio del cliente con su frase, su inspiración, su meta, cómo sabrá que lo logró y
+  lo que depende de él esta semana («Llevas 2 de 3 sesiones»). Parte de sus palabras del cuestionario. En los días
+  difíciles se destaca, y al marcar ánimo o energía ≤ 2 en Hábitos aparece un recordatorio con su porqué.
+- **Panel del coach, nueva pestaña «Motivación»** (en «3 · Seguir»):
+  - Sus respuestas de mentalidad y objetivos a la vista, y los campos para pulir su porqué, su meta de resultado y
+    su meta de proceso (`coachProfile.why`).
+  - El mapa del viaje: qué ve el cliente ahora y los diez textos editables (`coachProfile.journey`, solo lo que
+    cambia). «Usar en todos mis clientes» los aplica a todos y los guarda como tu biblioteca
+    (`users/{coach}.journeyLib`).
+- Sin cambios en las reglas de Firestore: el coach ya escribe `coachProfile` y su propio documento de usuario.
+
 ## Adherencia al entrenamiento, separada de los hábitos (v99)
 Corrige un sesgo de medición: el «Cumplimiento 7 días» del panel era la media de todos los hábitos y solo
 promediaba los días registrados. Un cliente que registraba 2 días de 7 y cumplía salía con 100 %, y una sesión
