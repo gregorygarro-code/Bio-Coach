@@ -8,10 +8,10 @@
 //   6 Adherencia     gustos, rechazos, confianza, reacción ante fallos → formatos y primer bloque fácil
 // Determinista y sin IA: los mismos datos dan siempre el mismo plan (se prueba en tests/cascade.test.mjs).
 // Módulo puro, sin DOM ni Firebase.
-import { OBJECTIVES, POPULATIONS, populationRules, EXERCISES, loadTags } from './exercises.js?v=104';
-import { sportProfile, guessSport, QUALITY_LABEL } from './sports.js?v=104';
-import { TESTS, rateTest } from './assess.js?v=104';
-import { adherence } from './adherence.js?v=104';
+import { OBJECTIVES, POPULATIONS, populationRules, EXERCISES, loadTags } from './exercises.js?v=105';
+import { sportProfile, guessSport, QUALITY_LABEL } from './sports.js?v=105';
+import { TESTS, rateTest } from './assess.js?v=105';
+import { adherence } from './adherence.js?v=105';
 
 // ---------- Modos: cómo se organiza el plan en el tiempo ----------
 export const MODES = {
@@ -158,6 +158,10 @@ const TEST_EFFECTS = {
   step2min:       { low:{ cardioPlus:true } },
   sit_rise:       { low:{ mob:['hip_9090', 'squat_to_stand'] } },
   bird_dog:       { low:{ coreExtra:1, act:['dead_bug', 'bird_dog'] } },
+  arm_curl:       { low:{ tier:{ hpush:-1, hpull:-1 } } },
+  chair_reach:    { low:{ mob:['leg_swings'], str:['hamstring'] } },
+  up_go_8ft:      { low:{ balance:true } },
+  walk6:          { low:{ cardioPlus:true } },
 };
 // Compensaciones marcadas en la sentadilla con brazos arriba y en la sentadilla a una pierna → activar lo hipoactivo
 // (calentamiento) y estirar lo hiperactivo (vuelta a la calma). Tablas del módulo de valoración IPT (vistas anterior,
@@ -299,7 +303,7 @@ export function cascade({ cp = {}, intake = {}, evals = [], jumps = [], habits =
       const r = rateTest(id, T[id], ctx); if(!r || !r.level) continue;
       const e = r.level <= 2 ? eff.low : r.level >= 5 ? eff.high : null; if(!e) continue;
       Object.entries(e.tier || {}).forEach(([p, d]) => { tierAdj[p] = Math.max(-2, Math.min(1, (tierAdj[p] || 0) + d)); });
-      (e.mob || []).forEach(x => mob.push(x)); (e.act || []).forEach(x => act.push(x));
+      (e.mob || []).forEach(x => mob.push(x)); (e.act || []).forEach(x => act.push(x)); (e.str || []).forEach(x => str.push(x));
       if(e.coreExtra) coreExtra = 1; if(e.cardioPlus) cardioPlus = true; if(e.balance) balance = true;
       why.push(`${TESTS[id].name}: ${r.label.toLowerCase()}`);
     }

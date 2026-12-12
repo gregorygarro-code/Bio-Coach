@@ -3,7 +3,8 @@
 // y calificación en 5 niveles con referencias por edad y sexo. Módulo puro: sin DOM.
 //
 // Referencias: levantarse del suelo (Sitting-Rising Test, Brito/Araújo 2012); flexiones (ACSM);
-// 30 s silla, 2 min de marcha y alcance detrás de la espalda (Senior Fitness Test, Rikli y Jones);
+// Senior Fitness Test completo (Rikli y Jones): 30 s silla, flexiones de codo, 2 min de marcha o 6 min de caminata,
+// alcance sentado en la silla, alcance detrás de la espalda y 8-Foot Up-and-Go;
 // levantarse y caminar 3 m (Timed Up and Go: Bohannon 2006, Shumway-Cook 2000); equilibrio en una
 // pierna (Springer 2007); índice de Ruffier-Dickson. Plancha, sentadilla en pared, sentadilla a una
 // pierna y rodilla a la pared usan referencias prácticas de campo (orientativas). Bird dog y WOD de referencia
@@ -24,6 +25,15 @@ const ageRow = (age, rows) => { const i = age < 65 ? 0 : age < 70 ? 1 : age < 75
 // Senior Fitness Test: rango normal (percentil 25-75) por edad 60-64 … 90-94
 const CHAIR = { F: [[12,17],[11,16],[10,15],[10,15],[9,14],[8,13],[4,11]], M: [[14,19],[12,18],[12,17],[11,17],[10,15],[8,14],[7,12]] };
 const STEP2 = { F: [[75,107],[73,107],[68,101],[68,100],[60,90],[55,85],[44,72]], M: [[87,115],[86,116],[80,110],[73,109],[71,103],[59,91],[52,86]] };
+// Senior Fitness Test (Rikli y Jones): resto de pruebas, mismo formato. Brazos y caminata 6 min (de yardas) y alcance
+// en silla (de pulgadas) convertidos al sistema métrico. 8-Foot Up-and-Go: [percentil 25 (lento), percentil 75 (rápido)] en s.
+const ARMCURL = { F: [[13,19],[12,18],[12,17],[11,17],[10,16],[10,15],[8,13]], M: [[16,22],[15,21],[14,21],[13,19],[13,19],[11,17],[10,14]] };
+const CHAIRREACH = { F: [[-1.3,12.7],[-1.3,11.4],[-2.5,10.2],[-3.8,8.9],[-5.1,7.6],[-6.4,6.4],[-11.4,2.5]],
+                     M: [[-6.4,10.2],[-7.6,7.6],[-7.6,7.6],[-10.2,5.1],[-14,3.8],[-14,1.3],[-16.5,-1.3]] };
+const UPGO = { F: [[6.0,4.4],[6.4,4.8],[7.1,4.9],[7.4,5.2],[8.7,5.7],[9.6,6.2],[11.5,7.3]], M: [[5.6,3.8],[5.7,4.3],[6.0,4.2],[7.2,4.6],[7.6,5.2],[8.9,5.5],[10.0,6.2]] };
+const WALK6 = { F: [[498,604],[457,581],[439,562],[393,535],[352,494],[311,466],[251,402]], M: [[558,672],[512,640],[498,622],[430,585],[407,553],[347,521],[279,457]] };
+const sgn = v => (v > 0 ? '+' : '') + nf(v);
+const sftRef = (c, txt) => `Rango normal ${c.age < 60 ? '(referencia de 60-64 años; no hay normas para menores)' : `para ${c.age} años`}: ${txt}`;
 const SLS = age => age < 40 ? 43.5 : age < 50 ? 40.4 : age < 60 ? 36.9 : age < 70 ? 26.9 : age < 80 ? 15 : 6.2;   // equilibrio, media en s
 const TUG = age => age < 70 ? 8.1 : age < 80 ? 9.2 : 11.3;                                                     // TUG, media en s
 const WALL = { M: [100, 75, 50, 25], F: [60, 45, 35, 20] };                                                     // sentadilla en pared, s
@@ -220,7 +230,7 @@ export const TESTS = {
   step2min: {
     name: 'Marcha en el sitio 2 minutos', area: 'Resistencia cardiovascular', kind: 'reps', unit: 'pasos', timer: { mode: 'down', s: 120 },
     goal: 'Resistencia aeróbica sin necesidad de espacio para caminar.',
-    setup: 'Junto a una pared. Marca en la pared la altura media entre la rótula y la cresta de la cadera (con cinta adhesiva o un post-it).',
+    setup: 'Elige esta o la caminata de 6 min (no hacen falta las dos). Junto a una pared: marca la altura media entre la rótula y la cresta de la cadera (con cinta adhesiva o un post-it).',
     steps: [
       'A la señal, marchar en el sitio elevando cada rodilla hasta la marca durante 2 minutos.',
       'Cuenta solo las veces que la rodilla derecha llega a la marca.',
@@ -238,6 +248,89 @@ export const TESTS = {
     rate: (v, c) => { const r = ageRow(Math.max(60, c.age), STEP2[c.sex === 'M' ? 'M' : 'F']);
       return { level: byRange(v, r), ref: `Rango normal ${c.age < 60 ? '(referencia de 60-64 años)' : `para ${c.age} años`}: ${r[0]}-${r[1]} pasos · < 65 indica riesgo de perder autonomía` }; },
     tip: 'Caminar a paso ligero 20-30 min la mayoría de días y subir escaleras.',
+  },
+  arm_curl: {
+    name: 'Flexiones de codo en 30 s (Arm Curl)', area: 'Fuerza tren superior', kind: 'reps', timer: { mode: 'down', s: 30 },
+    goal: 'Fuerza del tren superior para tareas diarias (cargar la compra, levantar a un nieto).',
+    setup: 'Silla sin brazos y una mancuerna de 2,27 kg (5 lb) para mujeres o de 3,63 kg (8 lb) para hombres.',
+    steps: [
+      'Sentado hacia el lado del brazo dominante, espalda recta y pies apoyados.',
+      'Mancuerna en la mano, brazo estirado junto a la silla y palma hacia el cuerpo.',
+      'A la señal, flexionar el codo girando la palma hacia arriba y volver a estirar del todo, tantas veces como pueda en 30 s.',
+      'El codo queda pegado al cuerpo. Haz 1-2 repeticiones de práctica antes.',
+    ],
+    scoring: 'Repeticiones completas en 30 s. Si al final está a más de la mitad de la subida, cuenta esa repetición.',
+    stop: 'Dolor de codo, hombro o muñeca.',
+    errors: 'Recorrido incompleto; balancear el tronco; despegar el codo.',
+    cautions: [{ zones: ['codo', 'hombro', 'muñeca'], msg: 'Molestia de codo, hombro o muñeca: usa una carga menor y anótalo, o sáltala.' },
+      { pops: ['hipertension'], msg: 'Hipertensión: que respire durante todo el movimiento, sin bloquear el aire.' }],
+    rate: (v, c) => { const r = ageRow(Math.max(60, c.age), ARMCURL[c.sex === 'M' ? 'M' : 'F']);
+      return { level: byRange(v, r), ref: sftRef(c, `${r[0]}-${r[1]} reps · < 11 indica riesgo de perder autonomía`),
+        flag: c.age >= 60 && v < 11 ? 'Fuerza del tren superior en zona de riesgo: prioriza empuje y tracción con carga ligera.' : '' }; },
+    tip: 'Remo con banda, curl y press con mancuernas ligeras 2-3 días por semana.',
+  },
+  chair_reach: {
+    name: 'Alcance sentado en la silla (Chair Sit-and-Reach)', area: 'Flexibilidad', kind: 'reps', unit: 'cm', signed: true,
+    goal: 'Flexibilidad de isquiotibiales y zona lumbar, en una postura segura para personas mayores.',
+    setup: 'Silla sin brazos de unos 43 cm contra la pared y una regla o cinta métrica.',
+    steps: [
+      'Sentado en el borde de la silla: una pierna doblada con el pie apoyado y la otra estirada al frente, talón en el suelo y tobillo a 90°.',
+      'Manos una sobre otra con los dedos medios igualados. Inclínate desde la cadera, despacio y con la espalda recta, hacia la punta del pie.',
+      'Mantén 2 segundos. Haz 2 intentos con la pierna preferida y quédate con el mejor.',
+      'Mide desde la punta de los dedos medios hasta la punta del zapato: negativo si no llega y positivo si la pasa.',
+    ],
+    scoring: 'Centímetros: negativo si no llega a la punta del pie, positivo si la pasa.',
+    stop: 'Dolor lumbar o en la parte de atrás de la pierna.',
+    errors: 'Doblar la rodilla de la pierna estirada; rebotar; redondear la espalda.',
+    cautions: [{ pops: ['osteoporosis'], msg: 'Osteoporosis: no flexiones la columna; inclínate solo desde la cadera con la espalda recta, o sáltala.' },
+      { zones: ['lumbar', 'cadera'], pops: ['lumbalgia'], msg: 'Dolor lumbar o de cadera: sin rebotes y solo hasta donde no duela.' }],
+    rate: (v, c) => { const r = ageRow(Math.max(60, c.age), CHAIRREACH[c.sex === 'M' ? 'M' : 'F']);
+      return { level: v > r[1] ? 5 : v >= (r[0] + r[1]) / 2 ? 4 : v >= r[0] ? 3 : v >= r[0] - 5 ? 2 : 1, ref: sftRef(c, `${sgn(r[0])} a ${sgn(r[1])} cm`) }; },
+    tip: 'Estiramiento de isquios y movilidad de cadera a diario; bisagra de cadera con un palo.',
+  },
+  up_go_8ft: {
+    name: 'Levantarse, caminar 2,44 m y volver (8-Foot Up-and-Go)', area: 'Agilidad y equilibrio dinámico', kind: 'secs', timer: { mode: 'up' }, lowerBetter: true,
+    goal: 'Agilidad y equilibrio dinámico para moverse con seguridad (bajar del autobús, ir a abrir la puerta).',
+    setup: 'Silla sin brazos de unos 43 cm contra la pared y un cono a 2,44 m (8 pies) del borde delantero de la silla.',
+    steps: [
+      'Sentado, manos en los muslos y pies apoyados, uno algo adelantado.',
+      'A la señal, levantarse, caminar lo más rápido posible (sin correr), rodear el cono y volver a sentarse.',
+      'Cronometra desde «ya» hasta que se sienta. Haz 1 intento de práctica y 2 cronometrados; quédate con el mejor.',
+    ],
+    scoring: 'Segundos con una décima (menos es mejor).',
+    stop: 'Inestabilidad clara: camina a su lado.',
+    errors: 'Dejar que corra; parar el cronómetro antes de que se siente del todo.',
+    cautions: [{ ortho: true, msg: 'Hipotensión ortostática: que se levante de la silla despacio y espere unos segundos antes de caminar.' },
+      { pops: ['adulto_mayor', 'osteoporosis'], msg: 'Camina a su lado durante toda la prueba.' }],
+    rate: (v, c) => { const r = ageRow(Math.max(60, c.age), UPGO[c.sex === 'M' ? 'M' : 'F']);
+      return { level: v < r[1] ? 5 : v <= (r[0] + r[1]) / 2 ? 4 : v <= r[0] ? 3 : v <= 9 ? 2 : 1,
+        ref: sftRef(c, `${nf(r[1])}-${nf(r[0])} s · > 9 s indica riesgo de perder movilidad`),
+        flag: v > 9 ? 'Agilidad en zona de riesgo de caídas: prioriza equilibrio, fuerza de piernas y caminar con cambios de dirección.' : '' }; },
+    tip: 'Levantarse de la silla, caminar con giros y trabajo de equilibrio a diario.',
+  },
+  walk6: {
+    name: 'Caminata de 6 minutos', area: 'Resistencia cardiovascular', kind: 'reps', unit: 'm', timer: { mode: 'down', s: 360 },
+    goal: 'Resistencia aeróbica para caminar, hacer recados o viajar.',
+    setup: 'Elige esta o la marcha de 2 min (no hacen falta las dos). Recorrido rectangular de 45,7 m (p. ej. 18,3 × 4,6 m) con marcas cada 4,6 m y sillas fuera por si necesita descansar.',
+    steps: [
+      'Hazla la última de la batería.',
+      'A la señal, caminar lo más rápido posible (sin correr) alrededor del recorrido durante 6 minutos. Puede parar a descansar en una silla; el cronómetro sigue.',
+      'Cuenta las vueltas y avisa cuando falten 3 y 2 minutos.',
+      'Al terminar, que se quede en la marca más cercana y siga moviéndose despacio. Metros = vueltas × 45,7 + lo de la última vuelta.',
+    ],
+    scoring: 'Metros recorridos en 6 minutos.',
+    stop: 'Mareo, dolor en el pecho, falta de aire desproporcionada o dolor en las piernas.',
+    errors: 'Dejar que corra; no avisar del tiempo; contar mal las vueltas.',
+    cautions: [
+      { pops: ['hipertension'], msg: 'Hipertensión: mide la presión antes; no la hagas si supera 160/100.' },
+      { pops: ['cardiopatia', 'asma', 'epoc'], msg: 'Cardiopatía, asma o EPOC: ritmo cómodo; detén ante dolor en el pecho, silbidos o falta de aire desproporcionada.' },
+      { zones: ['rodilla', 'cadera', 'tobillo'], pops: ['artrosis'], msg: 'Artrosis o molestia de rodilla, cadera o tobillo: a su ritmo, con descansos si los necesita.' },
+    ],
+    rate: (v, c) => { const r = ageRow(Math.max(60, c.age), WALK6[c.sex === 'M' ? 'M' : 'F']);
+      return { level: v > r[1] ? 5 : v >= (r[0] + r[1]) / 2 ? 4 : v >= r[0] ? 3 : v >= r[0] - 30 ? 2 : 1,
+        ref: sftRef(c, `${r[0]}-${r[1]} m · < 320 m indica riesgo de perder autonomía`),
+        flag: c.age >= 60 && v < 320 ? 'Resistencia en zona de riesgo: caminatas cortas y frecuentes que crezcan cada semana.' : '' }; },
+    tip: 'Caminar a paso ligero 20-30 min la mayoría de días, sumando minutos poco a poco.',
   },
   ruffier: {
     name: 'Prueba de Ruffier (30 sentadillas)', area: 'Resistencia cardiovascular', kind: 'ruffier', timer: { mode: 'down', s: 45 },
@@ -405,15 +498,17 @@ export const TESTS = {
 // Orden para que la fatiga no dé falsos positivos (módulo de valoración IPT): primero movimiento, equilibrio y
 // movilidad (sin fatiga), después fuerza y resistencia muscular y al final lo cardiorrespiratorio.
 export const TEST_STAGE = {
-  overhead_squat: 1, bird_dog: 1, single_leg: 1, tug: 1, toe_touch: 1, back_scratch: 1, knee_wall: 1,
-  sit_rise: 2, pistol_chair: 2, chair30: 2, pushups: 2, plank: 2, wall_sit: 2,
-  step2min: 3, ruffier: 3, cindy_mod: 3, fran_mod: 3,
+  overhead_squat: 1, bird_dog: 1, single_leg: 1, tug: 1, up_go_8ft: 1, toe_touch: 1, chair_reach: 1, back_scratch: 1, knee_wall: 1,
+  sit_rise: 2, pistol_chair: 2, chair30: 2, arm_curl: 2, pushups: 2, plank: 2, wall_sit: 2,
+  step2min: 3, walk6: 3, ruffier: 3, cindy_mod: 3, fran_mod: 3,
 };
 export const STAGE_LABEL = { 1: 'Movimiento y movilidad', 2: 'Fuerza y resistencia', 3: 'Cardiorrespiratorio' };
 export const orderTests = ids => ids.map((id, i) => [id, i]).sort((a, b) => (TEST_STAGE[a[0]] || 2) - (TEST_STAGE[b[0]] || 2) || a[1] - b[1]).map(([id]) => id);
 const RAW_BATTERIES = {
   salud:       { label: 'Salud general', sub: 'Adultos', tests: ['sit_rise', 'pushups', 'plank', 'bird_dog', 'wall_sit', 'single_leg', 'overhead_squat', 'toe_touch', 'back_scratch', 'knee_wall', 'ruffier'] },
-  mayor:       { label: 'Adulto mayor', sub: 'Autonomía y caídas', tests: ['sit_rise', 'chair30', 'tug', 'single_leg', 'step2min', 'back_scratch', 'toe_touch'] },
+  // Senior Fitness Test completo (Rikli y Jones) + equilibrio a una pierna y levantarse del suelo. Marcha de 2 min o
+  // caminata de 6 min: una de las dos (la otra se marca como «No se hizo»).
+  mayor:       { label: 'Adulto mayor', sub: 'Senior Fitness Test y caídas', tests: ['chair30', 'arm_curl', 'step2min', 'chair_reach', 'back_scratch', 'up_go_8ft', 'single_leg', 'sit_rise', 'walk6'] },
   rendimiento: { label: 'Fuerza y rendimiento', sub: 'Clientes entrenados', tests: ['sit_rise', 'pushups', 'pistol_chair', 'wall_sit', 'plank', 'bird_dog', 'overhead_squat', 'knee_wall', 'single_leg', 'ruffier'] },
   mixto:       { label: 'Funcional / CrossFit', sub: 'Estabilidad y WOD de referencia', tests: ['bird_dog', 'overhead_squat', 'back_scratch', 'knee_wall', 'pushups', 'plank', 'single_leg', 'cindy_mod', 'fran_mod'] },
 };
@@ -474,7 +569,7 @@ export function display(id, d){
   }
   if(t.kind === 'sitrise') return `${nf(v)} / 10`;
   if(t.kind === 'ruffier') return `Índice ${nf(v)}`;
-  const base = t.benchmark && t.kind === 'secs' && v >= 60 ? `${Math.floor(v / 60)}:${String(Math.round(v % 60)).padStart(2, '0')} min` : `${nf(v)} ${t.unit || (t.kind === 'secs' ? 's' : 'reps')}`;
+  const base = t.benchmark && t.kind === 'secs' && v >= 60 ? `${Math.floor(v / 60)}:${String(Math.round(v % 60)).padStart(2, '0')} min` : `${t.signed ? sgn(v) : nf(v)} ${t.unit || (t.kind === 'secs' ? 's' : 'reps')}`;
   const va = t.benchmark && t.variants && d.variant ? (t.variants.find(o => o[0] === d.variant) || [])[1] : '';
   return va ? `${base} · ${va.toLowerCase()}` : base;
 }

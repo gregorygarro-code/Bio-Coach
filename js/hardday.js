@@ -4,7 +4,7 @@
 // implementación) se escriben de antemano a partir de sus barreras: «si tengo cierre en el trabajo, entonces hago la
 // versión corta en casa». Se guardan en clients_dossier/{id}.ifThen = [{ if, then, by: 'cliente'|'coach', at }]
 // (lo pueden escribir el cliente y el coach: sin cambios en las reglas).
-import { estimateMin } from './prescribed.js?v=104';
+import { estimateMin } from './prescribed.js?v=105';
 
 export const SHORT_NOTE = 'Versión corta para un día difícil: calentamiento, lo esencial con 2 series y estiramientos. Cuenta como sesión hecha: nunca falles dos veces.';
 export const MAX_PLANS = 3;

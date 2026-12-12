@@ -11,9 +11,10 @@ Guía corta para arrancar esta semana sin sorpresas. Marca cada punto.
       «Grego Personal Coach». Es el correo de «¿Olvidaste tu contraseña?».
 - [ ] **Dominio autorizado:** Authentication → Settings → Authorized domains incluye `bio-coach.vercel.app`
       (y tu dominio propio si lo conectas).
-- [ ] **Contacto de la portada:** en `js/config.js`, rellena `contact.whatsapp` (número con prefijo de país) o
-      `contact.email`. Así el botón «Quiero empezar» abre WhatsApp o el correo con un mensaje listo; si lo dejas
-      vacío, lleva a la sección final con la indicación de escribirte por el medio habitual.
+- [x] **Contacto de la portada:** `js/config.js · contact.whatsapp` ya tiene tu WhatsApp; «Quiero empezar» abre el
+      chat con un mensaje listo. Para cambiarlo (o usar correo: `contact.email`), edita ese archivo.
+- [x] **Agenda de consultas:** `js/config.js · booking` tiene tu enlace de Google Calendar; el cliente lo ve en
+      Perfil → Mi cuenta → «Agendar una consulta».
 - [ ] Abre la app y el panel **una vez en tu móvil** después del despliegue (recarga dos veces):
       así se actualiza la versión guardada y desaparece el enlace roto anterior.
 

@@ -86,3 +86,27 @@ test('7 · presión sentado y de pie: hipotensión ortostática', () => {
   assert.ok(cautionsFor('sit_rise', { ortho: true }).some(c => /ortostática/.test(c.msg)));
   assert.ok(!cautionsFor('sit_rise', { ortho: false }).some(c => /ortostática/.test(c.msg)));
 });
+
+test('8 · Senior Fitness Test completo: batería, baremos por edad y sexo, y efecto en el plan', async () => {
+  const { rateTest, display } = await import('../js/assess.js');
+  const sft = ['chair30', 'arm_curl', 'step2min', 'chair_reach', 'back_scratch', 'up_go_8ft', 'walk6'];
+  assert.ok(sft.every(id => BATTERIES.mayor.tests.includes(id)), BATTERIES.mayor.tests.join(' '));
+  assert.equal(BATTERIES.mayor.tests[BATTERIES.mayor.tests.length - 1], 'walk6', 'la caminata de 6 min, al final');
+  const F72 = { age: 72, sex: 'F' }, M66 = { age: 66, sex: 'M' };
+  assert.equal(rateTest('arm_curl', { v: 18 }, F72).level, 5);
+  assert.equal(rateTest('arm_curl', { v: 10 }, F72).flag !== '', true, '< 11: zona de riesgo');
+  assert.equal(rateTest('arm_curl', { v: 15 }, M66).level, 3);
+  assert.equal(rateTest('chair_reach', { v: 11 }, F72).level, 5);
+  assert.equal(rateTest('chair_reach', { v: -9 }, F72).level, 1);
+  assert.equal(display('chair_reach', { v: 4.5 }), '+4,5 cm');
+  assert.equal(rateTest('up_go_8ft', { v: 4.5 }, F72).level, 5);
+  assert.equal(rateTest('up_go_8ft', { v: 9.6 }, F72).level, 1);
+  assert.match(rateTest('up_go_8ft', { v: 9.6 }, F72).flag, /riesgo de caídas/);
+  assert.equal(rateTest('walk6', { v: 650 }, M66).level, 5);
+  assert.match(rateTest('walk6', { v: 300 }, F72).flag, /zona de riesgo/);
+  const evals = [{ date: '2026-12-01', parq: [false], computed: { parqClear: true },
+    tests: { data: { arm_curl: { v: 8 }, chair_reach: { v: -10 }, up_go_8ft: { v: 10 }, walk6: { v: 280 } } } }];
+  const E = cascade({ cp: { objective: 'salud', age: 72, sex: 'F', populations: ['adulto_mayor'] }, evals, date: DATE }).program.engine;
+  assert.equal(E.tierAdj.hpush, -1); assert.equal(E.tierAdj.hpull, -1);
+  assert.ok(E.str.includes('hamstring') && E.mob.includes('leg_swings') && E.balance && E.cardioPlus);
+});

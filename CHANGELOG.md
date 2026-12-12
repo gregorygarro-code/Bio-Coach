@@ -1,5 +1,22 @@
 # Registro de cambios — FitCoach Casa
 
+## Senior Fitness Test completo, consulta agendable y WhatsApp de contacto (v105)
+- **Senior Fitness Test (Rikli y Jones) completo** en la batería «Adulto mayor». Cada prueba trae su protocolo,
+  precauciones y rango normal por edad (60-94) y sexo, convertido al sistema métrico.
+  - **Flexiones de codo en 30 s (Arm Curl):** con 2,27 kg (mujeres) o 3,63 kg (hombres). Menos de 11 = zona de riesgo.
+  - **Alcance sentado en la silla (Chair Sit-and-Reach):** centímetros con signo; con osteoporosis, sin flexionar la
+    columna.
+  - **8-Foot Up-and-Go (2,44 m):** sustituye al TUG de 3 m en esta batería. Más de 9 s = riesgo de perder movilidad.
+  - **Caminata de 6 minutos** (recorrido de 45,7 m): alternativa a la marcha de 2 min, siempre al final. Menos de
+    320 m = zona de riesgo.
+  - Batería: silla 30 s, flexiones de codo, marcha 2 min o caminata 6 min, alcance en silla, alcance detrás de la
+    espalda, 8-Foot Up-and-Go, equilibrio a una pierna y levantarse del suelo (ordenada: movilidad → fuerza → cardio).
+  - **Efecto en el plan:** brazos bajos bajan el escalón de empuje y tracción; flexibilidad baja añade movilidad de
+    piernas y estiramiento de isquios; agilidad baja da más trabajo de equilibrio; resistencia baja suma cardio.
+- **Agendar una consulta:** en Perfil → Mi cuenta, el cliente abre la agenda del coach (Google Calendar, citas). Se
+  configura en `js/config.js · booking`.
+- **WhatsApp del coach** configurado: «Quiero empezar» en la portada abre el chat con un mensaje listo.
+
 ## Portada e información general: de app de ejercicios a coaching integral (v104)
 La portada contaba sobre todo la app de guía con cámara. Ahora presenta el servicio completo, con cifras reales del
 producto y sin testimonios ni datos inventados.
