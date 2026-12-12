@@ -11,10 +11,10 @@
 //    (deporte, ajustes de la valoración, recuperación y adherencia): cada tipo de bloque tiene sus fases por
 //    semana, su dosis (dosis por bloque en exercises.js) y su bloque funcional; los días alternan pesado (A) y
 //    dinámico (B). La semana de descarga lleva las pruebas para medir el bloque.
-import { buildGuidedPlan, capsFromDetail, OBJECTIVES, GROUPS, ladderPick, tierFor, getExercise, stepDose, loadFor, HEAVY_BLOCKS, METHODS, variantKey } from './exercises.js?v=96';
-import { blockPhases, BLOCKS } from './cascade.js?v=96';
-import { sportProfile } from './sports.js?v=96';
-import { volumeTargets, balanceTemplates, templateSeconds, primaryOf, musclesOf, fitTargetsToTime, volumeOf, coverable, MUSCLES, MUSCLE_GROUP, sessionCap, sessionTargets } from './volume.js?v=96';
+import { buildGuidedPlan, capsFromDetail, OBJECTIVES, GROUPS, ladderPick, tierFor, getExercise, stepDose, loadFor, HEAVY_BLOCKS, METHODS, variantKey } from './exercises.js?v=97';
+import { blockPhases, BLOCKS } from './cascade.js?v=97';
+import { sportProfile } from './sports.js?v=97';
+import { volumeTargets, balanceTemplates, templateSeconds, primaryOf, musclesOf, fitTargetsToTime, volumeOf, coverable, MUSCLES, MUSCLE_GROUP, sessionCap, sessionTargets } from './volume.js?v=97';
 
 export const WEEKDAY = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 export const SPLITS = {
@@ -98,7 +98,7 @@ export function applyPhase(steps, phase, progIndex = 0){
       if(st.phase !== 'main') return st;
       mainIdx++;
       if(phase === 'base'){ st.sets = Math.max(2, (st.sets || 3) - 1); st.rir = shiftRir(st.rir, 1); }
-      else if(phase === 'progreso' && progIndex >= 1 && mainIdx < 2 && (getExercise(st.id) || {}).compound){ st.sets = Math.min(5, (st.sets || 3) + 1); }   // la serie extra, solo a multiarticulares
+      else if(phase === 'progreso' && progIndex >= 1 && mainIdx < 2 && (getExercise(st.id) || {}).compound && (st.sets || 3) < 5){ st.sets = (st.sets || 3) + 1; st.plus = 1; }   // la serie extra, solo a multiarticulares
       else if(phase === 'descarga'){ st.sets = Math.max(1, Math.ceil((st.sets || 3) / 2)); st.rir = shiftRir(st.rir, 2); }
       else if(phase === 'afinar'){ st.sets = Math.max(2, Math.ceil((st.sets || 3) / 2)); }        // misma intensidad, mitad de volumen (Bosquet 2007)
       return st;
@@ -147,7 +147,7 @@ export function stepsForWeek(t, week, phase){
   if(!pk) return t.steps;
   const equip = new Set(pk.caps), exclude = new Set(pk.exclude), tier0 = tierFor(pk.level, week, phase), adj = pk.tierAdj || {};
   const used = new Set(t.steps.filter(s => !s.pat).map(s => s.id));
-  const keys = new Set(t.steps.filter(s => !s.pat && s.phase === 'main').map(s => variantKey(s.id)));   // sin repetir variante
+  const keys = new Set(t.steps.filter(s => !s.pat && (s.phase === 'main' || s.phase === 'cond')).map(s => variantKey(s.id)));   // sin repetir variante (ni la del bloque funcional)
   let k = 0;
   return t.steps.map(s => {
     if(!s.pat || s.phase !== 'main') return s;
@@ -205,7 +205,24 @@ export function sessionsFrom(p){
       });
     });
   });
+  if(p.volume && p.volume.targets) [...new Set(out.map(s => s.week))].forEach(w => capWeek(out.filter(s => s.week === w), p.volume.targets));
+  out.forEach(s => s.steps.forEach(st => { delete st.plus; }));
   return out;
+}
+// Semana de sobrecarga: la serie extra de los básicos solo se queda si el músculo no pasa de su máximo semanal
+// (sube hacia el máximo, no por encima: el pico del mesociclo sin pasarse de lo recuperable)
+export function capWeek(ss, T){
+  const skip = new Set();
+  for(let guard = 0; guard < 60; guard++){
+    const v = volumeOf(ss);
+    const m = MUSCLES.filter(x => !skip.has(x) && T.muscles[x] && v[x].sets > T.muscles[x].max)
+      .sort((a, b) => (v[b].sets - T.muscles[b].max) - (v[a].sets - T.muscles[a].max))[0];
+    if(!m) return;
+    const c = ss.flatMap(s => s.steps.filter(st => st.plus).map(st => ({ st, w: (musclesOf(st.id).find(x => x.m === m) || { w: 0 }).w })))
+      .filter(x => x.w > 0).sort((a, b) => b.w - a.w)[0];
+    if(!c){ skip.add(m); continue; }
+    c.st.sets--; delete c.st.plus;
+  }
 }
 
 // Propuesta completa (sin guardar) a partir del programa del cliente

@@ -17,8 +17,8 @@
 //  · Músculo: bíceps y tríceps ×0,8 y gemelos ×0,6 (reciben trabajo indirecto o son pequeños); isquiosurales ×0,9;
 //      los músculos de los dos patrones prioritarios del deporte principal ×1,2
 // Por sesión: más de ~10 series de un músculo rinden menos (Pelland 2024): mejor repartirlas en 2 días.
-import { EXERCISES, getExercise, mainSeconds, workOf, blockSizeOf, stepDose, tierOf, LEVEL_TIER, variantKey, patternOf, usableWith } from './exercises.js?v=96';
-import { sportProfile } from './sports.js?v=96';
+import { EXERCISES, getExercise, mainSeconds, workOf, blockSizeOf, stepDose, tierOf, LEVEL_TIER, variantKey, patternOf, usableWith } from './exercises.js?v=97';
+import { sportProfile } from './sports.js?v=97';
 
 export const MUSCLES = ['Pectoral', 'Espalda', 'Deltoides', 'Bíceps', 'Tríceps', 'Cuádriceps', 'Isquiosurales', 'Glúteo', 'Gemelos'];
 export const MUSCLE_GROUP = { Pectoral:'upper', Espalda:'upper', Deltoides:'upper', 'Bíceps':'upper', 'Tríceps':'upper',

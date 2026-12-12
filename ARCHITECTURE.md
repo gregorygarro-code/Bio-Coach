@@ -68,7 +68,8 @@ Módulos (`js/`), agrupados por responsabilidad. Los marcados *puro* no tocan el
 
 ```
 users/{uid}                         rol ('client' | 'coach' | 'admin'), nombre, email
-clients_dossier/{uid}               expediente: intake (cuestionario), coachProfile (programa del coach)
+clients_dossier/{uid}               expediente: intake (cuestionario), coachProfile (programa del coach),
+                                    intakeReviewed / intakeClientSeen (última versión que vio cada parte: avisos de cambios)
   ├─ assigned_plans/{id}            sesiones publicadas por el coach (el cliente solo lee)
   ├─ proposals/{id}                 borradores de mesociclo (solo el coach)
   ├─ habits/{yyyy-mm-dd}            hábitos diarios (cliente y coach)
@@ -140,7 +141,7 @@ la consola. Se publican con `firebase deploy --only firestore:rules` (cuenta del
 Cada `import`/`<script>` lleva `?v=NN` y `sw.js` tiene `const V = 'vNN'`. **Al publicar cambios, sube el número
 en todos los archivos a la vez** (si no, los clientes con la PWA instalada seguirán con la versión anterior):
 ```bash
-grep -rl "?v=96" --include=*.html --include=*.js . | xargs sed -i 's/?v=96/?v=97/g'; sed -i "s/const V = 'v96'/const V = 'v97'/" sw.js
+grep -rl "?v=97" --include=*.html --include=*.js . | xargs sed -i 's/?v=97/?v=98/g'; sed -i "s/const V = 'v97'/const V = 'v98'/" sw.js
 ```
 `data/exercises.json` es una exportación del catálogo (la lee `generator.js`); regenérala si cambias ejercicios o su equipo.
 

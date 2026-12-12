@@ -1,8 +1,8 @@
 // Cuestionario de conocimiento del cliente (anamnesis ampliada).
 // Un único esquema alimenta el asistente del cliente (onboarding.html) y el editor del coach
 // (panel). Las respuestas se guardan en clients_dossier/{uid}.intake = { seccion: { campo: valor } }.
-import { EQUIPMENT_DETAIL } from './exercises.js?v=96';
-import { SPORTS, SPORT_ORDER, guessSport } from './sports.js?v=96';
+import { EQUIPMENT_DETAIL } from './exercises.js?v=97';
+import { SPORTS, SPORT_ORDER, guessSport } from './sports.js?v=97';
 
 const o = (...pairs) => pairs.map(p => Array.isArray(p) ? p : [p, p]);
 const WEEKDAYS = o(['1','Lun'],['2','Mar'],['3','Mié'],['4','Jue'],['5','Vie'],['6','Sáb'],['0','Dom']);
@@ -367,6 +367,26 @@ function valueText(f, v, data){
 }
 const fieldOf = (s, k) => sectionById(s).fields.find(f => f.k === k);
 export function textOf(intake, s, k){ return valueText(fieldOf(s, k), intake?.[s]?.[k], intake?.[s] || {}); }
+
+// Cambios entre dos versiones del cuestionario (lo que ya revisó la otra parte → lo actual): [{ sec, label, before, after, prog }]
+// prog: el cambio afecta a la programación (objetivo, agenda, equipo, salud, deporte o nivel)
+const PROG_SECS = new Set(['objetivos', 'agenda', 'salud', 'experiencia']);
+export function intakeChanges(before = {}, after = {}){
+  const out = [];
+  for(const sec of INTAKE) for(const f of sec.fields){
+    if(!visible(f, after) && !visible(f, before)) continue;
+    // Mismas respuestas en otro orden o «no marcado» frente a vacío no son cambios
+    const norm = (v) => f.t === 'multi' && Array.isArray(v) ? [...v].sort((x, y) => f.opts.findIndex(o => String(o[0]) === String(x)) - f.opts.findIndex(o => String(o[0]) === String(y)))
+      : f.t === 'check' ? (v ? true : undefined) : v;
+    const a = valueText(f, norm(before?.[sec.id]?.[f.k]), before?.[sec.id] || {}), b = valueText(f, norm(after?.[sec.id]?.[f.k]), after?.[sec.id] || {});
+    if(a !== b) out.push({ sec: sec.title, label: f.label, before: a || '—', after: b || '—', prog: PROG_SECS.has(sec.id) && !f.sensitive || ['personal'].includes(sec.id) && ['age', 'sex', 'weightKg'].includes(f.k) });
+  }
+  return out;
+}
+export function changesHTML(list){
+  return `<ul class="iq-chg">${list.map(c => `<li><span class="muted small">${esc(c.sec)}${c.prog ? ' · <b>afecta al programa</b>' : ''}</span><b>${esc(c.label)}</b>
+    <span><s>${esc(c.before)}</s> → ${esc(c.after)}</span></li>`).join('')}</ul>`;
+}
 
 // Respuestas completas por sección (solo lo respondido)
 export function answersHTML(intake = {}){

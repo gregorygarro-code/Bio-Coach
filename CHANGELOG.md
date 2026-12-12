@@ -1,5 +1,33 @@
 # Registro de cambios — FitCoach Casa
 
+## Pantallas, cuestionario compartido, semana de sobrecarga y WOD sin repeticiones (v97)
+- **Responsive** (auditado de 320 a 1440 px y con letra grande):
+  - Editor de sesiones del coach en el móvil: el nombre del ejercicio ocupa la fila entera; series, reps y descanso
+    van debajo, cada uno con su etiqueta. Antes el nombre quedaba en una columna de ~70 px.
+  - App del cliente: se corrigieron los desbordes horizontales en Inicio (tarjetas), Calendario (en el móvil la
+    etiqueta de la sesión pasa a ser un punto de color), Hábitos (las escalas 1-5 bajan de línea si no caben) y las
+    filas de ejercicios.
+  - Panel: equipo con peso y pruebas de valoración sin desbordes.
+- **Ficha del ejercicio:** el botón de cerrar queda fijo arriba a la derecha, por encima del vídeo, aunque se
+  desplace el contenido. También se cierra con Esc.
+- **Secciones plegables:**
+  - En la sesión del cliente, cada sección (calentamiento, bloques, funcional, abdomen, cardio, flexibilidad) se
+    pliega tocando su cabecera; plegada indica cuántos ejercicios tiene.
+  - En el editor del coach, las secciones de cada sesión también se pliegan.
+- **Cuestionario compartido coach ↔ cliente:**
+  - Si el cliente cambia su cuestionario ya completo, el coach ve en su ficha qué cambió (antes → después), con la
+    marca «cuestionario» en la lista y el aviso de si afecta al programa. Lo cierra con «Marcar como revisado».
+  - Si el coach edita el cuestionario, el cliente ve en su app qué cambió y lo confirma con «Entendido».
+  - Las respuestas múltiples en otro orden no cuentan como cambio.
+- **Semana de sobrecarga (S3):** la serie extra de los dos primeros básicos solo se mantiene si ningún músculo pasa
+  de su máximo semanal. En 300 casos, los músculos por encima del máximo bajaron de 643 a 67; los que quedan ya
+  venían altos desde la semana de referencia.
+- **Panel de volumen:** en la semana base, la descarga y la puesta a punto, lo que queda por debajo del rango se
+  muestra como «Reducido a propósito», no como «Bajo».
+- **WOD sin repetir la fuerza:** el bloque funcional ya no repite otra versión del ejercicio de fuerza del día
+  (p. ej., peso muerto rumano con landmine en la fuerza y peso muerto rumano en el AMRAP). La variante semanal
+  tampoco repite el del bloque funcional. En un WOD de 3, el tercero es de cuerpo completo antes que otra sentadilla.
+
 ## Equipo combinado: revisión de los 230 ejercicios (v96)
 El catálogo no podía decir «necesita mancuernas **y** banco»: bastaba con una de las dos cosas. Además, varios
 equipos daban capacidades que no tienen. En la muestra de 500 casos aleatorios de v95 había **3.872** ejercicios

@@ -1,23 +1,23 @@
 // Panel del coach · un solo coach (rol 'coach' o 'admin', asignado en la consola de Firebase).
 // Expediente del cliente, programa (lo que usa la app del cliente), planes asignados,
 // valoración del estado físico y guía de nutrición.
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=96';
-import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL, usableWith } from './exercises.js?v=96';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=97';
+import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL, usableWith } from './exercises.js?v=97';
 import { EQUIPMENT_DETAIL, capsFromDetail, buildGuidedPlan, OBJECTIVES, DEFAULT_OBJECTIVE, POPULATIONS,
-         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL, EXERCISES, stepDose, METHODS } from './exercises.js?v=96';
-import * as V from './volume.js?v=96';
-import { injuriesToExclude } from './generator.js?v=96';
-import * as C from './coach_calc.js?v=96';
-import * as IQ from './intake.js?v=96';
-import * as PP from './proposal.js?v=96';
-import * as HB from './habits.js?v=96';
-import * as MN from './menu.js?v=96';
-import * as NV from './nutri_view.js?v=96';
-import * as A from './assess.js?v=96';
-import { mountJumpLab } from './jumplab_ui.js?v=96';
-import { buildFicha, fichaHTML } from './ficha.js?v=96';
-import * as CS from './cascade.js?v=96';
-import { SPORTS, FAMILIES, SPORT_ORDER } from './sports.js?v=96';
+         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL, EXERCISES, stepDose, METHODS } from './exercises.js?v=97';
+import * as V from './volume.js?v=97';
+import { injuriesToExclude } from './generator.js?v=97';
+import * as C from './coach_calc.js?v=97';
+import * as IQ from './intake.js?v=97';
+import * as PP from './proposal.js?v=97';
+import * as HB from './habits.js?v=97';
+import * as MN from './menu.js?v=97';
+import * as NV from './nutri_view.js?v=97';
+import * as A from './assess.js?v=97';
+import { mountJumpLab } from './jumplab_ui.js?v=97';
+import { buildFicha, fichaHTML } from './ficha.js?v=97';
+import * as CS from './cascade.js?v=97';
+import { SPORTS, FAMILIES, SPORT_ORDER } from './sports.js?v=97';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -214,8 +214,29 @@ function renderDossier(){
   const st = d.intakeStatus === 'completo' ? 'Completo' : pct ? `En progreso · ${pct} %` : 'Sin responder';
   $('#td-iq-status').textContent = st + (d.privacyAcceptedAt ? ` · privacidad aceptada ${new Date(d.privacyAcceptedAt).toLocaleDateString('es')}` : '');
   if(!pct){ box.innerHTML = '<p class="muted">El cliente aún no ha respondido su cuestionario. Puede hacerlo desde su app, o puedes rellenarlo tú en la entrevista con «Editar cuestionario».</p>'; return; }
-  box.innerHTML = `<h3 style="margin-top:6px">Claves para programar</h3>${IQ.keysHTML(cur.intake)}
+  // Cambios del cliente desde la última revisión del coach
+  const chg = d.intakeReviewed ? IQ.intakeChanges(d.intakeReviewed, cur.intake) : [];
+  const chgBox = chg.length ? `<div class="td-iqchg" id="td-iqchg"><p><b>El cliente actualizó su cuestionario</b>${d.intakeClientChangedAt ? ` el ${new Date(d.intakeClientChangedAt).toLocaleDateString('es')}` : ''} · ${chg.length} ${chg.length === 1 ? 'cambio' : 'cambios'}</p>
+    ${IQ.changesHTML(chg)}
+    ${chg.some(c => c.prog) ? '<p class="td-hint">Hay cambios que afectan al programa: revisa la pestaña Programa y genera una propuesta nueva si hace falta.</p>' : ''}
+    <button type="button" class="btn ghost" id="td-iqchg-ok">Marcar como revisado</button></div>` : '';
+  box.innerHTML = `${chgBox}<h3 style="margin-top:6px">Claves para programar</h3>${IQ.keysHTML(cur.intake)}
     <h3 style="margin-top:18px">Respuestas completas</h3>${IQ.answersHTML(cur.intake)}`;
+  markIntakeBadge(cur.id, chg.length > 0);
+  const ok = $('#td-iqchg-ok');
+  if(ok) ok.onclick = async () => {
+    ok.disabled = true;
+    const data = { intakeReviewed: cur.intake, intakeReviewedAt: Date.now() };
+    try{ await M.setDoc(M.doc(M.db, 'clients_dossier', cur.id), data, { mergeFields: Object.keys(data) }); cur.dossier = { ...d, ...data }; renderDossier(); markIntakeBadge(cur.id, false); }
+    catch(err){ ok.disabled = false; ok.insertAdjacentHTML('afterend', `<span class="muted small"> ${esc(err.message)}</span>`); }
+  };
+}
+// Marca «cuestionario» en la lista lateral cuando el cliente cambió respuestas que el coach no ha revisado
+function markIntakeBadge(id, on){
+  const b = document.querySelector(`.td-client[data-id="${CSS.escape(id)}"] b`); if(!b) return;
+  const el = b.querySelector('.td-badge.iq');
+  if(on && !el) b.insertAdjacentHTML('beforeend', '<span class="td-badge iq">cuestionario</span>');
+  if(!on && el) el.remove();
 }
 
 // ---------- Editor del cuestionario (el coach lo rellena o corrige) ----------
@@ -237,7 +258,11 @@ $('#iq-close').onclick = iqClose; $('#iq-cancel').onclick = iqClose;
 $('#iq-save').onclick = async () => {
   const intake = readIntakeEditor();
   const status = intake.cierre?.consent ? 'completo' : ((cur.dossier || {}).intakeStatus || 'en_progreso');
-  const data = { uid: cur.id, intake, intakeStatus: status, intakeUpdatedAt: Date.now(), intakeEditedByCoachAt: Date.now(), ...IQ.legacyMirror(intake) };
+  // El coach ya vio lo que guarda (revisado); para el cliente, la versión anterior queda como «lo que ya vio» y su app
+  // le muestra qué cambió el coach
+  const prevD = cur.dossier || {};
+  const data = { uid: cur.id, intake, intakeStatus: status, intakeUpdatedAt: Date.now(), intakeEditedByCoachAt: Date.now(), intakeReviewed: intake, intakeReviewedAt: Date.now(), ...IQ.legacyMirror(intake) };
+  if(!prevD.intakeClientSeen && prevD.intakeStatus === 'completo') data.intakeClientSeen = cur.intake;
   $('#iq-msg').textContent = 'Guardando…';
   try{
     await M.setDoc(M.doc(M.db, 'clients_dossier', cur.id), data, { mergeFields: Object.keys(data) });
@@ -427,9 +452,9 @@ function renderDraft(){
     const hold = s.mode === 'hold';
     html += `<div class="td-step" data-i="${i}">
       <span class="nm">${s.emoji || ''} ${esc(s.name)}<small>${esc(stepMeta(s))}</small></span>
-      <input type="number" min="1" max="10" data-k="sets" value="${s.sets || 1}" aria-label="Series" />
-      <input type="text" data-k="${hold ? 'secs' : 'reps'}" value="${esc(hold ? s.secs : (s.repsLabel || s.reps))}" aria-label="${hold ? 'Segundos' : 'Repeticiones'}" />
-      <input type="number" min="0" max="600" step="5" data-k="rest" value="${s.rest ?? ''}" placeholder="—" aria-label="Descanso" />
+      <label class="f"><span>Series</span><input type="number" min="1" max="10" data-k="sets" value="${s.sets || 1}" aria-label="Series" /></label>
+      <label class="f"><span>${hold ? 'Seg.' : 'Reps'}</span><input type="text" data-k="${hold ? 'secs' : 'reps'}" value="${esc(hold ? s.secs : (s.repsLabel || s.reps))}" aria-label="${hold ? 'Segundos' : 'Repeticiones'}" /></label>
+      <label class="f"><span>Desc. (s)</span><input type="number" min="0" max="600" step="5" data-k="rest" value="${s.rest ?? ''}" placeholder="—" aria-label="Descanso" /></label>
       <button class="x" title="Quitar" data-del="${i}">✕</button></div>`;
   });
   box.innerHTML = html;
@@ -442,6 +467,15 @@ function renderDraft(){
   box.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { draft.steps.splice(+b.dataset.del, 1); renderDraft(); });
   show('#pl-send-box');
 }
+// Secciones del editor (calentamiento, fuerza, core…) plegables: tocar la cabecera oculta sus ejercicios
+document.addEventListener('click', e => {
+  const h = e.target.closest('.td-phase'); if(!h) return;
+  const shut = h.classList.toggle('shut');
+  let n = 0;
+  for(let el = h.nextElementSibling; el && !el.classList.contains('td-phase'); el = el.nextElementSibling) if(el.classList.contains('td-step')){ el.hidden = shut; n++; }
+  let tag = h.querySelector('.n'); if(!tag){ tag = document.createElement('span'); tag.className = 'n'; h.appendChild(tag); }
+  tag.textContent = shut ? `${n} ${n === 1 ? 'ejercicio' : 'ejercicios'}` : '';
+});
 // Paso → JSON prescrito (lo que lee prescribed.js en la app del cliente)
 const serializeStep = s => clean({
   id: s.id, phase: s.phase, mode: s.mode, sets: s.sets,
@@ -609,9 +643,9 @@ function sessionStepsHTML(s, si, ro = false){
     const sw = !ro && (st.phase === 'main' || st.phase === 'core') ? `<button type="button" class="sw" data-swap="${si}:${k}">⇄ Cambiar</button>` : '';
     html += `<div class="td-step" data-s="${si}" data-k="${k}">
       <span class="nm">${ex.emoji || ''} ${esc(ex.name)}<small>${esc(meta)}</small>${sw}</span>
-      <input type="number" min="1" max="10" data-f="sets" value="${st.sets || 1}" aria-label="Series" />
-      <input type="text" data-f="${hold ? 'secs' : 'reps'}" value="${esc(hold ? st.secs : st.reps)}" aria-label="${hold ? 'Segundos' : 'Repeticiones'}" />
-      <input type="number" min="0" max="600" step="5" data-f="rest" value="${st.rest ?? ''}" placeholder="—" aria-label="Descanso" />
+      <label class="f"><span>Series</span><input type="number" min="1" max="10" data-f="sets" value="${st.sets || 1}" aria-label="Series" /></label>
+      <label class="f"><span>${hold ? 'Seg.' : 'Reps'}</span><input type="text" data-f="${hold ? 'secs' : 'reps'}" value="${esc(hold ? st.secs : st.reps)}" aria-label="${hold ? 'Segundos' : 'Repeticiones'}" /></label>
+      <label class="f"><span>Desc. (s)</span><input type="number" min="0" max="600" step="5" data-f="rest" value="${st.rest ?? ''}" placeholder="—" aria-label="Descanso" /></label>
       <button class="x" title="Quitar" data-del="${si}:${k}">✕</button></div>`;
   });
   return html;
@@ -631,7 +665,7 @@ $('#pp-ficha-btn').onclick = () => { $('#pp-ficha').hidden = !$('#pp-ficha').hid
 $('#pp-ficha-print').onclick = () => window.print();
 // ---------- Volumen semanal por músculo (el objetivo lo calcula el sistema: js/volume.js) ----------
 const fmtN = v => String(v).replace('.', ',');
-const VOL_LABEL = { ok:'En rango', bajo:'Bajo', alto:'Alto', sin:'Sin ejercicio con su equipo', opcional:'Opcional' };
+const VOL_LABEL = { ok:'En rango', bajo:'Bajo', alto:'Alto', sin:'Sin ejercicio con su equipo', opcional:'Opcional', reducido:'Reducido a propósito' };
 let volWeek = null, volOpen = true;
 function volTargets(p){
   if(p.volume && p.volume.targets) return p.volume.targets;
@@ -645,17 +679,20 @@ function renderVolume(){
   const ref = (p.sessions.find(s => ['progreso', 'mantener', 'afinar'].includes(s.phase)) || p.sessions[0]).week;
   if(!weeks.includes(volWeek)) volWeek = ref;
   const ss = p.sessions.filter(s => s.week === volWeek), rows = V.volumeReport(ss, T, p.templates || null);
-  const live = rows.filter(r => !['sin', 'opcional'].includes(r.status)), okN = live.filter(r => r.status === 'ok').length;
+  // Base, descarga y puesta a punto bajan el volumen a propósito: por debajo del rango no es un fallo
+  const reduced = ss[0] && ['base', 'descarga', 'afinar'].includes(ss[0].phase);
+  if(reduced) rows.forEach(r => { if(r.status === 'bajo') r.status = 'reducido'; });
+  const live = rows.filter(r => !['sin', 'opcional'].includes(r.status)), okN = live.filter(r => r.status === 'ok' || r.status === 'reducido').length;
   const scale = Math.max(1, ...rows.map(r => Math.max(r.max, r.sets))) * 1.1, pct = x => Math.round(Math.min(100, x / scale * 100) * 10) / 10;
   const log = (p.volume && p.volume.log) || [];
-  box.innerHTML = `<details class="td-vol"${volOpen ? ' open' : ''}><summary>Volumen semanal por músculo <small>${okN} de ${live.length} en rango · semana ${volWeek}${ss[0] ? ' · ' + esc(ss[0].phaseLabel) : ''}</small></summary>
+  box.innerHTML = `<details class="td-vol"${volOpen ? ' open' : ''}><summary>Volumen semanal por músculo <small>${reduced ? 'volumen reducido a propósito' : `${okN} de ${live.length} en rango`} · semana ${volWeek}${ss[0] ? ' · ' + esc(ss[0].phaseLabel) : ''}</small></summary>
     <div class="chips td-vol-weeks">${weeks.map(w => `<button type="button" class="chip${w === volWeek ? ' on' : ''}" data-volw="${w}">S${w}</button>`).join('')}</div>
     <div class="td-vol-rows">${rows.map(r => `<div class="td-vol-row ${r.status}">
       <span class="m">${esc(r.m)}</span>
       <span class="bar" aria-hidden="true"><i class="band" style="left:${pct(r.min)}%;width:${Math.max(0, pct(r.max) - pct(r.min))}%"></i><i class="val" style="width:${pct(r.sets)}%"></i></span>
       <span class="n"><b>${fmtN(r.sets)}</b> / ${r.min}-${r.max}</span><span class="st">${esc(VOL_LABEL[r.status])}</span></div>`).join('')}</div>
     ${rows.filter(r => r.heavySession).map(r => `<p class="td-hint">⚠️ ${esc(r.m)}: ${fmtN(r.maxSession)} series en una sesión; más de ~10 rinden menos, mejor repartirlas en dos días.</p>`).join('')}
-    <p class="td-hint">Cada serie de fuerza cuenta 1 para el músculo principal del ejercicio y ½ para el secundario (los de potencia no cuentan). La semana de base empieza más baja, las de progreso suben y la descarga baja a la mitad.</p>
+    <p class="td-hint">Cada serie de fuerza cuenta 1 para el músculo principal del ejercicio y ½ para el secundario (los de potencia no cuentan). La semana de base empieza más baja, las de progreso suben hasta el máximo del rango (sin pasarlo) y la descarga baja a la mitad.</p>
     <details class="td-vol-why"><summary class="muted small">Por qué este objetivo${log.length ? ` · ${log.length} ajustes automáticos` : ''}</summary>
       <ul>${T.why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>
       ${log.length ? `<p class="td-hint"><b>Lo que ajustó el sistema para cumplirlo:</b></p><ul>${log.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}
@@ -984,23 +1021,25 @@ async function loadOverview(){
       h.docs.forEach(d => { habits[d.id] = d.data(); }); p.docs.forEach(d => plans.add(d.data().date || d.id)); fb = f.docs.map(d => d.data());
     }catch{}
     let goals = HB.defaultGoals();
-    try{ const d = await M.getDoc(M.doc(M.db, 'clients_dossier', c.id)); if(d.exists()) goals = HB.defaultGoals(d.data().coachProfile || {}, d.data().intake || {}); }catch{}
+    let iqChanged = false;
+    try{ const d = await M.getDoc(M.doc(M.db, 'clients_dossier', c.id)); if(d.exists()){ const x = d.data(); goals = HB.defaultGoals(x.coachProfile || {}, x.intake || {});
+      iqChanged = !!x.intakeReviewed && IQ.intakeChanges(x.intakeReviewed, x.intake || {}).length > 0; } }catch{}
     const S = HB.series(habits, goals, 7, k => ({ scheduled: plans.has(k), auto: !!habits[k]?.trainedAuto }));
     const last = Object.keys(habits).sort().pop();
     const alerts = HB.insights(S, goals).filter(i => i.kind === 'alert').length + (S.avg != null && S.avg < 60 ? 1 : 0) + (!last || last < start ? 1 : 0);
     const lastFb = fb.map(x => x.createdAt).sort().pop();
-    return { c, S, last, alerts, lastFb };
+    return { c, S, last, alerts, lastFb, iqChanged };
   }));
   data.sort((a, b) => b.alerts - a.alerts || (a.S.avg ?? -1) - (b.S.avg ?? -1));
   const ago = k => { if(!k) return 'nunca'; const d = Math.round((HB.parseKey(HB.rangeKeys(1)[0]) - HB.parseKey(k)) / 864e5); return d === 0 ? 'hoy' : d === 1 ? 'ayer' : `hace ${d} días`; };
   box.innerHTML = `<table class="td-ov"><thead><tr><th>Cliente</th><th>Cumplimiento 7 días</th><th>Último registro</th><th>Racha</th><th>Último feedback</th><th></th></tr></thead><tbody>
-    ${data.map(({ c, S, last, alerts, lastFb }) => `<tr data-id="${esc(c.id)}"><td><b>${esc(c.name || c.email)}</b></td>
+    ${data.map(({ c, S, last, alerts, lastFb, iqChanged }) => `<tr data-id="${esc(c.id)}"><td><b>${esc(c.name || c.email)}</b></td>
       <td>${S.avg != null ? `<span class="bar"><i style="width:${S.avg}%"></i></span>${S.avg} %` : '—'}</td>
       <td>${esc(ago(last))}</td><td>${S.streak} d</td><td>${lastFb ? esc(new Date(lastFb).toLocaleDateString('es')) : '—'}</td>
-      <td>${alerts ? `<span class="pill">revisar</span>` : ''}</td></tr>`).join('')}</tbody></table>`;
+      <td>${alerts ? `<span class="pill">revisar</span>` : ''}${iqChanged ? ` <span class="pill">cuestionario</span>` : ''}</td></tr>`).join('')}</tbody></table>`;
   box.querySelectorAll('tr[data-id]').forEach(tr => tr.onclick = () => { openClient(tr.dataset.id); selectPane('hab'); });
   // Marca en la lista lateral
-  data.forEach(({ c, alerts }) => { const b = document.querySelector(`.td-client[data-id="${CSS.escape(c.id)}"] b`); if(b && alerts && !b.querySelector('.td-badge')) b.insertAdjacentHTML('beforeend', '<span class="td-badge">revisar</span>'); });
+  data.forEach(({ c, alerts, iqChanged }) => { const b = document.querySelector(`.td-client[data-id="${CSS.escape(c.id)}"] b`); if(b && alerts && !b.querySelector('.td-badge:not(.iq)')) b.insertAdjacentHTML('beforeend', '<span class="td-badge">revisar</span>'); markIntakeBadge(c.id, iqChanged); });
 }
 
 HB.bindTooltips($('#hg-charts'));

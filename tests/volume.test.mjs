@@ -162,3 +162,17 @@ test('selección: sin variantes repetidas, con carga en gimnasio y el aislamient
   assert.deepEqual([javier.volume.targets.muscles.Pectoral.min, javier.volume.targets.muscles.Pectoral.max], [8, 12]);
   assert.ok(volumeTargets({ mode: 'salud', zone: 'progreso', level: 'principiante', block: 'adaptacion' }).muscles.Pectoral.max < 12, 'en salud sí recorta');
 });
+
+test('semana de sobrecarga (S3): la serie extra no pasa a ningún músculo de su máximo semanal', () => {
+  const cases = [
+    { age: 30, sex: 'F', level: 'principiante', objective: 'estetica', daysPerWeek: 4, minutes: 60, equipment: ['yoga_mat', 'dumbbells', 'bench', 'multigym', 'cable_station'] },
+    { age: 22, sex: 'F', level: 'intermedio', objective: 'hipertrofia', daysPerWeek: 5, minutes: 45, equipment: GYM },
+    { age: 30, sex: 'M', level: 'principiante', objective: 'salud', daysPerWeek: 5, minutes: 75, equipment: GYM },
+  ];
+  for(const cp of cases){
+    const p = proposalFor(cp), T = p.volume.targets;
+    const ref = volumeReport(refWeek(p), T), w3 = volumeReport(p.sessions.filter(s => s.week === 3), T);
+    for(const r of w3) if(r.status === 'alto') assert.ok(ref.find(x => x.m === r.m).status === 'alto', `${cp.objective}: ${r.m} ${r.sets} (${r.min}-${r.max}) en S3`);
+    assert.ok(p.sessions.every(s => s.steps.every(st => !('plus' in st))), 'sin marcas internas');
+  }
+});

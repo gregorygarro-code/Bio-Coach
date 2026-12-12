@@ -9,7 +9,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=96" />
+  <link rel="stylesheet" href="css/styles.css?v=97" />
   <style>
     .td-wrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;max-width:1240px;margin:0 auto}
     @media(max-width:860px){ .td-wrap{grid-template-columns:minmax(0,1fr)} }
@@ -114,8 +114,9 @@
     .as-warn.skip{background:#FDECEA;border-color:#F2B8B5;color:#8A2E26}
     .as-rec{background:var(--panel2);border-radius:12px;padding:12px}
     .as-rec .setting{margin:0 0 8px} .as-rec input,.as-rec select{width:100%}
-    .as-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-    .as-three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+    .as-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .as-three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(110px,100%),1fr));gap:8px}
+    .as-two label,.as-three label{min-width:0;overflow-wrap:anywhere}
     .as-res{margin-top:8px;font-size:13px} .as-res b{font-size:15px}
     .as-res em{display:block;font-style:normal;color:var(--muted);font-size:12.5px;margin-top:2px}
     .as-timer{display:flex;align-items:center;gap:8px;margin:0 0 10px;flex-wrap:wrap}
@@ -206,13 +207,26 @@
     .td-hint{font-size:12.5px;color:var(--muted);margin:4px 0 0}
     .td-steps{display:flex;flex-direction:column;gap:6px;margin-top:8px}
     .td-phase{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:10px 0 2px;font-weight:700}
+    .td-phase{cursor:pointer;user-select:none;display:flex;align-items:center;gap:6px} .td-phase::after{content:'▾';margin-left:auto;font-size:11px;color:var(--muted)} .td-phase.shut::after{transform:rotate(-90deg)}
+    .td-step[hidden]{display:none}
+    .td-phase .n{font-weight:500;text-transform:none;letter-spacing:0;color:var(--muted);font-size:11.5px}
     .td-step{display:grid;grid-template-columns:minmax(0,1fr) 62px 76px 66px 28px;gap:6px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
     .td-step input{width:100%;padding:6px 6px;font-size:13px}
     .td-step .nm{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis}
     .td-step .nm small{display:block;font-weight:400;color:var(--muted);font-size:12px}
     .td-step .x{background:none;border:none;color:var(--muted);font-size:16px;cursor:pointer}
     .td-step-head{display:grid;grid-template-columns:minmax(0,1fr) 62px 76px 66px 28px;gap:6px;font-size:11.5px;color:var(--muted);padding:0 10px}
-    @media(max-width:560px){ .td-step,.td-step-head{grid-template-columns:minmax(0,1fr) 52px 64px 56px 24px} }
+    .td-step .f{display:contents} .td-step .f span{display:none}
+    /* Móvil y tablet estrecha: el nombre ocupa la fila entera y debajo van series, reps y descanso con su etiqueta */
+    @media(max-width:720px){
+      .td-step-head{display:none}
+      .td-step{grid-template-columns:repeat(3,minmax(0,1fr)) 32px;row-gap:8px}
+      .td-step .nm{grid-column:1/-1;white-space:normal}
+      .td-step .f{display:flex;flex-direction:column;gap:2px;min-width:0}
+      .td-step .f span{display:block;font-size:11px;color:var(--muted)}
+      .td-step .f input{font-size:15px;padding:7px 8px}
+      .td-step .x{align-self:end;height:36px}
+    }
     .td-step .sw{display:inline-block;margin-top:3px;background:none;border:none;padding:0;color:var(--accent);font-size:12px;font-weight:600;cursor:pointer}
     .td-pick{border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin:6px 0;background:var(--panel2);display:grid;gap:8px}
     .td-pick .k{font-size:12.5px;color:var(--muted);font-weight:600}
@@ -230,10 +244,10 @@
     .td-vol-row .bar .val{position:absolute;left:0;top:3px;height:4px;border-radius:3px;background:var(--good)}
     .td-vol-row.bajo .bar .val{background:var(--warn)}
     .td-vol-row.alto .bar .val{background:var(--bad)}
-    .td-vol-row.sin .bar .val,.td-vol-row.opcional .bar .val{background:var(--muted)}
+    .td-vol-row.sin .bar .val,.td-vol-row.opcional .bar .val,.td-vol-row.reducido .bar .val{background:var(--muted)}
     .td-vol-row .n{text-align:right;white-space:nowrap}
     .td-vol-row .st{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--good)}
-    .td-vol-row.bajo .st{color:var(--warn)} .td-vol-row.alto .st{color:var(--bad)} .td-vol-row.sin .st,.td-vol-row.opcional .st{color:var(--muted);text-transform:none;letter-spacing:0;font-weight:500}
+    .td-vol-row.bajo .st{color:var(--warn)} .td-vol-row.alto .st{color:var(--bad)} .td-vol-row.sin .st,.td-vol-row.opcional .st,.td-vol-row.reducido .st{color:var(--muted);text-transform:none;letter-spacing:0;font-weight:500}
     .nu-chk{display:flex;flex-direction:column;justify-content:center;gap:2px;font-size:14px}
     .nu-chk small{font-size:12px}
     .td-vol-why ul{margin:6px 0 0;padding-left:18px;font-size:12.5px;color:var(--muted)}
@@ -323,7 +337,7 @@
   </style>
 </head>
 <body>
-  <header class="topbar"><div class="brand"><img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=96" alt="Grego Personal Coach" width="160" height="50" /><div class="brand-sub"><h1>Panel del coach</h1><p class="tagline" id="td-me"></p></div></div>
+  <header class="topbar"><div class="brand"><img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=97" alt="Grego Personal Coach" width="160" height="50" /><div class="brand-sub"><h1>Panel del coach</h1><p class="tagline" id="td-me"></p></div></div>
     <nav class="tabs"><a class="link" href="/">App de clientes</a><button id="td-logout" class="link" hidden>Cerrar sesión</button></nav>
   </header>
 
@@ -727,6 +741,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/trainer_dashboard.js?v=96"></script>
+  <script type="module" src="js/trainer_dashboard.js?v=97"></script>
 </body>
 </html>

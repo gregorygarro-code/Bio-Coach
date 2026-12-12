@@ -1,11 +1,14 @@
 // Cuestionario del cliente por pasos → clients_dossier/{uid}.intake
 // Se guarda en cada paso (se puede retomar) y al final se marca como completo.
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=96';
-import { INTAKE, sectionHTML, bind, readSection, refreshVisibility, missing, legacyMirror, fromLegacy } from './intake.js?v=96';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=97';
+import { INTAKE, sectionHTML, bind, readSection, refreshVisibility, missing, legacyMirror, fromLegacy } from './intake.js?v=97';
 
 const $ = s => document.querySelector(s);
 let M = null, mode = 'login', uid = null;
 let intake = {}, step = 0, maxSeen = 0, status = 'en_progreso';
+// Cambios para revisión: si el cuestionario ya estaba completo, la versión anterior queda como «lo que el coach ya
+// revisó» (intakeReviewed) para que su panel le muestre qué cambió; lo que el cliente guarda, él ya lo vio.
+let initial = null, needBaseline = false, wasComplete = false;
 
 async function boot(){
   if(!FIREBASE_ENABLED){ $('#ob-disabled').hidden = false; return; }
@@ -22,6 +25,9 @@ async function boot(){
       const d = snap.exists() ? snap.data() : {};
       intake = d.intake || fromLegacy(d);
       status = d.intakeStatus || 'en_progreso';
+      initial = JSON.parse(JSON.stringify(intake));
+      wasComplete = status === 'completo';
+      needBaseline = wasComplete && !d.intakeReviewed;
       maxSeen = status === 'completo' ? INTAKE.length - 1 : Math.min(INTAKE.length - 1, d.intakeStep || 0);
       step = status === 'completo' ? 0 : maxSeen;
     }catch{ intake = {}; }
@@ -51,8 +57,13 @@ function collect(){
 
 async function save(extra = {}){
   const ref = M.doc(M.db, 'clients_dossier', uid);
-  const data = { uid, intake, intakeStatus: status, intakeStep: maxSeen, intakeUpdatedAt: Date.now(), ...legacyMirror(intake), ...extra };
+  const data = { uid, intake, intakeStatus: status, intakeStep: maxSeen, intakeUpdatedAt: Date.now(), intakeClientSeen: intake, ...legacyMirror(intake), ...extra };
+  if(wasComplete && JSON.stringify(initial) !== JSON.stringify(intake)){
+    data.intakeClientChangedAt = Date.now();
+    if(needBaseline) data.intakeReviewed = initial;
+  }
   await M.setDoc(ref, data, { mergeFields: Object.keys(data) });   // reemplaza estos campos, conserva el resto (programa del coach)
+  if(data.intakeReviewed) needBaseline = false;
 }
 
 bind($('#ob-sec'), () => { collect(); refreshVisibility($('#ob-sec'), intake); });

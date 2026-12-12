@@ -1,6 +1,6 @@
 // ===== Biblioteca de ejercicios + motor biomecánico =====
-import { LM, angle, angleFromVertical, midpoint, vis, clamp, X } from './utils.js?v=96';
-import { sportProfile } from './sports.js?v=96';
+import { LM, angle, angleFromVertical, midpoint, vis, clamp, X } from './utils.js?v=97';
+import { sportProfile } from './sports.js?v=97';
 
 // --- helpers de ángulos sobre landmarks ---
 function tri(lm, a, b, c){
@@ -2426,7 +2426,8 @@ function buildConditioning(kind, equip, exclude, age, mk, used=new Set(), minute
     const pool = soft(EXERCISES.filter(e=>has(e) && hasMethod(e,'wod') && e.type!=='hold' && e.group!=='cardio' && METCON_GEAR_OK(e)));
     // Un ejercicio de piernas, uno de empuje/tracción y uno de cuerpo completo o cardio (core si no hay)
     const pick = n => { const lo=byPriority(pool.filter(e=>e.group==='lower')), up=byPriority(pool.filter(e=>e.group==='upper')),
-      ca=[...byPriority(pool.filter(e=>e.group==='full' || (e.cardio && e.group!=='core'))), ...byPriority(pool.filter(e=>e.group==='core'))];
+      // el tercero, de cuerpo completo antes que otro de piernas (no dos sentadillas en un WOD de 3)
+      ca=[...byPriority(pool.filter(e=>e.group==='full' || (e.cardio && !['core','lower'].includes(e.group)))), ...byPriority(pool.filter(e=>e.cardio && e.group==='lower')), ...byPriority(pool.filter(e=>e.group==='core'))];
       return [lo[0], up[0], ca.find(e=>e!==lo[0]&&e!==up[0])].filter(Boolean).slice(0,n); };
     if(kind==='amrap'){ const m=[6,8,10][size]; pick(3).forEach((ex,i)=>add(ex,'reps',[15,12,10][i],0,{ minutes:m, rest:0 })); }
     if(kind==='rft'){ const cap=[8,10,12][size]; pick(3).forEach((ex,i)=>add(ex,'reps',[12,10,8][i],0,{ rounds:3, minutes:cap, rest:0 })); }
@@ -2694,9 +2695,11 @@ function buildPlanInner(group, equip, minutes, opts={}){
   }
 
   // El bloque funcional no repite ejercicios de la fuerza (se eligió antes): si coincide alguno, se rehace sin ellos
-  const mainIds = new Set(steps.filter(s => s.phase === 'main').map(s => s.id));
-  if(condBlock.some(s => mainIds.has(s.id))){
-    const again = buildConditioning(finisher, equip, new Set([...exclude, ...avoid, ...mainIds]), age, mk, new Set(coreBlock.map(x=>x.id)), minutes, condOver, prof ? prof.condEx || [] : [], level);
+  // (tampoco otra versión del mismo: «peso muerto rumano» y «peso muerto rumano con landmine» cuentan igual)
+  const mainKeys = new Set(steps.filter(s => s.phase === 'main').map(s => variantKey(s.id)));
+  if(condBlock.some(s => mainKeys.has(variantKey(s.id)))){
+    const same = EXERCISES.filter(e => mainKeys.has(variantKey(e.id))).map(e => e.id);
+    const again = buildConditioning(finisher, equip, new Set([...exclude, ...avoid, ...same]), age, mk, new Set(coreBlock.map(x=>x.id)), minutes, condOver, prof ? prof.condEx || [] : [], level);
     if(again.length) condBlock = again;
   }
   steps.push(...condBlock, ...coreBlock, ...cardioBlock);
