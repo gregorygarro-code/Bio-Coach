@@ -9,7 +9,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=101" />
+  <link rel="stylesheet" href="css/styles.css?v=102" />
   <style>
     .td-wrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;max-width:1240px;margin:0 auto}
     @media(max-width:860px){ .td-wrap{grid-template-columns:minmax(0,1fr)} }
@@ -359,6 +359,10 @@
     .mo-alert.ok{background:var(--panel2);border-color:var(--line)}
     .mo-alert ul{margin:4px 0 8px;padding-left:18px} .mo-alert textarea{width:100%;margin-top:6px}
     .mo-ci td.txt{white-space:normal;min-width:160px}
+    .mo-check{display:flex;align-items:center;gap:8px;font-weight:600;margin:6px 0 10px}
+    .mo-it-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:6px 10px;margin:8px 0}
+    .mo-it-row label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)} .mo-it-row input{width:100%}
+    .mo-it-sug{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px} .mo-it-sug .chip{white-space:normal;height:auto;min-height:34px;text-align:left;line-height:1.3;padding:6px 10px}
     .mo-form .setting{display:flex;flex-direction:column;align-items:stretch;gap:4px}
     .mo-form .setting textarea,.mo-form .setting input{width:100%;max-width:none}
     .mo-form .as-two{grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));align-items:start}
@@ -367,7 +371,7 @@
   </style>
 </head>
 <body>
-  <header class="topbar"><div class="brand"><img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=101" alt="Grego Personal Coach" width="160" height="50" /><div class="brand-sub"><h1>Panel del coach</h1><p class="tagline" id="td-me"></p></div></div>
+  <header class="topbar"><div class="brand"><img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=102" alt="Grego Personal Coach" width="160" height="50" /><div class="brand-sub"><h1>Panel del coach</h1><p class="tagline" id="td-me"></p></div></div>
     <nav class="tabs"><a class="link" href="/">App de clientes</a><button id="td-logout" class="link" hidden>Cerrar sesión</button></nav>
   </header>
 
@@ -702,6 +706,13 @@
                 <div id="mo-legend"></div>
                 <div id="mo-ci-table" class="td-table-wrap"></div>
               </div>
+              <div class="td-sec mo-form" id="mo-it-sec">
+                <h3>Día difícil y planes «si… entonces»</h3>
+                <p class="td-hint">Decidir de antemano qué hará ante un obstáculo hace más fácil no saltarse el plan. El cliente escribe sus planes en «Mi porqué»; aquí los ves y puedes proponerle otros. En los días difíciles puede convertir la sesión en una versión corta (~15-25 min: calentamiento, lo esencial con 2 series y estiramientos) que cuenta como sesión hecha.</p>
+                <label class="mo-check"><input type="checkbox" id="mo-short" /> Permitir la versión corta («día difícil») en su app</label>
+                <div id="mo-it"></div>
+                <div class="td-actions"><button id="mo-it-save" class="btn accent">Guardar planes</button><span id="mo-it-msg" class="muted small" role="status"></span></div>
+              </div>
               <div class="td-sec mo-form">
                 <h3>Su porqué</h3>
                 <p class="td-hint">El cliente lo ve en su inicio y reaparece en los días difíciles (sesiones perdidas, ánimo bajo). Parte de sus palabras del cuestionario: púlelo con él en la primera sesión y revísalo en cada bloque.</p>
@@ -810,6 +821,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/trainer_dashboard.js?v=101"></script>
+  <script type="module" src="js/trainer_dashboard.js?v=102"></script>
 </body>
 </html>

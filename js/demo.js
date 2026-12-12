@@ -5,8 +5,8 @@
 // arranca fuerte (semanas 1-2), tiene una semana de cierre contable con poco sueño, estrés alto,
 // sesiones perdidas y comida emocional (semana 3), y se está recuperando (semana 4) con una molestia
 // de rodilla puntual. Su coach ya le dejó dos mensajes. Contexto: Carlos (constante) y Marta (sin registrar).
-import { buildProposal, nextMonday } from './proposal.js?v=101';
-import { sessionSummary } from './jumplab.js?v=101';
+import { buildProposal, nextMonday } from './proposal.js?v=102';
+import { sessionSummary } from './jumplab.js?v=102';
 
 const FS = 'gp_demo_fs', USER = 'gp_demo_user';
 const pad = n => String(n).padStart(2, '0');
@@ -65,7 +65,8 @@ function seed(){
     [monAgo(2)]: { mot: 4, conf: 4, sat: 5, hard: 'El cierre contable: salía a las 9 de la noche y no entrené', good: '', at: daysAgo(12).getTime() },
     [monAgo(1)]: { mot: 6, conf: 6, sat: 6, hard: 'Me costó volver después del cierre', good: 'Volví a caminar 8.000 pasos', at: daysAgo(5).getTime() },
   };
-  s['clients_dossier/cli-laura'] = { uid: 'cli-laura', intake: lauraIntake, intakeStatus: 'completo', coachProfile: lauraCp, checkins: lauraCheckins };
+  s['clients_dossier/cli-laura'] = { uid: 'cli-laura', intake: lauraIntake, intakeStatus: 'completo', coachProfile: lauraCp, checkins: lauraCheckins,
+    ifThen: [{ if: 'tengo cierre en el trabajo', then: 'hago la versión corta en casa', by: 'cliente', at: daysAgo(10).getTime() }] };
   const lauraSched = publish(s, 'cli-laura', lauraCp, 27, 6);
   const r = rng(7), rs = rng(13);
   for(let n = 27; n >= 1; n--){

@@ -11,7 +11,8 @@
 //
 // Datos: habits/{día} (los escribe la app del cliente; el coach ya los lee):
 //   trained (marcado a mano) · trainedAuto (la app registró series) ·
-//   sessions: [{ planned, done, feel 1-5, phase, coach, min, ts }] (resumen de cada sesión guiada)
+//   sessions: [{ planned, done, feel 1-5, phase, coach, min, ts, short }] (resumen de cada sesión guiada; short = versión
+//   corta de un «día difícil», que cuenta como hecha y se completa sobre su propio plan)
 // plans: sesiones publicadas (assigned_plans): array de { date, phase } o de fechas, Set de fechas u objeto fecha → plan.
 
 const pad = n => String(n).padStart(2, '0');
@@ -129,11 +130,12 @@ export function adherence({ habits = {}, plans, days = 14, end, now } = {}){
     return {
       date: k, scheduled: P.has(k), pending: k === today && P.has(k) && !tSet.has(k), trained: tSet.has(k),
       doneOn: match.get(k) || null, coversFor: coverOf.get(k) || null, manual: tSet.has(k) && !ss.length,
-      planned: pl || null, done: pl ? dn : null, feel: fl ? +fl.feel : null, feelV: fl ? feelVerdict(fl.feel, fl.phase || (P.get(k) || {}).phase) : null,
+      planned: pl || null, done: pl ? dn : null, short: ss.some(x => x.short), feel: fl ? +fl.feel : null, feelV: fl ? feelVerdict(fl.feel, fl.phase || (P.get(k) || {}).phase) : null,
     };
   });
 
-  return { days, first, last, scheduled, done, attendance, completeness, compN: comp.length, index, status,
+  const shortN = keys.filter(k => sessionsOf(habits[k]).some(x => x.short)).length;
+  return { days, first, last, scheduled, done, attendance, completeness, compN: comp.length, shortN, index, status,
     intensity: { n: feels.length, under, over, verdict }, missedStreak, lastDone, daysSince, weeksActive, alerts, rows };
 }
 

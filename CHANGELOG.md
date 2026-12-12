@@ -1,5 +1,24 @@
 # Registro de cambios — FitCoach Casa
 
+## Día difícil (versión corta) y planes «si… entonces» (v102)
+- **Versión corta de la sesión (`js/hardday.js`, puro, con pruebas).** Con una sesión del coach hoy, el cliente ve
+  el botón «Día difícil: versión corta» junto a «Empezar».
+  - Convierte la sesión en ~15-25 min: dos ejercicios de calentamiento, los primeros ejercicios principales con 2
+    series (3 y, si no llega a ~15 min, hasta 5) y dos estiramientos. En la clase funcional se quita el bloque técnico
+    y el WOD dura la mitad.
+  - La vista previa lo explica («~17 min en lugar de ~61. Hoy vale con esto y cuenta como sesión hecha») y muestra
+    su primer plan «si… entonces». «Volver a la sesión completa» la deshace.
+  - Cuenta como sesión hecha («nunca falles dos veces»). En la adherencia la completitud se mide sobre la versión
+    corta, y el panel la marca como «versión corta» en el detalle por día y en el recuento.
+  - Accesos directos desde la tarjeta «Volver al plan» o «Día bajo» y desde el recordatorio de Hábitos al marcar
+    ánimo o energía bajos.
+- **Planes «si… entonces»** (intenciones de implementación), en `clients_dossier/{id}.ifThen` (hasta 3, con autor):
+  - El cliente los escribe en «Mi porqué», con ideas a partir de su cuestionario (barreras, responsabilidades,
+    reacción ante un fallo, estrés, sueño, lugar de entrenamiento).
+  - El coach los ve en la pestaña «Motivación» («escrito por el cliente» o «propuesto por ti»), puede proponer
+    otros y decide si el cliente tiene la versión corta (`coachProfile.allowShort`).
+- Sin cambios en las reglas de Firestore.
+
 ## Check-in semanal, curva de motivación y alertas con mensaje sugerido (v101)
 - **Check-in semanal (`js/checkin.js`, puro, con pruebas).** En 30 segundos, en el inicio del cliente:
   motivación, confianza en cumplir el plan y satisfacción con el progreso (1-10), «¿Qué te costó esta semana?» y

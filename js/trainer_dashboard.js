@@ -1,26 +1,27 @@
 // Panel del coach · un solo coach (rol 'coach' o 'admin', asignado en la consola de Firebase).
 // Expediente del cliente, programa (lo que usa la app del cliente), planes asignados,
 // valoración del estado físico y guía de nutrición.
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=101';
-import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL, usableWith } from './exercises.js?v=101';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=102';
+import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL, usableWith } from './exercises.js?v=102';
 import { EQUIPMENT_DETAIL, capsFromDetail, buildGuidedPlan, OBJECTIVES, DEFAULT_OBJECTIVE, POPULATIONS,
-         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL, EXERCISES, stepDose, METHODS } from './exercises.js?v=101';
-import * as V from './volume.js?v=101';
-import { injuriesToExclude } from './generator.js?v=101';
-import * as C from './coach_calc.js?v=101';
-import * as IQ from './intake.js?v=101';
-import * as PP from './proposal.js?v=101';
-import * as HB from './habits.js?v=101';
-import * as ADH from './adherence.js?v=101';
-import * as JR from './journey.js?v=101';
-import * as CI from './checkin.js?v=101';
-import * as MN from './menu.js?v=101';
-import * as NV from './nutri_view.js?v=101';
-import * as A from './assess.js?v=101';
-import { mountJumpLab } from './jumplab_ui.js?v=101';
-import { buildFicha, fichaHTML } from './ficha.js?v=101';
-import * as CS from './cascade.js?v=101';
-import { SPORTS, FAMILIES, SPORT_ORDER } from './sports.js?v=101';
+         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL, EXERCISES, stepDose, METHODS } from './exercises.js?v=102';
+import * as V from './volume.js?v=102';
+import { injuriesToExclude } from './generator.js?v=102';
+import * as C from './coach_calc.js?v=102';
+import * as IQ from './intake.js?v=102';
+import * as PP from './proposal.js?v=102';
+import * as HB from './habits.js?v=102';
+import * as ADH from './adherence.js?v=102';
+import * as JR from './journey.js?v=102';
+import * as CI from './checkin.js?v=102';
+import * as HD from './hardday.js?v=102';
+import * as MN from './menu.js?v=102';
+import * as NV from './nutri_view.js?v=102';
+import * as A from './assess.js?v=102';
+import { mountJumpLab } from './jumplab_ui.js?v=102';
+import { buildFicha, fichaHTML } from './ficha.js?v=102';
+import * as CS from './cascade.js?v=102';
+import { SPORTS, FAMILIES, SPORT_ORDER } from './sports.js?v=102';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -970,7 +971,7 @@ function renderAdherence(){
   const tile = (t, v, sub) => `<div class="ad-tile"><b>${t}</b><span>${v}</span><small>${sub}</small></div>`;
   const tiles = `<div class="ad-tiles">
     ${tile('Asistencia', A.scheduled ? `${A.done} de ${A.scheduled} ${A.scheduled === 1 ? 'sesión' : 'sesiones'}` : '—', A.scheduled ? `${pctTxt(A.attendance)} · un día programado sin registro cuenta como no hecho` : 'Sin sesiones vencidas')}
-    ${tile('Completitud', A.completeness == null ? 'Sin detalle' : `${pctTxt(A.completeness)} de las series`, A.compN ? `${A.compN} ${A.compN === 1 ? 'sesión guiada' : 'sesiones guiadas'} con detalle` : 'Se mide en las sesiones guiadas por la app')}
+    ${tile('Completitud', A.completeness == null ? 'Sin detalle' : `${pctTxt(A.completeness)} de las series`, (A.compN ? `${A.compN} ${A.compN === 1 ? 'sesión guiada' : 'sesiones guiadas'} con detalle` : 'Se mide en las sesiones guiadas por la app') + (A.shortN ? ` · ${A.shortN} en versión corta (día difícil)` : ''))}
     ${tile('Intensidad', int[0], int[1])}
     ${tile('Persistencia', `${A.weeksActive} ${A.weeksActive === 1 ? 'semana seguida' : 'semanas seguidas'}`, A.lastDone ? `Última sesión: ${agoTxt(A.daysSince)}` : 'Sin sesiones registradas')}
   </div>`;
@@ -979,7 +980,7 @@ function renderAdherence(){
     const state = r.pending ? 'Pendiente (hoy)' : r.scheduled ? (r.doneOn ? (r.doneOn === r.date ? 'Hecha' : `Hecha el ${adDay(r.doneOn)}`) : 'No hecha')
       : r.coversFor ? `Cuenta por la del ${adDay(r.coversFor)}` : 'Extra';
     return `<tr><td><b>${esc(adDay(r.date))}</b></td><td>${r.scheduled ? 'Sí' : '—'}</td><td class="${r.scheduled && !r.doneOn && !r.pending ? 'miss' : ''}">${esc(state)}</td>
-      <td>${r.planned ? `${r.done} de ${r.planned}` : r.manual ? 'Marcada a mano' : '—'}</td><td>${r.feel ? `${r.feel} · ${esc(ADH.FEEL_LABEL[r.feel])}` : '—'}</td></tr>`;
+      <td>${r.planned ? `${r.done} de ${r.planned}${r.short ? ' · versión corta' : ''}` : r.manual ? 'Marcada a mano' : '—'}</td><td>${r.feel ? `${r.feel} · ${esc(ADH.FEEL_LABEL[r.feel])}` : '—'}</td></tr>`;
   }).join('');
   box.innerHTML = head + tiles + alerts
     + `<div class="td-table-wrap" style="margin-top:12px"><table class="td-table ad-tab"><thead><tr><th>Día</th><th>Programada</th><th>Estado</th><th>Series</th><th>Esfuerzo</th></tr></thead><tbody>${rows}</tbody></table></div>`
@@ -1047,9 +1048,46 @@ $('#mo-alerts')?.addEventListener('click', async e => {
   }catch(err){ $('#mo-fb-msg').textContent = err.message; }
 });
 
+// Día difícil y planes «si… entonces» (expediente.ifThen: los escribe el cliente; el coach puede proponer)
+function renderIfThenCoach(){
+  const plans = HD.cleanPlans((cur.dossier || {}).ifThen || []);
+  const sug = HD.suggestIfThen(cur.intake).filter(p => !plans.some(q => q.if === p.if));
+  $('#mo-short').checked = cur.cp.allowShort !== false;
+  const rows = [...plans, {}, {}, {}].slice(0, HD.MAX_PLANS);
+  $('#mo-it').innerHTML = (plans.length ? `<p class="small"><b>Sus planes ahora:</b></p><ul>${plans.map(p => `<li>${esc(HD.planText(p))} <span class="muted small">(${p.by === 'coach' ? 'propuesto por ti' : 'escrito por el cliente'})</span></li>`).join('')}</ul>`
+      : '<p class="muted small">Aún no tiene planes «si… entonces».</p>')
+    + (sug.length ? `<p class="small"><b>Sugerencias a partir de su cuestionario</b> (toca para añadir):</p><div class="mo-it-sug">${sug.map((p, i) => `<button type="button" class="chip" data-mo-sug="${i}">${esc(HD.planText(p))}</button>`).join('')}</div>` : '')
+    + rows.map((p, i) => `<div class="mo-it-row"><label>Si<input type="text" data-mo-if="${i}" maxlength="160" value="${esc(p.if || '')}" /></label><label>entonces<input type="text" data-mo-then="${i}" maxlength="200" value="${esc(p.then || '')}" /></label></div>`).join('');
+}
+$('#mo-it')?.addEventListener('click', e => {
+  const b = e.target.closest('[data-mo-sug]'); if(!b || !cur) return;
+  const plans = HD.cleanPlans((cur.dossier || {}).ifThen || []);
+  const p = HD.suggestIfThen(cur.intake).filter(x => !plans.some(q => q.if === x.if))[+b.dataset.moSug]; if(!p) return;
+  const i = $$('#mo-it [data-mo-if]').findIndex(x => !x.value.trim()); if(i < 0){ $('#mo-it-msg').textContent = 'Máximo 3 planes: vacía uno para añadir otro.'; return; }
+  $(`#mo-it [data-mo-if="${i}"]`).value = p.if; $(`#mo-it [data-mo-then="${i}"]`).value = p.then; b.disabled = true;
+});
+$('#mo-it-save')?.addEventListener('click', async () => {
+  if(!cur) return;
+  const prev = HD.cleanPlans((cur.dossier || {}).ifThen || []);
+  const ifThen = HD.cleanPlans($$('#mo-it [data-mo-if]').map((x, i) => {
+    const then = $(`#mo-it [data-mo-then="${i}"]`).value.trim(), old = prev.find(q => q.if === x.value.trim() && q.then === then);
+    return { if: x.value, then, by: old ? old.by : 'coach', at: old ? old.at : Date.now() };
+  }), 'coach');
+  const msg = $('#mo-it-msg'); msg.textContent = 'Guardando…';
+  try{
+    await M.setDoc(M.doc(M.db, 'clients_dossier', cur.id), { uid: cur.id, ifThen }, { mergeFields: ['uid', 'ifThen'] });
+    cur.dossier = { ...(cur.dossier || {}), ifThen };
+    const allow = $('#mo-short').checked;
+    if((cur.cp.allowShort !== false) !== allow) await saveCoachProfile({ allowShort: allow }, msg);
+    msg.textContent = 'Guardado. Los verá en «Mi porqué».';
+    renderIfThenCoach();
+  }catch(err){ msg.textContent = err.message; }
+});
+
 async function renderMotivationPane(){
   if(!cur) return;
   renderCheckinCoach();
+  renderIfThenCoach();
   const id = cur.id, me = cur.intake.mentalidad || {}, W = JR.whyOf(cur.intake, cur.cp);
   const t = (sec, k) => IQ.textOf(cur.intake, sec, k);
   const ans = [['Motivación principal', t('mentalidad', 'motivation')], ['En sus palabras', me.motivationText], ['Le mueve', t('mentalidad', 'drivers')],

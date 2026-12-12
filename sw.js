@@ -2,7 +2,7 @@
 // Cachea los estáticos locales (HTML, CSS, JS, JSON de ejercicios, iconos) para
 // funcionar sin conexión y sin servidor. Los recursos externos (MediaPipe, fuentes,
 // Supabase) se cachean bajo demanda tras el primer uso.
-const V = 'v101';
+const V = 'v102';
 const CACHE = 'fitcoach-' + V;
 
 // Estáticos locales a precachear. Las rutas con ?v= deben coincidir con index.html.
@@ -14,31 +14,33 @@ const ASSETS = [
   'apple-touch-icon.png',
   'icon-192.png',
   'og-image.svg',
-  'brand/logo/grego-horizontal-corto-color.svg?v=101',
-  'css/styles.css?v=101',
-  'js/app.js?v=101',
-  'js/exercises.js?v=101',
-  'js/biomech.js?v=101',
-  'js/generator.js?v=101',
-  'js/demos.js?v=101',
-  'js/pose.js?v=101',
-  'js/utils.js?v=101',
-  'js/menu.js?v=101',
-  'js/meals.js?v=101',
-  'js/arcade.js?v=101',
-  'js/audio.js?v=101',
-  'js/storage.js?v=101',
-  'js/api.js?v=101',
-  'js/config.js?v=101',
-  'js/sports.js?v=101',
-  'js/cascade.js?v=101',
-  'js/assess.js?v=101',
-  'js/volume.js?v=101',
-  'js/adherence.js?v=101',
-  'js/journey.js?v=101',
-  'js/checkin.js?v=101',
-  'data/exercises.json?v=101',
-  'media/3d/index.json?v=101',   // los vídeos 3D se cachean al verlos (app.js los pide enteros)
+  'brand/logo/grego-horizontal-corto-color.svg?v=102',
+  'css/styles.css?v=102',
+  'js/app.js?v=102',
+  'js/exercises.js?v=102',
+  'js/biomech.js?v=102',
+  'js/generator.js?v=102',
+  'js/demos.js?v=102',
+  'js/pose.js?v=102',
+  'js/utils.js?v=102',
+  'js/menu.js?v=102',
+  'js/meals.js?v=102',
+  'js/arcade.js?v=102',
+  'js/audio.js?v=102',
+  'js/storage.js?v=102',
+  'js/api.js?v=102',
+  'js/config.js?v=102',
+  'js/sports.js?v=102',
+  'js/cascade.js?v=102',
+  'js/assess.js?v=102',
+  'js/volume.js?v=102',
+  'js/adherence.js?v=102',
+  'js/journey.js?v=102',
+  'js/checkin.js?v=102',
+  'js/hardday.js?v=102',
+  'js/prescribed.js?v=102',
+  'data/exercises.json?v=102',
+  'media/3d/index.json?v=102',   // los vídeos 3D se cachean al verlos (app.js los pide enteros)
 ];
 
 self.addEventListener('install', e=>{
