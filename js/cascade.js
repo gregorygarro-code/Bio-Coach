@@ -8,9 +8,10 @@
 //   6 Adherencia     gustos, rechazos, confianza, reacción ante fallos → formatos y primer bloque fácil
 // Determinista y sin IA: los mismos datos dan siempre el mismo plan (se prueba en tests/cascade.test.mjs).
 // Módulo puro, sin DOM ni Firebase.
-import { OBJECTIVES, populationRules, EXERCISES, loadTags } from './exercises.js?v=98';
-import { sportProfile, guessSport, QUALITY_LABEL } from './sports.js?v=98';
-import { TESTS, rateTest } from './assess.js?v=98';
+import { OBJECTIVES, populationRules, EXERCISES, loadTags } from './exercises.js?v=99';
+import { sportProfile, guessSport, QUALITY_LABEL } from './sports.js?v=99';
+import { TESTS, rateTest } from './assess.js?v=99';
+import { adherence } from './adherence.js?v=99';
 
 // ---------- Modos: cómo se organiza el plan en el tiempo ----------
 export const MODES = {
@@ -185,7 +186,7 @@ export const macroKeyOf = cp => [cp.objective || '', cp.sport || '', cp.sportRol
 // cp: programa efectivo (lo guardado por el coach + lo derivado del cuestionario)
 // intake: respuestas del cuestionario · evals: valoraciones (más reciente primero) · jumps: sesiones de saltos
 // habits: registros diarios { 'YYYY-MM-DD': {...} } · approvedBefore: ¿ya hubo un bloque aprobado?
-export function cascade({ cp = {}, intake = {}, evals = [], jumps = [], habits = {}, date, approvedBefore = false, exclude = null } = {}){
+export function cascade({ cp = {}, intake = {}, evals = [], jumps = [], habits = {}, plans = null, now = null, date, approvedBefore = false, exclude = null } = {}){
   const today = date || keyOf(new Date());
   const ex = intake.experiencia || {}, ha = intake.habitos || {}, es = intake.estilo || {}, me = intake.mentalidad || {},
         gu = intake.gustos || {}, sa = intake.salud || {}, ob = intake.objetivos || {};
@@ -343,6 +344,14 @@ export function cascade({ cp = {}, intake = {}, evals = [], jumps = [], habits =
     adh('No le gusta', gu.dislikes || cp.dislikes, avoid.size ? `${avoid.size} ${avoid.size === 1 ? 'ejercicio' : 'ejercicios'} fuera del bloque funcional y del cardio.${avoidMain.length ? ' En fuerza se mantienen (patrones necesarios); explícale el porqué.' : ''}` : '');
   }
   if(lowAdh) adh('Constancia', 'Riesgo de abandono', 'Empieza con un bloque de adaptación y volumen base: metas cortas y fáciles de cumplir.');
+  // Adherencia medida (js/adherence.js): lo que de verdad hizo en las últimas 4 semanas, no solo lo que respondió
+  const AD = plans ? adherence({ habits, plans, days: 28, now: now || today }) : null;
+  if(AD && AD.scheduled >= 4){
+    adh('Adherencia real (4 semanas)', `${AD.index} % · ${AD.done} de ${AD.scheduled} sesiones${AD.completeness != null ? ` · series ${Math.round(AD.completeness * 100)} %` : ''}`,
+      AD.status === 'rojo' ? 'Antes de subir volumen, revisa con el cliente qué le impide entrenar: valora menos días o sesiones más cortas.'
+      : AD.status === 'ambar' ? 'Irregular: mantén el volumen y mira qué sesión se salta más.' : 'Buena base para progresar.');
+    if(AD.status === 'rojo') flags.push({ level: 'alto', text: `Adherencia del ${AD.index} % en las últimas 4 semanas (${AD.done} de ${AD.scheduled} sesiones): antes de progresar, revisa con el cliente qué le impide entrenar y ajusta días o duración.` });
+  }
   const STYLE = { directo:'directo y exigente', cercano:'cercano y paciente', datos:'con datos y métricas', retos:'con retos y metas cortas', positivo:'con refuerzo positivo', explicaciones:'explicándole el porqué' };
   if(me.coachStyle && me.coachStyle.length) adh('Cómo acompañarle', me.coachStyle.map(x => STYLE[x] || x).join(', '), 'Para tus mensajes y feedback, no cambia el plan.');
 

@@ -9,7 +9,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=98" />
+  <link rel="stylesheet" href="css/styles.css?v=99" />
   <style>
     .td-wrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;max-width:1240px;margin:0 auto}
     @media(max-width:860px){ .td-wrap{grid-template-columns:minmax(0,1fr)} }
@@ -333,11 +333,25 @@
     .td-ov tr[data-id]:hover td{background:var(--panel2)}
     .td-ov .bar{display:inline-block;width:70px;height:8px;border-radius:999px;background:#FFE3D6;vertical-align:middle;margin-right:8px;overflow:hidden}
     .td-ov .bar i{display:block;height:100%;background:var(--accent)}
+    .td-ov .bar.verde i,.ad-bar.verde i{background:var(--good)} .td-ov .bar.ambar i,.ad-bar.ambar i{background:var(--warn)} .td-ov .bar.rojo i,.ad-bar.rojo i{background:var(--bad)}
+    .td-ov small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+    .ad-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:4px}
+    .ad-big{font-size:34px;font-weight:800;line-height:1}
+    .ad-big.verde{color:var(--good)} .ad-big.ambar{color:var(--warn)} .ad-big.rojo{color:var(--bad)}
+    .ad-bar{flex:1 1 160px;max-width:320px;height:10px;border-radius:999px;background:var(--panel2);overflow:hidden}
+    .ad-bar i{display:block;height:100%;background:var(--accent)}
+    .ad-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:10px;margin-top:12px}
+    .ad-tile{background:var(--panel2);border-radius:12px;padding:10px 12px;min-width:0}
+    .ad-tile b{display:block;font-size:12.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+    .ad-tile span{display:block;font-size:16px;font-weight:700;margin-top:2px}
+    .ad-tile small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+    .ad-tab td.miss{color:var(--bad);font-weight:600}
+    .ad-sec{margin-bottom:18px}
     .td-client .td-badge{display:inline-block;font-size:11px;font-weight:700;background:var(--accent);color:#111;border-radius:999px;padding:1px 7px;margin-left:6px}
   </style>
 </head>
 <body>
-  <header class="topbar"><div class="brand"><img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=98" alt="Grego Personal Coach" width="160" height="50" /><div class="brand-sub"><h1>Panel del coach</h1><p class="tagline" id="td-me"></p></div></div>
+  <header class="topbar"><div class="brand"><img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=99" alt="Grego Personal Coach" width="160" height="50" /><div class="brand-sub"><h1>Panel del coach</h1><p class="tagline" id="td-me"></p></div></div>
     <nav class="tabs"><a class="link" href="/">App de clientes</a><button id="td-logout" class="link" hidden>Cerrar sesión</button></nav>
   </header>
 
@@ -374,7 +388,7 @@
         <div>
           <div id="td-empty" class="card">
             <h2>Seguimiento</h2>
-            <p class="muted small">Cumplimiento de hábitos de los últimos 7 días, último registro y alertas. Pulsa un cliente para abrir su ficha.</p>
+            <p class="muted small">Adherencia al entrenamiento (sesiones y series hechas frente a las programadas, 14 días), hábitos de los últimos 7 días y alertas. Pulsa un cliente para abrir su ficha.</p>
             <div id="td-overview" class="td-table-wrap"><p class="muted small">Cargando…</p></div>
           </div>
 
@@ -663,6 +677,14 @@
 
             <!-- Hábitos diarios del cliente -->
             <div class="td-pane" data-pane="hab" hidden>
+              <div class="td-sec ad-sec">
+                <div class="hb-charts-head">
+                  <h3>Adherencia al entrenamiento</h3>
+                  <div id="ad-range" class="chips"><button type="button" class="chip on" data-r="14">14 días</button><button type="button" class="chip" data-r="28">28 días</button></div>
+                </div>
+                <div id="ad-body"><p class="muted small">Cargando…</p></div>
+              </div>
+              <h3>Hábitos diarios</h3>
               <p class="td-hint">Metas diarias del cliente. Con ellas se mide su cumplimiento y las ve en su app. Por defecto salen de su cuestionario y su guía de nutrición.</p>
               <div class="pf-grid td-sec">
                 <div class="setting"><label for="hg-steps">Pasos</label><input id="hg-steps" type="number" step="500" min="1000" /></div>
@@ -676,7 +698,7 @@
               <p id="hg-msg" class="muted small"></p>
               <div id="hg-sport"></div>
               <div class="hb-charts-head">
-                <h3>Cumplimiento</h3>
+                <h3>Cumplimiento de hábitos</h3>
                 <div id="hg-range" class="chips"><button type="button" class="chip" data-r="7">7 días</button><button type="button" class="chip on" data-r="30">30 días</button></div>
               </div>
               <div id="hg-charts" class="hb-charts"></div>
@@ -741,6 +763,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/trainer_dashboard.js?v=98"></script>
+  <script type="module" src="js/trainer_dashboard.js?v=99"></script>
 </body>
 </html>

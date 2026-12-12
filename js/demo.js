@@ -5,8 +5,8 @@
 // arranca fuerte (semanas 1-2), tiene una semana de cierre contable con poco sueño, estrés alto,
 // sesiones perdidas y comida emocional (semana 3), y se está recuperando (semana 4) con una molestia
 // de rodilla puntual. Su coach ya le dejó dos mensajes. Contexto: Carlos (constante) y Marta (sin registrar).
-import { buildProposal, nextMonday } from './proposal.js?v=98';
-import { sessionSummary } from './jumplab.js?v=98';
+import { buildProposal, nextMonday } from './proposal.js?v=99';
+import { sessionSummary } from './jumplab.js?v=99';
 
 const FS = 'gp_demo_fs', USER = 'gp_demo_user';
 const pad = n => String(n).padStart(2, '0');
@@ -25,7 +25,7 @@ function publish(store, uid, cp, startAgo, weeks = 4){
   store[`clients_dossier/${uid}/proposals/${p.id}`] = p;
   for(const s of p.sessions){
     store[`clients_dossier/${uid}/assigned_plans/${s.date}`] = { planId: s.date, date: s.date, clientId: uid, trainerId: 'coach-demo', title: s.title,
-      goal: 'progreso', objective: cp.objective, minutes: s.minutes, estMin: s.estMin, steps: s.steps, notes: s.notes, week: s.week, phaseLabel: s.phaseLabel,
+      goal: 'progreso', objective: cp.objective, minutes: s.minutes, estMin: s.estMin, steps: s.steps, notes: s.notes, week: s.week, phaseLabel: s.phaseLabel, phase: s.phase || null,
       proposalId: p.id, status: 'publicado', createdAt: Date.now() };
   }
   return new Set(p.sessions.map(s => s.date));
@@ -59,7 +59,7 @@ function seed(){
   s['users/cli-laura'] = { uid: 'cli-laura', email: 'laura@demo.grego', name: 'Laura Méndez', role: 'client' };
   s['clients_dossier/cli-laura'] = { uid: 'cli-laura', intake: lauraIntake, intakeStatus: 'completo', coachProfile: lauraCp };
   const lauraSched = publish(s, 'cli-laura', lauraCp, 27, 6);
-  const r = rng(7);
+  const r = rng(7), rs = rng(13);
   for(let n = 27; n >= 1; n--){
     const k = key(daysAgo(n)), sched = lauraSched.has(k);
     const crunch = n >= 9 && n <= 15;                 // semana de cierre contable
@@ -77,6 +77,8 @@ function seed(){
       sleepQ: crunch ? 2 : (r() < 0.6 ? 4 : 3),
     };
     if(sched) log.trained = crunch ? r() < 0.3 : r() < 0.92;
+    // Resumen de la sesión guiada (series hechas ÷ prescritas y esfuerzo 1-5): otro generador para no alterar el resto
+    if(log.trained && rs() < 0.85) log.sessions = [{ planned: 22, done: crunch ? 14 : 22 - Math.floor(rs() * 4), feel: crunch ? 4 : (rs() < 0.6 ? 3 : 4), coach: true, ts: daysAgo(n).getTime() }];
     if(n === 12) log.note = 'Semana de cierre, salgo a las 9 de la noche. Cené lo que encontré.';
     if(n === 10) log.note = 'Me siento culpable por no entrenar.';
     if(n === 4){ log.pain = 6; log.note = 'Molestia en la rodilla derecha al bajar escaleras después de las zancadas.'; }
@@ -99,11 +101,13 @@ function seed(){
   s['users/cli-carlos'] = { uid: 'cli-carlos', email: 'carlos@demo.grego', name: 'Carlos Rojas', role: 'client' };
   s['clients_dossier/cli-carlos'] = { uid: 'cli-carlos', intakeStatus: 'completo', coachProfile: carlosCp, intake: { personal: { age: 29, sex: 'M', weightKg: 76, heightCm: 178 } } };
   const carlosSched = publish(s, 'cli-carlos', carlosCp, 20);
-  const r2 = rng(11);
+  const r2 = rng(11), rc = rng(17);
   for(let n = 20; n >= 0; n--){
     const k = key(daysAgo(n));
     s[`clients_dossier/cli-carlos/habits/${k}`] = { date: k, steps: Math.round((7800 + r2() * 3000) / 100) * 100, sleepH: 7 + Math.round(r2() * 2) / 2, waterMl: 2750 + Math.round(r2() * 4) * 250,
       nutrition: r2() < 0.8 ? 5 : 4, mobilityMin: 10, trained: carlosSched.has(k) ? r2() < 0.97 : false, energy: 4, mood: 4, stress: 2, sleepQ: 4 };
+    const L = s[`clients_dossier/cli-carlos/habits/${k}`];
+    if(L.trained) L.sessions = [{ planned: 24, done: 24 - Math.floor(rc() * 2), feel: rc() < 0.5 ? 2 : 3, coach: true, ts: daysAgo(n).getTime() }];
   }
   // Saltos de Carlos: 4 sesiones (la tercera con fatiga) y un perfil fuerza-velocidad
   const fl = cm => Math.round(Math.sqrt(8 * cm / 100 / 9.81) * 1000);

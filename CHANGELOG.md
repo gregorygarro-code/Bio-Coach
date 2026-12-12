@@ -1,5 +1,32 @@
 # Registro de cambios — FitCoach Casa
 
+## Adherencia al entrenamiento, separada de los hábitos (v99)
+Corrige un sesgo de medición: el «Cumplimiento 7 días» del panel era la media de todos los hábitos y solo
+promediaba los días registrados. Un cliente que registraba 2 días de 7 y cumplía salía con 100 %, y una sesión
+programada que no hacía un día sin registro no contaba como fallo.
+- **Nuevo módulo `js/adherence.js`** (puro, con pruebas). Adherencia = grado en que lo que hace el cliente coincide
+  con lo acordado (OMS 2003, aplicada al ejercicio), con cuatro caras:
+  - **Asistencia:** sesiones hechas ÷ programadas. Un día programado sin registro cuenta como no hecho. Una sesión
+    movida a otro día de la misma semana cuenta como hecha. La de hoy cuenta cuando la termina.
+  - **Completitud:** series hechas ÷ prescritas en las sesiones guiadas del coach. Lo que salta el reloj de un
+    bloque por intervalos (AMRAP, EMOM) cuenta como hecho.
+  - **Intensidad:** esfuerzo de la sesión (1-5) frente a lo esperado en su fase (en descarga, más llevadero). Avisa
+    si se le queda corta (puede subir carga) o si va por encima de lo previsto.
+  - **Persistencia:** semanas seguidas con al menos una sesión y días desde la última.
+  - **Índice** = asistencia × completitud. Semáforo: verde ≥ 80 %, ámbar 50-79 %, rojo < 50 %.
+- **App del cliente:** al terminar (o abandonar) una sesión guiada guarda en el registro del día las series hechas
+  frente a las prescritas y el esfuerzo que marca. Se escribe con *merge* en `habits/{día}`, que el coach ya lee:
+  no cambian las reglas de Firestore. El primer set del día marca el entrenamiento aunque no abra Hábitos. En
+  Hábitos ve «Esta semana: 3 de 4 sesiones».
+- **Vista general del coach:** columnas «Adherencia 14 días» (semáforo, sesiones y series) y «Hábitos 7 días» (con
+  cuántos días registró). «Revisar» también salta con adherencia < 50 %, dos sesiones seguidas sin hacer o
+  sesiones más duras de lo previsto.
+- **Ficha del cliente (Hábitos):** sección «Adherencia al entrenamiento» (14 o 28 días) con las cuatro caras, las
+  alertas y el detalle por día (hecha, no hecha, movida, series y esfuerzo).
+- **Propuesta (motor en cascada):** la capa de adherencia muestra la «Adherencia real (4 semanas)» y, por debajo
+  del 50 %, avisa antes de progresar.
+- Demo: Laura sale con hábitos 96 % pero adherencia 45 % (3 de 6 sesiones); Marta, 0 %; Carlos, 97 %.
+
 ## Formato de sesión «clase funcional / cross training» (v98)
 Nueva opción en Metodología (propuesta, sesión suelta y plan por JSON). Cada sesión es de cuerpo completo:
 - **Calentamiento** (10 min en sesiones de 60): movilidad articular, activación de estabilizadores y activación

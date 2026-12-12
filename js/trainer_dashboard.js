@@ -1,23 +1,24 @@
 // Panel del coach · un solo coach (rol 'coach' o 'admin', asignado en la consola de Firebase).
 // Expediente del cliente, programa (lo que usa la app del cliente), planes asignados,
 // valoración del estado físico y guía de nutrición.
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=98';
-import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL, usableWith } from './exercises.js?v=98';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=99';
+import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL, usableWith } from './exercises.js?v=99';
 import { EQUIPMENT_DETAIL, capsFromDetail, buildGuidedPlan, OBJECTIVES, DEFAULT_OBJECTIVE, POPULATIONS,
-         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL, EXERCISES, stepDose, METHODS } from './exercises.js?v=98';
-import * as V from './volume.js?v=98';
-import { injuriesToExclude } from './generator.js?v=98';
-import * as C from './coach_calc.js?v=98';
-import * as IQ from './intake.js?v=98';
-import * as PP from './proposal.js?v=98';
-import * as HB from './habits.js?v=98';
-import * as MN from './menu.js?v=98';
-import * as NV from './nutri_view.js?v=98';
-import * as A from './assess.js?v=98';
-import { mountJumpLab } from './jumplab_ui.js?v=98';
-import { buildFicha, fichaHTML } from './ficha.js?v=98';
-import * as CS from './cascade.js?v=98';
-import { SPORTS, FAMILIES, SPORT_ORDER } from './sports.js?v=98';
+         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL, EXERCISES, stepDose, METHODS } from './exercises.js?v=99';
+import * as V from './volume.js?v=99';
+import { injuriesToExclude } from './generator.js?v=99';
+import * as C from './coach_calc.js?v=99';
+import * as IQ from './intake.js?v=99';
+import * as PP from './proposal.js?v=99';
+import * as HB from './habits.js?v=99';
+import * as ADH from './adherence.js?v=99';
+import * as MN from './menu.js?v=99';
+import * as NV from './nutri_view.js?v=99';
+import * as A from './assess.js?v=99';
+import { mountJumpLab } from './jumplab_ui.js?v=99';
+import { buildFicha, fichaHTML } from './ficha.js?v=99';
+import * as CS from './cascade.js?v=99';
+import { SPORTS, FAMILIES, SPORT_ORDER } from './sports.js?v=99';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -520,6 +521,7 @@ async function loadPlans(){
     const snap = await M.getDocs(M.collection(M.db, 'clients_dossier', cur.id, 'assigned_plans'));
     cur.plans = snap.docs.map(d => ({ id:d.id, ...d.data() })).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   }catch(err){ box.innerHTML = `<p class="muted small">${esc(err.message)}</p>`; return; }
+  renderAdherence();
   if(!cur.plans.length){ box.innerHTML = '<p class="muted small">Aún no hay sesiones publicadas. El cliente solo ve lo que apruebas aquí' + (cur.cp.allowFree ? ' (y puede generar sesiones libres porque las tienes habilitadas).' : '.') + '</p>'; return; }
   const today = todayKey();
   box.innerHTML = cur.plans.slice(0, 20).map(p => `<div class="row">
@@ -567,7 +569,7 @@ function effectiveProgram(){
 }
 // ---------- Motor en cascada: todas las variables del cliente → decisiones con su porqué ----------
 function cascadeFor(cp, date){
-  return CS.cascade({ cp, intake: cur.intake, evals: cur.evals || [], jumps: cur.jumps || [], habits: cur.habits || {}, date: date || todayKey(),
+  return CS.cascade({ cp, intake: cur.intake, evals: cur.evals || [], jumps: cur.jumps || [], habits: cur.habits || {}, plans: cur.plans || [], now: todayKey(), date: date || todayKey(),
     approvedBefore: (cur.proposals || []).some(p => p.status === 'aprobada'), exclude: injuriesToExclude(cp.injuries || []) });
 }
 const fmtShort = k => new Date(k + 'T12:00:00').toLocaleDateString('es', { day:'numeric', month:'short' });
@@ -943,6 +945,44 @@ function renderSportLoad(){
     ${L.ratio != null && L.ratio >= 1.5 ? '<p class="td-flag">Pico de carga: baja el volumen de fuerza esta semana o cambia el día pesado.</p>' : L.ratio != null && L.ratio <= 0.6 ? '<p class="td-hint">Carga baja: buena semana para el día pesado.</p>' : ''}`
     : '<p class="muted small">Aún no registra su deporte en Hábitos. Lo hace con un toque al terminar cada sesión.</p>'}</div>`;
 }
+// ---------- Adherencia al entrenamiento (js/adherence.js): aparte de los hábitos ----------
+let adRange = 14;
+const pctTxt = x => x == null ? '—' : `${Math.round(x * 100)} %`;
+const adDay = k => HB.parseKey(k).toLocaleDateString('es', { weekday:'short', day:'numeric', month:'short' });
+const agoTxt = d => d === 0 ? 'hoy' : d === 1 ? 'ayer' : `hace ${d} días`;
+function renderAdherence(){
+  const box = $('#ad-body'); if(!box || !cur) return;
+  $$('#ad-range .chip').forEach(c => c.classList.toggle('on', +c.dataset.r === adRange));
+  const A = ADH.adherence({ habits: cur.habits || {}, plans: cur.plans || [], days: adRange, now: todayKey() });
+  if(!A.rows.length){ box.innerHTML = `<p class="muted small">Sin sesiones programadas ni entrenamientos en los últimos ${adRange} días. La adherencia se mide sobre las sesiones que publicas en su agenda.</p>`; return; }
+  const I = A.intensity;
+  const int = I.verdict === 'duro' ? ['Por encima de lo previsto', `${I.over} de ${I.n} sesiones más duras de lo esperado para su fase.`]
+    : I.verdict === 'corto' ? ['Se le queda corta', `${I.under} de ${I.n} sesiones fáciles para su fase: puede subir carga si la técnica es buena.`]
+    : I.verdict === 'ok' ? ['En rango', `${I.n} sesiones valoradas al terminar.`]
+    : ['Pocos datos', I.n ? 'Solo una sesión valorada.' : 'El cliente valora el esfuerzo (1-5) al terminar cada sesión guiada.'];
+  const head = A.index == null ? '<p class="muted small">Aún no ha vencido ninguna sesión programada en este periodo.</p>'
+    : `<div class="ad-head"><span class="ad-big ${A.status}">${A.index} %</span><span class="ad-bar ${A.status}" aria-hidden="true"><i style="width:${A.index}%"></i></span><b>${ADH.STATUS_LABEL[A.status]}</b></div>
+       <p class="td-hint">Parte del trabajo prescrito que hizo (asistencia × completitud). Verde ≥ ${ADH.ADH.good} %, ámbar ${ADH.ADH.low}-${ADH.ADH.good - 1} %, rojo < ${ADH.ADH.low} %.</p>`;
+  const tile = (t, v, sub) => `<div class="ad-tile"><b>${t}</b><span>${v}</span><small>${sub}</small></div>`;
+  const tiles = `<div class="ad-tiles">
+    ${tile('Asistencia', A.scheduled ? `${A.done} de ${A.scheduled} ${A.scheduled === 1 ? 'sesión' : 'sesiones'}` : '—', A.scheduled ? `${pctTxt(A.attendance)} · un día programado sin registro cuenta como no hecho` : 'Sin sesiones vencidas')}
+    ${tile('Completitud', A.completeness == null ? 'Sin detalle' : `${pctTxt(A.completeness)} de las series`, A.compN ? `${A.compN} ${A.compN === 1 ? 'sesión guiada' : 'sesiones guiadas'} con detalle` : 'Se mide en las sesiones guiadas por la app')}
+    ${tile('Intensidad', int[0], int[1])}
+    ${tile('Persistencia', `${A.weeksActive} ${A.weeksActive === 1 ? 'semana seguida' : 'semanas seguidas'}`, A.lastDone ? `Última sesión: ${agoTxt(A.daysSince)}` : 'Sin sesiones registradas')}
+  </div>`;
+  const alerts = A.alerts.map(t => `<p class="td-flag">${esc(t)}</p>`).join('');
+  const rows = A.rows.slice(0, 20).map(r => {
+    const state = r.pending ? 'Pendiente (hoy)' : r.scheduled ? (r.doneOn ? (r.doneOn === r.date ? 'Hecha' : `Hecha el ${adDay(r.doneOn)}`) : 'No hecha')
+      : r.coversFor ? `Cuenta por la del ${adDay(r.coversFor)}` : 'Extra';
+    return `<tr><td><b>${esc(adDay(r.date))}</b></td><td>${r.scheduled ? 'Sí' : '—'}</td><td class="${r.scheduled && !r.doneOn && !r.pending ? 'miss' : ''}">${esc(state)}</td>
+      <td>${r.planned ? `${r.done} de ${r.planned}` : r.manual ? 'Marcada a mano' : '—'}</td><td>${r.feel ? `${r.feel} · ${esc(ADH.FEEL_LABEL[r.feel])}` : '—'}</td></tr>`;
+  }).join('');
+  box.innerHTML = head + tiles + alerts
+    + `<div class="td-table-wrap" style="margin-top:12px"><table class="td-table ad-tab"><thead><tr><th>Día</th><th>Programada</th><th>Estado</th><th>Series</th><th>Esfuerzo</th></tr></thead><tbody>${rows}</tbody></table></div>`
+    + '<p class="td-hint">Una sesión movida a otro día de la misma semana cuenta como hecha; la de hoy, cuando la termina. El esfuerzo se compara con lo esperado en su fase (en descarga, más llevadero). Las sesiones que el cliente se genera por su cuenta salen como «Extra».</p>';
+}
+$('#ad-range')?.addEventListener('click', e => { const ch = e.target.closest('[data-r]'); if(!ch || !cur) return; adRange = +ch.dataset.r; renderAdherence(); });
+
 // ---------- Hábitos del cliente ----------
 let hgRange = 30;
 const HG_FIELDS = { steps:'#hg-steps', sleep:'#hg-sleep', water:'#hg-water', mobility:'#hg-mobility', nutrition:'#hg-nutrition', target:'#hg-target' };
@@ -957,6 +997,7 @@ async function loadHabitsCoach(){
 }
 function renderHabitsCoach(){
   renderSportLoad();
+  renderAdherence();
   const g = habitGoalsOf();
   for(const [k, id] of Object.entries(HG_FIELDS)) $(id).value = g[k];
   const sched = new Set(cur.plans.map(p => p.date));
@@ -1026,14 +1067,16 @@ async function loadOverview(){
   if(!clients.length){ box.innerHTML = '<p class="muted small">Aún no hay clientes.</p>'; return; }
   const start = HB.rangeKeys(7)[0];
   const data = await Promise.all(clients.map(async c => {
-    const habits = {}, plans = new Set(); let fb = [];
+    const habits = {}, plans = new Set(), planDocs = []; let fb = [];
     try{
       const [h, p, f] = await Promise.all([
         M.getDocs(M.query(M.collection(M.db, 'clients_dossier', c.id, 'habits'), M.where('date', '>=', HB.rangeKeys(30)[0]))),
-        M.getDocs(M.query(M.collection(M.db, 'clients_dossier', c.id, 'assigned_plans'), M.where('date', '>=', start))),
+        M.getDocs(M.query(M.collection(M.db, 'clients_dossier', c.id, 'assigned_plans'), M.where('date', '>=', HB.rangeKeys(28)[0]))),
         M.getDocs(M.collection(M.db, 'clients_dossier', c.id, 'feedback')),
       ]);
-      h.docs.forEach(d => { habits[d.id] = d.data(); }); p.docs.forEach(d => plans.add(d.data().date || d.id)); fb = f.docs.map(d => d.data());
+      h.docs.forEach(d => { habits[d.id] = d.data(); });
+      p.docs.forEach(d => { const x = d.data(), date = x.date || d.id; planDocs.push({ date, phase: x.phase || null }); if(date >= start) plans.add(date); });
+      fb = f.docs.map(d => d.data());
     }catch{}
     let goals = HB.defaultGoals();
     let iqChanged = false;
@@ -1041,17 +1084,23 @@ async function loadOverview(){
       iqChanged = !!x.intakeReviewed && IQ.intakeChanges(x.intakeReviewed, x.intake || {}).length > 0; } }catch{}
     const S = HB.series(habits, goals, 7, k => ({ scheduled: plans.has(k), auto: !!habits[k]?.trainedAuto }));
     const last = Object.keys(habits).sort().pop();
-    const alerts = HB.insights(S, goals).filter(i => i.kind === 'alert').length + (S.avg != null && S.avg < 60 ? 1 : 0) + (!last || last < start ? 1 : 0);
+    // Adherencia al entrenamiento (14 días): aparte de los hábitos y contando los días programados sin registro
+    const A = ADH.adherence({ habits, plans: planDocs, days: 14, now: todayKey() });
+    const alerts = HB.insights(S, goals).filter(i => i.kind === 'alert').length + (S.avg != null && S.avg < 60 ? 1 : 0) + (!last || last < start ? 1 : 0) + A.alerts.length;
     const lastFb = fb.map(x => x.createdAt).sort().pop();
-    return { c, S, last, alerts, lastFb, iqChanged };
+    return { c, S, A, last, alerts, lastFb, iqChanged };
   }));
-  data.sort((a, b) => b.alerts - a.alerts || (a.S.avg ?? -1) - (b.S.avg ?? -1));
+  data.sort((a, b) => b.alerts - a.alerts || (a.A.index ?? 101) - (b.A.index ?? 101) || (a.S.avg ?? -1) - (b.S.avg ?? -1));
   const ago = k => { if(!k) return 'nunca'; const d = Math.round((HB.parseKey(HB.rangeKeys(1)[0]) - HB.parseKey(k)) / 864e5); return d === 0 ? 'hoy' : d === 1 ? 'ayer' : `hace ${d} días`; };
-  box.innerHTML = `<table class="td-ov"><thead><tr><th>Cliente</th><th>Cumplimiento 7 días</th><th>Último registro</th><th>Racha</th><th>Último feedback</th><th></th></tr></thead><tbody>
-    ${data.map(({ c, S, last, alerts, lastFb, iqChanged }) => `<tr data-id="${esc(c.id)}"><td><b>${esc(c.name || c.email)}</b></td>
-      <td>${S.avg != null ? `<span class="bar"><i style="width:${S.avg}%"></i></span>${S.avg} %` : '—'}</td>
+  const adhCell = A => A.index == null ? `—<small>${A.rows.length ? 'Sin sesiones vencidas' : 'Sin sesiones programadas'}</small>`
+    : `<span class="bar ${A.status}"><i style="width:${A.index}%"></i></span>${A.index}&nbsp;%<small>${ADH.STATUS_LABEL[A.status]} · ${A.done} de ${A.scheduled} ${A.scheduled === 1 ? 'sesión' : 'sesiones'}${A.completeness != null ? ` · series ${Math.round(A.completeness * 100)} %` : ''}</small>`;
+  box.innerHTML = `<table class="td-ov"><thead><tr><th>Cliente</th><th>Adherencia 14 días</th><th>Hábitos 7 días</th><th>Último registro</th><th>Racha</th><th>Último feedback</th><th></th></tr></thead><tbody>
+    ${data.map(({ c, S, A, last, alerts, lastFb, iqChanged }) => `<tr data-id="${esc(c.id)}"><td><b>${esc(c.name || c.email)}</b></td>
+      <td>${adhCell(A)}</td>
+      <td>${S.avg != null ? `<span class="bar"><i style="width:${S.avg}%"></i></span>${S.avg}&nbsp;%<small>${S.logged} de 7 días registrados</small>` : '—<small>Sin registros</small>'}</td>
       <td>${esc(ago(last))}</td><td>${S.streak} d</td><td>${lastFb ? esc(new Date(lastFb).toLocaleDateString('es')) : '—'}</td>
-      <td>${alerts ? `<span class="pill">revisar</span>` : ''}${iqChanged ? ` <span class="pill">cuestionario</span>` : ''}</td></tr>`).join('')}</tbody></table>`;
+      <td>${alerts ? `<span class="pill">revisar</span>` : ''}${iqChanged ? ` <span class="pill">cuestionario</span>` : ''}</td></tr>`).join('')}</tbody></table>
+    <p class="td-hint">Adherencia: parte del trabajo programado que hizo (sesiones × series); un día programado sin registro cuenta como no hecho. Hábitos: media de los días que registró.</p>`;
   box.querySelectorAll('tr[data-id]').forEach(tr => tr.onclick = () => { openClient(tr.dataset.id); selectPane('hab'); });
   // Marca en la lista lateral
   data.forEach(({ c, alerts, iqChanged }) => { const b = document.querySelector(`.td-client[data-id="${CSS.escape(c.id)}"] b`); if(b && alerts && !b.querySelector('.td-badge:not(.iq)')) b.insertAdjacentHTML('beforeend', '<span class="td-badge">revisar</span>'); markIntakeBadge(c.id, iqChanged); });

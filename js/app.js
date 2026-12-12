@@ -1,22 +1,23 @@
 // ===== FitCoach Casa · app principal =====
-import { SPORTS } from './sports.js?v=98';
-import { BLOCKS } from './cascade.js?v=98';
-import { REGION_LABEL, usableWith, loadTags, BLOCK_SIZE, INTRA_REST, SESSION_MINUTES, nearestMinutes, blockSizeOf, clampRest, CARDIO_FINAL, CARDIO_HINT, cardioMinutes, pickCardio, MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=98';
-import { createDemoPlayer, resolveDemo } from './demos.js?v=98';
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=98';
-import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=98';
-import { createPoseLandmarker } from './pose.js?v=98';
-import * as generator from './generator.js?v=98';
-import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=98';
-import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=98';
-import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=98';
-import * as api from './api.js?v=98';
-import * as store from './storage.js?v=98';
-import * as HB from './habits.js?v=98';
-import { intakeChanges, changesHTML } from './intake.js?v=98';
-import * as AR from './arcade.js?v=98';
-import * as ML from './meals.js?v=98';
-import { TechniqueMonitor, signatureOf, MovementMatcher } from './biomech.js?v=98';
+import { SPORTS } from './sports.js?v=99';
+import { BLOCKS } from './cascade.js?v=99';
+import { REGION_LABEL, usableWith, loadTags, BLOCK_SIZE, INTRA_REST, SESSION_MINUTES, nearestMinutes, blockSizeOf, clampRest, CARDIO_FINAL, CARDIO_HINT, cardioMinutes, pickCardio, MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=99';
+import { createDemoPlayer, resolveDemo } from './demos.js?v=99';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=99';
+import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=99';
+import { createPoseLandmarker } from './pose.js?v=99';
+import * as generator from './generator.js?v=99';
+import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=99';
+import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=99';
+import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=99';
+import * as api from './api.js?v=99';
+import * as store from './storage.js?v=99';
+import * as HB from './habits.js?v=99';
+import * as ADH from './adherence.js?v=99';
+import { intakeChanges, changesHTML } from './intake.js?v=99';
+import * as AR from './arcade.js?v=99';
+import * as ML from './meals.js?v=99';
+import { TechniqueMonitor, signatureOf, MovementMatcher } from './biomech.js?v=99';
 
 const $  = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -123,11 +124,11 @@ const webmOk=()=> document.createElement('video').canPlayType('video/webm; codec
   const fig=document.querySelector('.hero-figure'), reps=document.getElementById('hero-reps');
   if(!fig) return;
   const base='media/3d/squat';
-  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=98`, alt:'', className:'hero-3d' });
+  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=99`, alt:'', className:'hero-3d' });
   img.onload=()=>fig.replaceWith(img);
   if(settings.reduceMotion) return;
   // Descarga completa como blob (igual que en la previsualización) para que el service worker la cachee
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=98`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=99`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       const v=Object.assign(document.createElement('video'), { src:URL.createObjectURL(blob), muted:true, loop:true, autoplay:true, playsInline:true, className:'hero-3d' });
@@ -779,7 +780,8 @@ function startGuided(){
   unlockAudio();
   const fullRest = (currentGuidedPlan.goal && currentGuidedPlan.goal.rest) || settings.rest;
   const queue = buildSupersetQueue(currentGuidedPlan.steps, fullRest, blockSizeOf(currentGuidedPlan.method));
-  guided={ active:true, queue, qi:0, done:0, rest:fullRest, plan:currentGuidedPlan.steps };
+  guided={ active:true, queue, qi:0, done:0, rest:fullRest, plan:currentGuidedPlan.steps, skipped:0, quitLeft:0, started:Date.now(),
+    coach: !!(prescribedLock && coachPlanToday), phase: (prescribedLock && coachPlanToday && coachPlanToday.phase) || null };
   guidedPreview=true;
   formTally={};   // reinicia el informe de técnica de la rutina
   // Enciende la cámara ya, mientras el usuario ve la demo del primer ejercicio.
@@ -857,6 +859,11 @@ const guidedAfterSet = guidedAfterCell;   // alias (compatibilidad con endSet)
 function guidedFinish(){
   ivStop();
   const total=guided.done;
+  // Resumen para la adherencia: celdas de la cola hechas frente a prescritas. Lo que salta el reloj de un bloque por
+  // intervalos (AMRAP, EMOM…) cuenta como hecho: es el formato, no un fallo.
+  const planned=(guided.queue||[]).length, doneCells=Math.max(0, planned-(guided.skipped||0)-(guided.quitLeft||0));
+  if(guided.active && planned && doneCells>0) recordSession({ planned, done:doneCells, coach:!!guided.coach, phase:guided.phase||null,
+    min: guided.started ? Math.max(1, Math.round((Date.now()-guided.started)/60000)) : null, ts:Date.now() });
   guided.active=false;
   $('#guided-bar').classList.add('hidden');
   clearInterval(restInterval); $('#rest-timer').classList.add('hidden');
@@ -878,10 +885,11 @@ $('#gb-skip').addEventListener('click', ()=>{
   if(setActive) endSet(false);
   clearInterval(restInterval); $('#rest-timer').classList.add('hidden');
   guided.qi++;   // salta a la siguiente celda de la cola (siguiente serie/estación)
+  guided.skipped=(guided.skipped||0)+1;
   if(guided.qi < guided.queue.length){ guidedPreview=true; updateGuidedBar(); openPreview(guided.queue[guided.qi].ex); }
   else guidedFinish();
 });
-$('#gb-quit').addEventListener('click', ()=>{ if(setActive) endSet(false); guidedFinish(); });
+$('#gb-quit').addEventListener('click', ()=>{ if(setActive) endSet(false); if(guided.active) guided.quitLeft=Math.max(0, guided.queue.length-guided.qi); guidedFinish(); });
 
 // ======================================================
 // Modal de demostración (antes de empezar)
@@ -889,7 +897,7 @@ $('#gb-quit').addEventListener('click', ()=>{ if(setActive) endSet(false); guide
 let previewEx=null, previewDemo=null, previewToken=0, previewBlobUrl=null;
 // Demos 3D pregrabadas (visor-3d → media/3d/<id>.webm|mp4|jpg); index.json lista los ids disponibles.
 let video3d=null;
-const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=98')
+const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=99')
   .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(a=>new Set(a))
   .catch(()=>{ video3d=null; return new Set(); });   // sin memorizar el fallo: se reintenta en la siguiente demo
 
@@ -909,11 +917,11 @@ function renderPreviewVideo(ex){
 function renderPreview3d(box, ex, token){
   const base=`media/3d/${ex.id}`;
   const img=document.createElement('img');
-  img.className='demo-video'; img.src=`${base}.jpg?v=98`; img.alt=`Demostración 3D: ${ex.name}`;
+  img.className='demo-video'; img.src=`${base}.jpg?v=99`; img.alt=`Demostración 3D: ${ex.name}`;
   box.appendChild(img);                         // póster inmediato (y único fotograma con movimiento reducido)
   if(settings.reduceMotion) return;
   // Se descarga entero como blob: <video> pide rangos (206) que el service worker no puede cachear
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=98`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=99`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       if(token!==previewToken) return;
@@ -1598,6 +1606,7 @@ function endSet(save){
       };
       store.saveSet(entry);
       syncProgress();
+      markTrainedToday();
       sessionSetsSummary.push(entry);
       const sideMsg = bilateralEx ? ' entre los dos lados' : '';
       speak(`Serie completada, ${reps} ${unit==='seg'?'segundos':'repeticiones'}${sideMsg}`, {force:true});
@@ -2265,6 +2274,45 @@ async function saveHabit(k){
     $('#hb-save').textContent = 'Guardado';
   }catch(err){ $('#hb-save').textContent = 'No se pudo guardar: ' + err.message; }
 }
+// ---- Adherencia: lo que la app sabe del entrenamiento se guarda en el registro del día (el coach ya lo lee) ----
+// Se escribe con merge y solo esos campos: nunca pisa los hábitos del día aunque aún no estén cargados.
+let lastSession = null;   // { k, ts } de la última sesión guiada guardada (para añadirle el esfuerzo)
+async function writeTraining(k, fields){
+  const L = habitLog(k); Object.assign(L, fields);
+  try{
+    if(isClientSession()){
+      const r = await habitsRef(); if(!r) return;
+      await r.m.setDoc(r.m.doc(r.m.db,'clients_dossier',r.uid,'habits',k), { date:k, ...JSON.parse(JSON.stringify(fields)), updatedAt:Date.now() }, { merge:true });
+    }else if(auth.loggedIn){ localStorage.setItem(habitsLocalKey(), JSON.stringify(habitLogs)); }
+  }catch{}
+}
+async function loadDayForWrite(k){
+  if(habitLogs[k] || !isClientSession() || habitsFor === ((auth.user && auth.user.id) || 'guest')) return;
+  try{ const r = await habitsRef(); if(!r) return; const d = await r.m.getDoc(r.m.doc(r.m.db,'clients_dossier',r.uid,'habits',k)); if(d.exists() && !habitLogs[k]) habitLogs[k] = d.data(); }catch{}
+}
+async function recordSession(entry){
+  if(!auth.loggedIn || isCoachSession()) return;
+  const k = store.dateKey(new Date());
+  await loadDayForWrite(k);
+  const prev = Array.isArray(habitLog(k).sessions) ? habitLog(k).sessions : [];
+  lastSession = { k, ts: entry.ts };
+  await writeTraining(k, { sessions: [...prev, entry].slice(-6), trainedAuto: true });
+  if(!$('#habits-card')?.hidden) renderHabits();
+}
+function attachSessionFeel(feel){
+  if(!lastSession) return;
+  const { k, ts } = lastSession, ss = Array.isArray(habitLog(k).sessions) ? habitLog(k).sessions.map(s => ({ ...s })) : [];
+  const s = ss.find(x => x.ts === ts); if(!s) return;
+  s.feel = feel; lastSession = null;
+  writeTraining(k, { sessions: ss });
+}
+async function markTrainedToday(){
+  if(!auth.loggedIn || isCoachSession()) return;
+  const k = store.dateKey(new Date());
+  if(habitLogs[k] && habitLogs[k].trainedAuto) return;
+  await loadDayForWrite(k);
+  if(!habitLog(k).trainedAuto) await writeTraining(k, { trainedAuto: true });
+}
 const HB_DAY_BACK = 6;   // se puede completar hasta 6 días atrás
 function habitDayLabel(k){
   const today = store.dateKey(new Date());
@@ -2288,6 +2336,13 @@ const fmtN = v => String(v).replace('.', ',');
 function habitSuggest(f){
   for(let i = 1; i <= 7; i++){ const d = HB.parseKey(habitDay); d.setDate(d.getDate() - i); const v = habitLogs[store.dateKey(d)]?.[f]; if(typeof v === 'number' && v > 0) return v; }
   return HB_STEP[f].goal ? habitGoals()[HB_STEP[f].goal] : (HB_STEP[f].def || 0);
+}
+// «Esta semana: 2 de 3 sesiones»: en neutro, sin tono de castigo (solo si el día mostrado es de la semana en curso)
+function habitWeekText(k){
+  const today = store.dateKey(new Date());
+  if(!habitSched.size || ADH.mondayOf(k) !== ADH.mondayOf(today)) return '';
+  const W = ADH.weekSummary({ habits: habitLogs, plans: habitSched, now: today });
+  return W.scheduled ? ` · Esta semana: ${W.done} de ${W.scheduled} ${W.scheduled === 1 ? 'sesión' : 'sesiones'}` : '';
 }
 function habitRowsHTML(){
   const g = habitGoals(), k = habitDay, L = habitLogs[k] || {}, ctx = habitCtx(k), xpOn = !arcadeOff();
@@ -2314,7 +2369,7 @@ function habitRowsHTML(){
     row('steps', `<input type="number" inputmode="numeric" min="0" step="500" data-field="steps" value="${L.steps == null ? '' : L.steps}" placeholder="pasos" aria-label="Pasos" />`,
         'Del reloj o del teléfono'),
     row('training', `<button type="button" class="chip${(L.trained||ctx.auto)?' on':''}" data-toggle="trained" ${ctx.auto?'disabled':''}>${escHTML(trainedTxt)}</button>`,
-        ctx.scheduled ? 'Tienes una sesión programada' : 'Día de descanso: si entrenas, márcalo'),
+        (ctx.scheduled ? 'Tienes una sesión programada' : 'Día de descanso: si entrenas, márcalo') + habitWeekText(k)),
     row('mobility', stepper('mobilityMin', 'Movilidad'), tapHint('mobilityMin').replace(/^t/, 'T'), 'mobilityMin'),
     sportRowHTML(L),
   ].join('');
@@ -2802,6 +2857,7 @@ function showSessionFeel(focus, goal, then){
 function submitFeel(rpe){
   const box=$('#feel-modal');
   store.saveSessionFeedback({ focus:box.dataset.focus, goal:box.dataset.goal, rpe });
+  attachSessionFeel(rpe);
   box.classList.add('hidden');
   const cb=feelThen; feelThen=null; if(cb) cb();
 }
