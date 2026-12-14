@@ -1,6 +1,6 @@
 // ===== Biblioteca de ejercicios + motor biomecánico =====
-import { LM, angle, angleFromVertical, midpoint, vis, clamp, X } from './utils.js?v=106';
-import { sportProfile } from './sports.js?v=106';
+import { LM, angle, angleFromVertical, midpoint, vis, clamp, X } from './utils.js?v=107';
+import { sportProfile } from './sports.js?v=107';
 
 // --- helpers de ángulos sobre landmarks ---
 function tri(lm, a, b, c){

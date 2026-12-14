@@ -146,7 +146,7 @@ la consola. Se publican con `firebase deploy --only firestore:rules` (cuenta del
 Cada `import`/`<script>` lleva `?v=NN` y `sw.js` tiene `const V = 'vNN'`. **Al publicar cambios, sube el número
 en todos los archivos a la vez** (si no, los clientes con la PWA instalada seguirán con la versión anterior):
 ```bash
-grep -rl "?v=106" --include=*.html --include=*.js . | xargs sed -i 's/?v=106/?v=107/g'; sed -i "s/const V = 'v106'/const V = 'v107'/" sw.js
+grep -rl "?v=107" --include=*.html --include=*.js . | xargs sed -i 's/?v=107/?v=108/g'; sed -i "s/const V = 'v107'/const V = 'v108'/" sw.js
 ```
 `data/exercises.json` es una exportación del catálogo (la lee `generator.js`); regenérala si cambias ejercicios o su equipo.
 

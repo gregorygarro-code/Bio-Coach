@@ -5,7 +5,7 @@
 // reescribe con su voz (coachProfile.journey del cliente) y puede aplicarlos a todos sus clientes.
 // Prioridad: situación > fase del bloque > momento del proceso.
 
-import { adherence } from './adherence.js?v=106';
+import { adherence } from './adherence.js?v=107';
 
 export const ENTRIES = [
   // ---- Momento del proceso (semanas desde el inicio) ----
@@ -13,6 +13,11 @@ export const ENTRIES = [
     feel: 'Ganas y entusiasmo, pero también agujetas, torpeza con los ejercicios nuevos y dudas de si lo estás haciendo bien.',
     why: 'El cuerpo aprende primero el movimiento: las primeras mejoras son de coordinación, no de músculo. Las agujetas son normales cuando el estímulo es nuevo y bajan en pocas sesiones.',
     todo: 'Prioriza la técnica sobre el peso y cumple las sesiones aunque no salgan perfectas. Las agujetas no indican que la sesión fuera mejor.' },
+  // Solo para quien vuelve tras un parón (isReturning): sustituye a las primeras semanas
+  { id: 'regreso', kind: 'etapa', returning: true, from: 1, to: 4, label: 'Volver después de un parón', when: 'Semanas 1-4, si vuelve tras un tiempo sin entrenar',
+    feel: 'Ganas de recuperar enseguida tu nivel de antes, o frustración al ver que hoy cuesta lo que antes era fácil. A veces, la tentación de dejarlo si no sale como antes.',
+    why: 'Tu cuerpo recuerda: quien ya entrenó recupera fuerza y forma más rápido que quien empieza de cero. Pero tendones y articulaciones se readaptan más despacio que las ganas, y volver con todo trae agujetas, dolor y otro parón.',
+    todo: 'No te compares con quien eras: compárate con la semana pasada. Haz menos de lo que crees que puedes, cumple las sesiones aunque sean cortas y deja que el plan suba poco a poco. Hoy cuenta presentarte.' },
   { id: 'novedad', kind: 'etapa', from: 3, to: 6, label: 'Se pasa la novedad', when: 'Semanas 3-6',
     feel: 'El entusiasmo baja, cuesta más arrancar y puede que la báscula no se mueva o incluso suba.',
     why: 'La novedad se acaba y los cambios aún no se ven en el espejo: es la etapa en la que más cuesta seguir. La fuerza mejora antes que la imagen, y el peso fluctúa por el agua y el glucógeno.',
@@ -95,14 +100,22 @@ export function weekOf(start, today){
 // Lo que toca mostrar ahora
 // phase: fase de la sesión de esta semana (base, progreso, descarga, afinar…) · test: ¿semana de pruebas?
 // missedStreak / daysSince: de js/adherence.js · moodLow: ánimo o energía ≤ 2 hoy o ayer
-export function journeyNow({ start, today, phase = null, test = false, missedStreak = 0, daysSince = null, hasPlan = true, moodLow = false, overrides = {} } = {}){
+// ¿Vuelve tras un parón? Experiencia previa de fuerza (más de 6 meses) y 6 meses o más sin entrenar. El coach puede
+// forzarlo o quitarlo (coachProfile.returning: true/false), p. ej. para quien viene del deporte y no de la fuerza.
+export function isReturning(intake = {}, cp = {}){
+  if(cp && typeof cp.returning === 'boolean') return cp.returning;
+  const ex = (intake && intake.experiencia) || {};
+  return ['6-24m', '2a+'].includes(ex.experience) && ['6-12m', '1a+'].includes(ex.sinceLast);
+}
+
+export function journeyNow({ start, today, phase = null, test = false, missedStreak = 0, daysSince = null, hasPlan = true, moodLow = false, returning = false, overrides = {} } = {}){
   const week = weekOf(start, today);
   let id = null;
   if(hasPlan && week && week > 1 && (missedStreak >= 2 || (daysSince != null && daysSince >= 8))) id = 'vuelta';
   else if(moodLow) id = 'animo';
   else if(test) id = 'pruebas';
   else if(phase === 'descarga' || phase === 'afinar') id = phase;
-  else if(week) id = ENTRIES.find(e => e.kind === 'etapa' && week >= e.from && week <= e.to).id;
+  else if(week) id = returning && week <= 4 ? 'regreso' : ENTRIES.find(e => e.kind === 'etapa' && !e.returning && week >= e.from && week <= e.to).id;
   if(!id) return null;
   const e = ENTRY[id];
   return { id, kind: e.kind, label: e.label, week, ...textsFor(id, overrides) };
@@ -125,11 +138,11 @@ export function whyOf(intake = {}, cp = {}){
 
 // Todo junto, para la app del cliente y el panel: plans = sesiones publicadas ({ date, phase, test }),
 // habits = registros diarios. known = false si los registros aún no se han cargado (no se deduce que falló sesiones).
-export function journeyFor({ cp = {}, plans = [], habits = {}, today, known = true } = {}){
+export function journeyFor({ cp = {}, intake = {}, plans = [], habits = {}, today, known = true } = {}){
   const mon = mondayOf(today), sun = addDays(mon, 6);
   const week = (plans || []).filter(p => p && p.date >= mon && p.date <= sun);
   const A = known && plans.length ? adherence({ habits, plans, days: 14, now: today }) : null;
   const moodLow = known && [today, addDays(today, -1)].some(k => { const L = habits[k]; return !!L && ((L.mood != null && L.mood <= 2) || (L.energy != null && L.energy <= 2)); });
   return journeyNow({ start: programStart({ cp, plans }), today, phase: (week.find(p => p.phase) || {}).phase || null, test: week.some(p => p.test),
-    missedStreak: A ? A.missedStreak : 0, daysSince: A ? A.daysSince : null, hasPlan: plans.length > 0, moodLow, overrides: cp.journey || {} });
+    missedStreak: A ? A.missedStreak : 0, daysSince: A ? A.daysSince : null, hasPlan: plans.length > 0, moodLow, returning: isReturning(intake, cp), overrides: cp.journey || {} });
 }

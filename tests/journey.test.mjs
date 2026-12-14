@@ -5,7 +5,7 @@ import { ENTRIES, journeyNow, textsFor, diffOverrides, programStart, weekOf, why
 
 test('cada entrada tiene sus tres textos y las etapas cubren todas las semanas sin huecos', () => {
   for(const e of ENTRIES) for(const k of ['feel', 'why', 'todo', 'label', 'when']) assert.ok(e[k] && e[k].length > 5, `${e.id}.${k}`);
-  const st = ENTRIES.filter(e => e.kind === 'etapa');
+  const st = ENTRIES.filter(e => e.kind === 'etapa' && !e.returning);
   for(let w = 1; w <= 60; w++) assert.equal(st.filter(e => w >= e.from && w <= e.to).length, 1, `semana ${w}`);
 });
 
@@ -66,4 +66,23 @@ test('journeyFor: fase de la semana, sesiones perdidas y ánimo bajo a partir de
   assert.equal(journeyFor({ plans, habits: {}, today: '2026-12-10' }).id, 'vuelta');
   assert.equal(journeyFor({ plans, habits: {}, today: '2026-12-10', known: false }).id, 'descarga', 'sin registros cargados no se asume que falló');
   assert.equal(journeyFor({ plans: [], habits: {}, today: '2026-12-10' }), null);
+});
+
+test('volver después de un parón: con experiencia y 6 meses o más sin entrenar, las 4 primeras semanas', async () => {
+  const { journeyFor, isReturning } = await import('../js/journey.js');
+  const back = { experiencia: { experience: '2a+', sinceLast: '1a+' } };
+  assert.equal(isReturning(back), true);
+  assert.equal(isReturning({ experiencia: { experience: '<6m', sinceLast: '1a+' } }), false, 'sin experiencia previa es un arranque normal');
+  assert.equal(isReturning({ experiencia: { experience: '2a+', sinceLast: '1-6m' } }), false);
+  assert.equal(isReturning({}, { returning: true }), true, 'el coach lo puede forzar (p. ej. viene del deporte)');
+  assert.equal(isReturning(back, { returning: false }), false, 'y quitar');
+  const plans = [{ date: '2026-11-23' }, { date: '2026-11-25' }];
+  const trained = { '2026-11-23': { trained: true }, '2026-11-25': { trained: true } };
+  assert.equal(journeyFor({ intake: back, plans, habits: trained, today: '2026-11-26' }).id, 'regreso');      // semana 1
+  assert.equal(journeyFor({ intake: back, plans, habits: trained, today: '2026-12-17', known: false }).id, 'regreso');   // semana 4
+  assert.equal(journeyFor({ intake: back, plans, habits: trained, today: '2026-12-24', known: false }).id, 'novedad');   // semana 5
+  assert.equal(journeyFor({ plans, habits: trained, today: '2026-11-26' }).id, 'inicio');
+  const j = journeyFor({ intake: back, plans, habits: trained, today: '2026-11-26' });
+  assert.equal(j.label, 'Volver después de un parón');
+  assert.match(j.todo, /No te compares con quien eras/);
 });

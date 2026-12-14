@@ -1,28 +1,28 @@
 // Panel del coach · un solo coach (rol 'coach' o 'admin', asignado en la consola de Firebase).
 // Expediente del cliente, programa (lo que usa la app del cliente), planes asignados,
 // valoración del estado físico y guía de nutrición.
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=106';
-import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL, usableWith } from './exercises.js?v=106';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=107';
+import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL, usableWith } from './exercises.js?v=107';
 import { EQUIPMENT_DETAIL, capsFromDetail, buildGuidedPlan, OBJECTIVES, DEFAULT_OBJECTIVE, POPULATIONS,
-         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL, EXERCISES, stepDose, METHODS } from './exercises.js?v=106';
-import * as V from './volume.js?v=106';
-import { injuriesToExclude } from './generator.js?v=106';
-import * as C from './coach_calc.js?v=106';
-import * as IQ from './intake.js?v=106';
-import * as PP from './proposal.js?v=106';
-import * as HB from './habits.js?v=106';
-import * as ADH from './adherence.js?v=106';
-import * as JR from './journey.js?v=106';
-import * as CI from './checkin.js?v=106';
-import * as HD from './hardday.js?v=106';
-import * as PV from './privacy.js?v=106';
-import * as MN from './menu.js?v=106';
-import * as NV from './nutri_view.js?v=106';
-import * as A from './assess.js?v=106';
-import { mountJumpLab } from './jumplab_ui.js?v=106';
-import { buildFicha, fichaHTML } from './ficha.js?v=106';
-import * as CS from './cascade.js?v=106';
-import { SPORTS, FAMILIES, SPORT_ORDER } from './sports.js?v=106';
+         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL, EXERCISES, stepDose, METHODS } from './exercises.js?v=107';
+import * as V from './volume.js?v=107';
+import { injuriesToExclude } from './generator.js?v=107';
+import * as C from './coach_calc.js?v=107';
+import * as IQ from './intake.js?v=107';
+import * as PP from './proposal.js?v=107';
+import * as HB from './habits.js?v=107';
+import * as ADH from './adherence.js?v=107';
+import * as JR from './journey.js?v=107';
+import * as CI from './checkin.js?v=107';
+import * as HD from './hardday.js?v=107';
+import * as PV from './privacy.js?v=107';
+import * as MN from './menu.js?v=107';
+import * as NV from './nutri_view.js?v=107';
+import * as A from './assess.js?v=107';
+import { mountJumpLab } from './jumplab_ui.js?v=107';
+import { buildFicha, fichaHTML } from './ficha.js?v=107';
+import * as CS from './cascade.js?v=107';
+import { SPORTS, FAMILIES, SPORT_ORDER } from './sports.js?v=107';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -1019,7 +1019,7 @@ function renderCheckinCoach(){
   const rows = CI.checkinRows({ checkins, plans: cur.plans || [], habits: cur.habits || {}, today, weeks: 12, cp: cur.cp });
   const { alerts, A } = motivationAlerts();
   const keys = Object.keys(checkins).filter(k => k <= today).sort(), last = keys.length ? checkins[keys[keys.length - 1]] : null;
-  const J = JR.journeyFor({ cp: cur.cp, plans: cur.plans || [], habits: cur.habits || {}, today });
+  const J = JR.journeyFor({ cp: cur.cp, intake: cur.intake, plans: cur.plans || [], habits: cur.habits || {}, today });
   const me = cur.intake.mentalidad || {};
   const pm = new Date(CI.weekKey(today) + 'T12:00:00'); pm.setDate(pm.getDate() - 7);
   const recentHard = last && keys[keys.length - 1] >= pm.toLocaleDateString('sv-SE') ? last.hard || '' : '';   // solo lo de la última semana
@@ -1113,7 +1113,10 @@ async function renderMotivationPane(){
   // Mapa del viaje: lo que ve ahora y los textos (los de este cliente, o tu biblioteca, o los de por defecto)
   const lib = await loadJourneyLib(); if(!cur || cur.id !== id) return;
   const own = cur.cp.journey && Object.keys(cur.cp.journey).length ? cur.cp.journey : null;
-  const J = JR.journeyFor({ cp: cur.cp, plans: cur.plans || [], habits: cur.habits || {}, today: todayKey() });
+  const J = JR.journeyFor({ cp: cur.cp, intake: cur.intake, plans: cur.plans || [], habits: cur.habits || {}, today: todayKey() });
+  const autoBack = JR.isReturning(cur.intake, {}), back = JR.isReturning(cur.intake, cur.cp);
+  $('#mo-return').checked = back;
+  $('#mo-return-hint').textContent = typeof cur.cp.returning === 'boolean' ? `Elegido por ti (según su cuestionario: ${autoBack ? 'sí' : 'no'}).` : `Automático según su cuestionario: experiencia de fuerza y tiempo sin entrenar (${autoBack ? 'sí' : 'no'}).`;
   $('#mo-now').innerHTML = J ? `<div class="mo-now"><b>Ahora ve: ${J.kind === 'etapa' && J.week ? `semana ${J.week} · ` : ''}${esc(J.label)}</b> <span class="muted small">(${esc(JR.KIND_LABEL[J.kind])})</span>
       <p class="small" style="margin:6px 0 0">${esc(J.feel)}</p></div>`
     : '<p class="muted small">Lo verá cuando publiques su primera sesión: las semanas se cuentan desde el inicio de su programa.</p>';
@@ -1132,6 +1135,10 @@ async function renderMotivationPane(){
 }
 const readJourney = () => JR.diffOverrides(Object.fromEntries($$('#mo-entries details[data-jr]').map(d =>
   [d.dataset.jr, Object.fromEntries([...d.querySelectorAll('textarea[data-k]')].map(t => [t.dataset.k, t.value]))])));
+$('#mo-return')?.addEventListener('change', async e => {
+  if(!cur) return;
+  if(await saveCoachProfile({ returning: e.target.checked }, $('#mo-jr-msg'))) renderMotivationPane();
+});
 $('#mo-entries')?.addEventListener('click', e => {
   const b = e.target.closest('[data-jr-reset]'); if(!b) return;
   const en = JR.ENTRY[b.dataset.jr];

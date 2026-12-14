@@ -9,7 +9,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=106" />
+  <link rel="stylesheet" href="css/styles.css?v=107" />
   <style>
     .td-wrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;max-width:1240px;margin:0 auto}
     @media(max-width:860px){ .td-wrap{grid-template-columns:minmax(0,1fr)} }
@@ -371,7 +371,7 @@
   </style>
 </head>
 <body>
-  <header class="topbar"><div class="brand"><img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=106" alt="Grego Personal Coach" width="160" height="50" /><div class="brand-sub"><h1>Panel del coach</h1><p class="tagline" id="td-me"></p></div></div>
+  <header class="topbar"><div class="brand"><img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=107" alt="Grego Personal Coach" width="160" height="50" /><div class="brand-sub"><h1>Panel del coach</h1><p class="tagline" id="td-me"></p></div></div>
     <nav class="tabs"><a class="link" href="/">App de clientes</a><button id="td-logout" class="link" hidden>Cerrar sesión</button></nav>
   </header>
 
@@ -731,6 +731,8 @@
               <div class="td-sec">
                 <h3>Mapa del viaje</h3>
                 <p class="td-hint">Cada semana el cliente ve en su inicio lo que puede sentir, por qué pasa y qué hacer. Depende del momento del proceso (semanas desde que empezó), de la fase del bloque y de su situación. Los textos son un punto de partida: reescríbelos con tu voz.</p>
+                <label class="mo-check"><input type="checkbox" id="mo-return" /> Vuelve tras un parón: las primeras 4 semanas ve «Volver después de un parón»</label>
+                <p class="td-hint" id="mo-return-hint"></p>
                 <div id="mo-now"></div>
                 <div id="mo-entries" class="mo-entries"></div>
                 <div class="td-actions"><button id="mo-jr-save" class="btn accent">Guardar para este cliente</button><button id="mo-jr-all" class="btn ghost">Usar en todos mis clientes</button><span id="mo-jr-msg" class="muted small" role="status"></span></div>
@@ -825,6 +827,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/trainer_dashboard.js?v=106"></script>
+  <script type="module" src="js/trainer_dashboard.js?v=107"></script>
 </body>
 </html>

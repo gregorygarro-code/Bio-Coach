@@ -1,5 +1,20 @@
 # Registro de cambios — FitCoach Casa
 
+## Mapa del viaje: etapa «Volver después de un parón» (v107)
+- **Nueva etapa para quien vuelve tras un tiempo sin entrenar.** En las semanas 1-4 sustituye a «Arranque» y a «Se
+  pasa la novedad»:
+  - *Lo que puedes sentir:* ganas de recuperar enseguida el nivel de antes, frustración porque hoy cuesta lo que
+    antes era fácil, tentación de dejarlo.
+  - *Por qué pasa:* el cuerpo recuerda (quien ya entrenó recupera fuerza y forma más rápido), pero tendones y
+    articulaciones se readaptan más despacio que las ganas.
+  - *Qué hacer:* no compararse con quien era, sino con la semana pasada; hacer menos de lo que cree que puede y
+    cumplir las sesiones aunque sean cortas.
+- **Cuándo se activa:** automática si el cuestionario indica experiencia de fuerza de más de 6 meses y 6 meses o más
+  sin entrenar (`journey.js · isReturning`). En la pestaña «Motivación» hay una casilla para activarla o quitarla a mano
+  (`coachProfile.returning`), por ejemplo para quien viene del deporte y no de la fuerza.
+- Como el resto de etapas, sus textos se editan por cliente o para todos. Las situaciones (sesiones perdidas, día bajo)
+  y la fase del bloque (descarga, pruebas) siguen teniendo prioridad.
+
 ## Aviso de privacidad: aceptación de la versión vigente (v106)
 - **Versión del aviso en un solo sitio** (`js/privacy.js · PRIVACY_VERSION`, ahora 12 dic 2026). El cuestionario la
   guarda al completarse (antes estaba escrita a mano como la del 3 de diciembre).
