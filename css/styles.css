@@ -1475,3 +1475,8 @@ a.btn{ text-decoration:none; display:inline-block; text-align:center; }
 .footer-links a,.footer-links .link{ color:var(--txt); min-height:32px; display:inline-flex; align-items:center; }
 .ca-row.ca-book b{ color:var(--accent); }
 .ca-row.ca-book b::after{ content:' ↗'; }
+
+/* Aviso de privacidad actualizado */
+.pv-changes{ margin:6px 0 10px; padding-left:20px; line-height:1.5; font-size:14.5px; }
+.pv-changes li{ margin:4px 0; }
+.pv-actions{ display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }

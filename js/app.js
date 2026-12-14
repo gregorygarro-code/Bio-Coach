@@ -1,26 +1,27 @@
 // ===== FitCoach Casa · app principal =====
-import { SPORTS } from './sports.js?v=105';
-import { BLOCKS } from './cascade.js?v=105';
-import { REGION_LABEL, usableWith, loadTags, BLOCK_SIZE, INTRA_REST, SESSION_MINUTES, nearestMinutes, blockSizeOf, clampRest, CARDIO_FINAL, CARDIO_HINT, cardioMinutes, pickCardio, MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=105';
-import { createDemoPlayer, resolveDemo } from './demos.js?v=105';
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=105';
-import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=105';
-import { createPoseLandmarker } from './pose.js?v=105';
-import * as generator from './generator.js?v=105';
-import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=105';
-import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=105';
-import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=105';
-import * as api from './api.js?v=105';
-import * as store from './storage.js?v=105';
-import * as HB from './habits.js?v=105';
-import * as ADH from './adherence.js?v=105';
-import * as JR from './journey.js?v=105';
-import * as CI from './checkin.js?v=105';
-import * as HD from './hardday.js?v=105';
-import { intakeChanges, changesHTML } from './intake.js?v=105';
-import * as AR from './arcade.js?v=105';
-import * as ML from './meals.js?v=105';
-import { TechniqueMonitor, signatureOf, MovementMatcher } from './biomech.js?v=105';
+import { SPORTS } from './sports.js?v=106';
+import { BLOCKS } from './cascade.js?v=106';
+import { REGION_LABEL, usableWith, loadTags, BLOCK_SIZE, INTRA_REST, SESSION_MINUTES, nearestMinutes, blockSizeOf, clampRest, CARDIO_FINAL, CARDIO_HINT, cardioMinutes, pickCardio, MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=106';
+import { createDemoPlayer, resolveDemo } from './demos.js?v=106';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=106';
+import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=106';
+import { createPoseLandmarker } from './pose.js?v=106';
+import * as generator from './generator.js?v=106';
+import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=106';
+import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=106';
+import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=106';
+import * as api from './api.js?v=106';
+import * as store from './storage.js?v=106';
+import * as HB from './habits.js?v=106';
+import * as ADH from './adherence.js?v=106';
+import * as JR from './journey.js?v=106';
+import * as CI from './checkin.js?v=106';
+import * as HD from './hardday.js?v=106';
+import * as PV from './privacy.js?v=106';
+import { intakeChanges, changesHTML } from './intake.js?v=106';
+import * as AR from './arcade.js?v=106';
+import * as ML from './meals.js?v=106';
+import { TechniqueMonitor, signatureOf, MovementMatcher } from './biomech.js?v=106';
 
 const $  = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -143,11 +144,11 @@ const webmOk=()=> document.createElement('video').canPlayType('video/webm; codec
   const fig=document.querySelector('.hero-figure'), reps=document.getElementById('hero-reps');
   if(!fig) return;
   const base='media/3d/squat';
-  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=105`, alt:'', className:'hero-3d' });
+  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=106`, alt:'', className:'hero-3d' });
   img.onload=()=>fig.replaceWith(img);
   if(settings.reduceMotion) return;
   // Descarga completa como blob (igual que en la previsualización) para que el service worker la cachee
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=105`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=106`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       const v=Object.assign(document.createElement('video'), { src:URL.createObjectURL(blob), muted:true, loop:true, autoplay:true, playsInline:true, className:'hero-3d' });
@@ -358,6 +359,7 @@ async function loadCoachProfile(uid){
     intakeStatus = d.intakeStatus || (d.fisico ? 'completo' : null);
     clientIntake = d.intake || {};
     clientCheckins = d.checkins || {};
+    maybeAskPrivacy(d);
     clientIfThen = HD.cleanPlans(d.ifThen || []);
     intakeByCoach = d.intakeClientSeen && d.intakeEditedByCoachAt ? intakeChanges(d.intakeClientSeen, clientIntake) : [];
   }catch{}
@@ -451,6 +453,33 @@ function journeyState(){
   return JR.journeyFor({ cp: coachProfile || {}, plans: coachPlansAll.length ? coachPlansAll : coachUpcoming, habits: habitLogs,
     today: store.dateKey(new Date()), known: !!habitsFor });
 }
+// ---- Aviso de privacidad actualizado (js/privacy.js): el cliente acepta la versión vigente ----
+// «Ahora no» lo aplaza hasta la próxima visita (sessionStorage); se vuelve a pedir hasta que lo acepte.
+const PV_LATER = 'gp.privacy.later';
+function maybeAskPrivacy(d){
+  const box = $('#privacy-modal'); if(!box) return;
+  let later = null; try{ later = sessionStorage.getItem(PV_LATER); }catch{}
+  if(!isClientSession() || !PV.needsPrivacy(d) || later === PV.PRIVACY_VERSION){ box.classList.add('hidden'); return; }
+  $('#pv-version').textContent = `Versión del ${PV.PRIVACY_LABEL}. Te pedimos que la aceptes para seguir usando la app con tu coach.`;
+  $('#pv-changes').innerHTML = PV.PRIVACY_CHANGES.map(c => `<li>${escHTML(c)}</li>`).join('');
+  $('#pv-why').textContent = PV.PRIVACY_WHY;
+  $('#pv-msg').textContent = '';
+  box.classList.remove('hidden');
+  setTimeout(() => $('#pv-accept')?.focus(), 50);
+}
+function closePrivacy(){ $('#privacy-modal')?.classList.add('hidden'); }
+$('#pv-accept')?.addEventListener('click', async () => {
+  const b = $('#pv-accept'); b.disabled = true; $('#pv-msg').textContent = 'Guardando…';
+  try{
+    const r = await habitsRef(); if(!r) throw new Error('Inicia sesión de nuevo.');
+    await r.m.setDoc(r.m.doc(r.m.db,'clients_dossier',r.uid), { uid: r.uid, ...PV.acceptance() }, { merge: true });
+    closePrivacy();
+  }catch(err){ $('#pv-msg').textContent = 'No se pudo guardar: ' + err.message; }
+  finally{ b.disabled = false; }
+});
+$('#pv-later')?.addEventListener('click', () => { try{ sessionStorage.setItem(PV_LATER, PV.PRIVACY_VERSION); }catch{} closePrivacy(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && !$('#privacy-modal')?.classList.contains('hidden')) $('#pv-later').click(); });
+
 // ---- Check-in semanal (js/checkin.js): 30 s, una vez por semana, lo lee el coach ----
 let ciDraft = {};
 function checkinRowsNow(){
@@ -1088,7 +1117,7 @@ $('#gb-quit').addEventListener('click', ()=>{ if(setActive) endSet(false); if(gu
 let previewEx=null, previewDemo=null, previewToken=0, previewBlobUrl=null;
 // Demos 3D pregrabadas (visor-3d → media/3d/<id>.webm|mp4|jpg); index.json lista los ids disponibles.
 let video3d=null;
-const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=105')
+const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=106')
   .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(a=>new Set(a))
   .catch(()=>{ video3d=null; return new Set(); });   // sin memorizar el fallo: se reintenta en la siguiente demo
 
@@ -1108,11 +1137,11 @@ function renderPreviewVideo(ex){
 function renderPreview3d(box, ex, token){
   const base=`media/3d/${ex.id}`;
   const img=document.createElement('img');
-  img.className='demo-video'; img.src=`${base}.jpg?v=105`; img.alt=`Demostración 3D: ${ex.name}`;
+  img.className='demo-video'; img.src=`${base}.jpg?v=106`; img.alt=`Demostración 3D: ${ex.name}`;
   box.appendChild(img);                         // póster inmediato (y único fotograma con movimiento reducido)
   if(settings.reduceMotion) return;
   // Se descarga entero como blob: <video> pide rangos (206) que el service worker no puede cachear
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=105`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=106`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       if(token!==previewToken) return;
@@ -2840,7 +2869,7 @@ async function initAccount(){
           if(!COACH_ROLES.includes(auth.user.role)) loadCoachProfile(u.uid);
         }else{
           auth.backend=true; auth.loggedIn=false; auth.user=null;
-          coachProfile=null; coachPlanToday=null; prescribedLock=false; coachUpcoming=[]; intakeStatus=null; clientIntake={}; clientCheckins={}; clientIfThen=[]; fullGuidedPlan=null; intakeByCoach=[]; habitsFor=null; setCoachClasses();
+          coachProfile=null; coachPlanToday=null; prescribedLock=false; coachUpcoming=[]; intakeStatus=null; clientIntake={}; clientCheckins={}; clientIfThen=[]; fullGuidedPlan=null; $('#privacy-modal')?.classList.add('hidden'); intakeByCoach=[]; habitsFor=null; setCoachClasses();
         }
         profileData = store.loadProfile();
         renderHistory();

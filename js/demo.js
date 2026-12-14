@@ -5,8 +5,8 @@
 // arranca fuerte (semanas 1-2), tiene una semana de cierre contable con poco sueño, estrés alto,
 // sesiones perdidas y comida emocional (semana 3), y se está recuperando (semana 4) con una molestia
 // de rodilla puntual. Su coach ya le dejó dos mensajes. Contexto: Carlos (constante) y Marta (sin registrar).
-import { buildProposal, nextMonday } from './proposal.js?v=105';
-import { sessionSummary } from './jumplab.js?v=105';
+import { buildProposal, nextMonday } from './proposal.js?v=106';
+import { sessionSummary } from './jumplab.js?v=106';
 
 const FS = 'gp_demo_fs', USER = 'gp_demo_user';
 const pad = n => String(n).padStart(2, '0');
@@ -66,7 +66,8 @@ function seed(){
     [monAgo(1)]: { mot: 6, conf: 6, sat: 6, hard: 'Me costó volver después del cierre', good: 'Volví a caminar 8.000 pasos', at: daysAgo(5).getTime() },
   };
   s['clients_dossier/cli-laura'] = { uid: 'cli-laura', intake: lauraIntake, intakeStatus: 'completo', coachProfile: lauraCp, checkins: lauraCheckins,
-    ifThen: [{ if: 'tengo cierre en el trabajo', then: 'hago la versión corta en casa', by: 'cliente', at: daysAgo(10).getTime() }] };
+    ifThen: [{ if: 'tengo cierre en el trabajo', then: 'hago la versión corta en casa', by: 'cliente', at: daysAgo(10).getTime() }],
+    privacyVersion: '2026-12-12', privacyAcceptedAt: daysAgo(1).getTime() };
   const lauraSched = publish(s, 'cli-laura', lauraCp, 27, 6);
   const r = rng(7), rs = rng(13);
   for(let n = 27; n >= 1; n--){
@@ -145,7 +146,7 @@ function seed(){
   // ===== Marta: no registra =====
   const martaCp = { objective: 'salud', level: 'principiante', age: 67, sex: 'F', daysPerWeek: 2, minutes: 30, populations: ['adulto_mayor', 'osteoporosis'], equipment: ['bands', 'bench'], weekdays: [2, 4], updatedAt: Date.now() };
   s['users/cli-marta'] = { uid: 'cli-marta', email: 'marta@demo.grego', name: 'Marta Solís', role: 'client' };
-  s['clients_dossier/cli-marta'] = { uid: 'cli-marta', intakeStatus: 'completo', coachProfile: martaCp, intake: { personal: { age: 67, sex: 'F', weightKg: 62, heightCm: 158 } } };
+  s['clients_dossier/cli-marta'] = { uid: 'cli-marta', intakeStatus: 'completo', privacyVersion: '2026-12-03', privacyAcceptedAt: daysAgo(14).getTime(), coachProfile: martaCp, intake: { personal: { age: 67, sex: 'F', weightKg: 62, heightCm: 158 } } };
   publish(s, 'cli-marta', martaCp, 14);
   for(const n of [13, 12, 9]){ const k = key(daysAgo(n)); s[`clients_dossier/cli-marta/habits/${k}`] = { date: k, steps: 3200 + n * 40, sleepH: 6.5, waterMl: 1250, nutrition: 4, mobilityMin: 10, energy: 3, mood: 3, stress: 2, pain: n === 9 ? 5 : 2 }; }
   return s;

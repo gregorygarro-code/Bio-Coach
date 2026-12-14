@@ -58,6 +58,7 @@ Módulos (`js/`), agrupados por responsabilidad. Los marcados *puro* no tocan el
 | | `journey.js` *puro* | **Motivación**: mapa del viaje (qué puede sentir el cliente esta semana, por qué pasa y qué hacer, según el momento del proceso, la fase del bloque y su situación) y «Mi porqué». Textos por defecto editables por el coach (`coachProfile.journey`, biblioteca en `users/{coach}.journeyLib`) y porqué pulido (`coachProfile.why`) |
 | | `checkin.js` *puro* | **Check-in semanal** (motivación, confianza, satisfacción 1-10 y dos preguntas abiertas; `clients_dossier/{id}.checkins` por lunes): cuándo preguntar, filas por semana con fase y adherencia, alertas, lectura para el cliente, mensaje sugerido según el estilo de acompañamiento y la curva como SVG en texto |
 | | `hardday.js` *puro* | **Día difícil**: versión corta de la sesión del coach (~15-25 min, cuenta como hecha; `sessions[].short`) y planes «si… entonces» (`clients_dossier/{id}.ifThen`, con sugerencias a partir del cuestionario). El coach la permite o no con `coachProfile.allowShort` |
+| | `privacy.js` *puro* | **Versión vigente del aviso de privacidad** y a quién pedirle aceptarla (`clients_dossier/{id}.privacyVersion` + `privacyAcceptedAt`). Al cambiar algo importante de `privacidad.html`, sube `PRIVACY_VERSION` |
 | | `habits.js`, `arcade.js`, `meals.js`, `menu.js` | Hábitos (registro con 1-2 toques, gráficos plegados) y avatar compacto arriba (día, semana, mes e índice compuesto plegado en «Ver progreso»; se calcula de los registros diarios), menú personalizado |
 | | `demos.js` | Animaciones 2D de respaldo cuando no hay vídeo 3D |
 | | `audio.js`, `storage.js` | Sonidos; historial local (`localStorage`) |
@@ -145,7 +146,7 @@ la consola. Se publican con `firebase deploy --only firestore:rules` (cuenta del
 Cada `import`/`<script>` lleva `?v=NN` y `sw.js` tiene `const V = 'vNN'`. **Al publicar cambios, sube el número
 en todos los archivos a la vez** (si no, los clientes con la PWA instalada seguirán con la versión anterior):
 ```bash
-grep -rl "?v=105" --include=*.html --include=*.js . | xargs sed -i 's/?v=105/?v=106/g'; sed -i "s/const V = 'v105'/const V = 'v106'/" sw.js
+grep -rl "?v=106" --include=*.html --include=*.js . | xargs sed -i 's/?v=106/?v=107/g'; sed -i "s/const V = 'v106'/const V = 'v107'/" sw.js
 ```
 `data/exercises.json` es una exportación del catálogo (la lee `generator.js`); regenérala si cambias ejercicios o su equipo.
 

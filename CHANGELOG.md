@@ -1,5 +1,20 @@
 # Registro de cambios — FitCoach Casa
 
+## Aviso de privacidad: aceptación de la versión vigente (v106)
+- **Versión del aviso en un solo sitio** (`js/privacy.js · PRIVACY_VERSION`, ahora 12 dic 2026). El cuestionario la
+  guarda al completarse (antes estaba escrita a mano como la del 3 de diciembre).
+- **App del cliente.** A quien ya aceptó una versión anterior o ya completó el cuestionario le aparece al entrar
+  «Actualizamos el aviso de privacidad», con lo que cambia en cuatro puntos, el enlace al aviso completo y dos
+  botones:
+  - «Acepto» guarda `privacyVersion` y `privacyAcceptedAt` en su expediente (sin cambios en las reglas).
+  - «Ahora no» lo aplaza hasta la siguiente visita, y se vuelve a pedir hasta que acepte.
+- **Panel del coach.** La etiqueta «privacidad» en la vista general marca a quien no ha aceptado la versión vigente. El
+  expediente indica «aviso de privacidad vigente aceptado el …» o «pendiente de aceptar».
+- **Aviso de privacidad.** Explica que se guarda la versión aceptada y la fecha, y que se pedirá aceptar de nuevo si
+  cambia algo importante.
+- Para publicar un cambio futuro: actualiza `privacidad.html`, sube `PRIVACY_VERSION` y resume los cambios en
+  `PRIVACY_CHANGES`.
+
 ## Senior Fitness Test completo, consulta agendable y WhatsApp de contacto (v105)
 - **Senior Fitness Test (Rikli y Jones) completo** en la batería «Adulto mayor». Cada prueba trae su protocolo,
   precauciones y rango normal por edad (60-94) y sexo, convertido al sistema métrico.

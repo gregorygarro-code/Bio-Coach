@@ -1,27 +1,28 @@
 // Panel del coach · un solo coach (rol 'coach' o 'admin', asignado en la consola de Firebase).
 // Expediente del cliente, programa (lo que usa la app del cliente), planes asignados,
 // valoración del estado físico y guía de nutrición.
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=105';
-import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL, usableWith } from './exercises.js?v=105';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=106';
+import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL, usableWith } from './exercises.js?v=106';
 import { EQUIPMENT_DETAIL, capsFromDetail, buildGuidedPlan, OBJECTIVES, DEFAULT_OBJECTIVE, POPULATIONS,
-         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL, EXERCISES, stepDose, METHODS } from './exercises.js?v=105';
-import * as V from './volume.js?v=105';
-import { injuriesToExclude } from './generator.js?v=105';
-import * as C from './coach_calc.js?v=105';
-import * as IQ from './intake.js?v=105';
-import * as PP from './proposal.js?v=105';
-import * as HB from './habits.js?v=105';
-import * as ADH from './adherence.js?v=105';
-import * as JR from './journey.js?v=105';
-import * as CI from './checkin.js?v=105';
-import * as HD from './hardday.js?v=105';
-import * as MN from './menu.js?v=105';
-import * as NV from './nutri_view.js?v=105';
-import * as A from './assess.js?v=105';
-import { mountJumpLab } from './jumplab_ui.js?v=105';
-import { buildFicha, fichaHTML } from './ficha.js?v=105';
-import * as CS from './cascade.js?v=105';
-import { SPORTS, FAMILIES, SPORT_ORDER } from './sports.js?v=105';
+         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL, EXERCISES, stepDose, METHODS } from './exercises.js?v=106';
+import * as V from './volume.js?v=106';
+import { injuriesToExclude } from './generator.js?v=106';
+import * as C from './coach_calc.js?v=106';
+import * as IQ from './intake.js?v=106';
+import * as PP from './proposal.js?v=106';
+import * as HB from './habits.js?v=106';
+import * as ADH from './adherence.js?v=106';
+import * as JR from './journey.js?v=106';
+import * as CI from './checkin.js?v=106';
+import * as HD from './hardday.js?v=106';
+import * as PV from './privacy.js?v=106';
+import * as MN from './menu.js?v=106';
+import * as NV from './nutri_view.js?v=106';
+import * as A from './assess.js?v=106';
+import { mountJumpLab } from './jumplab_ui.js?v=106';
+import { buildFicha, fichaHTML } from './ficha.js?v=106';
+import * as CS from './cascade.js?v=106';
+import { SPORTS, FAMILIES, SPORT_ORDER } from './sports.js?v=106';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -226,7 +227,9 @@ function renderDossier(){
   const d = cur.dossier || {}, box = $('#td-dossier');
   const pct = IQ.completion(cur.intake);
   const st = d.intakeStatus === 'completo' ? 'Completo' : pct ? `En progreso · ${pct} %` : 'Sin responder';
-  $('#td-iq-status').textContent = st + (d.privacyAcceptedAt ? ` · privacidad aceptada ${new Date(d.privacyAcceptedAt).toLocaleDateString('es')}` : '');
+  const pv = d.privacyVersion === PV.PRIVACY_VERSION && d.privacyAcceptedAt ? ` · aviso de privacidad vigente aceptado el ${new Date(d.privacyAcceptedAt).toLocaleDateString('es')}`
+    : PV.needsPrivacy(d) ? ` · aviso de privacidad del ${PV.PRIVACY_LABEL} pendiente de aceptar (se le pide en su app)` : '';
+  $('#td-iq-status').textContent = st + pv;
   if(!pct){ box.innerHTML = '<p class="muted">El cliente aún no ha respondido su cuestionario. Puede hacerlo desde su app, o puedes rellenarlo tú en la entrevista con «Editar cuestionario».</p>'; return; }
   // Cambios del cliente desde la última revisión del coach
   const chg = d.intakeReviewed ? IQ.intakeChanges(d.intakeReviewed, cur.intake) : [];
@@ -1262,9 +1265,10 @@ async function loadOverview(){
       fb = f.docs.map(d => d.data());
     }catch{}
     let goals = HB.defaultGoals();
-    let iqChanged = false, ciAlerts = [];
+    let iqChanged = false, ciAlerts = [], pvPending = false;
     try{ const d = await M.getDoc(M.doc(M.db, 'clients_dossier', c.id)); if(d.exists()){ const x = d.data(); goals = HB.defaultGoals(x.coachProfile || {}, x.intake || {});
       ciAlerts = CI.checkinAlerts(x.checkins || {}, todayKey()).filter(a => !a.ok);
+      pvPending = PV.needsPrivacy(x);
       iqChanged = !!x.intakeReviewed && IQ.intakeChanges(x.intakeReviewed, x.intake || {}).length > 0; } }catch{}
     const S = HB.series(habits, goals, 7, k => ({ scheduled: plans.has(k), auto: !!habits[k]?.trainedAuto }));
     const last = Object.keys(habits).sort().pop();
@@ -1272,18 +1276,18 @@ async function loadOverview(){
     const A = ADH.adherence({ habits, plans: planDocs, days: 14, now: todayKey() });
     const alerts = HB.insights(S, goals).filter(i => i.kind === 'alert').length + (S.avg != null && S.avg < 60 ? 1 : 0) + (!last || last < start ? 1 : 0) + A.alerts.length + ciAlerts.length;
     const lastFb = fb.map(x => x.createdAt).sort().pop();
-    return { c, S, A, last, alerts, lastFb, iqChanged, ciAlerts };
+    return { c, S, A, last, alerts, lastFb, iqChanged, ciAlerts, pvPending };
   }));
   data.sort((a, b) => b.alerts - a.alerts || (a.A.index ?? 101) - (b.A.index ?? 101) || (a.S.avg ?? -1) - (b.S.avg ?? -1));
   const ago = k => { if(!k) return 'nunca'; const d = Math.round((HB.parseKey(HB.rangeKeys(1)[0]) - HB.parseKey(k)) / 864e5); return d === 0 ? 'hoy' : d === 1 ? 'ayer' : `hace ${d} días`; };
   const adhCell = A => A.index == null ? `—<small>${A.rows.length ? 'Sin sesiones vencidas' : 'Sin sesiones programadas'}</small>`
     : `<span class="bar ${A.status}"><i style="width:${A.index}%"></i></span>${A.index}&nbsp;%<small>${ADH.STATUS_LABEL[A.status]} · ${A.done} de ${A.scheduled} ${A.scheduled === 1 ? 'sesión' : 'sesiones'}${A.completeness != null ? ` · series ${Math.round(A.completeness * 100)} %` : ''}</small>`;
   box.innerHTML = `<table class="td-ov"><thead><tr><th>Cliente</th><th>Adherencia 14 días</th><th>Hábitos 7 días</th><th>Último registro</th><th>Racha</th><th>Último feedback</th><th></th></tr></thead><tbody>
-    ${data.map(({ c, S, A, last, alerts, lastFb, iqChanged, ciAlerts }) => `<tr data-id="${esc(c.id)}"><td><b>${esc(c.name || c.email)}</b></td>
+    ${data.map(({ c, S, A, last, alerts, lastFb, iqChanged, ciAlerts, pvPending }) => `<tr data-id="${esc(c.id)}"><td><b>${esc(c.name || c.email)}</b></td>
       <td>${adhCell(A)}</td>
       <td>${S.avg != null ? `<span class="bar"><i style="width:${S.avg}%"></i></span>${S.avg}&nbsp;%<small>${S.logged} de 7 días registrados</small>` : '—<small>Sin registros</small>'}</td>
       <td>${esc(ago(last))}</td><td>${S.streak} d</td><td>${lastFb ? esc(new Date(lastFb).toLocaleDateString('es')) : '—'}</td>
-      <td>${alerts ? `<span class="pill">revisar</span>` : ''}${ciAlerts.length ? ` <span class="pill" title="${esc(ciAlerts.map(a => a.text).join(' '))}">motivación</span>` : ''}${iqChanged ? ` <span class="pill">cuestionario</span>` : ''}</td></tr>`).join('')}</tbody></table>
+      <td>${alerts ? `<span class="pill">revisar</span>` : ''}${ciAlerts.length ? ` <span class="pill" title="${esc(ciAlerts.map(a => a.text).join(' '))}">motivación</span>` : ''}${iqChanged ? ` <span class="pill">cuestionario</span>` : ''}${pvPending ? ` <span class="pill" title="Aún no acepta el aviso de privacidad del ${PV.PRIVACY_LABEL}; se le pide al abrir su app.">privacidad</span>` : ''}</td></tr>`).join('')}</tbody></table>
     <p class="td-hint">Adherencia: parte del trabajo programado que hizo (sesiones × series); un día programado sin registro cuenta como no hecho. Hábitos: media de los días que registró.</p>`;
   box.querySelectorAll('tr[data-id]').forEach(tr => tr.onclick = () => { openClient(tr.dataset.id); selectPane('hab'); });
   // Marca en la lista lateral
