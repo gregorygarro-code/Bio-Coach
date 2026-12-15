@@ -1,5 +1,50 @@
 # Registro de cambios — FitCoach Casa
 
+## Primera programación real: sesiones libres, semana de sobrecarga planificada y primera vista del programa (v108)
+- **Sesiones libres que sí llegan al cliente.** La casilla «Sesiones libres» del programa se guarda al marcarla.
+  Antes solo se guardaba con «Guardar programa» y se perdía si se pasaba a la propuesta sin guardar. Si el programa
+  aún no estaba guardado, se guarda entero con ella, para no perder el prellenado del cuestionario.
+  - El cliente, los días sin sesión publicada, ve «Hoy descansas», su próxima sesión y un botón «Entrenar por mi
+    cuenta» (antes era un enlace pequeño), con una línea que explica que su coach se lo permite.
+  - El configurador (equipo, grupo, objetivo, rutina) queda oculto hasta que lo pide.
+- **Semana 3 equilibrada y sobrecarga objetiva.** En la semana 3 coincidían tres cambios:
+  - el escalón de los ejercicios subía (variantes más difíciles solo esa semana);
+  - las variantes rotaban y algunas no contaban el mismo músculo secundario (p. ej., un press contaba hombro y otro
+    tríceps: deltoides +6 y tríceps −6 de una semana a otra);
+  - la serie extra iba a los dos primeros ejercicios de cada sesión, casi siempre de pierna.
+
+  En 300 programas simulados, 73 tenían 3 o más músculos que saltaban 2 series o más; ahora quedan 6, y en esos 6 el
+  salto es la sobrecarga planificada de quien ya hace 15 o más series de ese músculo. Cambios:
+  - **Una variable cada vez:** el escalón es fijo en todo el bloque (también en la descarga) y sube uno en el
+    siguiente bloque aprobado.
+  - **Secundario canónico:** los empujes cuentan el tríceps y las tracciones el bíceps aunque la descripción los
+    nombre en tercer lugar (17 ejercicios).
+  - **Sobrecarga planificada:** la primera semana de progreso es la referencia del bloque. Cada semana de progreso
+    siguiente suma un 10 % de series por músculo (mínimo 1) sin pasar del máximo de su rango, repartido entre todos
+    los músculos, con hasta un 10 % más de tiempo de sesión. Solo cambian series, nunca ejercicios. Si un músculo
+    grande no cabe porque bíceps o tríceps ya están en su techo, el brazo cede una serie de su trabajo directo. La
+    semana se llama «Sobrecarga» («Un paso más» para el cliente). Si no hay margen (todo en su máximo o sin tiempo),
+    se queda como «Progreso» y progresa por carga.
+  - **Panel de volumen:** cada semana muestra su plan (marca vertical y «plan N» por músculo) y si se aparta.
+    - En una propuesta sin aprobar, «Equilibrar la semana N» la devuelve a su plan.
+    - En una propuesta aprobada, «Equilibrar la semana N publicada» ajusta las sesiones ya publicadas de hoy en
+      adelante (las pasadas no se tocan), con confirmación y la lista de cambios, y el cliente lo ve al abrir la app.
+      Sirve también para programas publicados antes de esta versión.
+- **Primera vista del programa para el cliente**, más corta y en lenguaje claro (en el móvil, de ~14 900 px a
+  ~9 500 px de alto con la bienvenida incluida):
+  - **Portada del día:** qué toca («Cuerpo completo»), cuánto dura, cuántos ejercicios y en qué semana del bloque va,
+    con «Empezar» y «Ver la sesión».
+  - **Bienvenida** la primera vez que hay sesiones publicadas: cómo funciona en 4 pasos (desaparece con «Entendido»).
+  - **Tu programa:**
+    - la semana de lunes a domingo (días con sesión, hechos y hoy) y «llevas 1 de 3 sesiones»;
+    - el bloque como un camino («Semana 5 de 6 · Un paso más») con lo que significa esa semana;
+    - el mensaje del coach destacado;
+    - objetivo, días y minutos en pastillas;
+    - próximas sesiones y guía de nutrición plegadas.
+  - **La sesión de hoy** se muestra como un mapa: secciones plegadas con su número de ejercicios y «Cómo leer tu
+    sesión» plegado.
+  - **Orden:** hoy → bienvenida → programa → sesión → motivación.
+
 ## Mapa del viaje: etapa «Volver después de un parón» (v107)
 - **Nueva etapa para quien vuelve tras un tiempo sin entrenar.** En las semanas 1-4 sustituye a «Arranque» y a «Se
   pasa la novedad»:

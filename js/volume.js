@@ -17,8 +17,8 @@
 //  · Músculo: bíceps y tríceps ×0,8 y gemelos ×0,6 (reciben trabajo indirecto o son pequeños); isquiosurales ×0,9;
 //      los músculos de los dos patrones prioritarios del deporte principal ×1,2
 // Por sesión: más de ~10 series de un músculo rinden menos (Pelland 2024): mejor repartirlas en 2 días.
-import { EXERCISES, getExercise, mainSeconds, workOf, blockSizeOf, stepDose, tierOf, LEVEL_TIER, variantKey, patternOf, usableWith } from './exercises.js?v=107';
-import { sportProfile } from './sports.js?v=107';
+import { EXERCISES, getExercise, mainSeconds, workOf, blockSizeOf, stepDose, tierOf, LEVEL_TIER, variantKey, patternOf, usableWith } from './exercises.js?v=108';
+import { sportProfile } from './sports.js?v=108';
 
 export const MUSCLES = ['Pectoral', 'Espalda', 'Deltoides', 'Bíceps', 'Tríceps', 'Cuádriceps', 'Isquiosurales', 'Glúteo', 'Gemelos'];
 export const MUSCLE_GROUP = { Pectoral:'upper', Espalda:'upper', Deltoides:'upper', 'Bíceps':'upper', 'Tríceps':'upper',
@@ -33,15 +33,25 @@ const PATTERN_MUSCLES = { squat:['Cuádriceps', 'Glúteo'], lunge:['Cuádriceps'
 export const SESSION_CAP = 10;
 
 // Músculos que cuenta un ejercicio: [{ m, w }] (w = 1 principal, 0,5 secundario)
+// Secundario de los empujes y las tracciones: el tríceps (empujes) o el bíceps (tracciones) si la descripción los nombra
+// en 2.º o 3.er lugar. Así dos variantes del mismo movimiento suman lo mismo («Pecho · hombro · tríceps» y
+// «Pecho · tríceps · hombro» cuentan las dos el tríceps) y rotar la variante no mueve el volumen de un músculo a otro.
+const SECONDARY = { Pectoral: 'Tríceps', Deltoides: 'Tríceps', Espalda: 'Bíceps' };
 const cache = new Map();
 export function musclesOf(id){
   if(cache.has(id)) return cache.get(id);
   const e = getExercise(id), out = [];
   if(e && !e.explosive && !['stretch', 'cardio'].includes(e.group)){
-    const toks = String(e.muscles || '').toLowerCase().split('·').map(t => t.replace(/\(.*?\)/g, '').trim()).filter(Boolean).slice(0, 2);
+    const toks = String(e.muscles || '').toLowerCase().split('·').map(t => t.replace(/\(.*?\)/g, '').trim()).filter(Boolean).slice(0, 3);
+    const keyOf = t => (KEYS.find(([, re]) => re.test(t || '')) || [])[0] || null;
     // «Cadena posterior» (peso muerto): isquiosurales como principal y glúteo como secundario
     if(/cadena posterior/.test(toks[0] || '')) out.push({ m: 'Isquiosurales', w: 1 }, { m: 'Glúteo', w: 0.5 });
-    else toks.forEach((t, i) => { const k = KEYS.find(([, re]) => re.test(t)); if(k && !out.some(x => x.m === k[0])) out.push({ m: k[0], w: i === 0 ? 1 : 0.5 }); });
+    else{
+      const p = keyOf(toks[0]), pref = p && SECONDARY[p];
+      const sec = pref && toks.slice(1).map(keyOf).includes(pref) ? pref : keyOf(toks[1]);
+      if(p) out.push({ m: p, w: 1 });
+      if(sec && sec !== p) out.push({ m: sec, w: 0.5 });
+    }
   }
   cache.set(id, out);
   return out;
@@ -338,4 +348,84 @@ export function balanceTemplates(templates, targets, minutes, { only = null } = 
     if(!changed) break;
   }
   return log;
+}
+
+// ---------- Volumen planificado por semana (sobrecarga objetiva) ----------
+// La plantilla del bloque es la semana de referencia (ya ajustada al objetivo y al tiempo). Cada semana de progreso
+// después de la primera suma OVERLOAD_PCT de series por músculo (mínimo 1) sin pasar del máximo de su rango; la de
+// mantenimiento repite la referencia. Base, descarga y puesta a punto se reducen con su regla y no se tocan aquí.
+export const OVERLOAD_PCT = 0.1;
+export const OVERLOAD_TIME = 1.1;   // la semana de sobrecarga puede alargar la sesión hasta un 10 %
+export function weekGoal(ref, targets, phase, k = 0){
+  if(!['progreso', 'mantener'].includes(phase) || !ref || !targets) return null;
+  const out = {};
+  for(const m of MUSCLES){
+    const r = ref[m] ? (typeof ref[m] === 'number' ? ref[m] : ref[m].sets) : 0, t = targets.muscles[m] || {}, max = t.max || Infinity;
+    const inc = phase === 'progreso' && k > 0 && r >= 2 ? Math.max(1, Math.round(r * OVERLOAD_PCT)) * k : 0;
+    out[m] = r > max ? r : Math.min(max, r + inc);
+  }
+  return out;
+}
+// Ajusta las series de una semana a su objetivo por músculo (±½ serie): primero quita donde sobra (mín. 2 series por
+// ejercicio), después suma donde falta (multiarticulares antes que aislamiento; hasta 5 series un básico y 4 un
+// aislamiento, sin superar a los básicos de su sesión) sin que el secundario pase de su objetivo ni la sesión de su
+// tiempo. No cambia ejercicios. `locked(s)`: sesiones que no se tocan (ya hechas). Devuelve los cambios.
+export function balanceWeek(ss, goal, { targets = null, budgetOf = () => Infinity, secondsOf = null, locked = () => false } = {}){
+  const log = [], up = new Set(), down = new Set();
+  const capOf = st => single(getExercise(st.id)) ? 4 : 5;
+  const rows = () => ss.filter(s => !locked(s)).flatMap(s => (s.steps || []).filter(st => st.phase === 'main' && st.mode !== 'hold' && primaryOf(st.id)).map(st => ({ s, st })));
+  const fits = (s, st) => !secondsOf || secondsOf({ ...s, steps: s.steps.map(x => x === st ? { ...x, sets: (x.sets || 1) + 1 } : x) }) <= budgetOf(s);
+  // Techo de cada músculo: su objetivo + ½ serie, sin pasar del máximo de su rango (salvo que ya viniera por encima)
+  const maxOf = m => (targets && targets.muscles[m] && targets.muscles[m].max) || Infinity;
+  const hi = m => goal[m] == null ? maxOf(m) : Math.min(goal[m] + 0.5, Math.max(maxOf(m), goal[m]));
+  for(let guard = 0; guard < 150; guard++){
+    const v = volumeOf(ss); let changed = false;
+    const over = MUSCLES.filter(m => goal[m] != null && v[m].sets > hi(m)).sort((a, b) => (v[b].sets - goal[b]) - (v[a].sets - goal[a]));
+    for(const m of over){
+      const c = rows().filter(({ st }) => primaryOf(st.id) === m && (st.sets || 1) > 2 && !up.has(st))
+        .sort((a, b) => b.st.sets - a.st.sets || single(getExercise(b.st.id)) - single(getExercise(a.st.id)))[0];
+      if(!c) continue;
+      c.st.sets--; down.add(c.st); changed = true;
+      log.push({ date: c.s.date || null, id: c.st.id, d: -1, m, from: v[m].sets, goal: goal[m] });
+      break;
+    }
+    if(changed) continue;
+    const under = MUSCLES.filter(m => goal[m] != null && goal[m] > 0 && v[m].sets < goal[m] - 0.5).sort((a, b) => (goal[b] - v[b].sets) / goal[b] - (goal[a] - v[a].sets) / goal[a]);
+    for(const m of under){
+      const c = rows().filter(({ s, st }) => primaryOf(st.id) === m && (st.sets || 1) < capOf(st) && !down.has(st) && isoOk(s, st)
+          && musclesOf(st.id).every(x => v[x.m].sets + x.w <= hi(x.m)) && fits(s, st))
+        .sort((a, b) => single(getExercise(a.st.id)) - single(getExercise(b.st.id)) || perSession(a.s, m) - perSession(b.s, m)
+          || (secondsOf ? secondsOf(a.s) - secondsOf(b.s) : 0) || (a.st.sets || 1) - (b.st.sets || 1))[0];
+      if(!c) continue;
+      c.st.sets = (c.st.sets || 1) + 1; up.add(c.st); changed = true;
+      log.push({ date: c.s.date || null, id: c.st.id, d: 1, m, from: v[m].sets, goal: goal[m] });
+      break;
+    }
+    if(changed) continue;
+    // Un músculo grande no puede subir porque su secundario (bíceps o tríceps) ya está en su techo: ese brazo cede una
+    // serie de su trabajo directo (en la misma sesión si puede) y el básico la gana
+    for(const m of under.filter(m => !SMALL.has(m))){
+      for(const { s, st } of rows().filter(({ st }) => primaryOf(st.id) === m && (st.sets || 1) < capOf(st) && !down.has(st))){
+        const block = musclesOf(st.id).filter(x => x.w < 1 && v[x.m].sets + x.w > hi(x.m));
+        if(block.length !== 1 || !SMALL.has(block[0].m) || musclesOf(st.id).some(x => x.w < 1 && x.m !== block[0].m && v[x.m].sets + x.w > hi(x.m))) continue;
+        const x = block[0].m;
+        const give = rows().filter(r => primaryOf(r.st.id) === x && (r.st.sets || 1) > 2 && !up.has(r.st)).sort((a, b) => (b.s === s) - (a.s === s) || b.st.sets - a.st.sets)[0];
+        if(!give || !isoOk(s, st)) continue;
+        give.st.sets--;
+        if(!fits(s, st)){ give.st.sets++; continue; }
+        st.sets = (st.sets || 1) + 1; up.add(st); down.add(give.st); changed = true;
+        log.push({ date: give.s.date || null, id: give.st.id, d: -1, m: x, from: v[x].sets, goal: goal[x] }, { date: s.date || null, id: st.id, d: 1, m, from: v[m].sets, goal: goal[m] });
+        break;
+      }
+      if(changed) break;
+    }
+    if(!changed) break;
+  }
+  return log;
+}
+// Cuánto se aparta una semana de su objetivo: músculos fuera de ±1 serie
+export function weekOff(ss, goal){
+  if(!goal) return [];
+  const v = volumeOf(ss);
+  return MUSCLES.filter(m => goal[m] != null && Math.abs(v[m].sets - goal[m]) > 1).map(m => ({ m, sets: v[m].sets, goal: goal[m] }));
 }

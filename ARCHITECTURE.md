@@ -108,7 +108,15 @@ la consola. Se publican con `firebase deploy --only firestore:rules` (cuenta del
      - `volumeTargets` decide el objetivo semanal por músculo según zona, nivel, modo, bloque y deporte.
      - `fitTargetsToTime` lo ajusta al tiempo de las sesiones.
      - `balanceTemplates` modifica las plantillas para cumplirlo: series, añadir, cambiar o quitar.
-     - `stepsForWeek` mantiene los mismos músculos al rotar la variante de cada patrón.
+     - `stepsForWeek` mantiene los mismos músculos al rotar la variante de cada patrón. El escalón es fijo en todo el
+       bloque (`blockTier(level, tierStep)`, también en la descarga) y sube uno por bloque aprobado (`tierStep`).
+     - `musclesOf` usa un secundario canónico en empujes (tríceps) y tracciones (bíceps), para que rotar la variante
+       no mueva volumen de un músculo a otro.
+     - **Sobrecarga planificada** (v108): la plantilla es la semana de referencia; `weekGoal` da el objetivo de cada
+       semana (la 1.ª de progreso = referencia; cada siguiente +10 % por músculo, mín. 1, sin pasar del máximo) y
+       `balanceWeek` ajusta solo series (no ejercicios) hasta ±½ serie, con hasta un 10 % más de tiempo. En
+       `proposal.js`, `weekPlan`/`planWeekSessions` lo aplican a una semana de la propuesta o ya publicada (con
+       `locked` para no tocar las sesiones pasadas). Sin margen para más series, la semana se llama «Progreso».
      - La propuesta guarda `volume.targets` y `volume.log`; el panel lo muestra con `volumeReport`.
      - `sessionCap` fija el tope de series de cada día y `sessionTargets` reparte el objetivo semanal por sesión.
      - La sesión suelta (`fitSession`) usa ese mismo ajuste.
@@ -146,7 +154,7 @@ la consola. Se publican con `firebase deploy --only firestore:rules` (cuenta del
 Cada `import`/`<script>` lleva `?v=NN` y `sw.js` tiene `const V = 'vNN'`. **Al publicar cambios, sube el número
 en todos los archivos a la vez** (si no, los clientes con la PWA instalada seguirán con la versión anterior):
 ```bash
-grep -rl "?v=107" --include=*.html --include=*.js . | xargs sed -i 's/?v=107/?v=108/g'; sed -i "s/const V = 'v107'/const V = 'v108'/" sw.js
+grep -rl "?v=108" --include=*.html --include=*.js . | xargs sed -i 's/?v=108/?v=109/g'; sed -i "s/const V = 'v108'/const V = 'v109'/" sw.js
 ```
 `data/exercises.json` es una exportación del catálogo (la lee `generator.js`); regenérala si cambias ejercicios o su equipo.
 

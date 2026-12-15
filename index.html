@@ -72,12 +72,12 @@
   }
   </script>
 
-  <link rel="stylesheet" href="css/styles.css?v=107" />
+  <link rel="stylesheet" href="css/styles.css?v=108" />
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=107" alt="Grego Personal Coach" width="160" height="50" />
+      <img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=108" alt="Grego Personal Coach" width="160" height="50" />
       <h1 class="sr-only">Grego Personal Coach</h1>
     </div>
     <a id="coach-panel-link" class="btn accent coach-panel-link" href="/trainer_dashboard" hidden>← Panel del coach</a>
@@ -282,8 +282,10 @@
           <div id="today-has" hidden>
             <p class="today-label">Tu sesión de hoy</p>
             <h2 id="today-summary">—</h2>
+            <p id="today-meta" class="today-meta" hidden></p>
             <p id="today-done" class="today-done-tag" hidden>Ya la completaste hoy</p>
             <button id="btn-start-today" class="btn accent today-start">Iniciar sesión</button>
+            <button id="btn-see-today" class="link" type="button" hidden>Ver la sesión</button>
             <button id="btn-modify-today" class="link">Modificar sesión de hoy</button>
           </div>
           <div id="today-none" hidden>
@@ -293,6 +295,7 @@
               <button id="btn-plan-month" class="btn accent">Planificar mi mes</button>
               <button id="btn-freestyle" class="link">Entrenar algo libre ahora</button>
             </div>
+            <p id="today-free-hint" class="today-next" hidden>Tu coach te deja generar una sesión por tu cuenta los días sin sesión publicada.</p>
           </div>
           <!-- Estado invitado: sin perfil aún → CTA principal -->
           <div id="today-noprofile" hidden>
@@ -300,6 +303,9 @@
             <button id="btn-create-profile" class="btn accent today-start">Crea tu perfil para poder crear tu plan de entrenamiento</button>
           </div>
         </div>
+
+        <!-- Primera vez con un programa publicado: cómo funciona, en 3-4 pasos -->
+        <div id="welcome-card" class="card welcome-card" hidden></div>
 
         <div id="coach-card" class="card coach-card" hidden>
           <div class="row-between"><h2>Tu programa</h2><span id="coach-card-tag" class="pill"></span></div>
@@ -1041,8 +1047,8 @@
 
   <div id="loader" class="loader hidden"><div class="spinner"></div><p id="loader-msg">Cargando modelo de pose…</p></div>
 
-  <script src="js/config.js?v=107"></script>
-  <script type="module" src="js/app.js?v=107"></script>
+  <script src="js/config.js?v=108"></script>
+  <script type="module" src="js/app.js?v=108"></script>
 
 </body>
 </html>

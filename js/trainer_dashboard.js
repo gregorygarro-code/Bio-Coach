@@ -1,28 +1,28 @@
 // Panel del coach · un solo coach (rol 'coach' o 'admin', asignado en la consola de Firebase).
 // Expediente del cliente, programa (lo que usa la app del cliente), planes asignados,
 // valoración del estado físico y guía de nutrición.
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=107';
-import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL, usableWith } from './exercises.js?v=107';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=108';
+import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL, usableWith } from './exercises.js?v=108';
 import { EQUIPMENT_DETAIL, capsFromDetail, buildGuidedPlan, OBJECTIVES, DEFAULT_OBJECTIVE, POPULATIONS,
-         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL, EXERCISES, stepDose, METHODS } from './exercises.js?v=107';
-import * as V from './volume.js?v=107';
-import { injuriesToExclude } from './generator.js?v=107';
-import * as C from './coach_calc.js?v=107';
-import * as IQ from './intake.js?v=107';
-import * as PP from './proposal.js?v=107';
-import * as HB from './habits.js?v=107';
-import * as ADH from './adherence.js?v=107';
-import * as JR from './journey.js?v=107';
-import * as CI from './checkin.js?v=107';
-import * as HD from './hardday.js?v=107';
-import * as PV from './privacy.js?v=107';
-import * as MN from './menu.js?v=107';
-import * as NV from './nutri_view.js?v=107';
-import * as A from './assess.js?v=107';
-import { mountJumpLab } from './jumplab_ui.js?v=107';
-import { buildFicha, fichaHTML } from './ficha.js?v=107';
-import * as CS from './cascade.js?v=107';
-import { SPORTS, FAMILIES, SPORT_ORDER } from './sports.js?v=107';
+         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL, EXERCISES, stepDose, METHODS } from './exercises.js?v=108';
+import * as V from './volume.js?v=108';
+import { injuriesToExclude } from './generator.js?v=108';
+import * as C from './coach_calc.js?v=108';
+import * as IQ from './intake.js?v=108';
+import * as PP from './proposal.js?v=108';
+import * as HB from './habits.js?v=108';
+import * as ADH from './adherence.js?v=108';
+import * as JR from './journey.js?v=108';
+import * as CI from './checkin.js?v=108';
+import * as HD from './hardday.js?v=108';
+import * as PV from './privacy.js?v=108';
+import * as MN from './menu.js?v=108';
+import * as NV from './nutri_view.js?v=108';
+import * as A from './assess.js?v=108';
+import { mountJumpLab } from './jumplab_ui.js?v=108';
+import { buildFicha, fichaHTML } from './ficha.js?v=108';
+import * as CS from './cascade.js?v=108';
+import { SPORTS, FAMILIES, SPORT_ORDER } from './sports.js?v=108';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -398,6 +398,16 @@ $('#cp-save').onclick = async () => {
   }
 };
 $('#cp-to-prop').onclick = () => { selectPane('plan'); ensureSuggestion(); };
+// Sesiones libres: se guarda al marcarla (antes dependía de «Guardar programa» y se perdía al ir a la propuesta).
+// Con el programa aún sin guardar, se guarda con él para no perder el prellenado del cuestionario.
+$('#cp-free').addEventListener('change', async e => {
+  if(!cur) return;
+  const on = e.target.checked, msg = $('#cp-free-msg');
+  const first = !cur.cp.updatedAt, ok = await saveCoachProfile(first ? readProgram() : { allowFree: on }, msg);
+  if(ok && first){ resetPlanTab(); if(review && review.status === 'sugerida') review = null; $('#cp-msg').textContent = 'Programa guardado con las sesiones libres.'; }
+  if(ok) msg.textContent = on ? 'Activado y guardado: los días sin sesión publicada verá «Entrenar por mi cuenta».' : 'Desactivado: solo verá las sesiones que publiques.';
+  else e.target.checked = !on;
+});
 // Explicación de la metodología elegida
 const METHOD_HINT_AUTO = 'Automática: la que deja más descanso entre series (rectas → superseries → circuito) sin perder volumen ni pasarse del tiempo.';
 const methodHint = () => { const m = $('#pp-method').value; $('#pp-method-hint').textContent = m && METHODS[m] ? `${METHODS[m].label}: ${METHODS[m].info}` : METHOD_HINT_AUTO; };
@@ -634,7 +644,9 @@ function buildFromControls(){
   if(!weekdays.length){ $('#pp-msg').textContent = 'Elige al menos un día.'; return null; }
   const manual = $('#pp-block').value, block = manual || (C.block && C.block.type) || null;
   const cp = { ...C.program, block };
-  const p = PP.buildProposal(cp, { start, weeks: +$('#pp-weeks').value, weekdays, exclude: injuriesToExclude(cp.injuries || []), method: $('#pp-method').value });
+  // Escalón de los ejercicios: uno más por cada bloque ya aprobado (fijo dentro del bloque)
+  const tierStep = (cur.proposals || []).filter(x => x.status === 'aprobada' && x.method !== 'clase').length;
+  const p = PP.buildProposal(cp, { start, weeks: +$('#pp-weeks').value, weekdays, exclude: injuriesToExclude(cp.injuries || []), method: $('#pp-method').value, tierStep });
   // Para fijar el macrociclo al aprobar el primer bloque (y rehacerlo si cambian objetivo, deporte, fecha o temporada)
   Object.assign(p, { blockManual: !!manual, macroKey: C.macroKey, macroStart: C.macro.start, macroAdapt: C.adapt, cascadeMode: C.mode,
     flags: C.flags.map(f => f.text) });
@@ -707,7 +719,9 @@ function renderVolume(){
   const T = volTargets(p), weeks = [...new Set(p.sessions.map(s => s.week))].sort((a, b) => a - b);
   const ref = (p.sessions.find(s => ['progreso', 'mantener', 'afinar'].includes(s.phase)) || p.sessions[0]).week;
   if(!weeks.includes(volWeek)) volWeek = ref;
-  const ss = p.sessions.filter(s => s.week === volWeek), rows = V.volumeReport(ss, T, p.templates || null);
+  const pub = pubWeek(p, volWeek), ss = pub || p.sessions.filter(s => s.week === volWeek), rows = V.volumeReport(ss, T, p.templates || null);
+  const plan = PP.weekPlan(p, ss), off = plan ? V.weekOff(ss, plan.goal) : [];
+  if(plan) rows.forEach(r => { r.goal = plan.goal[r.m]; });
   // Base, descarga y puesta a punto bajan el volumen a propósito: por debajo del rango no es un fallo
   const reduced = ss[0] && ['base', 'descarga', 'afinar'].includes(ss[0].phase);
   if(reduced) rows.forEach(r => { if(r.status === 'bajo') r.status = 'reducido'; });
@@ -716,19 +730,82 @@ function renderVolume(){
   const log = (p.volume && p.volume.log) || [];
   box.innerHTML = `<details class="td-vol"${volOpen ? ' open' : ''}><summary>Volumen semanal por músculo <small>${reduced ? 'volumen reducido a propósito' : `${okN} de ${live.length} en rango`} · semana ${volWeek}${ss[0] ? ' · ' + esc(ss[0].phaseLabel) : ''}</small></summary>
     <div class="chips td-vol-weeks">${weeks.map(w => `<button type="button" class="chip${w === volWeek ? ' on' : ''}" data-volw="${w}">S${w}</button>`).join('')}</div>
-    <div class="td-vol-rows">${rows.map(r => `<div class="td-vol-row ${r.status}">
+    ${planHTML(p, plan, off, volWeek, !!pub)}
+    <div class="td-vol-rows">${rows.map(r => `<div class="td-vol-row ${r.status}${r.goal != null && Math.abs(r.sets - r.goal) > 1 ? ' off' : ''}">
       <span class="m">${esc(r.m)}</span>
-      <span class="bar" aria-hidden="true"><i class="band" style="left:${pct(r.min)}%;width:${Math.max(0, pct(r.max) - pct(r.min))}%"></i><i class="val" style="width:${pct(r.sets)}%"></i></span>
-      <span class="n"><b>${fmtN(r.sets)}</b> / ${r.min}-${r.max}</span><span class="st">${esc(VOL_LABEL[r.status])}</span></div>`).join('')}</div>
+      <span class="bar" aria-hidden="true"><i class="band" style="left:${pct(r.min)}%;width:${Math.max(0, pct(r.max) - pct(r.min))}%"></i><i class="val" style="width:${pct(r.sets)}%"></i>${r.goal != null && r.goal > 0 ? `<i class="goal" style="left:${pct(r.goal)}%"></i>` : ''}</span>
+      <span class="n"><b>${fmtN(r.sets)}</b> / ${r.min}-${r.max}${r.goal != null && r.goal > 0 ? `<small>plan ${fmtN(r.goal)}</small>` : ''}</span><span class="st">${esc(VOL_LABEL[r.status])}</span></div>`).join('')}</div>
     ${rows.filter(r => r.heavySession).map(r => `<p class="td-hint">⚠️ ${esc(r.m)}: ${fmtN(r.maxSession)} series en una sesión; más de ~10 rinden menos, mejor repartirlas en dos días.</p>`).join('')}
-    <p class="td-hint">Cada serie de fuerza cuenta 1 para el músculo principal del ejercicio y ½ para el secundario (los de potencia no cuentan). La semana de base empieza más baja, las de progreso suben hasta el máximo del rango (sin pasarlo) y la descarga baja a la mitad.</p>
+    <p class="td-hint">Cada serie de fuerza cuenta 1 para el músculo principal del ejercicio y ½ para el secundario (los de potencia no cuentan). La semana de base empieza más baja; la primera de progreso es la referencia (la marca vertical es el plan de cada músculo); cada semana de progreso siguiente suma un 10 % de series por músculo (mín. 1) sin pasar del máximo, y la descarga baja a la mitad.</p>
     <details class="td-vol-why"><summary class="muted small">Por qué este objetivo${log.length ? ` · ${log.length} ajustes automáticos` : ''}</summary>
       <ul>${T.why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>
       ${log.length ? `<p class="td-hint"><b>Lo que ajustó el sistema para cumplirlo:</b></p><ul>${log.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}
     </details></details>`;
   box.querySelector('.td-vol').addEventListener('toggle', e => { volOpen = e.target.open; });
 }
-$('#pp-volume').addEventListener('click', e => { const vw = e.target.closest('[data-volw]'); if(vw){ volWeek = +vw.dataset.volw; renderVolume(); } });
+$('#pp-volume').addEventListener('click', e => {
+  const vw = e.target.closest('[data-volw]'); if(vw){ volWeek = +vw.dataset.volw; renderVolume(); return; }
+  const bw = e.target.closest('[data-balw]');
+  if(bw && review){
+    const w = +bw.dataset.balw, ss = review.sessions.filter(s => s.week === w), r = PP.planWeekSessions(review, ss);
+    if(!r) return;
+    ss.forEach(s => { s.estMin = r.minutesOf(s); });
+    volWeek = w; renderReview(); $('#pp-msg').textContent = balanceMsg(r.log, w);
+    return;
+  }
+  const bp = e.target.closest('[data-balpub]'); if(bp && review) balancePublished(+bp.dataset.balpub);
+});
+// Sesiones publicadas de una semana de una propuesta aprobada (con los datos de la propuesta que no se publican)
+function pubWeek(p, w){
+  if(!p || p.status !== 'aprobada' || !p.id) return null;
+  const pub = (cur.plans || []).filter(x => x.proposalId === p.id && x.week === w);
+  if(!pub.length) return null;
+  const ps = p.sessions.filter(s => s.week === w);
+  return pub.map(x => { const s = ps.find(y => y.date === x.date) || {};
+    return { ...structuredClone(x), slot: s.slot ?? Math.max(0, (p.weekdays || []).indexOf(new Date(x.date + 'T12:00:00').getDay())), phase: x.phase || s.phase, overload: x.overload ?? s.overload, minutes: x.minutes || p.minutes };
+  }).sort((a, b) => a.date.localeCompare(b.date));
+}
+// Plan de la semana: referencia o sobrecarga, y si se aparta, el botón para equilibrarla
+function planHTML(p, plan, off, w, published){
+  if(!plan) return '';
+  const ro = p.status === 'aprobada' || p.status === 'descartada';
+  const what = plan.k > 0 ? `<b>Sobrecarga planificada</b>: ${plan.k > 1 ? plan.k + ' × ' : ''}+10 % de series por músculo sobre la semana de referencia (mín. +1), sin pasar del máximo de su rango; la sesión puede durar hasta un 10 % más.`
+    : '<b>Semana de referencia</b>: el volumen planificado del bloque para cada músculo.';
+  const btn = !off.length ? '' : !ro ? `<button type="button" class="btn ghost td-bal" data-balw="${w}">Equilibrar la semana ${w}</button>`
+    : published && p.status === 'aprobada' ? `<button type="button" class="btn ghost td-bal" data-balpub="${w}">Equilibrar la semana ${w} publicada</button><span class="muted small"> Las sesiones ya pasadas no se tocan.</span>` : '';
+  return `<p class="td-hint">${what}</p>${off.length ? `<p class="td-flag">La semana ${w} se aparta de su plan: ${off.map(o => `${esc(o.m)} ${fmtN(o.sets)} (plan ${fmtN(o.goal)})`).join(' · ')}.</p>${btn}` : '<p class="td-ok">La semana cumple su plan (±1 serie por músculo).</p>'}`;
+}
+const balDay = k => new Date(k + 'T12:00:00').toLocaleDateString('es', { weekday: 'short', day: 'numeric' });
+// Cambios agrupados por sesión y ejercicio: «Sentadilla (mar 15): −2 series»
+function balanceLines(log){
+  const g = new Map();
+  for(const x of log){ const k = `${x.date || ''}|${x.id}`; g.set(k, { ...x, n: ((g.get(k) || {}).n || 0) + x.d }); }
+  return [...g.values()].filter(x => x.n).sort((a, b) => (a.date || '').localeCompare(b.date || ''))
+    .map(x => `${(getExercise(x.id) || {}).name || x.id}${x.date ? ` (${balDay(x.date)})` : ''}: ${x.n > 0 ? '+' : '−'}${Math.abs(x.n)} ${Math.abs(x.n) === 1 ? 'serie' : 'series'}`);
+}
+function balanceMsg(log, w){
+  if(!log.length) return `La semana ${w} no cambió: ya estaba en su plan o no queda tiempo en sus sesiones para más series.`;
+  const up = log.filter(x => x.d > 0).length, down = log.length - up, lines = balanceLines(log);
+  return `Semana ${w} equilibrada: ${up ? `${up} ${up === 1 ? 'serie más' : 'series más'}` : ''}${up && down ? ' y ' : ''}${down ? `${down} ${down === 1 ? 'serie menos' : 'series menos'}` : ''}. ${lines.slice(0, 6).join(' · ')}${lines.length > 6 ? ' …' : ''}`;
+}
+// Equilibra una semana ya publicada: solo cambia las series de las sesiones de hoy en adelante
+async function balancePublished(w){
+  const p = review, ss = pubWeek(p, w); if(!ss) return;
+  const today = todayKey(), before = new Map(ss.map(s => [s.date, JSON.stringify(s.steps)]));
+  const r = PP.planWeekSessions(p, ss, { locked: s => s.date < today });
+  const changed = r ? ss.filter(s => JSON.stringify(s.steps) !== before.get(s.date)) : [];
+  if(!changed.length){ $('#pp-msg').textContent = `La semana ${w} no cambió: sus sesiones pendientes ya están en el plan, no tienen tiempo para más series o ya pasaron.`; return; }
+  if(!confirm(`Se ajustarán las series de ${changed.length} ${changed.length === 1 ? 'sesión publicada' : 'sesiones publicadas'} de la semana ${w}:\n\n${balanceLines(r.log).join('\n')}\n\nNo cambia ningún ejercicio. El cliente verá el ajuste al abrir la app. ¿Aplicar?`)) return;
+  $('#pp-msg').textContent = 'Guardando…';
+  try{
+    for(const s of changed){
+      await M.setDoc(M.doc(M.db, 'clients_dossier', cur.id, 'assigned_plans', s.date), clean({ steps: s.steps, estMin: r.minutesOf(s), balancedAt: Date.now() }), { merge: true });
+      const ps = p.sessions.find(x => x.date === s.date); if(ps){ ps.steps = structuredClone(s.steps); ps.estMin = r.minutesOf(s); }
+    }
+    await saveProposal('aprobada'); await loadPlans();
+    volWeek = w; renderReview(); $('#pp-msg').textContent = balanceMsg(r.log, w) + ' Publicado.';
+  }catch(err){ $('#pp-msg').textContent = err.message; }
+}
 const sessMeta = s => `${s.steps.length} ejercicios${s.estMin ? ' · ~' + s.estMin + ' min' : ''}${s.method ? ' · ' + (METHODS[s.method] || METHODS.circuito).label.toLowerCase() : ''}`;
 // Segundos de la fuerza de una sesión (para recalcular la duración tras editarla)
 const mainSec = s => V.templateSeconds({ nonMainSec: 0, steps: s.steps, method: s.method });
@@ -809,7 +886,8 @@ function renderReview(){
   const tiers = [...new Set(p.sessions.map(s => s.tier).filter(Boolean))];
   $('#pp-summary').textContent = p.sessions.length
     ? `${p.sessions.length} sesiones · ${p.weekdays.map(d => PP.WEEKDAY[d]).join(', ')} · del ${fmtDay(dates[0])} al ${fmtDay(dates[dates.length - 1])}`
-      + (tiers.length ? ` · progresión por escalones ${Math.min(...tiers)}→${Math.max(...tiers)} con rotación del equipo disponible` : '')
+      + (tiers.length === 1 ? ` · escalón ${tiers[0]} en todo el bloque (el siguiente bloque sube uno) con rotación del equipo disponible`
+        : tiers.length ? ` · escalones ${Math.min(...tiers)}→${Math.max(...tiers)} con rotación del equipo disponible` : '')
     : 'Sin sesiones.';
   const weeks = [...new Set(p.sessions.map(s => s.week))].sort((a, b) => a - b);
   box.innerHTML = weeks.map(w => {
@@ -903,7 +981,7 @@ $('#pp-approve').onclick = async () => {
       await M.setDoc(M.doc(M.db, 'clients_dossier', cur.id, 'assigned_plans', s.date), clean({
         planId: s.date, date: s.date, clientId: cur.id, trainerId: meUid, title: s.title, goal: p.zone || (OBJECTIVES[p.objective] || {}).zone || 'progreso',
         objective: p.objective, minutes: s.minutes, estMin: s.estMin, steps: s.steps, notes: s.notes, week: s.week, phaseLabel: s.phaseLabel,
-        block: s.block || null, role: s.role || null, test: !!s.test, phase: s.phase || null, method: s.method || 'circuito',
+        block: s.block || null, role: s.role || null, test: !!s.test, phase: s.phase || null, overload: s.overload || null, method: s.method || 'circuito',
         proposalId: p.id, status: 'publicado', createdAt: Date.now(),
       }));
     }

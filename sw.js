@@ -2,7 +2,7 @@
 // Cachea los estáticos locales (HTML, CSS, JS, JSON de ejercicios, iconos) para
 // funcionar sin conexión y sin servidor. Los recursos externos (MediaPipe, fuentes,
 // Supabase) se cachean bajo demanda tras el primer uso.
-const V = 'v107';
+const V = 'v108';
 const CACHE = 'fitcoach-' + V;
 
 // Estáticos locales a precachear. Las rutas con ?v= deben coincidir con index.html.
@@ -14,34 +14,34 @@ const ASSETS = [
   'apple-touch-icon.png',
   'icon-192.png',
   'og-image.svg',
-  'brand/logo/grego-horizontal-corto-color.svg?v=107',
-  'css/styles.css?v=107',
-  'js/app.js?v=107',
-  'js/exercises.js?v=107',
-  'js/biomech.js?v=107',
-  'js/generator.js?v=107',
-  'js/demos.js?v=107',
-  'js/pose.js?v=107',
-  'js/utils.js?v=107',
-  'js/menu.js?v=107',
-  'js/meals.js?v=107',
-  'js/arcade.js?v=107',
-  'js/audio.js?v=107',
-  'js/storage.js?v=107',
-  'js/api.js?v=107',
-  'js/config.js?v=107',
-  'js/sports.js?v=107',
-  'js/cascade.js?v=107',
-  'js/assess.js?v=107',
-  'js/volume.js?v=107',
-  'js/adherence.js?v=107',
-  'js/journey.js?v=107',
-  'js/checkin.js?v=107',
-  'js/hardday.js?v=107',
-  'js/privacy.js?v=107',
-  'js/prescribed.js?v=107',
-  'data/exercises.json?v=107',
-  'media/3d/index.json?v=107',   // los vídeos 3D se cachean al verlos (app.js los pide enteros)
+  'brand/logo/grego-horizontal-corto-color.svg?v=108',
+  'css/styles.css?v=108',
+  'js/app.js?v=108',
+  'js/exercises.js?v=108',
+  'js/biomech.js?v=108',
+  'js/generator.js?v=108',
+  'js/demos.js?v=108',
+  'js/pose.js?v=108',
+  'js/utils.js?v=108',
+  'js/menu.js?v=108',
+  'js/meals.js?v=108',
+  'js/arcade.js?v=108',
+  'js/audio.js?v=108',
+  'js/storage.js?v=108',
+  'js/api.js?v=108',
+  'js/config.js?v=108',
+  'js/sports.js?v=108',
+  'js/cascade.js?v=108',
+  'js/assess.js?v=108',
+  'js/volume.js?v=108',
+  'js/adherence.js?v=108',
+  'js/journey.js?v=108',
+  'js/checkin.js?v=108',
+  'js/hardday.js?v=108',
+  'js/privacy.js?v=108',
+  'js/prescribed.js?v=108',
+  'data/exercises.json?v=108',
+  'media/3d/index.json?v=108',   // los vídeos 3D se cachean al verlos (app.js los pide enteros)
 ];
 
 self.addEventListener('install', e=>{

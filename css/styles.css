@@ -1480,3 +1480,66 @@ a.btn{ text-decoration:none; display:inline-block; text-align:center; }
 .pv-changes{ margin:6px 0 10px; padding-left:20px; line-height:1.5; font-size:14.5px; }
 .pv-changes li{ margin:4px 0; }
 .pv-actions{ display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+
+/* ===== v108 · Primera vista del programa (cliente del coach) ===== */
+/* Portada del día: qué toca, cuánto dura y en qué semana va */
+.today-meta{ color:var(--dark-muted); margin:-4px 0 14px; font-size:15px; }
+.today-card #btn-see-today{ color:#fff; opacity:.9; margin-top:10px; }
+.today-card .btn.today-free{ color:#fff; border-color:rgba(255,255,255,.55); background:transparent; }
+.today-card .btn.today-free:hover{ background:rgba(255,255,255,.08); }
+#today-free-hint{ font-weight:400; color:var(--dark-muted); font-size:13.5px; margin-top:8px; }
+/* Sesiones libres: el configurador solo aparece cuando el cliente lo pide */
+body.coach-managed.coach-free:not(.coach-today):not(.free-open) .free-only,
+body.coach-managed.coach-free:not(.coach-today):not(.free-open) .guided-card{ display:none !important; }
+/* Orden para el cliente: hoy → bienvenida → programa → sesión → motivación */
+body.coach-managed .setup > .card{ order:8; }
+body.coach-managed .setup > .today-card{ order:0; }
+body.coach-managed .setup > #welcome-card{ order:1; }
+body.coach-managed .setup > #coach-card{ order:2; }
+body.coach-managed .setup > .free-only{ order:3; }
+body.coach-managed .setup > .guided-card{ order:4; }
+body.coach-managed .setup > #checkin-card{ order:5; }
+body.coach-managed .setup > #journey-card{ order:6; }
+body.coach-managed .setup > #why-card{ order:7; }
+/* Bienvenida */
+.welcome-card{ grid-column:1 / -1; border:2px solid var(--accent); }
+.wl-steps{ margin:6px 0 14px; padding-left:22px; display:grid; gap:8px; }
+.wl-steps li{ line-height:1.45; }
+.wl-steps li::marker{ color:var(--accent); font-weight:800; }
+/* La semana de un vistazo */
+.coach-week{ margin:4px 0 12px; }
+.cw{ display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; }
+.cw-d{ display:flex; flex-direction:column; align-items:center; gap:4px; padding:6px 0 8px; border-radius:12px; background:var(--panel2); color:var(--muted); font-size:12px; }
+.cw-d b{ font-weight:700; letter-spacing:.04em; }
+.cw-d i{ width:22px; height:22px; border-radius:50%; display:grid; place-items:center; font-style:normal; font-size:13px; font-weight:800; }
+.cw-d.pl i{ border:2px solid var(--accent); }
+.cw-d.pl{ color:var(--txt); }
+.cw-d.dn i{ background:var(--good); border-color:var(--good); color:#fff; }
+.cw-d.miss i{ border-style:dashed; border-color:var(--muted); }
+.cw-d.td{ outline:2px solid var(--txt); outline-offset:-2px; color:var(--txt); }
+.cw-txt{ margin:8px 0 0; font-size:14px; }
+/* El bloque como un camino */
+.cb{ margin:6px 0 12px; }
+.cb-top{ margin:0 0 6px; font-size:15px; }
+.cb-bar{ display:flex; gap:4px; }
+.cb-s{ flex:1; height:8px; border-radius:6px; background:var(--panel2); border:1px solid var(--line); }
+.cb-s.past{ background:var(--muted); border-color:var(--muted); opacity:.55; }
+.cb-s.now{ background:var(--accent); border-color:var(--accent); }
+.cb-txt{ margin:6px 0 0; font-size:14px; color:var(--muted); }
+/* Mensaje del coach, datos en pastillas y detalles plegables */
+.coach-quote{ margin:10px 0; padding:10px 14px; border-left:4px solid var(--accent); background:var(--accent-soft); border-radius:0 12px 12px 0; white-space:pre-line; }
+.coach-quote cite{ display:block; margin-top:4px; font-style:normal; font-size:12.5px; color:var(--muted); }
+.coach-chips{ display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
+.coach-chips span{ background:var(--panel2); border:1px solid var(--line); border-radius:999px; padding:4px 10px; font-size:13px; }
+.coach-more{ border-top:1px solid var(--line); padding:8px 0 0; margin-top:8px; }
+.coach-more > summary{ cursor:pointer; font-weight:700; padding:4px 0; }
+.coach-more .coach-next li:first-child{ border-top:none; }
+/* «Cómo leer tu sesión» plegable */
+details.gp-glossary > summary{ cursor:pointer; color:var(--txt); }
+details.gp-glossary[open] > summary{ margin-bottom:4px; }
+/* Escritorio: «Tu programa» a todo el ancho, la semana y el bloque a la izquierda y el resto a la derecha */
+@media(min-width:821px){
+  body.coach-managed .setup > #coach-card{ grid-column:1 / -1; }
+  .cc-grid{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:28px; align-items:start; }
+  .cc-b > :first-child{ margin-top:4px; }
+}

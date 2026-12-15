@@ -4,11 +4,11 @@
 // Solo describe reglas que existen en exercises.js / proposal.js; si cambia una regla, cambia aquí su texto.
 // buildFicha() devuelve datos; fichaHTML() los pinta (panel del coach y versión imprimible).
 import { OBJECTIVES, TRAIN_GOALS, POPULATIONS, populationRules, EQUIPMENT_DETAIL, capsFromDetail, getExercise,
-  LEVEL_TIER, LADDERS, PATTERN_LABEL, patternOf, tierOf, buildGuidedPlan, FINISHERS, EXERCISES, GROUPS, REGION_LABEL, usableWith, loadTags, CLASS_TIME } from './exercises.js?v=107';
-import { injuriesToExclude } from './generator.js?v=107';
-import { PHASES, WEEKDAY } from './proposal.js?v=107';
-import { BLOCKS } from './cascade.js?v=107';
-import { sportProfile, QUALITY_LABEL } from './sports.js?v=107';
+  LEVEL_TIER, LADDERS, PATTERN_LABEL, patternOf, tierOf, buildGuidedPlan, FINISHERS, EXERCISES, GROUPS, REGION_LABEL, usableWith, loadTags, CLASS_TIME } from './exercises.js?v=108';
+import { injuriesToExclude } from './generator.js?v=108';
+import { PHASES, WEEKDAY } from './proposal.js?v=108';
+import { BLOCKS } from './cascade.js?v=108';
+import { sportProfile, QUALITY_LABEL } from './sports.js?v=108';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const exName = id => getExercise(id)?.name || id;
@@ -142,7 +142,7 @@ export function buildFicha({ cp = {}, derived = {}, proposal = null, clientName 
   const seleccion = [
     ['Patrones de movimiento', 'Cada sesión de cuerpo completo cubre rodilla, bisagra de cadera, empuje y tracción (más core); en tren superior/inferior se rota por grupo muscular. Primero los multiarticulares.',
       pats.length ? `Día 1: ${pats.join(', ')}` : '—'],
-    ['Progresión por escalones', 'Cada patrón tiene 5 escalones de exigencia técnica y de carga (p. ej. sentadilla: sin peso → goblet → sumo → Smith/prensa → barra libre). El nivel fija el escalón de partida y el tope; se sube uno cada 2 semanas y la descarga vuelve al de partida.',
+    ['Progresión por escalones', 'Cada patrón tiene 5 escalones de exigencia técnica y de carga (p. ej. sentadilla: sin peso → goblet → sumo → Smith/prensa → barra libre). El nivel fija el escalón de partida y el tope; el escalón es el mismo en todo el bloque y sube uno en el siguiente bloque. Dentro del bloque se progresa por carga y, en la semana de sobrecarga, por series (+10 % por músculo, sin pasar del máximo).',
       `Escalón ${tiers.base} → ${tiers.max}`],
     ['Equipo disponible', 'Solo entran ejercicios que se pueden hacer con el equipo registrado. Si hay equipo, una variante con carga se prefiere a una de peso corporal del mismo escalón, y el equipo rota entre días y semanas para variar el estímulo.',
       equipLabels.length ? `Permite: ${[...caps].filter(c => c !== 'bodyweight').map(c => CAP_LABEL[c] || c).join(', ') || 'peso corporal'}` : 'Peso corporal'],
@@ -200,7 +200,7 @@ export function buildFicha({ cp = {}, derived = {}, proposal = null, clientName 
     const hasCond = ss.some(s => s.steps.some(x => x.phase === 'cond')) || !sessions.some(s => s.steps.some(x => x.phase === 'cond'));
     const lo = Math.min(...sets), hi = Math.max(...sets);
     return [`Semana ${w}`, s0.phaseLabel, `${lo === hi ? lo : lo + '-' + hi} serie${hi > 1 ? 's' : ''} · RIR ${rirs.join(' / ') || '—'}${hasCond ? '' : ' · sin bloque funcional'}`,
-      s0.tier ? `Escalón ${s0.tier}` : '—', PHASES[s0.phase]?.note || ''];
+      s0.tier ? `Escalón ${s0.tier}` : '—', (s0.overload ? PHASES.sobrecarga : PHASES[s0.phase])?.note || ''];
   });
 
   // ---- Ejercicios del bloque y su criterio de selección ----
@@ -265,7 +265,7 @@ export function buildFicha({ cp = {}, derived = {}, proposal = null, clientName 
   // ---- 6. Mensajes clave para explicar el plan en la sesión ----
   const mensajes = [
     `Entrenas ${nSess} días de ${cp.minutes || 45} minutos: primero fuerza y al final cardio suave, porque así la fuerza se trabaja con más energía.`,
-    `Empezamos en un nivel de dificultad ${tiers.base} de 5 y subimos cada 2 semanas; la semana ${weeks[weeks.length - 1] || 4} es de descarga para recuperar.`,
+    `Este bloque va en el nivel de dificultad ${(sessions[0] && sessions[0].tier) || tiers.base} de 5: primero aprendes y ajustas el peso, después subes la carga y, en la semana de sobrecarga, algunas series más; la semana ${weeks[weeks.length - 1] || 4} es de descarga para recuperar. El siguiente bloque sube un nivel.`,
     pr.lowImpact ? 'Todos los ejercicios son de bajo impacto: sin saltos, para cuidar las articulaciones mientras ganas condición.' : null,
     target && modEq < target ? `Además de las sesiones, necesitamos ~${target - modEq} minutos de caminata por semana para llegar a la recomendación.` : null,
     likes.length ? `El plan incluye lo que te gusta (${likes.slice(0, 2).join(', ')}) para que sea más fácil mantenerlo.` : null,

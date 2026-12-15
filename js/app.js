@@ -1,27 +1,27 @@
 // ===== FitCoach Casa · app principal =====
-import { SPORTS } from './sports.js?v=107';
-import { BLOCKS } from './cascade.js?v=107';
-import { REGION_LABEL, usableWith, loadTags, BLOCK_SIZE, INTRA_REST, SESSION_MINUTES, nearestMinutes, blockSizeOf, clampRest, CARDIO_FINAL, CARDIO_HINT, cardioMinutes, pickCardio, MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=107';
-import { createDemoPlayer, resolveDemo } from './demos.js?v=107';
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=107';
-import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=107';
-import { createPoseLandmarker } from './pose.js?v=107';
-import * as generator from './generator.js?v=107';
-import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=107';
-import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=107';
-import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=107';
-import * as api from './api.js?v=107';
-import * as store from './storage.js?v=107';
-import * as HB from './habits.js?v=107';
-import * as ADH from './adherence.js?v=107';
-import * as JR from './journey.js?v=107';
-import * as CI from './checkin.js?v=107';
-import * as HD from './hardday.js?v=107';
-import * as PV from './privacy.js?v=107';
-import { intakeChanges, changesHTML } from './intake.js?v=107';
-import * as AR from './arcade.js?v=107';
-import * as ML from './meals.js?v=107';
-import { TechniqueMonitor, signatureOf, MovementMatcher } from './biomech.js?v=107';
+import { SPORTS } from './sports.js?v=108';
+import { BLOCKS } from './cascade.js?v=108';
+import { REGION_LABEL, usableWith, loadTags, BLOCK_SIZE, INTRA_REST, SESSION_MINUTES, nearestMinutes, blockSizeOf, clampRest, CARDIO_FINAL, CARDIO_HINT, cardioMinutes, pickCardio, MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=108';
+import { createDemoPlayer, resolveDemo } from './demos.js?v=108';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=108';
+import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=108';
+import { createPoseLandmarker } from './pose.js?v=108';
+import * as generator from './generator.js?v=108';
+import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=108';
+import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=108';
+import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=108';
+import * as api from './api.js?v=108';
+import * as store from './storage.js?v=108';
+import * as HB from './habits.js?v=108';
+import * as ADH from './adherence.js?v=108';
+import * as JR from './journey.js?v=108';
+import * as CI from './checkin.js?v=108';
+import * as HD from './hardday.js?v=108';
+import * as PV from './privacy.js?v=108';
+import { intakeChanges, changesHTML } from './intake.js?v=108';
+import * as AR from './arcade.js?v=108';
+import * as ML from './meals.js?v=108';
+import { TechniqueMonitor, signatureOf, MovementMatcher } from './biomech.js?v=108';
 
 const $  = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -144,11 +144,11 @@ const webmOk=()=> document.createElement('video').canPlayType('video/webm; codec
   const fig=document.querySelector('.hero-figure'), reps=document.getElementById('hero-reps');
   if(!fig) return;
   const base='media/3d/squat';
-  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=107`, alt:'', className:'hero-3d' });
+  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=108`, alt:'', className:'hero-3d' });
   img.onload=()=>fig.replaceWith(img);
   if(settings.reduceMotion) return;
   // Descarga completa como blob (igual que en la previsualización) para que el service worker la cachee
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=107`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=108`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       const v=Object.assign(document.createElement('video'), { src:URL.createObjectURL(blob), muted:true, loop:true, autoplay:true, playsInline:true, className:'hero-3d' });
@@ -391,7 +391,7 @@ async function markFeedbackRead(list){
 }
 const fbHTML = (f, cls) => `<div class="${cls}"><span>${f.kind==='semana' ? 'Tu coach · resumen de la semana' : 'Tu coach · ' + escHTML(HB.parseKey(f.date).toLocaleDateString('es-ES',{ weekday:'long', day:'numeric' }))}</span><p>${escHTML(f.text)}</p></div>`;
 // ---- Lenguaje sencillo para el cliente (sin jerga técnica de programación) ----
-const plainTitle = t => String(t||'').replace(/Full body/gi,'Cuerpo completo').replace(/\bDescarga\b/g,'Recuperación').replace(/\bBase\b/g,'Adaptación');
+const plainTitle = t => String(t||'').replace(/Full body/gi,'Cuerpo completo').replace(/\bDescarga\b/g,'Recuperación').replace(/\bBase\b/g,'Adaptación').replace(/\bSobrecarga\b/g,'Un paso más');
 const POP_PLAIN = {
   adulto_mayor:'Vamos con calma: fuerza, equilibrio y sin saltos.',
   adolescente:'Primero la técnica; nunca entrenes hasta el límite.',
@@ -409,6 +409,7 @@ function plainNote(n){
   n = String(n||'');
   if(/^Semana base/i.test(n)) return 'Semana de adaptación: aprende bien cada ejercicio y encuentra tu peso. Termina cada serie con margen.';
   if(/^Semana de progreso/i.test(n)) return 'Semana de progreso: si completas todas las repeticiones con margen, sube un poco el peso.';
+  if(/^Semana de sobrecarga/i.test(n)) return 'Semana de un paso más: algunas series más que la semana pasada, con el mismo peso. Si te sobran repeticiones, sube un poco.';
   if(/^Semana de descarga/i.test(n)) return 'Semana de recuperación: menos series y más suave, para que tu cuerpo asimile lo trabajado.';
   if(/^Mantén las cargas/i.test(n)) return 'Mantén el mismo peso y cuida la técnica.';
   if(/^Semana de puesta a punto/i.test(n)) return 'Semana de puesta a punto: menos series con el mismo peso, para llegar fresco y fuerte.';
@@ -611,6 +612,7 @@ $('#why-card')?.addEventListener('click', async e => {
 
 function renderMotivation(){
   renderCheckin();
+  renderWeekStrip();
   const jc = $('#journey-card'), wc = $('#why-card'); if(!jc || !wc) return;
   const on = isClientSession();
   const J = on ? journeyState() : null, W = JR.whyOf(clientIntake || {}, coachProfile || {});
@@ -638,52 +640,123 @@ function renderMotivation(){
     ${ifThenHTML()}`;
 }
 
+// ---- Primera vista del programa (v108): lenguaje claro, la semana de un vistazo y el bloque como un camino ----
+const PHASE_PLAIN = {
+  base: ['Adaptación', 'Aprende bien cada ejercicio y encuentra tu peso. Termina cada serie con margen.'],
+  progreso: ['Progreso', 'Si completas las repeticiones con margen, sube un poco el peso.'],
+  sobrecarga: ['Un paso más', 'Algunas series más que la semana pasada, con el mismo peso.'],
+  descarga: ['Recuperación', 'Menos series y más suave: tu cuerpo asimila lo trabajado.'],
+  afinar: ['Puesta a punto', 'Menos series con el mismo peso, para llegar con energía.'],
+  mantener: ['Mantenimiento', 'Mantén el peso y cuida la técnica.'],
+};
+const phaseKey = p => !p ? null : p.phase === 'progreso' && (p.overload || /Sobrecarga/.test(p.phaseLabel || p.title || '')) ? 'sobrecarga' : p.phase || null;
+const GROUP_LABELS = Object.values(GROUPS).map(g => g.label);
+const groupOf = p => plainTitle(String((p && p.title) || '').split(' · ').find(t => GROUP_LABELS.includes(t)) || '') || 'Tu sesión';
+const sessionCount = p => ((p && p.steps) || []).filter(s => !['warmup', 'cooldown'].includes(s.phase)).length;
+// Bloque en curso: la sesión de esta semana (o la próxima) y las semanas de su propuesta
+function blockInfo(){
+  const today = store.dateKey(new Date()), mon = ADH.mondayOf(today);
+  const ref = coachPlanToday || coachPlansAll.filter(p => p.date && ADH.mondayOf(p.date) === mon).sort((a, b) => a.date.localeCompare(b.date))[0] || nextSession();
+  if(!ref || !ref.week) return null;
+  const same = coachPlansAll.filter(p => p.week && (!ref.proposalId || p.proposalId === ref.proposalId));
+  const weeks = [...new Set(same.map(p => p.week))].sort((a, b) => a - b);
+  if(!weeks.length) return null;
+  return { week: ref.week, total: Math.max(...weeks), weeks, phases: weeks.map(w => phaseKey(same.find(x => x.week === w))), cur: phaseKey(ref) };
+}
+function blockPathHTML(B){
+  const P = k => PHASE_PLAIN[k] || ['', ''];
+  return `<div class="cb"><p class="cb-top"><b>Semana ${B.week} de ${B.total}</b>${P(B.cur)[0] ? ` · ${escHTML(P(B.cur)[0])}` : ''}</p>
+    <div class="cb-bar" aria-hidden="true">${B.weeks.map((w, i) => `<span class="cb-s ${B.phases[i] || ''}${w < B.week ? ' past' : w === B.week ? ' now' : ''}" title="Semana ${w}: ${escHTML(P(B.phases[i])[0])}"></span>`).join('')}</div>
+    ${P(B.cur)[1] ? `<p class="cb-txt">${escHTML(P(B.cur)[1])}</p>` : ''}</div>`;
+}
+// La semana de lunes a domingo: días con sesión, hechos y hoy
+function renderWeekStrip(){
+  const box = $('#coach-week'); if(!box) return;
+  const today = store.dateKey(new Date()), mon = ADH.mondayOf(today);
+  const days = Array.from({ length: 7 }, (_, i) => { const d = HB.parseKey(mon); d.setDate(d.getDate() + i); return ADH.keyOf(d); });
+  const planned = new Set(coachPlansAll.map(p => p.date));
+  const done = k => ADH.trainedOn(habitLogs[k]) || (k === today && store.trainedToday());
+  const n = days.filter(k => planned.has(k)).length, nd = days.filter(k => planned.has(k) && done(k)).length;
+  const L = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+  box.innerHTML = `<div class="cw" role="list" aria-label="Tu semana">${days.map((k, i) => {
+      const pl = planned.has(k), dn = done(k), past = k < today;
+      const cls = [pl ? 'pl' : '', dn ? 'dn' : '', k === today ? 'td' : '', past && pl && !dn ? 'miss' : ''].filter(Boolean).join(' ');
+      const lab = `${HB.parseKey(k).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric' })}: ${dn ? 'entrenado' : pl ? (past ? 'sesión sin hacer' : k === today ? 'sesión hoy' : 'sesión') : 'descanso'}`;
+      return `<span class="cw-d ${cls}" role="listitem" aria-label="${escHTML(lab)}"><b>${L[i]}</b><i aria-hidden="true">${dn ? '✓' : ''}</i></span>`; }).join('')}</div>
+    <p class="cw-txt">${n ? `Esta semana llevas <b>${nd} de ${n}</b> ${n === 1 ? 'sesión' : 'sesiones'}.` : 'Esta semana no tienes sesiones publicadas.'}</p>`;
+}
+// Primera vez con un programa publicado: cómo funciona (se oculta para siempre al pulsar «Entendido»)
+const welcomeKey = () => `gp.welcome.${(auth.user && auth.user.id) || ''}`;
+function renderWelcome(){
+  const c = $('#welcome-card'); if(!c) return;
+  let seen = false; try{ seen = !!localStorage.getItem(welcomeKey()); }catch{}
+  c.hidden = !isClientSession() || seen || !coachPlansAll.length;
+  if(c.hidden) return;
+  c.innerHTML = `<h2>Así funciona tu programa</h2>
+    <ol class="wl-steps">
+      <li><b>Los días que toca, pulsa «Empezar».</b> La app te guía ejercicio a ejercicio y te avisa de los descansos; con la cámara, además, cuenta tus repeticiones.</li>
+      <li><b>¿Dudas con un ejercicio?</b> Tócalo para ver cómo se hace.</li>
+      <li><b>Al terminar, di cómo te sentiste.</b> Tu coach lo ve y ajusta lo que haga falta.</li>
+      ${(coachProfile || {}).allowShort !== false ? '<li><b>¿Día difícil?</b> Haz la versión corta: también cuenta.</li>' : ''}
+    </ol>
+    <button type="button" class="btn accent" data-welcome-ok>Entendido</button>`;
+}
+$('#welcome-card')?.addEventListener('click', e => {
+  if(!e.target.closest('[data-welcome-ok]')) return;
+  try{ localStorage.setItem(welcomeKey(), '1'); }catch{}
+  $('#welcome-card').hidden = true;
+});
+
 function renderCoachCard(){
   renderMotivation();
   const card = $('#coach-card'); if(!card) return;
   if(isCoachSession()){
     card.hidden = false;
     $('#coach-card-tag').textContent = 'Coach';
+    $('#coach-card-plan').hidden = false;
     $('#coach-card-plan').textContent = 'Estás en la app de clientes. Gestiona programas, planes y valoraciones desde tu panel.';
     $('#coach-card-body').innerHTML = '<a class="btn accent" href="/trainer_dashboard">Abrir el panel del coach</a>';
     return;
   }
   card.hidden = !isClientSession();
+  renderWelcome();
   if(card.hidden) return;
   const cp = coachProfile;
   const next = nextSession();
   const intakeCta = intakeStatus !== 'completo'
     ? `<div class="coach-cta"><p class="muted small">Tu coach necesita conocerte para programar tu entrenamiento.</p><a class="btn accent" href="/onboarding">${intakeStatus ? 'Continuar mi cuestionario' : 'Completar mi cuestionario'}</a></div>` : '';
-  const upcoming = coachUpcoming.filter(p=>p.date >= store.dateKey(new Date())).slice(0,5);
-  const list = upcoming.length ? `<p class="gp-cues-title">Tu programación</p><ul class="coach-next">${upcoming.map(p=>`<li><b>${escHTML(fmtDayShort(p.date))}</b><span>${escHTML(plainTitle(p.title) || 'Sesión')}</span></li>`).join('')}</ul>` : '';
-  $('#coach-card-tag').textContent = coachPlanToday ? 'Sesión de hoy' : upcoming.length ? 'Programación activa' : 'En preparación';
-  $('#coach-card-plan').textContent = coachPlanToday
-    ? `Hoy toca «${plainTitle(coachPlanToday.title) || 'sesión de tu coach'}». Empieza cuando quieras con el botón naranja.`
-    : next ? `Hoy no tienes sesión. La próxima es el ${fmtDayShort(next.date)}.`
+  const upcoming = coachUpcoming.filter(p=>p.date > store.dateKey(new Date())).slice(0,4);
+  const list = upcoming.length ? `<details class="coach-more"><summary>Próximas sesiones</summary><ul class="coach-next">${upcoming.map(p=>`<li><b>${escHTML(fmtDayShort(p.date))}</b><span>${escHTML(groupOf(p))}${p.estMin ? ` · ~${p.estMin} min` : ''}</span></li>`).join('')}</ul></details>` : '';
+  $('#coach-card-tag').textContent = coachPlanToday ? 'Sesión de hoy' : (upcoming.length || next) ? 'Programación activa' : 'En preparación';
+  // La portada del día ya dice qué toca hoy: aquí solo el estado cuando aún no hay programación
+  const status = coachPlanToday || next ? ''
     : intakeStatus !== 'completo' ? 'Completa tu cuestionario para que tu coach prepare tu programación.'
     : 'Tu coach está preparando tu programación. Aparecerá aquí cuando la publique.';
-  if(!cp){ $('#coach-card-body').innerHTML = intakeCta + list; return; }
+  $('#coach-card-plan').textContent = status; $('#coach-card-plan').hidden = !status;
+  const week = coachPlansAll.length ? '<div id="coach-week" class="coach-week"></div>' : '';
+  if(!cp){ $('#coach-card-body').innerHTML = week + intakeCta + list; renderWeekStrip(); return; }
   const obj = OBJECTIVES[cp.objective];
   const pops = (cp.populations||[]).map(id=>POPULATIONS[id] && POPULATIONS[id].label).filter(Boolean);
-  const fact = (k,v) => v ? `<div><span>${k}</span><b>${escHTML(v)}</b></div>` : '';
+  const days = (cp.weekdays && cp.weekdays.length) || cp.daysPerWeek;
+  const chips = [obj && obj.label, days ? `${days} días a la semana` : '', cp.minutes ? `${cp.minutes} min por sesión` : ''].filter(Boolean);
+  const B = blockInfo();
   const n = cp.nutrition;
-  $('#coach-card-body').innerHTML = `
-    <div class="coach-facts">
-      ${fact('Objetivo', obj && obj.label)}
-      ${fact('Frecuencia', (cp.weekdays && cp.weekdays.length) || cp.daysPerWeek ? ((cp.weekdays && cp.weekdays.length) || cp.daysPerWeek)+' días/semana' : '')}${fact('Sesión', cp.minutes ? cp.minutes+' min' : '')}
-      ${(()=>{ const bp = coachPlanToday || upcoming[0]; return bp && bp.block && BLOCKS[bp.block] ? fact('Etapa', `${BLOCKS[bp.block].label} · semana ${bp.week || 1}`) : ''; })()}
-    </div>
-    ${pops.length ? `<p class="muted small">Se tiene en cuenta: ${pops.map(escHTML).join(' · ')}</p>` : ''}
-    ${cp.notes ? `<p class="coach-note">${escHTML(cp.notes)}</p>` : ''}
-    ${n && n.kcal ? `<p class="gp-cues-title">Tu guía de nutrición</p><div class="coach-macros">
+  $('#coach-card-body').innerHTML = `<div class="cc-grid"><div class="cc-a">${week}
+    ${B ? blockPathHTML(B) : ''}</div><div class="cc-b">
+    ${cp.notes ? `<blockquote class="coach-quote">${escHTML(cp.notes)}<cite>Tu coach</cite></blockquote>` : ''}
+    ${chips.length ? `<p class="coach-chips">${chips.map(c => `<span>${escHTML(c)}</span>`).join('')}</p>` : ''}
+    ${pops.length ? `<p class="muted small">Tu programa tiene en cuenta: ${pops.map(escHTML).join(' · ')}</p>` : ''}
+    ${list}
+    ${n && n.kcal ? `<details class="coach-more"><summary>Tu guía de nutrición</summary><div class="coach-macros">
       <div><b>${n.kcal}</b><span>kcal/día</span></div><div><b>${n.protein} g</b><span>proteína</span></div>
       <div><b>${n.carbs} g</b><span>carbohidratos</span></div><div><b>${n.fat} g</b><span>grasas</span></div>
       ${n.waterMl ? `<div><b>${(n.waterMl/1000).toFixed(1).replace('.', ',')} L</b><span>agua los días de entreno</span></div>` : ''}</div>
       ${n.strategyNote ? `<p class="muted small">${escHTML(n.strategyNote)}</p>` : ''}
       ${n.waterRestMl ? `<p class="muted small">Agua: ${(n.waterRestMl/1000).toFixed(1).replace('.', ',')} L los días de descanso. Los de entreno, además, 500 ml 2 h antes y 200 ml cada 15 min durante la sesión.</p>` : ''}
       ${n.refeed ? `<p class="muted small">Refeed: 1 día por semana (mejor el de la sesión más dura) sube a ${n.refeed.kcal} kcal con ${n.refeed.carbs} g de carbohidratos.</p>` : ''}
-      ${n.creatine ? `<p class="muted small">${escHTML(n.creatine.text)}</p>` : ''}` : ''}
-    ${list}${intakeCta}`;
+      ${n.creatine ? `<p class="muted small">${escHTML(n.creatine.text)}</p>` : ''}</details>` : ''}
+    ${intakeCta}</div></div>`;
+  renderWeekStrip();
   const unread = coachFeedback.find(f=>!f.readAt);
   updateHabitsDot();
   if(intakeByCoach.length) $('#coach-card-body').insertAdjacentHTML('afterbegin', `<div class="iq-notice"><p><b>Tu coach actualizó tu cuestionario</b> · ${intakeByCoach.length} ${intakeByCoach.length === 1 ? 'cambio' : 'cambios'}</p>
@@ -780,12 +853,13 @@ function renderGuidedPreview(){
   const cond = plan.steps.filter(s=>s.phase==='cond' && s.fmt);                       // bloque funcional (WOD en la clase)
   const cardioB = plan.steps.filter(s=>s.phase==='cardio' || (s.phase==='cond' && !s.fmt));   // cardio final (y planes antiguos)
   const STATION = i => String.fromCharCode(65+i);   // A, B, C…
+  const foldAll = isClientSession();   // el cliente del coach ve primero el mapa de la sesión; toca cada parte para abrirla
 
   // Bloque genérico (cabecera + ejercicios + nota de descanso)
   // Cada sección se puede plegar (toca la cabecera); plegada muestra cuántos ejercicios tiene
   const blockHTML = (title, cls, items, restNote) => {
     const n = (items.match(/class="gp-item"/g) || []).length;
-    return `<details class="gp-block ${cls}" open>
+    return `<details class="gp-block ${cls}"${foldAll ? '' : ' open'}>
        <summary class="gp-bhead"><span class="gp-btitle">${title}</span><span class="gp-bcount">${n} ${n === 1 ? 'ejercicio' : 'ejercicios'}</span><span class="gp-chevron" aria-hidden="true">▾</span></summary>
        <div class="gp-list">${items}</div>
        ${restNote?`<p class="gp-brest muted small">${restNote}</p>`:''}
@@ -850,9 +924,9 @@ function renderGuidedPreview(){
   box.innerHTML = `<div class="gp-head"><span><b>${escHTML(label)}</b>${plan.estMin ? ` · ~${plan.estMin} min` : ''} · ${main.length + tech.length + coreB.length + cond.length + cardioB.length} ejercicios</span></div>
     ${plan.short ? `<div class="gp-short"><b>Versión corta · día difícil</b> ~${plan.estMin} min en lugar de ~${plan.fullEstMin}. Hoy vale con esto y cuenta como sesión hecha.${ifThen}</div>` : ''}
     ${(plan.notes||[]).map(n=>`<div class="gp-scheme gp-note">${escHTML(plainNote(n))}</div>`).join('')}
-    <div class="gp-glossary"><b>Cómo leer tu sesión.</b> «3 × 10» son 3 series de 10 repeticiones. <b>«Termina con 2 de sobra»</b>: elige un peso
+    <details class="gp-glossary"${foldAll ? '' : ' open'}><summary><b>Cómo leer tu sesión</b></summary> «3 × 10» son 3 series de 10 repeticiones. <b>«Termina con 2 de sobra»</b>: elige un peso
       con el que podrías hacer 2 repeticiones más al acabar; debe costar, pero sin llegar al límite. Muévete controlado y descansa lo que indica
-      cada bloque: la app te avisa. Toca un ejercicio para ver cómo se hace.</div>
+      cada bloque: la app te avisa. Toca un ejercicio para ver cómo se hace.</details>
     ${html}`;
   box.querySelectorAll('.gp-demo').forEach(b=>b.addEventListener('click', e=>{
     e.preventDefault(); e.stopPropagation(); openPreview(getExercise(b.dataset.id), true);
@@ -1117,7 +1191,7 @@ $('#gb-quit').addEventListener('click', ()=>{ if(setActive) endSet(false); if(gu
 let previewEx=null, previewDemo=null, previewToken=0, previewBlobUrl=null;
 // Demos 3D pregrabadas (visor-3d → media/3d/<id>.webm|mp4|jpg); index.json lista los ids disponibles.
 let video3d=null;
-const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=107')
+const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=108')
   .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(a=>new Set(a))
   .catch(()=>{ video3d=null; return new Set(); });   // sin memorizar el fallo: se reintenta en la siguiente demo
 
@@ -1137,11 +1211,11 @@ function renderPreviewVideo(ex){
 function renderPreview3d(box, ex, token){
   const base=`media/3d/${ex.id}`;
   const img=document.createElement('img');
-  img.className='demo-video'; img.src=`${base}.jpg?v=107`; img.alt=`Demostración 3D: ${ex.name}`;
+  img.className='demo-video'; img.src=`${base}.jpg?v=108`; img.alt=`Demostración 3D: ${ex.name}`;
   box.appendChild(img);                         // póster inmediato (y único fotograma con movimiento reducido)
   if(settings.reduceMotion) return;
   // Se descarga entero como blob: <video> pide rangos (206) que el service worker no puede cachear
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=107`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=108`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       if(token!==previewToken) return;
@@ -2869,7 +2943,7 @@ async function initAccount(){
           if(!COACH_ROLES.includes(auth.user.role)) loadCoachProfile(u.uid);
         }else{
           auth.backend=true; auth.loggedIn=false; auth.user=null;
-          coachProfile=null; coachPlanToday=null; prescribedLock=false; coachUpcoming=[]; intakeStatus=null; clientIntake={}; clientCheckins={}; clientIfThen=[]; fullGuidedPlan=null; $('#privacy-modal')?.classList.add('hidden'); intakeByCoach=[]; habitsFor=null; setCoachClasses();
+          document.body.classList.remove('free-open'); coachProfile=null; coachPlanToday=null; prescribedLock=false; coachUpcoming=[]; intakeStatus=null; clientIntake={}; clientCheckins={}; clientIfThen=[]; fullGuidedPlan=null; $('#privacy-modal')?.classList.add('hidden'); intakeByCoach=[]; habitsFor=null; setCoachClasses();
         }
         profileData = store.loadProfile();
         renderHistory();
@@ -2941,23 +3015,33 @@ function renderToday(){
   if(coachPlanToday){
     $('#today-has').hidden = false; $('#today-none').hidden = true;
     todayFocus = null; todaySession = { coach:true };
-    $('#today-summary').textContent = plainTitle(coachPlanToday.title) || 'Plan de tu coach';
+    // En claro: qué toca (grupo), cuánto dura, cuántos ejercicios y en qué semana del bloque va
+    $('#today-summary').textContent = groupOf(coachPlanToday);
+    const B = blockInfo(), n = sessionCount(coachPlanToday), mins = coachPlanToday.estMin || coachPlanToday.minutes;
+    const meta = [mins ? `~${mins} min` : '', n ? `${n} ejercicios` : '', B ? `semana ${B.week} de ${B.total}${PHASE_PLAIN[B.cur] ? ' · ' + PHASE_PLAIN[B.cur][0].toLowerCase() : ''}` : ''].filter(Boolean).join(' · ');
+    $('#today-meta').textContent = meta; $('#today-meta').hidden = !meta;
     const done = store.trainedToday();
     $('#today-done').hidden = !done;
-    $('#btn-start-today').textContent = done ? 'Entrenar otra vez' : 'Empezar el plan de hoy';
+    $('#btn-start-today').textContent = done ? 'Entrenar otra vez' : 'Empezar';
+    $('#btn-see-today').hidden = false;
     $('#btn-modify-today').hidden = true;   // el plan del coach no se modifica desde aquí
     return;
   }
+  $('#today-meta').hidden = true; $('#btn-see-today').hidden = true;
 
   $('#btn-modify-today').hidden = false;
   const managed = isClientSession();
   const free = !managed || !!(coachProfile && coachProfile.allowFree);
   $('#btn-plan-month').hidden = managed;            // la programación la hace el coach
   $('#btn-freestyle').hidden = !free;
-  $('#today-none-lbl').textContent = managed ? 'Hoy no tienes sesión programada' : 'No tienes una sesión programada hoy';
+  // Cliente del coach con sesiones libres: un botón claro (antes era un enlace pequeño) y por qué puede usarlo
+  $('#btn-freestyle').className = managed ? 'btn ghost today-free' : 'link';
+  $('#btn-freestyle').textContent = managed ? 'Entrenar por mi cuenta' : 'Entrenar algo libre ahora';
+  $('#today-free-hint').hidden = !(managed && free);
   const nx = managed ? nextSession() : null;
+  $('#today-none-lbl').textContent = managed ? (nx ? 'Hoy descansas' : 'Hoy no tienes sesión') : 'No tienes una sesión programada hoy';
   $('#today-next').hidden = !nx;
-  if(nx) $('#today-next').textContent = `Próxima sesión: ${fmtDayShort(nx.date)} · ${plainTitle(nx.title)}`;
+  if(nx) $('#today-next').textContent = `Próxima sesión: ${fmtDayShort(nx.date)} · ${groupOf(nx)}`;
   if(managed){ $('#today-has').hidden = true; $('#today-none').hidden = false; todayFocus = null; todaySession = null; return; }
   // --- localStorage: sesión programada para hoy ---
   const plan = store.loadPlans()[store.dateKey(today)];
@@ -3053,7 +3137,12 @@ $('#btn-plan-month')?.addEventListener('click', ()=>{
   if($('#view-calendario')?.classList.contains('active')) renderCalendar();
   alert(`Plan mensual creado.\n\n${r.count} sesiones programadas para las próximas 4 semanas (${r.days} días/semana).\nCada día verás tu sesión lista para empezar de un toque.`);
 });
-$('#btn-freestyle')?.addEventListener('click', ()=>{ revealAI(false); $('#group-chips')?.scrollIntoView({behavior:'smooth',block:'start'}); });
+$('#btn-freestyle')?.addEventListener('click', ()=>{
+  document.body.classList.add('free-open');   // el cliente del coach ve el configurador solo cuando lo pide
+  revealAI(false); regenPlan();
+  ($('#ai-card') || $('#group-chips'))?.scrollIntoView({behavior: settings.reduceMotion ? 'auto' : 'smooth', block:'start'});
+});
+$('#btn-see-today')?.addEventListener('click', ()=>{ $('.guided-card')?.scrollIntoView({ behavior: settings.reduceMotion ? 'auto' : 'smooth', block: 'start' }); });
 
 // ======================================================
 // Feedback post-sesión (Escala Likert 1-5)

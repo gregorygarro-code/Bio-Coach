@@ -5,8 +5,8 @@
 // arranca fuerte (semanas 1-2), tiene una semana de cierre contable con poco sueño, estrés alto,
 // sesiones perdidas y comida emocional (semana 3), y se está recuperando (semana 4) con una molestia
 // de rodilla puntual. Su coach ya le dejó dos mensajes. Contexto: Carlos (constante) y Marta (sin registrar).
-import { buildProposal, nextMonday } from './proposal.js?v=107';
-import { sessionSummary } from './jumplab.js?v=107';
+import { buildProposal, nextMonday } from './proposal.js?v=108';
+import { sessionSummary } from './jumplab.js?v=108';
 
 const FS = 'gp_demo_fs', USER = 'gp_demo_user';
 const pad = n => String(n).padStart(2, '0');
@@ -25,7 +25,7 @@ function publish(store, uid, cp, startAgo, weeks = 4){
   store[`clients_dossier/${uid}/proposals/${p.id}`] = p;
   for(const s of p.sessions){
     store[`clients_dossier/${uid}/assigned_plans/${s.date}`] = { planId: s.date, date: s.date, clientId: uid, trainerId: 'coach-demo', title: s.title,
-      goal: 'progreso', objective: cp.objective, minutes: s.minutes, estMin: s.estMin, steps: s.steps, notes: s.notes, week: s.week, phaseLabel: s.phaseLabel, phase: s.phase || null,
+      goal: 'progreso', objective: cp.objective, minutes: s.minutes, estMin: s.estMin, steps: s.steps, notes: s.notes, week: s.week, phaseLabel: s.phaseLabel, phase: s.phase || null, overload: s.overload || null,
       proposalId: p.id, status: 'publicado', createdAt: Date.now() };
   }
   return new Set(p.sessions.map(s => s.date));

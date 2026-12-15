@@ -1,6 +1,6 @@
 // ===== Biblioteca de ejercicios + motor biomecánico =====
-import { LM, angle, angleFromVertical, midpoint, vis, clamp, X } from './utils.js?v=107';
-import { sportProfile } from './sports.js?v=107';
+import { LM, angle, angleFromVertical, midpoint, vis, clamp, X } from './utils.js?v=108';
+import { sportProfile } from './sports.js?v=108';
 
 // --- helpers de ángulos sobre landmarks ---
 function tri(lm, a, b, c){
@@ -2101,7 +2101,7 @@ function prefer(list, compoundFirst=true){
 // ===== Progresiones por patrón de movimiento (escalones 1-5) =====
 // De menor a mayor exigencia técnica y de carga. Sentadilla: sin peso → goblet/landmine → sumo →
 // Smith/prensa → libre con barra. El nivel del cliente fija el escalón de partida y el tope; la
-// programación mensual sube un escalón cada 2 semanas (la descarga vuelve al de partida) y, dentro
+// programación mantiene el escalón en todo el bloque y sube uno por bloque aprobado (blockTier) y, dentro
 // del mismo escalón, rota el equipo disponible entre sesiones y semanas.
 export const LADDERS = {
   squat: [['chair_squat','squat','trx_squat'], ['sentadilla_copa','landmine_squat'], ['sentadilla_sumo'], ['sentadilla_smith','prensa_piernas'], ['front_squat','sentadilla_trasera']],
@@ -2127,6 +2127,13 @@ export function tierFor(level, week = 1, phase){
   const L = LEVEL_TIER[level] || LEVEL_TIER.intermedio;
   if(phase === 'descarga') return L.base;
   return Math.min(L.max, L.base + Math.floor((Math.max(1, week) - 1) / 2));
+}
+// Escalón de un bloque de la programación: fijo en todo el bloque (también en la descarga) y un escalón más por cada
+// bloque ya aprobado, hasta el tope del nivel. Así la semana de sobrecarga sube el volumen sin cambiar a la vez la
+// dificultad de los ejercicios (una variable cada vez).
+export function blockTier(level, step = 0){
+  const L = LEVEL_TIER[level] || LEVEL_TIER.intermedio;
+  return Math.min(L.max, L.base + Math.max(0, step | 0));
 }
 // Elige el ejercicio de un patrón: el escalón más cercano al objetivo (antes uno más fácil que uno
 // más difícil), con equipo antes que peso corporal en el mismo escalón y, entre los empatados,
