@@ -1543,3 +1543,9 @@ details.gp-glossary[open] > summary{ margin-bottom:4px; }
   .cc-grid{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:28px; align-items:start; }
   .cc-b > :first-child{ margin-top:4px; }
 }
+/* v109 · Informe al terminar: lo mejor y lo que cuidar la próxima vez (datos por repetición) */
+.rep-take{ display:grid; gap:8px; margin:4px 0 12px; }
+.rep-take p{ margin:0; padding:10px 12px; border-radius:12px; line-height:1.45; }
+.rep-take p span{ display:block; font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; margin-bottom:2px; }
+.rt-good{ background:#E7F6F1; color:#0B5E4C; }
+.rt-next{ background:var(--accent-soft); color:#7A2E0E; }

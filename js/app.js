@@ -1,27 +1,28 @@
 // ===== FitCoach Casa · app principal =====
-import { SPORTS } from './sports.js?v=108';
-import { BLOCKS } from './cascade.js?v=108';
-import { REGION_LABEL, usableWith, loadTags, BLOCK_SIZE, INTRA_REST, SESSION_MINUTES, nearestMinutes, blockSizeOf, clampRest, CARDIO_FINAL, CARDIO_HINT, cardioMinutes, pickCardio, MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=108';
-import { createDemoPlayer, resolveDemo } from './demos.js?v=108';
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=108';
-import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=108';
-import { createPoseLandmarker } from './pose.js?v=108';
-import * as generator from './generator.js?v=108';
-import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=108';
-import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=108';
-import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=108';
-import * as api from './api.js?v=108';
-import * as store from './storage.js?v=108';
-import * as HB from './habits.js?v=108';
-import * as ADH from './adherence.js?v=108';
-import * as JR from './journey.js?v=108';
-import * as CI from './checkin.js?v=108';
-import * as HD from './hardday.js?v=108';
-import * as PV from './privacy.js?v=108';
-import { intakeChanges, changesHTML } from './intake.js?v=108';
-import * as AR from './arcade.js?v=108';
-import * as ML from './meals.js?v=108';
-import { TechniqueMonitor, signatureOf, MovementMatcher } from './biomech.js?v=108';
+import { SPORTS } from './sports.js?v=109';
+import { BLOCKS } from './cascade.js?v=109';
+import { REGION_LABEL, usableWith, loadTags, BLOCK_SIZE, INTRA_REST, SESSION_MINUTES, nearestMinutes, blockSizeOf, clampRest, CARDIO_FINAL, CARDIO_HINT, cardioMinutes, pickCardio, MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=109';
+import { createDemoPlayer, resolveDemo } from './demos.js?v=109';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=109';
+import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=109';
+import { createPoseLandmarker } from './pose.js?v=109';
+import * as generator from './generator.js?v=109';
+import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=109';
+import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=109';
+import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=109';
+import * as api from './api.js?v=109';
+import * as store from './storage.js?v=109';
+import * as HB from './habits.js?v=109';
+import * as ADH from './adherence.js?v=109';
+import * as JR from './journey.js?v=109';
+import * as CI from './checkin.js?v=109';
+import * as HD from './hardday.js?v=109';
+import * as RD from './repdata.js?v=109';
+import * as PV from './privacy.js?v=109';
+import { intakeChanges, changesHTML } from './intake.js?v=109';
+import * as AR from './arcade.js?v=109';
+import * as ML from './meals.js?v=109';
+import { TechniqueMonitor, signatureOf, MovementMatcher } from './biomech.js?v=109';
 
 const $  = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -65,6 +66,7 @@ let currentInjuries = [];                 // lesiones activas (de la IA o del pe
 let paused = false;                       // pausa de la serie/temporizador en curso
 let lastDeviations = [];                   // desviaciones de postura detectadas en el último frame
 let tech = null;                           // monitor de técnica de la serie (biomech.js)
+let rec = null, sideQ = null;              // datos por repetición para después del entrenamiento (repdata.js); sideQ: 1.er lado
 let matcher = null;                        // clasificador de movimiento de la serie en curso
 let moveWarned = false;                     // ya se avisó de ejercicio no coincidente en esta serie
 let currentGuidedPlan = null;            // plan generado (se reusa al empezar / regenerar variante)
@@ -144,11 +146,11 @@ const webmOk=()=> document.createElement('video').canPlayType('video/webm; codec
   const fig=document.querySelector('.hero-figure'), reps=document.getElementById('hero-reps');
   if(!fig) return;
   const base='media/3d/squat';
-  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=108`, alt:'', className:'hero-3d' });
+  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=109`, alt:'', className:'hero-3d' });
   img.onload=()=>fig.replaceWith(img);
   if(settings.reduceMotion) return;
   // Descarga completa como blob (igual que en la previsualización) para que el service worker la cachee
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=108`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=109`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       const v=Object.assign(document.createElement('video'), { src:URL.createObjectURL(blob), muted:true, loop:true, autoplay:true, playsInline:true, className:'hero-3d' });
@@ -1156,8 +1158,10 @@ function guidedFinish(){
   // Resumen para la adherencia: celdas de la cola hechas frente a prescritas. Lo que salta el reloj de un bloque por
   // intervalos (AMRAP, EMOM…) cuenta como hecho: es el formato, no un fallo.
   const planned=(guided.queue||[]).length, doneCells=Math.max(0, planned-(guided.skipped||0)-(guided.quitLeft||0));
+  const techS = RD.sessionTech(guided.tech || []);   // técnica por ejercicio (cámara): la ve el coach en «Técnica»
   if(guided.active && planned && doneCells>0) recordSession({ planned, done:doneCells, coach:!!guided.coach, phase:guided.phase||null, ...(guided.short ? { short:true } : {}),
-    min: guided.started ? Math.max(1, Math.round((Date.now()-guided.started)/60000)) : null, ts:Date.now() });
+    min: guided.started ? Math.max(1, Math.round((Date.now()-guided.started)/60000)) : null, ts:Date.now(), ...(techS.length ? { tech: techS } : {}) });
+  reportTake = RD.clientTakeaways(techS);
   guided.active=false;
   $('#guided-bar').classList.add('hidden');
   clearInterval(restInterval); $('#rest-timer').classList.add('hidden');
@@ -1191,7 +1195,7 @@ $('#gb-quit').addEventListener('click', ()=>{ if(setActive) endSet(false); if(gu
 let previewEx=null, previewDemo=null, previewToken=0, previewBlobUrl=null;
 // Demos 3D pregrabadas (visor-3d → media/3d/<id>.webm|mp4|jpg); index.json lista los ids disponibles.
 let video3d=null;
-const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=108')
+const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=109')
   .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(a=>new Set(a))
   .catch(()=>{ video3d=null; return new Set(); });   // sin memorizar el fallo: se reintenta en la siguiente demo
 
@@ -1211,11 +1215,11 @@ function renderPreviewVideo(ex){
 function renderPreview3d(box, ex, token){
   const base=`media/3d/${ex.id}`;
   const img=document.createElement('img');
-  img.className='demo-video'; img.src=`${base}.jpg?v=108`; img.alt=`Demostración 3D: ${ex.name}`;
+  img.className='demo-video'; img.src=`${base}.jpg?v=109`; img.alt=`Demostración 3D: ${ex.name}`;
   box.appendChild(img);                         // póster inmediato (y único fotograma con movimiento reducido)
   if(settings.reduceMotion) return;
   // Se descarga entero como blob: <video> pide rangos (206) que el service worker no puede cachear
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=108`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=109`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       if(token!==previewToken) return;
@@ -1614,6 +1618,7 @@ function analyze(lm){
   // conteo de reps (el temporizador gestiona el tiempo en 'hold')
   if(setMode!=='hold'){
     const r=counter.update(measure);
+    if(rec) rec.frame(performance.now(), measure==null ? null : counter.val, counter.phase, counter.reps, lastDeviations);
     // tic al alcanzar la fase de esfuerzo (profundidad/rango)
     if(counter.phase!==lastPhase){
       if(counter.phase==='effort') sfx.bottom();
@@ -1820,6 +1825,9 @@ function beginSet(){
   // Clasificador de movimiento de la serie (identifica si coincide con el ejercicio)
   try{ matcher = currentEx ? new MovementMatcher(signatureOf(currentEx)) : null; }catch{ matcher=null; }
   tech = currentEx ? new TechniqueMonitor(currentEx) : null;      // línea base y estado por repetición
+  // Datos por repetición (fases, recorrido, velocidad, fallos): no se muestran durante la serie, se guardan al terminarla
+  { const step = guided.active && guided.queue && guided.queue[guided.qi] && guided.queue[guided.qi].step;
+    rec = currentEx && currentEx.rep && setMode !== 'hold' ? new RD.RepRecorder(currentEx, { tempo: step && step.tempo, rir: step && step.rir }) : null; }
   moveWarned=false; lastDeviations=[];
   const mb=$('#badge-move'); if(mb){ mb.classList.add('hidden'); }
   holdStart=performance.now();
@@ -1872,6 +1880,9 @@ function endSet(save){
   $('#btn-set').disabled=false;
   $('#btn-set').textContent = currentEx.type==='hold' ? 'Iniciar' : 'Iniciar serie';
   $('#btn-set').classList.add('accent'); $('#btn-set').classList.remove('primary');
+  // Resumen técnico de la serie (sin el detalle por repetición, para que el historial siga siendo ligero)
+  let q = null;
+  if(rec){ try{ q = rec.summary(); }catch{ q = null; } rec = null; }
   if(save){
     let reps, unit;
     if(setMode==='hold'){ reps=Math.max(0, setTargetSecs-Math.max(timeLeft,0)); unit='seg'; }
@@ -1879,12 +1890,12 @@ function endSet(save){
 
     // Ejercicio unilateral: al terminar el lado 1, pasa automáticamente al lado 2 y suma ambos.
     if(bilateralEx && sidePhase===1){
-      sideAccum = reps;
+      sideAccum = reps; sideQ = q;
       sidePhase = 2;
       switchSide();
       return;
     }
-    if(bilateralEx && sidePhase===2) reps = sideAccum + reps;   // total de los dos lados
+    if(bilateralEx && sidePhase===2){ reps = sideAccum + reps; q = RD.mergeSummaries(sideQ, q); sideQ = null; }   // total de los dos lados
     updateSideBadge();
 
     if(reps>0){
@@ -1894,14 +1905,17 @@ function endSet(save){
         exerciseId:currentEx.id, name:currentEx.name, reps, unit,
         weight: weight>0 ? weight : null,
         wunit: weight>0 ? wunit : null,
-        avgRom: counter.lastRom!=null && (currentEx.rep.unit ?? '°')==='°' ? Math.round(counter.lastRom) : null,
+        // Recorrido medio de la serie (antes guardaba el de la última repetición)
+        avgRom: (currentEx.rep.unit ?? '°')==='°' ? (q && q.n ? Math.round(q.rom) : counter.lastRom!=null ? Math.round(counter.lastRom) : null) : null,
         bilateral: bilateralEx || undefined,
         set:setNumber, ts:Date.now(),
+        q: q && q.n ? (({ reps, ...x }) => x)(q) : undefined,
       };
       store.saveSet(entry);
       syncProgress();
       markTrainedToday();
       sessionSetsSummary.push(entry);
+      if(guided.active) (guided.tech || (guided.tech = [])).push(entry);   // para el resumen técnico de la sesión
       const sideMsg = bilateralEx ? ' entre los dos lados' : '';
       speak(`Serie completada, ${reps} ${unit==='seg'?'segundos':'repeticiones'}${sideMsg}`, {force:true});
       setNumber++;
@@ -1933,6 +1947,7 @@ function updateSideBadge(){
 function clampInt(v,min,max,def){ v=parseInt(v,10); if(isNaN(v)) return def; return Math.max(min,Math.min(max,v)); }
 
 function finishExercise(){
+  reportTake = RD.clientTakeaways(RD.sessionTech(sessionSetsSummary));
   const summary = sessionSetsSummary.length
     ? `${sessionSetsSummary.length} ${sessionSetsSummary.length===1?'serie':'series'} · ${sessionSetsSummary.reduce((s,e)=>s+e.reps,0)} ${sessionSetsSummary[0].unit} en total`
     : '';
@@ -1960,9 +1975,19 @@ function adaptationTip(msg){
   return 'Sugerencia: baja el ritmo y prioriza la técnica antes de subir la intensidad.';
 }
 
+let reportTake = null;   // { good, next } a partir de los datos por repetición (repdata.js)
+function takeHTML(){
+  const k = reportTake; reportTake = null;
+  if(!k) return '';
+  return `<div class="rep-take">${k.good ? `<p class="rt-good"><span>Lo mejor de hoy</span>${escHTML(k.good)}</p>` : ''}${k.next ? `<p class="rt-next"><span>Para la próxima</span>${escHTML(k.next)}</p>` : ''}</div>`;
+}
 function buildReportHTML(){
+  const take = takeHTML();
+  return take + buildTallyHTML(!!take);
+}
+function buildTallyHTML(short){
   const entries=Object.entries(formTally);
-  if(!entries.length) return '<p class="muted">No se registraron suficientes datos de técnica en esta sesión. Enciende la cámara y colócate de cuerpo entero para el análisis biomecánico.</p>';
+  if(!entries.length) return short ? '' : '<p class="muted">No se registraron suficientes datos de técnica en esta sesión. Enciende la cámara y colócate de cuerpo entero para el análisis biomecánico.</p>';
   const good=[], improve=[];
   for(const [msg,t] of entries){
     const bad=t.bad||0, warn=t.warn||0, gd=t.good||0;
@@ -1972,11 +1997,11 @@ function buildReportHTML(){
   improve.sort((a,b)=>b.score-a.score);
   let html='';
   if(improve.length){
-    html+='<h3>A trabajar</h3><ul class="rep-list">'+improve.slice(0,6).map(x=>
+    html+='<h3>A trabajar</h3><ul class="rep-list">'+improve.slice(0,short?3:6).map(x=>
       `<li class="${x.level}"><b>${x.msg}</b><span class="muted small"> · ${x.ex}</span><br><span class="rep-tip">${adaptationTip(x.msg)}</span></li>`).join('')+'</ul>';
   }
   if(good.length){
-    html+='<h3>Bien ejecutado</h3><ul class="rep-list">'+good.slice(0,6).map(x=>
+    html+='<h3>Bien ejecutado</h3><ul class="rep-list">'+good.slice(0,short?3:6).map(x=>
       `<li class="good">${x.msg}<span class="muted small"> · ${x.ex}</span></li>`).join('')+'</ul>';
   }
   if(!improve.length) html='<p class="good" style="font-weight:600">Técnica sólida en toda la sesión. ¡Buen trabajo!</p>'+html;

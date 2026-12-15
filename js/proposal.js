@@ -14,10 +14,10 @@
 //    (deporte, ajustes de la valoración, recuperación y adherencia): cada tipo de bloque tiene sus fases por
 //    semana, su dosis (dosis por bloque en exercises.js) y su bloque funcional; los días alternan pesado (A) y
 //    dinámico (B). La semana de descarga lleva las pruebas para medir el bloque.
-import { buildGuidedPlan, capsFromDetail, OBJECTIVES, GROUPS, ladderPick, blockTier, getExercise, stepDose, loadFor, HEAVY_BLOCKS, METHODS, variantKey } from './exercises.js?v=108';
-import { blockPhases, BLOCKS } from './cascade.js?v=108';
-import { sportProfile } from './sports.js?v=108';
-import { volumeTargets, balanceTemplates, templateSeconds, primaryOf, musclesOf, fitTargetsToTime, volumeOf, coverable, MUSCLES, MUSCLE_GROUP, sessionCap, sessionTargets, weekGoal, balanceWeek, OVERLOAD_TIME } from './volume.js?v=108';
+import { buildGuidedPlan, capsFromDetail, OBJECTIVES, GROUPS, ladderPick, blockTier, getExercise, stepDose, loadFor, HEAVY_BLOCKS, METHODS, variantKey } from './exercises.js?v=109';
+import { blockPhases, BLOCKS } from './cascade.js?v=109';
+import { sportProfile } from './sports.js?v=109';
+import { volumeTargets, balanceTemplates, templateSeconds, primaryOf, musclesOf, fitTargetsToTime, volumeOf, coverable, MUSCLES, MUSCLE_GROUP, sessionCap, sessionTargets, weekGoal, balanceWeek, OVERLOAD_TIME } from './volume.js?v=109';
 
 export const WEEKDAY = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 export const SPLITS = {

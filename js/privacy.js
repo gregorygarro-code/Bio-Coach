@@ -3,9 +3,10 @@
 // pide aceptarla de nuevo. Se guarda en clients_dossier/{id}: privacyVersion + privacyAcceptedAt (el cliente escribe
 // su expediente salvo coachProfile: sin cambios en las reglas). Para publicar un cambio importante: actualiza
 // privacidad.html, sube PRIVACY_VERSION y resume aquí lo que cambia.
-export const PRIVACY_VERSION = '2026-12-12';
-export const PRIVACY_LABEL = '12 de diciembre de 2026';
+export const PRIVACY_VERSION = '2026-12-15';
+export const PRIVACY_LABEL = '15 de diciembre de 2026';
 export const PRIVACY_CHANGES = [
+  'Las medidas de técnica de cada serie con la cámara (recorrido, tiempo de subida y de bajada, velocidad y avisos de técnica). El vídeo sigue sin grabarse ni salir de tu equipo.',
   'El resumen de cada sesión guiada: series hechas frente a las programadas y el esfuerzo que marcas al terminar.',
   'Tu check-in semanal: motivación, confianza, satisfacción y lo que te costó.',
   'Tus planes «si… entonces» y tu porqué, si los escribes.',

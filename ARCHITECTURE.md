@@ -58,6 +58,7 @@ Módulos (`js/`), agrupados por responsabilidad. Los marcados *puro* no tocan el
 | | `journey.js` *puro* | **Motivación**: mapa del viaje (qué puede sentir el cliente esta semana, por qué pasa y qué hacer, según el momento del proceso, la fase del bloque y su situación) y «Mi porqué». Textos por defecto editables por el coach (`coachProfile.journey`, biblioteca en `users/{coach}.journeyLib`) y porqué pulido (`coachProfile.why`) |
 | | `checkin.js` *puro* | **Check-in semanal** (motivación, confianza, satisfacción 1-10 y dos preguntas abiertas; `clients_dossier/{id}.checkins` por lunes): cuándo preguntar, filas por semana con fase y adherencia, alertas, lectura para el cliente, mensaje sugerido según el estilo de acompañamiento y la curva como SVG en texto |
 | | `hardday.js` *puro* | **Día difícil**: versión corta de la sesión del coach (~15-25 min, cuenta como hecha; `sessions[].short`) y planes «si… entonces» (`clients_dossier/{id}.ifThen`, con sugerencias a partir del cuestionario). El coach la permite o no con `coachProfile.allowShort` |
+| | `repdata.js` *puro* | **Datos por repetición para después del entrenamiento** (v109): `RepRecorder` recibe la señal filtrada del contador (`counter.val`), su fase y sus repeticiones y los avisos de `TechniqueMonitor`; al terminar la serie da fases (concéntrica/excéntrica según `concentricFirst`, pausas), recorrido, velocidad relativa, pérdida de velocidad (2 últimas frente a 2.ª-3.ª, con control de señal irregular), fallos y nota 0-100. Se guarda sin el detalle por repetición en el historial (`entry.q`) y por ejercicio en `habits/{día}.sessions[].tech` (`sessionTech`). `techAnalysis` alimenta la pestaña «Técnica» del coach y `clientTakeaways` las dos líneas del informe del cliente. Durante la serie no se muestra nada nuevo |
 | | `privacy.js` *puro* | **Versión vigente del aviso de privacidad** y a quién pedirle aceptarla (`clients_dossier/{id}.privacyVersion` + `privacyAcceptedAt`). Al cambiar algo importante de `privacidad.html`, sube `PRIVACY_VERSION` |
 | | `habits.js`, `arcade.js`, `meals.js`, `menu.js` | Hábitos (registro con 1-2 toques, gráficos plegados) y avatar compacto arriba (día, semana, mes e índice compuesto plegado en «Ver progreso»; se calcula de los registros diarios), menú personalizado |
 | | `demos.js` | Animaciones 2D de respaldo cuando no hay vídeo 3D |
@@ -154,7 +155,7 @@ la consola. Se publican con `firebase deploy --only firestore:rules` (cuenta del
 Cada `import`/`<script>` lleva `?v=NN` y `sw.js` tiene `const V = 'vNN'`. **Al publicar cambios, sube el número
 en todos los archivos a la vez** (si no, los clientes con la PWA instalada seguirán con la versión anterior):
 ```bash
-grep -rl "?v=108" --include=*.html --include=*.js . | xargs sed -i 's/?v=108/?v=109/g'; sed -i "s/const V = 'v108'/const V = 'v109'/" sw.js
+grep -rl "?v=109" --include=*.html --include=*.js . | xargs sed -i 's/?v=109/?v=110/g'; sed -i "s/const V = 'v109'/const V = 'v110'/" sw.js
 ```
 `data/exercises.json` es una exportación del catálogo (la lee `generator.js`); regenérala si cambias ejercicios o su equipo.
 

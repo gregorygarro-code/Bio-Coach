@@ -5,8 +5,9 @@
 // arranca fuerte (semanas 1-2), tiene una semana de cierre contable con poco sueño, estrés alto,
 // sesiones perdidas y comida emocional (semana 3), y se está recuperando (semana 4) con una molestia
 // de rodilla puntual. Su coach ya le dejó dos mensajes. Contexto: Carlos (constante) y Marta (sin registrar).
-import { buildProposal, nextMonday } from './proposal.js?v=108';
-import { sessionSummary } from './jumplab.js?v=108';
+import { buildProposal, nextMonday } from './proposal.js?v=109';
+import { sessionSummary } from './jumplab.js?v=109';
+import { getExercise } from './exercises.js?v=109';
 
 const FS = 'gp_demo_fs', USER = 'gp_demo_user';
 const pad = n => String(n).padStart(2, '0');
@@ -29,6 +30,24 @@ function publish(store, uid, cp, startAgo, weeks = 4){
       proposalId: p.id, status: 'publicado', createdAt: Date.now() };
   }
   return new Set(p.sessions.map(s => s.date));
+}
+// Técnica con la cámara (v109): lo que guarda una sesión guiada por ejercicio. `m.knee`: puntos que resta la rodilla en
+// sentadillas y zancadas; `m.vl`: pérdida de velocidad de partida; `m.fast`: bajadas rápidas.
+const r2 = x => Math.round(x * 100) / 100;
+function demoTech(store, uid, k, rnd, m = {}){
+  const plan = store[`clients_dossier/${uid}/assigned_plans/${k}`]; if(!plan) return null;
+  const mains = (plan.steps || []).filter(st => st.phase === 'main' && st.mode !== 'hold').slice(0, 4);
+  const out = mains.map(st => {
+    const knee = m.knee && /sentadilla|squat|zancada|lunge|step|bulgar/.test(st.id) ? m.knee : 0;
+    const base = 94 - knee - Math.round(rnd() * 5), n = Math.max(1, st.sets || 3), reps = parseInt(String(st.reps || '10').split('-').pop(), 10) || 10;
+    const sets = Array.from({ length: n }, (_, j) => ({ r: reps - (j === n - 1 && m.vl > 0.2 ? 1 : 0), s: Math.max(40, base - j * 2), c: r2(0.8 + rnd() * 0.3 + j * 0.05),
+      e: r2(m.fast ? 0.7 + rnd() * 0.3 : 1.6 + rnd() * 0.6), vl: r2((m.vl || 0.12) + rnd() * 0.06 + j * 0.04), rl: r2(j * 0.02), ok: 0.96 }));
+    const faults = {}; if(knee) faults.rodilla = Math.round(knee / 4); if(m.fast) faults.control = n * 2;
+    const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
+    return { id: st.id, name: (getExercise(st.id) || {}).name || st.id, sets, faults, rir: st.rir || null,
+      score: Math.round(avg(sets.map(x => x.s))), ecc: r2(avg(sets.map(x => x.e))), vl: Math.max(...sets.map(x => x.vl)) };
+  });
+  return out.length ? out : null;
 }
 function seed(){
   const s = {};
@@ -67,7 +86,7 @@ function seed(){
   };
   s['clients_dossier/cli-laura'] = { uid: 'cli-laura', intake: lauraIntake, intakeStatus: 'completo', coachProfile: lauraCp, checkins: lauraCheckins,
     ifThen: [{ if: 'tengo cierre en el trabajo', then: 'hago la versión corta en casa', by: 'cliente', at: daysAgo(10).getTime() }],
-    privacyVersion: '2026-12-12', privacyAcceptedAt: daysAgo(1).getTime() };
+    privacyVersion: '2026-12-15', privacyAcceptedAt: daysAgo(0).getTime() };
   const lauraSched = publish(s, 'cli-laura', lauraCp, 27, 6);
   const r = rng(7), rs = rng(13);
   for(let n = 27; n >= 1; n--){
@@ -89,6 +108,9 @@ function seed(){
     if(sched) log.trained = crunch ? r() < 0.3 : r() < 0.92;
     // Resumen de la sesión guiada (series hechas ÷ prescritas y esfuerzo 1-5): otro generador para no alterar el resto
     if(log.trained && rs() < 0.85) log.sessions = [{ planned: 22, done: crunch ? 14 : 22 - Math.floor(rs() * 4), feel: crunch ? 4 : (rs() < 0.6 ? 3 : 4), coach: true, ts: daysAgo(n).getTime() }];
+    // La rodilla empieza a molestar en las últimas dos semanas (las sentadillas pierden técnica) y en la de cierre
+    // llega más cerca del fallo de lo pedido; con la cámara, en 3 de cada 4 sesiones
+    if(log.sessions && rs() < 0.75){ const t = demoTech(s, 'cli-laura', k, rs, { knee: n <= 12 ? 18 : n <= 18 ? 6 : 0, vl: crunch ? 0.3 : 0.14 }); if(t) log.sessions[0].tech = t; }
     if(n === 12) log.note = 'Semana de cierre, salgo a las 9 de la noche. Cené lo que encontré.';
     if(n === 10) log.note = 'Me siento culpable por no entrenar.';
     if(n === 4){ log.pain = 6; log.note = 'Molestia en la rodilla derecha al bajar escaleras después de las zancadas.'; }
@@ -125,6 +147,7 @@ function seed(){
       nutrition: r2() < 0.8 ? 5 : 4, mobilityMin: 10, trained: carlosSched.has(k) ? r2() < 0.97 : false, energy: 4, mood: 4, stress: 2, sleepQ: 4 };
     const L = s[`clients_dossier/cli-carlos/habits/${k}`];
     if(L.trained) L.sessions = [{ planned: 24, done: 24 - Math.floor(rc() * 2), feel: rc() < 0.5 ? 2 : 3, coach: true, ts: daysAgo(n).getTime() }];
+    if(L.sessions){ const t = demoTech(s, 'cli-carlos', k, rc, { vl: 0.1, fast: n <= 6 }); if(t) L.sessions[0].tech = t; }
   }
   // Saltos de Carlos: 4 sesiones (la tercera con fatiga) y un perfil fuerza-velocidad
   const fl = cm => Math.round(Math.sqrt(8 * cm / 100 / 9.81) * 1000);

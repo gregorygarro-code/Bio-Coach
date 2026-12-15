@@ -5,7 +5,7 @@
 // reescribe con su voz (coachProfile.journey del cliente) y puede aplicarlos a todos sus clientes.
 // Prioridad: situación > fase del bloque > momento del proceso.
 
-import { adherence } from './adherence.js?v=108';
+import { adherence } from './adherence.js?v=109';
 
 export const ENTRIES = [
   // ---- Momento del proceso (semanas desde el inicio) ----

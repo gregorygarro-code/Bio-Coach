@@ -1,6 +1,6 @@
 // ===== Biblioteca de ejercicios + motor biomecánico =====
-import { LM, angle, angleFromVertical, midpoint, vis, clamp, X } from './utils.js?v=108';
-import { sportProfile } from './sports.js?v=108';
+import { LM, angle, angleFromVertical, midpoint, vis, clamp, X } from './utils.js?v=109';
+import { sportProfile } from './sports.js?v=109';
 
 // --- helpers de ángulos sobre landmarks ---
 function tri(lm, a, b, c){
@@ -145,6 +145,7 @@ export class RepCounter{
     // por el cuerpo o la máquina) sin apenas retraso (~2 fotogramas)
     this.win.push(raw); if(this.win.length>5) this.win.shift();
     const val=[...this.win].sort((a,b)=>a-b)[this.win.length>>1];
+    this.val=val;   // señal filtrada (la usa el registro por repetición, js/repdata.js)
     // Irregularidad: segunda diferencia (un movimiento rápido pero suave la tiene pequeña; el ruido, grande)
     if(this.prev2!=null) this.jit = this.jit*0.9 + Math.abs(val-2*this.prev+this.prev2)*0.1;
     this.prev2=this.prev; this.prev=val;

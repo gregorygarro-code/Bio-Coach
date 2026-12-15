@@ -9,7 +9,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=108" />
+  <link rel="stylesheet" href="css/styles.css?v=109" />
   <style>
     .td-wrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;max-width:1240px;margin:0 auto}
     @media(max-width:860px){ .td-wrap{grid-template-columns:minmax(0,1fr)} }
@@ -350,6 +350,27 @@
     .ad-tile span{display:block;font-size:16px;font-weight:700;margin-top:2px}
     .ad-tile small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
     .ad-tab td.miss{color:var(--bad);font-weight:600}
+    .tc-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:10px;margin:12px 0}
+    .tc-big{font-size:28px;font-weight:800;line-height:1.1}
+    .tc-good{color:var(--good)} .tc-warn{color:var(--warn)} .tc-bad{color:var(--bad)}
+    .tc-wrap{overflow-x:auto;margin-top:8px}
+    .tc-tab{width:100%;border-collapse:collapse;font-size:13.5px;min-width:560px}
+    .tc-tab th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700;padding:6px 8px;border-bottom:1px solid var(--line)}
+    .tc-tab td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+    .tc-tab td small{display:block;color:var(--muted);font-size:12px}
+    .tc-trend.down{color:var(--bad);font-weight:700} .tc-trend.up{color:var(--good);font-weight:700}
+    .tc-sess{border-top:1px solid var(--line);padding:6px 0}
+    .tc-sess > summary{cursor:pointer;font-weight:600;padding:4px 0}
+    @media(max-width:700px){
+      .tc-wrap{overflow:visible} .tc-tab{min-width:0} .tc-tab thead{display:none}
+      .tc-tab, .tc-tab tbody, .tc-tab tr{display:block}
+      .tc-tab tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+      .tc-tab td{border:none;padding:0}
+      .tc-tab td.tc-name{grid-column:1 / -1}
+      .tc-tab td[data-l]::before{content:attr(data-l);display:block;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700}
+    }
+    .tc-sess ul{margin:4px 0 6px;padding-left:18px;font-size:13.5px}
+    .tc-sess li{margin:2px 0}
     .ad-sec{margin-bottom:18px}
     .mo-answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:8px;margin:8px 0 12px}
     .mo-answers > div{background:var(--panel2);border-radius:10px;padding:8px 10px;min-width:0}
@@ -375,7 +396,7 @@
   </style>
 </head>
 <body>
-  <header class="topbar"><div class="brand"><img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=108" alt="Grego Personal Coach" width="160" height="50" /><div class="brand-sub"><h1>Panel del coach</h1><p class="tagline" id="td-me"></p></div></div>
+  <header class="topbar"><div class="brand"><img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=109" alt="Grego Personal Coach" width="160" height="50" /><div class="brand-sub"><h1>Panel del coach</h1><p class="tagline" id="td-me"></p></div></div>
     <nav class="tabs"><a class="link" href="/">App de clientes</a><button id="td-logout" class="link" hidden>Cerrar sesión</button></nav>
   </header>
 
@@ -433,6 +454,7 @@
                 <button class="tab" data-pane="pn">Plan nutricional</button></div>
               <div class="td-stepgrp"><span class="td-steplbl">3 · Seguir</span>
                 <button class="tab" data-pane="hab">Hábitos y feedback</button>
+                <button class="tab" data-pane="tec">Técnica</button>
                 <button class="tab" data-pane="mot">Motivación</button></div>
             </div>
 
@@ -705,6 +727,21 @@
             <!-- Laboratorio de saltos (principios de My Jump Lab) -->
             <div class="td-pane pn jl" data-pane="jl" hidden><div id="jl-root"></div></div>
 
+            <!-- Técnica con la cámara: análisis después del entrenamiento (js/repdata.js) -->
+            <div class="td-pane" data-pane="tec" hidden>
+              <div class="td-sec">
+                <h3>Técnica con la cámara</h3>
+                <p class="td-hint">Se registra cuando el cliente hace la sesión guiada con la cámara. Durante la serie no ve nada de esto: solo el contador, la voz y una corrección. Cada repetición deja su recorrido, el tiempo de subida y de bajada, la velocidad y los avisos de técnica.</p>
+                <div class="chips" id="tc-range" role="group" aria-label="Periodo"><button type="button" class="chip" data-r="28">4 semanas</button><button type="button" class="chip" data-r="56">8 semanas</button><button type="button" class="chip" data-r="91">13 semanas</button></div>
+                <div id="tc-body"></div>
+                <details class="td-vol-why"><summary class="muted small">Cómo se calcula</summary><ul>
+                  <li><b>Nota de técnica (0-100) por repetición:</b> resta 10 si el recorrido baja del 90 % del de referencia de la serie (25 si baja del 75 %), 10 por cada aviso de técnica (25 si es grave) y 10 si la bajada dura menos de 0,5 s o menos del 60 % de la cadencia pedida.</li>
+                  <li><b>Bajada:</b> duración de la fase excéntrica (entre el 10 % y el 90 % del recorrido).</li>
+                  <li><b>Pérdida de velocidad:</b> cuánto más lenta es la subida en las 2 últimas repeticiones que en la 2.ª y la 3.ª. Menos del 10 % es fatiga baja; del 10 al 20 %, moderada; del 20 al 30 %, alta; más del 30 %, cerca del fallo. Es orientativa (vídeo 2D) y no depende de la distancia a la cámara.</li>
+                  <li>Las series con la señal irregular (brazo tapado, cuerpo fuera de cuadro) no calculan la velocidad.</li></ul></details>
+              </div>
+            </div>
+
             <!-- Motivación: su porqué y el mapa del viaje (js/journey.js) -->
             <div class="td-pane" data-pane="mot" hidden>
               <div class="td-sec">
@@ -832,6 +869,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/trainer_dashboard.js?v=108"></script>
+  <script type="module" src="js/trainer_dashboard.js?v=109"></script>
 </body>
 </html>

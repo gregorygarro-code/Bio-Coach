@@ -1,5 +1,37 @@
 # Registro de cambios — FitCoach Casa
 
+## Técnica con la cámara: datos por repetición para el análisis después del entrenamiento (v109)
+- **Principio:** lo que se mide durante la serie sirve para analizar después. La pantalla del cliente durante la serie
+  no cambia (contador, voz y una corrección): solo se le añade lo que mejora su vista.
+- **Qué se registra de cada repetición** (`js/repdata.js`), con la misma señal que cuenta las repeticiones:
+  - la fase concéntrica y la excéntrica, con qué fase es cuál según el ejercicio, y las pausas en la posición
+    estirada y en la contraída;
+  - el recorrido y su pérdida al final de la serie;
+  - la velocidad relativa y la pérdida de velocidad (2 últimas frente a la 2.ª y la 3.ª): orientativa, y no depende de
+    la distancia a la cámara;
+  - los avisos de técnica;
+  - una nota 0-100 que explica qué la bajó.
+- **Qué se guarda:** un resumen por serie en el historial (sin el detalle por repetición, para que siga siendo
+  ligero) y por ejercicio en el resumen de la sesión guiada, que lee el coach. Nunca el vídeo.
+- **Validación con el maniquí 3D (211 vídeos):**
+  - con repeticiones idénticas, la pérdida de velocidad sale 0 % en los 94 ejercicios donde se calcula;
+  - con fatiga simulada (esperado ~15 %), la mediana es 14 %;
+  - con técnica correcta, la nota media es 96/100.
+  - Se descartan la 1.ª repetición (colocarse), los lados alternos (se comparan parejas) y las fases con la señal
+    irregular (brazo tapado).
+- **Pestaña «Técnica» en el panel del coach** (4, 8 o 13 semanas):
+  - nota media, ejercicio a vigilar y fatiga media;
+  - avisos agrupados: la técnica baja, un fallo que se repite, más cerca del fallo de lo previsto para las repeticiones
+    de sobra pedidas, lejos del fallo (puede subir carga) y bajadas más rápidas que la cadencia pedida;
+  - una fila por ejercicio (nota y evolución, bajada media, pérdida de velocidad, fallo más repetido), que en el móvil
+    pasa a tarjetas;
+  - cada sesión con su detalle.
+- **Cliente:** su informe al terminar empieza con dos líneas claras, «Lo mejor de hoy» y «Para la próxima» (con la
+  bajada medida si su coach pidió una cadencia). Las listas de debajo se acortan a 3.
+- **Corrección:** el recorrido medio de la serie (`avgRom`) guardaba el de la última repetición; ahora es la media.
+- **Privacidad:** el aviso (versión del 15 de diciembre de 2026) explica las medidas de técnica que se guardan; la app
+  pide aceptarlo de nuevo.
+
 ## Primera programación real: sesiones libres, semana de sobrecarga planificada y primera vista del programa (v108)
 - **Sesiones libres que sí llegan al cliente.** La casilla «Sesiones libres» del programa se guarda al marcarla.
   Antes solo se guardaba con «Guardar programa» y se perdía si se pasaba a la propuesta sin guardar. Si el programa

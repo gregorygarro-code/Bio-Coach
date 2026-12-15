@@ -1,28 +1,29 @@
 // Panel del coach · un solo coach (rol 'coach' o 'admin', asignado en la consola de Firebase).
 // Expediente del cliente, programa (lo que usa la app del cliente), planes asignados,
 // valoración del estado físico y guía de nutrición.
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=108';
-import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL, usableWith } from './exercises.js?v=108';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=109';
+import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL, usableWith } from './exercises.js?v=109';
 import { EQUIPMENT_DETAIL, capsFromDetail, buildGuidedPlan, OBJECTIVES, DEFAULT_OBJECTIVE, POPULATIONS,
-         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL, EXERCISES, stepDose, METHODS } from './exercises.js?v=108';
-import * as V from './volume.js?v=108';
-import { injuriesToExclude } from './generator.js?v=108';
-import * as C from './coach_calc.js?v=108';
-import * as IQ from './intake.js?v=108';
-import * as PP from './proposal.js?v=108';
-import * as HB from './habits.js?v=108';
-import * as ADH from './adherence.js?v=108';
-import * as JR from './journey.js?v=108';
-import * as CI from './checkin.js?v=108';
-import * as HD from './hardday.js?v=108';
-import * as PV from './privacy.js?v=108';
-import * as MN from './menu.js?v=108';
-import * as NV from './nutri_view.js?v=108';
-import * as A from './assess.js?v=108';
-import { mountJumpLab } from './jumplab_ui.js?v=108';
-import { buildFicha, fichaHTML } from './ficha.js?v=108';
-import * as CS from './cascade.js?v=108';
-import { SPORTS, FAMILIES, SPORT_ORDER } from './sports.js?v=108';
+         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL, EXERCISES, stepDose, METHODS } from './exercises.js?v=109';
+import * as V from './volume.js?v=109';
+import { injuriesToExclude } from './generator.js?v=109';
+import * as C from './coach_calc.js?v=109';
+import * as IQ from './intake.js?v=109';
+import * as PP from './proposal.js?v=109';
+import * as HB from './habits.js?v=109';
+import * as ADH from './adherence.js?v=109';
+import * as JR from './journey.js?v=109';
+import * as CI from './checkin.js?v=109';
+import * as HD from './hardday.js?v=109';
+import * as PV from './privacy.js?v=109';
+import * as MN from './menu.js?v=109';
+import * as NV from './nutri_view.js?v=109';
+import * as A from './assess.js?v=109';
+import { mountJumpLab } from './jumplab_ui.js?v=109';
+import { buildFicha, fichaHTML } from './ficha.js?v=109';
+import * as CS from './cascade.js?v=109';
+import * as RD from './repdata.js?v=109';
+import { SPORTS, FAMILIES, SPORT_ORDER } from './sports.js?v=109';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -159,6 +160,7 @@ function selectPane(p){
   $$('.td-pane').forEach(el => el.hidden = el.dataset.pane !== p);
   if(p !== 'jl') JL.stop();          // apaga la cámara del laboratorio de saltos al cambiar de pestaña
   if(p === 'mot') renderMotivationPane();
+  if(p === 'tec') renderTechPane();
 }
 
 // ---------- Lista de clientes ----------
@@ -1036,6 +1038,43 @@ function renderSportLoad(){
     ${L.ratio != null && L.ratio >= 1.5 ? '<p class="td-flag">Pico de carga: baja el volumen de fuerza esta semana o cambia el día pesado.</p>' : L.ratio != null && L.ratio <= 0.6 ? '<p class="td-hint">Carga baja: buena semana para el día pesado.</p>' : ''}`
     : '<p class="muted small">Aún no registra su deporte en Hábitos. Lo hace con un toque al terminar cada sesión.</p>'}</div>`;
 }
+// ---------- Técnica con la cámara (js/repdata.js): análisis después del entrenamiento ----------
+let tcRange = 28;
+const pct0 = x => x == null ? '—' : `${Math.round(x * 100)} %`;
+const secTxt = x => x == null ? '—' : `${String(Math.round(x * 10) / 10).replace('.', ',')} s`;
+const scoreCls = x => x == null ? '' : x >= 85 ? 'tc-good' : x >= 70 ? 'tc-warn' : 'tc-bad';
+const VL_TXT = { baja: 'fatiga baja', moderada: 'fatiga moderada', alta: 'fatiga alta', 'muy alta': 'cerca del fallo' };
+function renderTechPane(){
+  const box = $('#tc-body'); if(!box || !cur) return;
+  $$('#tc-range .chip').forEach(c => c.classList.toggle('on', +c.dataset.r === tcRange));
+  const A = RD.techAnalysis(cur.habits || {}, { from: HB.rangeKeys(tcRange)[0] });
+  if(!A.sessions.length){
+    box.innerHTML = `<p class="muted small">Sin datos de cámara en las últimas ${tcRange / 7} semanas. Se guardan cuando hace la sesión guiada con la cámara encendida y de cuerpo entero en el encuadre.</p>`;
+    return;
+  }
+  const watch = A.rows[0], vls = A.rows.map(r => r.vl).filter(v => v != null), vlAvg = vls.length ? vls.reduce((a, b) => a + b, 0) / vls.length : null;
+  const tile = (k, v, sub, cls = '') => `<div class="ad-tile"><b>${k}</b><span class="tc-big ${cls}">${v}</span>${sub ? `<small>${sub}</small>` : ''}</div>`;
+  const trendTxt = r => r.trend == null ? '' : r.trend <= -5 ? `<span class="tc-trend down">↓ ${-r.trend}</span>` : r.trend >= 5 ? `<span class="tc-trend up">↑ ${r.trend}</span>` : '<span class="muted small">estable</span>';
+  const eccTxt = r => r.ecc == null ? '—' : `${secTxt(r.ecc)}${r.tempo && r.tempo.ecc ? `<small>pedida ${r.tempo.ecc} s</small>` : ''}`;
+  const day = k => HB.parseKey(k).toLocaleDateString('es', { weekday: 'short', day: 'numeric', month: 'short' });
+  box.innerHTML = `<div class="tc-tiles">
+      ${tile('Nota media de técnica', A.score ?? '—', `${A.sessions.length} ${A.sessions.length === 1 ? 'sesión' : 'sesiones'} con cámara`, scoreCls(A.score))}
+      ${tile('Ejercicio a vigilar', watch ? esc(watch.name) : '—', watch ? `última nota ${watch.last}${watch.top ? ' · ' + esc(RD.FAULT_LABEL[watch.top.z] || watch.top.z).toLowerCase() : ''}` : '')}
+      ${tile('Fatiga en las series', vlAvg == null ? '—' : pct0(vlAvg), vlAvg == null ? 'sin series de 5 o más repeticiones' : `pérdida de velocidad media · ${VL_TXT[RD.VL_BAND(vlAvg)]}`)}
+    </div>
+    ${A.alerts.map(a => `<p class="${a.level === 'warn' ? 'td-flag' : 'td-hint'}">${esc(a.text)}</p>`).join('')}
+    <div class="tc-wrap"><table class="tc-tab"><thead><tr><th>Ejercicio</th><th>Sesiones</th><th>Nota</th><th>Bajada media</th><th>Pérdida de velocidad</th><th>Fallo más repetido</th></tr></thead><tbody>
+      ${A.rows.map(r => `<tr><td class="tc-name"><b>${esc(r.name)}</b>${r.rir ? `<small>pedido: ${esc(String(r.rir))} de sobra</small>` : ''}</td><td data-l="Sesiones">${r.n}</td>
+        <td data-l="Nota"><span class="${scoreCls(r.last)}"><b>${r.last}</b></span> ${trendTxt(r)}${r.n >= 2 ? `<small>empezó en ${r.first}</small>` : ''}</td>
+        <td data-l="Bajada media">${eccTxt(r)}</td><td data-l="Pérdida de velocidad">${r.vl == null ? '—' : `${pct0(r.vl)}<small>${VL_TXT[RD.VL_BAND(r.vl)]}</small>`}</td>
+        <td data-l="Fallo más repetido">${r.top ? `${esc(RD.FAULT_LABEL[r.top.z] || r.top.z)}<small>${r.top.k} repeticiones</small>` : '<span class="muted small">ninguno</span>'}</td></tr>`).join('')}
+    </tbody></table></div>
+    <h3 style="margin-top:16px">Sesiones</h3>
+    ${A.sessions.slice(0, 12).map((s, i) => `<details class="tc-sess"${i ? '' : ' open'}><summary>${esc(day(s.date))}${s.phase && PP.PHASES[s.phase] ? ` · ${esc(PP.PHASES[s.phase].label)}` : ''} · nota ${Math.round(s.tech.reduce((a, t) => a + t.score, 0) / s.tech.length)}</summary>
+      <ul>${s.tech.map(t => `<li><b>${esc(t.name)}</b>: ${t.sets.length} ${t.sets.length === 1 ? 'serie' : 'series'} · nota ${t.score} · bajada ${secTxt(t.ecc)}${t.vl != null ? ` · pérdida de velocidad ${pct0(t.vl)}` : ''}${Object.keys(t.faults || {}).length ? ` · ${Object.entries(t.faults).map(([z, k]) => `${esc((RD.FAULT_LABEL[z] || z).toLowerCase())} (${k})`).join(', ')}` : ''}</li>`).join('')}</ul></details>`).join('')}`;
+}
+$('#tc-range')?.addEventListener('click', e => { const c = e.target.closest('[data-r]'); if(!c) return; tcRange = +c.dataset.r; renderTechPane(); });
+
 // ---------- Adherencia al entrenamiento (js/adherence.js): aparte de los hábitos ----------
 let adRange = 14;
 const pctTxt = x => x == null ? '—' : `${Math.round(x * 100)} %`;
@@ -1269,6 +1308,7 @@ async function loadHabitsCoach(){
 function renderHabitsCoach(){
   renderSportLoad();
   renderAdherence();
+  if(!$('.td-pane[data-pane="tec"]')?.hidden) renderTechPane();
   const g = habitGoalsOf();
   for(const [k, id] of Object.entries(HG_FIELDS)) $(id).value = g[k];
   const sched = new Set(cur.plans.map(p => p.date));
