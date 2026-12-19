@@ -1,5 +1,25 @@
 # Registro de cambios — FitCoach Casa
 
+## El bloque publicado queda bloqueado (v110)
+- **Problema:** al abrir «Propuesta», el panel no mostraba el bloque ya publicado y generaba solo una sugerencia nueva
+  que empezaba el lunes siguiente, encima del bloque en curso. Aprobarla reemplazaba las sesiones pendientes del cliente
+  por otros ejercicios (y subía un escalón cada vez, aunque fuera el mismo bloque aprobado dos veces).
+- **Bloque activo visible y bloqueado:** tarjeta «Bloque activo · Publicado y bloqueado» con fechas, semana en curso,
+  sesiones pendientes y días; «Ver sesiones» lo abre en solo lectura. Lo aprobado ya no se puede descartar desde aquí.
+- **Sin sugerencias encima:** con un bloque en curso no se genera nada solo. «Preparar el siguiente bloque» empieza el
+  lunes después de que termine. Sin bloque en curso funciona como antes.
+- **Candado al aprobar:** una propuesta que pisa fechas de un bloque publicado no se publica. Dos salidas: «Empezar al
+  terminar» (mueve la propuesta en semanas enteras y conserva lo editado) o «Reemplazar desde…», que avisa de cuántas
+  sesiones pendientes se quitan y cuántas se publican, nunca toca las pasadas y deja constancia en el bloque anterior.
+- **Sin duplicados:** el botón se desactiva mientras publica y un bloque idéntico (mismo inicio y días) se marca como
+  duplicado en el candado.
+- **Historial claro** (`js/blocks.js`, deducido de la agenda real, sin migrar datos): en curso, próximo, borradores,
+  terminados, reemplazados y duplicados. Un bloque reemplazado o sustituido se puede «Volver a publicar desde hoy».
+  El escalón de ejercicios cuenta solo los bloques que llegaron al cliente, y la semana de pruebas solo lo vigente.
+- **Sesiones publicadas:** desde esta semana en adelante, con el bloque de cada una; las anteriores, plegadas.
+  Editar o eliminar una sesión pide confirmación y, si era de un bloque, sigue perteneciendo a él.
+- Si dos bloques publicados conviven en la agenda (días distintos), se avisa y se ofrece quitar las pendientes del que sobre.
+
 ## Técnica con la cámara: datos por repetición para el análisis después del entrenamiento (v109)
 - **Principio:** lo que se mide durante la serie sirve para analizar después. La pantalla del cliente durante la serie
   no cambia (contador, voz y una corrección): solo se le añade lo que mejora su vista.

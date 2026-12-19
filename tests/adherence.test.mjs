@@ -16,7 +16,7 @@ test('los días programados sin registro cuentan como no hechos (antes salía 10
   // La medida de hábitos solo promedia los días registrados: 100 %
   const g = HB.defaultGoals();
   const sched = new Set(PLANS.map(p => p.date));
-  const S = HB.series(habits, g, 7, k => ({ scheduled: sched.has(k), auto: false }));
+  const S = HB.series(habits, g, 7, k => ({ scheduled: sched.has(k), auto: false }), new Date(NOW + 'T12:00:00'));
   assert.equal(S.avg, 100);
   // La adherencia cuenta las seis sesiones programadas
   const A = adherence({ habits, plans: PLANS, days: 14, now: NOW });

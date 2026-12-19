@@ -1,29 +1,30 @@
 // Panel del coach · un solo coach (rol 'coach' o 'admin', asignado en la consola de Firebase).
 // Expediente del cliente, programa (lo que usa la app del cliente), planes asignados,
 // valoración del estado físico y guía de nutrición.
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=109';
-import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL, usableWith } from './exercises.js?v=109';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=110';
+import { patternOf, tierOf, PATTERN_LABEL, CARDIO_FINAL, usableWith } from './exercises.js?v=110';
 import { EQUIPMENT_DETAIL, capsFromDetail, buildGuidedPlan, OBJECTIVES, DEFAULT_OBJECTIVE, POPULATIONS,
-         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL, EXERCISES, stepDose, METHODS } from './exercises.js?v=109';
-import * as V from './volume.js?v=109';
-import { injuriesToExclude } from './generator.js?v=109';
-import * as C from './coach_calc.js?v=109';
-import * as IQ from './intake.js?v=109';
-import * as PP from './proposal.js?v=109';
-import * as HB from './habits.js?v=109';
-import * as ADH from './adherence.js?v=109';
-import * as JR from './journey.js?v=109';
-import * as CI from './checkin.js?v=109';
-import * as HD from './hardday.js?v=109';
-import * as PV from './privacy.js?v=109';
-import * as MN from './menu.js?v=109';
-import * as NV from './nutri_view.js?v=109';
-import * as A from './assess.js?v=109';
-import { mountJumpLab } from './jumplab_ui.js?v=109';
-import { buildFicha, fichaHTML } from './ficha.js?v=109';
-import * as CS from './cascade.js?v=109';
-import * as RD from './repdata.js?v=109';
-import { SPORTS, FAMILIES, SPORT_ORDER } from './sports.js?v=109';
+         TRAIN_GOALS, FINISHERS, GROUPS, getExercise, METHOD_LABEL, EXERCISES, stepDose, METHODS } from './exercises.js?v=110';
+import * as V from './volume.js?v=110';
+import { injuriesToExclude } from './generator.js?v=110';
+import * as C from './coach_calc.js?v=110';
+import * as IQ from './intake.js?v=110';
+import * as PP from './proposal.js?v=110';
+import * as HB from './habits.js?v=110';
+import * as ADH from './adherence.js?v=110';
+import * as JR from './journey.js?v=110';
+import * as CI from './checkin.js?v=110';
+import * as HD from './hardday.js?v=110';
+import * as PV from './privacy.js?v=110';
+import * as MN from './menu.js?v=110';
+import * as NV from './nutri_view.js?v=110';
+import * as A from './assess.js?v=110';
+import { mountJumpLab } from './jumplab_ui.js?v=110';
+import { buildFicha, fichaHTML } from './ficha.js?v=110';
+import * as CS from './cascade.js?v=110';
+import * as RD from './repdata.js?v=110';
+import * as BK from './blocks.js?v=110';
+import { SPORTS, FAMILIES, SPORT_ORDER } from './sports.js?v=110';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -205,6 +206,7 @@ async function openClient(id){
   cur.intake = IQ.fromLegacy(cur.dossier || {});
   renderDossier(); fillProgram(); resetPlanTab();
   await Promise.all([loadPlans(), loadEvals(), loadProposals(), loadHabitsCoach(), loadFeedback(), loadJumpsSummary()]);
+  cur.loaded = true; renderPlanList(); renderBlocks();
   renderTag(); renderHabitsCoach();   // con los planes ya cargados (días programados)
   if(!$('.td-pane[data-pane="mot"]').hidden) renderMotivationPane();
   renderCascade(); renderTestWeek();
@@ -518,13 +520,22 @@ const serializeStep = s => clean({
   rest: s.rest, rir: s.rir, cat: s.cat, fn: s.fn, fmt: s.fmt,
 });
 async function assignPlan(steps, { title, dates, estMin, goal, notes, method }, msg = $('#pl-msg')){
+  // Una fecha con sesión publicada solo se reemplaza si el coach lo confirma; si era de un bloque, sigue siendo de ese bloque
+  const prevOf = d => (cur.plans || []).find(x => x.date === d), taken = dates.filter(prevOf);
+  if(taken.length){
+    const blk = [...new Set(taken.map(d => blockTitle(prevOf(d).proposalId)).filter(Boolean))];
+    if(!confirm(`${taken.length === 1 ? `El ${fmtDay(taken[0])} ya tiene` : `${taken.length} fechas ya tienen`} una sesión publicada${blk.length ? ` del bloque «${blk.join('», «')}»` : ''}. Se reemplazará por esta y el cliente verá el cambio al abrir la app.\n¿Continuar?`)){ msg.textContent = ''; return; }
+  }
   msg.textContent = 'Asignando…';
   try{
     for(const date of dates){
+      const prev = prevOf(date);
+      const keep = prev && prev.proposalId ? { proposalId: prev.proposalId, week: prev.week, phase: prev.phase, phaseLabel: prev.phaseLabel, block: prev.block,
+        role: prev.role, overload: prev.overload, test: prev.test, editedAt: Date.now() } : {};
       await M.setDoc(M.doc(M.db, 'clients_dossier', cur.id, 'assigned_plans', date), clean({
         planId: date, date, clientId: cur.id, trainerId: meUid, title: title || 'Plan de tu coach',
         goal: goal || 'progreso', objective: cur.cp.objective, minutes: +$('#pl-minutes').value, estMin,
-        steps, notes: notes || [], method: METHODS[method] ? method : 'circuito', status: 'publicado', createdAt: Date.now(),
+        steps, notes: notes || [], method: METHODS[method] ? method : 'circuito', status: 'publicado', createdAt: Date.now(), ...keep,
       }));
     }
     msg.textContent = `Plan asignado: ${dates.join(', ')}.`;
@@ -546,13 +557,23 @@ async function loadPlans(){
     cur.plans = snap.docs.map(d => ({ id:d.id, ...d.data() })).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   }catch(err){ box.innerHTML = `<p class="muted small">${esc(err.message)}</p>`; return; }
   renderAdherence();
+  if(cur.loaded){ renderPlanList(); renderBlocks(); renderProposalList(); }   // los estados de los bloques dependen de la agenda
+}
+// Sesiones publicadas: de esta semana en adelante (la más próxima primero), con el bloque al que pertenece cada una
+const blockTitle = id => { const p = id && (cur.proposals || []).find(x => x.id === id); return id ? (p && p.title) || 'Bloque' : ''; };
+function renderPlanList(){
+  const box = $('#pl-list'); if(!box || !cur) return;
   if(!cur.plans.length){ box.innerHTML = '<p class="muted small">Aún no hay sesiones publicadas. El cliente solo ve lo que apruebas aquí' + (cur.cp.allowFree ? ' (y puede generar sesiones libres porque las tienes habilitadas).' : '.') + '</p>'; return; }
-  const today = todayKey();
-  box.innerHTML = cur.plans.slice(0, 20).map(p => `<div class="row">
-      <span><b>${esc(p.date)}</b>${p.date === today ? ' · <span class="pill">hoy</span>' : p.date < today ? ' <span class="muted small">(pasado)</span>' : ''}<br><span class="muted small">${esc(p.title || '')} · ${(p.steps || []).length} ejercicios</span></span>
-      <span><button class="link" data-load="${esc(p.id)}">Editar</button> · <button class="link danger" data-rm="${esc(p.id)}">Eliminar</button></span></div>`).join('');
+  const today = todayKey(), mon = BK.mondayOf(today);
+  const row = p => `<div class="row">
+      <span><b>${esc(fmtDay(p.date))}</b>${p.date === today ? ' · <span class="pill">hoy</span>' : p.date < today ? ' <span class="muted small">(pasada)</span>' : ''}<br><span class="muted small">${esc(p.title || '')} · ${(p.steps || []).length} ejercicios · ${p.proposalId ? `bloque «${esc(blockTitle(p.proposalId))}»` : 'sesión suelta'}${p.editedAt || p.balancedAt ? ' · ajustada' : ''}</span></span>
+      <span><button class="link" data-load="${esc(p.id)}">Editar</button> · <button class="link danger" data-rm="${esc(p.id)}">Eliminar</button></span></div>`;
+  const up = cur.plans.filter(p => p.date >= mon).sort((a, b) => a.date.localeCompare(b.date)), past = cur.plans.filter(p => p.date < mon);
+  box.innerHTML = (up.length ? up.slice(0, 40).map(row).join('') + (up.length > 40 ? `<p class="muted small">… y ${up.length - 40} más.</p>` : '') : '<p class="muted small">No hay sesiones publicadas desde esta semana.</p>')
+    + (past.length ? `<details class="pl-past"><summary>Sesiones anteriores (${past.length})</summary>${past.slice(0, 20).map(row).join('')}</details>` : '');
   box.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => {
-    if(!confirm(`¿Eliminar el plan del ${b.dataset.rm}?`)) return;
+    const p = cur.plans.find(x => x.id === b.dataset.rm); if(!p) return;
+    if(!confirm(`¿Eliminar la sesión del ${fmtDay(p.date)}${p.proposalId ? ` del bloque «${blockTitle(p.proposalId)}»` : ''}? Desaparece de la agenda del cliente.`)) return;
     try{ await M.deleteDoc(M.doc(M.db, 'clients_dossier', cur.id, 'assigned_plans', b.dataset.rm)); loadPlans(); }
     catch(err){ $('#pl-msg').textContent = err.message; }
   });
@@ -566,7 +587,7 @@ async function loadPlans(){
     }).filter(Boolean);
     draft = { steps, notes: p.notes || [], estMin: p.estMin, goal: p.goal };
     $('#pl-title').value = p.title || ''; $('#pl-date').value = p.date; $('#pl-repeat').value = '1';
-    renderDraft(); $('#pl-msg').textContent = `Editando el plan del ${p.date}. Asígnalo de nuevo para guardar los cambios.`;
+    renderDraft(); $('#pl-msg').textContent = `Editando la sesión del ${fmtDay(p.date)}${p.proposalId ? ` (bloque «${blockTitle(p.proposalId)}»)` : ''}. Asígnala de nuevo para guardar los cambios: te pedirá confirmación antes de cambiarla en la agenda del cliente.`;
   });
 }
 $('#td-plan-upload').onclick = () => $('#td-plan-file').click();
@@ -584,6 +605,61 @@ $('#td-plan-send').onclick = () => {
 // ---------- Propuesta de programación: sugerir → revisar → aprobar y publicar ----------
 const fmtDay = k => { const d = new Date(k + 'T12:00:00'); return d.toLocaleDateString('es', { weekday:'short', day:'numeric', month:'short' }); };
 const STATUS_LABEL = { sugerida:'Sugerida · sin guardar', pendiente:'Pendiente de aprobación', aprobada:'Aprobada y publicada', descartada:'Descartada' };
+// ---------- Bloques publicados (js/blocks.js): lo aprobado queda bloqueado en la agenda del cliente ----------
+const blockInfo = () => BK.blockStates(cur.proposals || [], cur.plans || [], todayKey());
+const defaultStart = () => (cur && cur.loaded && BK.nextStart(blockInfo())) || PP.nextMonday();
+const daysOf = dates => [...new Set(dates.map(d => new Date(d + 'T12:00:00').getDay()))].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map(d => PP.WEEKDAY[d]).join(', ');
+// Estado de una propuesta para el coach (las aprobadas, deducido de lo que de verdad está en la agenda)
+function stateLabel(st){
+  const t = todayKey();
+  switch(st.state){
+    case 'en_curso': return `🔒 En curso · semana ${st.week || 1} de ${st.weeks}`;
+    case 'proximo': return `🔒 Publicado · empieza el ${fmtDay(st.future[0])}`;
+    case 'terminado': return 'Terminado';
+    case 'reemplazado': return st.cutBy ? `Reemplazado desde el ${fmtDay(st.cutFrom)} por «${st.cutBy.title}»` : `Sesiones pendientes quitadas el ${fmtDay(st.cutFrom || t)}`;
+    case 'sustituido': return st.dupOf ? 'Duplicado: se aprobó dos veces y vale la última aprobación' : `Sustituido por «${(st.by[0] || st.cutBy || {}).title || 'otro bloque'}»: sus sesiones ya no están en la agenda`;
+    case 'retirado': return 'Sus sesiones ya no están en la agenda';
+    default: return STATUS_LABEL[st.p.status] || st.p.status;
+  }
+}
+const canRepublish = st => ['reemplazado', 'sustituido', 'retirado'].includes(st.state) && !st.dupOf && (st.p.sessions || []).some(x => x.date >= todayKey());
+function renderBlocks(){
+  const box = $('#pp-active'); if(!box || !cur) return;
+  const gen = $('#pp-gen');
+  if(!cur.loaded){ box.innerHTML = ''; return; }
+  const S = blockInfo(), act = BK.activeBlocks(S), clash = BK.clashes(act);
+  if(gen) gen.textContent = act.length ? 'Preparar el siguiente bloque' : 'Generar propuesta';
+  if(!act.length){ box.innerHTML = ''; return; }
+  const card = st => `<div class="pb-card${st.state === 'proximo' ? ' next' : ''}">
+      <div class="pb-head"><span class="pb-kicker">${st.state === 'en_curso' ? 'Bloque activo' : 'Próximo bloque'}</span><span class="pill pb-lock">🔒 Publicado y bloqueado</span></div>
+      <p class="pb-title">${esc(st.p.title || 'Bloque')}</p>
+      <p class="muted small">Del ${esc(fmtDay(st.live[0]))} al ${esc(fmtDay(st.end))} · ${st.state === 'en_curso' ? `semana ${st.week || 1} de ${st.weeks}` : `${st.weeks} ${st.weeks === 1 ? 'semana' : 'semanas'}`} · ${st.future.length} ${st.future.length === 1 ? 'sesión pendiente' : 'sesiones pendientes'} · ${esc(daysOf(st.future))}</p>
+      <div class="td-actions"><button type="button" class="btn ghost" data-blk-view="${esc(st.id)}">Ver sesiones</button>${clash.has(st.id) ? `<button type="button" class="link danger" data-blk-trim="${esc(st.id)}">Quitar sus sesiones pendientes</button>` : ''}</div>
+    </div>`;
+  box.innerHTML = act.map(card).join('')
+    + (clash.size ? `<p class="td-flag">Hay ${clash.size} bloques publicados a la vez en su agenda (${act.filter(x => clash.has(x.id)).map(x => `«${esc(x.p.title || 'Bloque')}», ${esc(daysOf(x.future))}`).join(' y ')}): el cliente ve las sesiones de todos. Quita las sesiones pendientes del que sobre.</p>` : '')
+    + `<p class="td-hint">Lo publicado no cambia al generar otra propuesta. El siguiente bloque empieza el <b>${esc(fmtDay(BK.nextStart(S, act)))}</b>.</p>`;
+}
+$('#pp-active').addEventListener('click', async e => {
+  const v = e.target.closest('[data-blk-view]');
+  if(v){
+    const p = (cur.proposals || []).find(x => x.id === v.dataset.blkView); if(!p) return;
+    review = structuredClone(p); setPropControls(null); renderLock(null); renderReview(); $('#pp-msg').textContent = '';
+    $('#pp-review').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
+  const t = e.target.closest('[data-blk-trim]'); if(!t) return;
+  const st = blockInfo().find(x => x.id === t.dataset.blkTrim); if(!st || !st.future.length) return;
+  if(!confirm(`Quitar las ${st.future.length} sesiones pendientes de «${st.p.title || 'Bloque'}» (del ${fmtDay(st.future[0])} al ${fmtDay(st.end)}).\n\nLas sesiones pasadas no cambian. El cliente dejará de verlas al abrir la app. ¿Quitar?`)) return;
+  try{
+    for(const d of st.future) await M.deleteDoc(M.doc(M.db, 'clients_dossier', cur.id, 'assigned_plans', d));
+    await M.setDoc(M.doc(M.db, 'clients_dossier', cur.id, 'proposals', st.id), { cutFrom: st.future[0], cutBy: null, cutAt: Date.now() }, { merge: true });
+    await Promise.all([loadPlans(), loadProposals()]);
+    if(review && review.id === st.id) review = null;
+    renderBlocks(); renderReview(); renderTestWeek();
+    $('#pp-msg').textContent = `Sesiones pendientes de «${st.p.title || 'Bloque'}» quitadas de su agenda.`;
+  }catch(err){ $('#pp-msg').textContent = err.message; }
+});
 function effectiveProgram(){
   const dv = IQ.derive(cur.intake);
   return { level: dv.level, age: dv.age, sex: dv.sex, objective: dv.objective || DEFAULT_OBJECTIVE, daysPerWeek: dv.daysPerWeek || 3,
@@ -615,7 +691,7 @@ function renderCascade(){
       ${l.items.map(it => `<div class="cs-item"><span>${esc(it.k)}</span><b>${esc(it.v)}</b>${it.why ? `<em>${esc(it.why)}</em>` : ''}</div>`).join('')}</details>`).join('')}`;
 }
 function setPropControls(p){
-  $('#pp-start').value = p ? p.start : PP.nextMonday();
+  $('#pp-start').value = p ? p.start : defaultStart();
   $('#pp-method').value = p && p.method ? p.method : ''; methodHint();
   $('#pp-block').value = p && p.block && p.blockManual ? p.block : '';
   const C = cascadeFor(effectiveProgram(), $('#pp-start').value);
@@ -630,37 +706,45 @@ function setPropControls(p){
 // Inicio o bloque elegido a mano → semanas por defecto y macrociclo resaltado
 function syncBlockControls(){
   if(!cur) return;
-  const C = cascadeFor(effectiveProgram(), $('#pp-start').value || PP.nextMonday()), manual = $('#pp-block').value;
+  const C = cascadeFor(effectiveProgram(), $('#pp-start').value || defaultStart()), manual = $('#pp-block').value;
   $('#pp-weeks').value = String(Math.min(8, Math.max(1, manual ? CS.BLOCKS[manual].weeks : (C.block ? C.block.weeksLeft : 4))));
   renderMacro(C);
 }
 function renderMacro(C){
   const box = $('#pp-macro'); if(!box) return;
-  const at = $('#pp-start').value || PP.nextMonday();
+  const at = $('#pp-start').value || defaultStart();
   box.innerHTML = `<p class="td-hint"><b>Macrociclo · ${esc(C.modeLabel)}</b>${C.macroStarted ? '' : ' · empieza con este bloque al aprobarlo'}</p>${flagsHTML(C)}${macroHTML(C, at)}`;
 }
 function buildFromControls(){
-  const start = $('#pp-start').value || PP.nextMonday();
+  const start = $('#pp-start').value || defaultStart();
   const C = cascadeFor(effectiveProgram(), start);
   const weekdays = $$('#pp-days .chip.on').map(b => +b.dataset.wd);
   if(!weekdays.length){ $('#pp-msg').textContent = 'Elige al menos un día.'; return null; }
   const manual = $('#pp-block').value, block = manual || (C.block && C.block.type) || null;
   const cp = { ...C.program, block };
-  // Escalón de los ejercicios: uno más por cada bloque ya aprobado (fijo dentro del bloque)
-  const tierStep = (cur.proposals || []).filter(x => x.status === 'aprobada' && x.method !== 'clase').length;
+  // Escalón de los ejercicios: uno más por cada bloque que llegó al cliente (fijo dentro del bloque; los duplicados no cuentan)
+  const tierStep = BK.reachedCount(blockInfo());
   const p = PP.buildProposal(cp, { start, weeks: +$('#pp-weeks').value, weekdays, exclude: injuriesToExclude(cp.injuries || []), method: $('#pp-method').value, tierStep });
   // Para fijar el macrociclo al aprobar el primer bloque (y rehacerlo si cambian objetivo, deporte, fecha o temporada)
   Object.assign(p, { blockManual: !!manual, macroKey: C.macroKey, macroStart: C.macro.start, macroAdapt: C.adapt, cascadeMode: C.mode,
     flags: C.flags.map(f => f.text) });
   return p;
 }
-// Al abrir Programación: muestra la propuesta pendiente o genera una sugerencia sin guardar
+// Al abrir Programación: muestra la propuesta pendiente; con un bloque publicado en curso no sugiere nada encima
+// (el siguiente se prepara a mano y empieza al terminar); sin bloque, genera una sugerencia sin guardar
 function ensureSuggestion(){
   if(!cur) return;
+  if(!cur.loaded){ $('#pp-msg').textContent = 'Cargando su programación…'; return; }
+  renderBlocks();
   if(review){ renderReview(); return; }
   const pending = (cur.proposals || []).find(p => p.status === 'pendiente');
   if(pending){ review = structuredClone(pending); setPropControls(review); renderReview(); return; }
   setPropControls(null);
+  if(BK.activeBlocks(blockInfo()).length){
+    renderReview();
+    $('#pp-msg').textContent = `Su bloque está publicado y bloqueado: generar otra propuesta no cambia su agenda. «Preparar el siguiente bloque» empieza el ${fmtDay(defaultStart())}, al terminar.`;
+    return;
+  }
   review = buildFromControls();
   if(review) renderReview();
   $('#pp-msg').textContent = cur.cp.updatedAt ? 'Sugerencia generada con su programa. Revísala, ajústala y apruébala.'
@@ -669,7 +753,7 @@ function ensureSuggestion(){
 $('#pp-gen').onclick = () => {
   if(review && review.status === 'pendiente' && !confirm('Ya hay una propuesta pendiente. ¿Generar una nueva sugerencia (la pendiente se conserva)?')) return;
   const p = buildFromControls(); if(!p) return;
-  review = p; renderReview(); $('#pp-msg').textContent = 'Nueva sugerencia generada (aún sin guardar).';
+  review = p; renderLock(null); renderReview(); $('#pp-msg').textContent = 'Nueva sugerencia generada (aún sin guardar).';
 };
 function sessionStepsHTML(s, si, ro = false){
   let html = '<div class="td-step-head"><span>Ejercicio</span><span>Series</span><span>Reps / seg</span><span>Desc. (s)</span><span></span></div>', last = '';
@@ -882,7 +966,8 @@ function renderReview(){
   if(!p){ return; }
   renderFicha();
   $('#pp-title').value = p.title || '';
-  $('#pp-status').textContent = STATUS_LABEL[p.status] || p.status;
+  const st = p.status === 'aprobada' && p.id && cur.loaded ? blockInfo().find(x => x.id === p.id) : null;
+  $('#pp-status').textContent = st ? (['en_curso', 'proximo'].includes(st.state) ? '🔒 Publicada y bloqueada' : stateLabel(st)) : STATUS_LABEL[p.status] || p.status;
   const ro = p.status === 'aprobada' || p.status === 'descartada';
   const dates = p.sessions.map(s => s.date).sort();
   const tiers = [...new Set(p.sessions.map(s => s.tier).filter(Boolean))];
@@ -904,7 +989,7 @@ function renderReview(){
   }).join('');
   box.querySelectorAll('input').forEach(inp => { inp.disabled = ro; });
   renderVolume();
-  $('#pp-approve').hidden = ro; $('#pp-save').hidden = ro; $('#pp-discard').hidden = p.status === 'descartada';
+  $('#pp-approve').hidden = ro; $('#pp-save').hidden = ro; $('#pp-discard').hidden = ro;   // lo aprobado está bloqueado: no se descarta desde aquí
   $('#pp-title').disabled = ro;
 }
 // Edición en línea de la propuesta
@@ -969,41 +1054,110 @@ $('#pp-save').onclick = async () => {
   try{ await saveProposal('pendiente'); renderReview(); renderTag(); $('#pp-msg').textContent = 'Borrador guardado. Queda pendiente de tu aprobación.'; }
   catch(err){ $('#pp-msg').textContent = err.message; }
 };
-$('#pp-approve').onclick = async () => {
-  const p = review; if(!p || !p.sessions.length) return;
-  const taken = new Set(cur.plans.map(x => x.date));
-  const clash = p.sessions.filter(s => taken.has(s.date)).length;
+// Cuerpo de una sesión publicada (lo que lee la app del cliente)
+const planDoc = (p, s) => clean({
+  planId: s.date, date: s.date, clientId: cur.id, trainerId: meUid, title: s.title, goal: p.zone || (OBJECTIVES[p.objective] || {}).zone || 'progreso',
+  objective: p.objective, minutes: s.minutes, estMin: s.estMin, steps: s.steps, notes: s.notes, week: s.week, phaseLabel: s.phaseLabel,
+  block: s.block || null, role: s.role || null, test: !!s.test, phase: s.phase || null, overload: s.overload || null, method: s.method || 'circuito',
+  proposalId: p.id, status: 'publicado', createdAt: Date.now(),
+});
+// Quita las sesiones pendientes de los bloques que se reemplazan (desde `from`) y deja constancia en cada uno
+async function cutBlocks(cf, byId){
+  for(const b of cf.blocks){
+    for(const d of b.removeOnly) await M.deleteDoc(M.doc(M.db, 'clients_dossier', cur.id, 'assigned_plans', d));
+    await M.setDoc(M.doc(M.db, 'clients_dossier', cur.id, 'proposals', b.id), { cutFrom: cf.from, cutBy: byId, cutAt: Date.now() }, { merge: true });
+  }
+}
+const n1 = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+// Candado: una propuesta que pisa un bloque publicado no se publica encima. Dos salidas: empezar al terminar o reemplazar.
+function renderLock(p, cf){
+  const box = $('#pp-lock'); if(!box) return;
+  if(!cf){ box.innerHTML = ''; return; }
+  const names = cf.blocks.map(b => `«${esc(b.title)}»`).join(' y '), dup = cf.blocks.some(b => b.dup);
+  const after = BK.nextStart(null, cf.blocks.map(b => b.state));
+  box.innerHTML = `<div class="pb-lockbox" role="alert">
+    <p><b>🔒 Estas fechas ya son del bloque ${names}, publicado.</b> ${dup ? 'Es un duplicado: mismo inicio y mismos días que lo ya publicado. Si no querías cambiar nada, descarta esta propuesta.' : 'Para no cambiarle el plan al cliente sin querer, esta propuesta no se publica encima.'}</p>
+    <div class="td-actions"><button type="button" class="btn accent" data-lock-after="${esc(after)}">Empezar el ${esc(fmtDay(after))}, al terminar</button>
+      <button type="button" class="btn ghost" data-lock-replace>Reemplazar desde el ${esc(fmtDay(cf.from))}</button></div>
+    <p class="muted small">Reemplazar quita ${n1(cf.removeCount, 'sesión pendiente', 'sesiones pendientes')} de ${names} (desde el ${esc(fmtDay(cf.from))}) y publica ${n1(cf.publish.length, 'sesión nueva', 'sesiones nuevas')}. Las sesiones pasadas no se tocan.</p>
+  </div>`;
+}
+function approveWarn(p){
   const fl = cascadeFor(effectiveProgram(), p.start).flags;
   const block = fl.filter(f => f.level === 'bloqueo' || f.id === 'sin_valoracion').map(f => f.text);
-  if(!confirm(`${block.length ? `⚠️ ${block.join(' ')}\n\n` : ''}Se publicarán ${p.sessions.length} sesiones en la agenda del cliente.${clash ? `\n${clash} fecha(s) ya tienen sesión publicada y se reemplazarán.` : ''}\n¿Aprobar?`)) return;
-  $('#pp-msg').textContent = 'Publicando…';
+  return block.length ? `⚠️ ${block.join(' ')}\n\n` : '';
+}
+let publishing = false;
+async function publishProposal(p, cf, replace){
+  if(publishing) return;
+  const warn = approveWarn(p), names = cf.blocks.map(b => `«${b.title}»`).join(' y ');
+  const ok = replace
+    ? confirm(`${warn}Reemplazar ${names} desde el ${fmtDay(cf.from)}:\n\n· Se quitan ${n1(cf.removeCount, 'sesión pendiente', 'sesiones pendientes')} de ${names}.\n· Se publican ${n1(cf.publish.length, 'sesión nueva', 'sesiones nuevas')} de «${p.title || 'Bloque'}».\n· Las sesiones ya pasadas no cambian.${cf.manual.length ? `\n· ${n1(cf.manual.length, 'sesión suelta', 'sesiones sueltas')} en esas fechas se reemplaza${cf.manual.length === 1 ? '' : 'n'}.` : ''}\n\nEl cliente verá el cambio al abrir la app. ¿Reemplazar?`)
+    : confirm(`${warn}Se publicarán ${n1(cf.publish.length, 'sesión', 'sesiones')} en la agenda del cliente.${cf.manual.length ? `\n${n1(cf.manual.length, 'sesión suelta', 'sesiones sueltas')} en esas fechas se reemplaza${cf.manual.length === 1 ? '' : 'n'}.` : ''}${cf.past ? `\n${n1(cf.past, 'fecha pasada ya tiene', 'fechas pasadas ya tienen')} sesión y no se toca${cf.past === 1 ? '' : 'n'}.` : ''}\nQuedará bloqueado: generar otra propuesta no lo cambia.\n¿Aprobar?`);
+  if(!ok) return;
+  publishing = true; $('#pp-approve').disabled = true; $('#pp-msg').textContent = 'Publicando…';
   try{
     if(!p.id) p.id = 'prop-' + Date.now();
-    for(const s of p.sessions){
-      await M.setDoc(M.doc(M.db, 'clients_dossier', cur.id, 'assigned_plans', s.date), clean({
-        planId: s.date, date: s.date, clientId: cur.id, trainerId: meUid, title: s.title, goal: p.zone || (OBJECTIVES[p.objective] || {}).zone || 'progreso',
-        objective: p.objective, minutes: s.minutes, estMin: s.estMin, steps: s.steps, notes: s.notes, week: s.week, phaseLabel: s.phaseLabel,
-        block: s.block || null, role: s.role || null, test: !!s.test, phase: s.phase || null, overload: s.overload || null, method: s.method || 'circuito',
-        proposalId: p.id, status: 'publicado', createdAt: Date.now(),
-      }));
-    }
+    if(replace) await cutBlocks(cf, p.id);
+    for(const s of cf.publish) await M.setDoc(M.doc(M.db, 'clients_dossier', cur.id, 'assigned_plans', s.date), planDoc(p, s));
     p.approvedAt = Date.now();
     await saveProposal('aprobada');
     // El primer bloque aprobado fija el macrociclo (o lo rehace si cambió el objetivo, el deporte, la fecha o la temporada)
     const patch = { weekdays: p.weekdays };
     if(p.macroKey && (!cur.cp.macroStart || cur.cp.macroKey !== p.macroKey)) Object.assign(patch, { macroStart: p.macroStart, macroAdapt: !!p.macroAdapt, macroKey: p.macroKey });
     await saveCoachProfile(patch, $('#cp-msg'));
-    await loadPlans(); renderReview(); renderTag(); renderCascade(); renderTestWeek();
-    $('#pp-msg').textContent = `Aprobada: ${p.sessions.length} sesiones publicadas. El cliente ya las ve en su app.`;
+    await loadPlans(); renderLock(null); renderBlocks(); renderReview(); renderTag(); renderCascade(); renderTestWeek();
+    $('#pp-msg').textContent = `${replace ? `Reemplazado desde el ${fmtDay(cf.from)}. ` : 'Aprobada. '}${n1(cf.publish.length, 'sesión publicada', 'sesiones publicadas')} y bloqueadas: el cliente ya las ve en su app.`;
   }catch(err){ $('#pp-msg').textContent = err.message; }
+  finally{ publishing = false; $('#pp-approve').disabled = false; }
+}
+$('#pp-approve').onclick = () => {
+  const p = review; if(!p || !p.sessions.length || publishing) return;
+  if(p.status === 'aprobada') return;
+  const cf = BK.conflicts(p, blockInfo(), cur.plans || [], todayKey());
+  if(cf.blocks.length){ renderLock(p, cf); $('#pp-lock').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  renderLock(null);
+  publishProposal(p, cf, false);
 };
+$('#pp-lock').addEventListener('click', e => {
+  const p = review; if(!p) return;
+  const a = e.target.closest('[data-lock-after]');
+  if(a){
+    review = BK.shiftTo(p, a.dataset.lockAfter); $('#pp-start').value = review.start;
+    renderLock(null); renderReview();
+    $('#pp-msg').textContent = `Movida al ${fmtDay(review.start)}: empieza al terminar el bloque publicado. Revísala y apruébala.`;
+    return;
+  }
+  if(e.target.closest('[data-lock-replace]')){
+    const cf = BK.conflicts(p, blockInfo(), cur.plans || [], todayKey());
+    if(!cf.blocks.length){ renderLock(null); publishProposal(p, cf, false); return; }
+    publishProposal(p, cf, true);
+  }
+});
+// Volver a publicar un bloque reemplazado o sustituido, desde hoy (por si el reemplazo fue un error)
+async function republish(id){
+  const today = todayKey(), st = blockInfo().find(x => x.id === id); if(!st) return;
+  const rest = (st.p.sessions || []).filter(x => x.date >= today); if(!rest.length) return;
+  const q = { ...st.p, sessions: rest }, cf = BK.conflicts(q, blockInfo(), cur.plans || [], today);
+  const names = cf.blocks.map(b => `«${b.title}»`).join(' y ');
+  if(!confirm(`Volver a publicar «${st.p.title || 'Bloque'}» desde hoy:\n\n· Se publican ${n1(cf.publish.length, 'sesión', 'sesiones')} (del ${fmtDay(rest[0].date)} al ${fmtDay(rest[rest.length - 1].date)}), tal como las aprobaste.${cf.blocks.length ? `\n· Se quitan ${n1(cf.removeCount, 'sesión pendiente', 'sesiones pendientes')} de ${names}.` : ''}\n· Las sesiones ya pasadas no cambian.\n\nEl cliente verá el cambio al abrir la app. ¿Continuar?`)) return;
+  $('#pp-msg').textContent = 'Publicando…';
+  try{
+    await cutBlocks(cf, id);
+    for(const s of cf.publish) await M.setDoc(M.doc(M.db, 'clients_dossier', cur.id, 'assigned_plans', s.date), planDoc(st.p, s));
+    await M.setDoc(M.doc(M.db, 'clients_dossier', cur.id, 'proposals', id), { cutFrom: null, cutBy: null, republishedAt: Date.now() }, { merge: true });
+    await Promise.all([loadPlans(), loadProposals()]);
+    review = null; renderLock(null); renderBlocks(); renderReview(); renderTestWeek();
+    $('#pp-msg').textContent = `«${st.p.title || 'Bloque'}» vuelve a estar publicado desde hoy: ${n1(cf.publish.length, 'sesión', 'sesiones')}.`;
+  }catch(err){ $('#pp-msg').textContent = err.message; }
+}
 $('#pp-discard').onclick = async () => {
   if(!review) return;
   if(review.id && !confirm('¿Descartar esta propuesta?')) return;
   try{
     if(review.id) await saveProposal('descartada');
-    review = null; renderReview(); renderTag();
-    $('#pp-msg').textContent = 'Propuesta descartada. Pulsa «Generar propuesta» para crear otra.';
+    review = null; renderLock(null); renderReview(); renderTag();
+    $('#pp-msg').textContent = `Propuesta descartada. Pulsa «${$('#pp-gen').textContent}» para crear otra.`;
   }catch(err){ $('#pp-msg').textContent = err.message; }
 };
 async function loadProposals(){
@@ -1011,20 +1165,36 @@ async function loadProposals(){
     const snap = await M.getDocs(M.collection(M.db, 'clients_dossier', cur.id, 'proposals'));
     cur.proposals = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
   }catch{ cur.proposals = []; }
-  const box = $('#pp-list');
-  box.innerHTML = cur.proposals.length ? '<p class="td-hint" style="margin-top:12px">Propuestas guardadas</p>' + cur.proposals.slice(0, 8).map(p => `<div class="row">
-      <span><b>${esc(p.title || 'Propuesta')}</b><br><span class="muted small">${esc(STATUS_LABEL[p.status] || p.status)} · desde ${esc(fmtDay(p.start))} · ${(p.sessions || []).length} sesiones</span></span>
-      <button class="link" data-open="${esc(p.id)}">Abrir</button></div>`).join('') : '';
+  renderProposalList();
+  if(cur.loaded){ renderPlanList(); renderBlocks(); }
+}
+// Historial de propuestas agrupado por lo que de verdad está en la agenda del cliente
+const PP_GROUPS = [['En curso', ['en_curso']], ['Próximo', ['proximo']], ['Borradores', ['pendiente']], ['Terminados', ['terminado']],
+  ['Reemplazados y duplicados', ['reemplazado', 'sustituido', 'retirado']], ['Descartados', ['descartada']]];
+function renderProposalList(){
+  const box = $('#pp-list'); if(!box || !cur) return;
+  if(!cur.proposals.length){ box.innerHTML = ''; return; }
+  const S = blockInfo(), ok = new Set(PP_GROUPS.flatMap(g => g[1]));
+  const row = st => `<div class="row">
+      <span><b>${esc(st.p.title || 'Propuesta')}</b><br><span class="muted small">${esc(stateLabel(st))} · del ${esc(fmtShort(st.first))} al ${esc(fmtShort(st.plannedLast))} · ${(st.p.sessions || []).length} sesiones</span></span>
+      <span>${canRepublish(st) ? `<button class="link" data-repub="${esc(st.id)}">Volver a publicar desde hoy</button> · ` : ''}<button class="link" data-open="${esc(st.id)}">Abrir</button></span></div>`;
+  box.innerHTML = '<p class="td-hint" style="margin-top:12px">Propuestas guardadas</p>' + PP_GROUPS.map(([label, states]) => {
+    const xs = S.filter(st => states.includes(st.state)); if(!xs.length) return '';
+    const inner = xs.slice(0, label === 'Descartados' ? 6 : 12).map(row).join('');
+    return label === 'Descartados' || label === 'Terminados' && xs.length > 2
+      ? `<details class="pp-grp"><summary>${label} (${xs.length})</summary>${inner}</details>` : `<p class="pp-grp-h">${label}</p>${inner}`;
+  }).join('') + S.filter(st => !ok.has(st.state)).map(row).join('');
   box.querySelectorAll('[data-open]').forEach(b => b.onclick = () => {
-    review = structuredClone(cur.proposals.find(x => x.id === b.dataset.open)); setPropControls(review); renderReview();
+    review = structuredClone(cur.proposals.find(x => x.id === b.dataset.open)); setPropControls(review.status === 'aprobada' ? null : review); renderLock(null); renderReview();
     $('#pp-msg').textContent = '';
   });
+  box.querySelectorAll('[data-repub]').forEach(b => b.onclick = () => republish(b.dataset.repub));
 }
 
 // ---------- Semana de pruebas (fin de cada bloque) ----------
 function renderTestWeek(){
   const box = $('#ev-testweek'); if(!box || !cur) return;
-  const t = CS.testWeek(cur.proposals || [], todayKey());
+  const t = CS.testWeek(BK.effective(blockInfo()), todayKey());   // solo lo que sigue en su agenda
   box.innerHTML = t ? `<p class="td-flag"><b>Semana de pruebas</b> · cierra el bloque${t.block && CS.BLOCKS[t.block] ? ` de ${esc(CS.BLOCKS[t.block].label.toLowerCase())}` : ''}: repite la batería de pruebas${(cur.jumps || []).length ? ' y los saltos' : ''} para medir el bloque. Al guardarlas, la próxima propuesta se ajusta sola.</p>` : '';
 }
 // Carga del deporte registrada por el cliente (minutos × esfuerzo): resumen para el coach

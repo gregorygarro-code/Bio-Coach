@@ -72,8 +72,8 @@ export function dayScore(log, g, ctx = {}){
   return { hasLog, per, pct: hasLog && n ? Math.round(sum / n * 100) : null, met, total: n };
 }
 // Serie del periodo + cifras resumen
-export function series(logs, g, days, ctxOf){
-  const keys = rangeKeys(days);
+export function series(logs, g, days, ctxOf, end = new Date()){   // `end`: último día (hoy por defecto)
+  const keys = rangeKeys(days, end);
   const rows = keys.map(k => ({ date: k, log: logs[k] || null, ...dayScore(logs[k], g, ctxOf(k)) }));
   const withData = rows.filter(r => r.pct != null);
   const avg = withData.length ? Math.round(withData.reduce((a, r) => a + r.pct, 0) / withData.length) : null;

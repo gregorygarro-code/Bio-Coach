@@ -1,28 +1,28 @@
 // ===== FitCoach Casa · app principal =====
-import { SPORTS } from './sports.js?v=109';
-import { BLOCKS } from './cascade.js?v=109';
-import { REGION_LABEL, usableWith, loadTags, BLOCK_SIZE, INTRA_REST, SESSION_MINUTES, nearestMinutes, blockSizeOf, clampRest, CARDIO_FINAL, CARDIO_HINT, cardioMinutes, pickCardio, MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=109';
-import { createDemoPlayer, resolveDemo } from './demos.js?v=109';
-import { FIREBASE_ENABLED, fb } from './firebase.js?v=109';
-import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=109';
-import { createPoseLandmarker } from './pose.js?v=109';
-import * as generator from './generator.js?v=109';
-import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=109';
-import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=109';
-import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=109';
-import * as api from './api.js?v=109';
-import * as store from './storage.js?v=109';
-import * as HB from './habits.js?v=109';
-import * as ADH from './adherence.js?v=109';
-import * as JR from './journey.js?v=109';
-import * as CI from './checkin.js?v=109';
-import * as HD from './hardday.js?v=109';
-import * as RD from './repdata.js?v=109';
-import * as PV from './privacy.js?v=109';
-import { intakeChanges, changesHTML } from './intake.js?v=109';
-import * as AR from './arcade.js?v=109';
-import * as ML from './meals.js?v=109';
-import { TechniqueMonitor, signatureOf, MovementMatcher } from './biomech.js?v=109';
+import { SPORTS } from './sports.js?v=110';
+import { BLOCKS } from './cascade.js?v=110';
+import { REGION_LABEL, usableWith, loadTags, BLOCK_SIZE, INTRA_REST, SESSION_MINUTES, nearestMinutes, blockSizeOf, clampRest, CARDIO_FINAL, CARDIO_HINT, cardioMinutes, pickCardio, MACHINE_CAPS, FINISHERS, OBJECTIVES, POPULATIONS, EXERCISES, EQUIPMENT, EQUIPMENT_DETAIL, capsFromDetail, GROUPS, TRAIN_GOALS, getGoal, resolveGoalId, DEFAULT_GOAL, RepCounter, exercisesForGroup, buildGuidedPlan, levelReps, getExercise, POSE_CONNECTIONS, parseWeightList, barbellLadder } from './exercises.js?v=110';
+import { createDemoPlayer, resolveDemo } from './demos.js?v=110';
+import { FIREBASE_ENABLED, fb } from './firebase.js?v=110';
+import { getTodaysPrescribedPlan, buildPlanFromPrescription } from './prescribed.js?v=110';
+import { createPoseLandmarker } from './pose.js?v=110';
+import * as generator from './generator.js?v=110';
+import { generateMonthlyPlan, hasUpcomingPlan } from './planner.js?v=110';
+import { LandmarkSmoother, clamp, round, fmtTime, speak, setVoice, vis, LM } from './utils.js?v=110';
+import { sfx, setSound, unlock as unlockAudio } from './audio.js?v=110';
+import * as api from './api.js?v=110';
+import * as store from './storage.js?v=110';
+import * as HB from './habits.js?v=110';
+import * as ADH from './adherence.js?v=110';
+import * as JR from './journey.js?v=110';
+import * as CI from './checkin.js?v=110';
+import * as HD from './hardday.js?v=110';
+import * as RD from './repdata.js?v=110';
+import * as PV from './privacy.js?v=110';
+import { intakeChanges, changesHTML } from './intake.js?v=110';
+import * as AR from './arcade.js?v=110';
+import * as ML from './meals.js?v=110';
+import { TechniqueMonitor, signatureOf, MovementMatcher } from './biomech.js?v=110';
 
 const $  = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -146,11 +146,11 @@ const webmOk=()=> document.createElement('video').canPlayType('video/webm; codec
   const fig=document.querySelector('.hero-figure'), reps=document.getElementById('hero-reps');
   if(!fig) return;
   const base='media/3d/squat';
-  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=109`, alt:'', className:'hero-3d' });
+  const img=Object.assign(document.createElement('img'), { src:`${base}.jpg?v=110`, alt:'', className:'hero-3d' });
   img.onload=()=>fig.replaceWith(img);
   if(settings.reduceMotion) return;
   // Descarga completa como blob (igual que en la previsualización) para que el service worker la cachee
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=109`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=110`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       const v=Object.assign(document.createElement('video'), { src:URL.createObjectURL(blob), muted:true, loop:true, autoplay:true, playsInline:true, className:'hero-3d' });
@@ -1195,7 +1195,7 @@ $('#gb-quit').addEventListener('click', ()=>{ if(setActive) endSet(false); if(gu
 let previewEx=null, previewDemo=null, previewToken=0, previewBlobUrl=null;
 // Demos 3D pregrabadas (visor-3d → media/3d/<id>.webm|mp4|jpg); index.json lista los ids disponibles.
 let video3d=null;
-const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=109')
+const video3dIds=()=> video3d ??= fetch('media/3d/index.json?v=110')
   .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(a=>new Set(a))
   .catch(()=>{ video3d=null; return new Set(); });   // sin memorizar el fallo: se reintenta en la siguiente demo
 
@@ -1215,11 +1215,11 @@ function renderPreviewVideo(ex){
 function renderPreview3d(box, ex, token){
   const base=`media/3d/${ex.id}`;
   const img=document.createElement('img');
-  img.className='demo-video'; img.src=`${base}.jpg?v=109`; img.alt=`Demostración 3D: ${ex.name}`;
+  img.className='demo-video'; img.src=`${base}.jpg?v=110`; img.alt=`Demostración 3D: ${ex.name}`;
   box.appendChild(img);                         // póster inmediato (y único fotograma con movimiento reducido)
   if(settings.reduceMotion) return;
   // Se descarga entero como blob: <video> pide rangos (206) que el service worker no puede cachear
-  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=109`)
+  fetch(`${base}.${webmOk() ? 'webm' : 'mp4'}?v=110`)
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(blob=>{
       if(token!==previewToken) return;

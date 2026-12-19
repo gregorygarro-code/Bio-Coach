@@ -9,7 +9,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=109" />
+  <link rel="stylesheet" href="css/styles.css?v=110" />
   <style>
     .td-wrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;max-width:1240px;margin:0 auto}
     @media(max-width:860px){ .td-wrap{grid-template-columns:minmax(0,1fr)} }
@@ -295,6 +295,20 @@
     .td-search{width:100%;margin:4px 0 10px}
     .td-head2{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 10px}
     .td-review{border:2px solid var(--ink);border-radius:18px;padding:16px;margin-top:14px;background:#fff}
+    /* Bloques publicados: tarjeta del bloque activo, candado al aprobar e historial agrupado */
+    .pb-card{border:2px solid var(--ink);border-radius:16px;padding:12px 14px;margin:10px 0;background:var(--panel)}
+    .pb-card.next{border-style:dashed}
+    .pb-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+    .pb-kicker{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+    .pb-lock{background:var(--ink);color:#fff;border-color:var(--ink)}
+    .pb-title{font-weight:700;font-size:16px;margin:6px 0 2px}
+    .pb-card .td-actions{margin-top:8px}
+    .pb-lockbox{border:2px solid var(--ink);background:var(--accent-soft);border-radius:14px;padding:12px 14px;margin-top:14px;font-size:14px}
+    .pb-lockbox .td-actions{margin:10px 0 6px}
+    .pp-grp-h{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:12px 0 0}
+    .pp-grp,.pl-past{margin-top:10px}
+    .pp-grp summary,.pl-past summary{cursor:pointer;font-size:13.5px;color:var(--muted);padding:6px 0}
+    .td-plans .row > span:last-child{flex:none;text-align:right}
     .td-review-head{display:flex;gap:10px;align-items:center}
     .td-review-head input{flex:1;font-weight:700;font-size:16px;min-width:0}
     .td-week{margin-top:14px}
@@ -396,7 +410,7 @@
   </style>
 </head>
 <body>
-  <header class="topbar"><div class="brand"><img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=109" alt="Grego Personal Coach" width="160" height="50" /><div class="brand-sub"><h1>Panel del coach</h1><p class="tagline" id="td-me"></p></div></div>
+  <header class="topbar"><div class="brand"><img class="brand-logo" src="brand/logo/grego-horizontal-corto-color.svg?v=110" alt="Grego Personal Coach" width="160" height="50" /><div class="brand-sub"><h1>Panel del coach</h1><p class="tagline" id="td-me"></p></div></div>
     <nav class="tabs"><a class="link" href="/">App de clientes</a><button id="td-logout" class="link" hidden>Cerrar sesión</button></nav>
   </header>
 
@@ -535,7 +549,8 @@
             <!-- Planes: generar, ajustar y asignar -->
             <div class="td-pane" data-pane="plan" hidden>
               <div class="td-sec" style="margin-top:4px"><h3>Propuesta de programación</h3>
-                <p class="td-hint">El sistema sugiere el bloque que toca en su macrociclo. Revísalo, ajústalo y apruébalo: solo entonces aparece en la agenda del cliente.</p>
+                <p class="td-hint">El sistema sugiere el bloque que toca en su macrociclo. Revísalo, ajústalo y apruébalo: solo entonces aparece en la agenda del cliente, y queda bloqueado.</p>
+                <div id="pp-active"></div>
                 <div id="pp-macro"></div>
                 <div class="pf-grid">
                   <div class="setting"><label for="pp-start">Inicio</label><input id="pp-start" type="date" /></div>
@@ -556,6 +571,7 @@
                 <div id="pp-ficha" hidden></div>
                 <div id="pp-volume"></div>
                 <div id="pp-weeks-box"></div>
+                <div id="pp-lock"></div>
                 <div class="td-review-bar">
                   <button id="pp-approve" class="btn accent">Aprobar y publicar</button>
                   <button id="pp-save" class="btn ghost">Guardar borrador</button>
@@ -869,6 +885,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/trainer_dashboard.js?v=109"></script>
+  <script type="module" src="js/trainer_dashboard.js?v=110"></script>
 </body>
 </html>

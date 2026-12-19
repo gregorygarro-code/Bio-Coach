@@ -14,7 +14,7 @@
 //    recorrido < 90 % del de referencia −10 (< 75 % −25); cada zona con aviso −10 (grave −25); bajada en < 0,5 s o
 //    muy por debajo de la cadencia pedida −10.
 // Límite honesto: vídeo 2D a 15-30 fps. Los tiempos son aproximados (±0,1 s) y la velocidad, orientativa.
-import { patternOf } from './biomech.js?v=109';
+import { patternOf } from './biomech.js?v=110';
 
 const r1 = x => Math.round(x * 10) / 10;
 const r2 = x => Math.round(x * 100) / 100;
